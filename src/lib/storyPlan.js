@@ -1,6 +1,7 @@
 // The history producer: decides which history graphics a game gets and on which snap, before it plays.
 //  - big banner (side): a record falling or a big career rung. At most 2 a game, on the snap after it happened.
-//  - scorebug milestone: a small career rung or a one-season mark, in the player's spot on the bug. At most 1 a game.
+//  - scorebug milestone: a small career rung or a one-season mark, in the player's spot on the bug. At most 1 a game, about
+//    half the eligible ones, never in a blowout, and a rung stops showing once 5 players in league history have it.
 //  - leaderboard (side, top 5, "PLAYING TODAY"): 0 to 4 a game for players in this game sitting top 5 on a board (this
 //    season's leaders, all-time careers, all-time single seasons). Never the same board twice; the first one usually
 //    comes on that player's team's opening drive, the rest spread out, never close to another side graphic.
@@ -12,7 +13,7 @@ import { paceFor } from './pacing.js';
 const KICKS = new Set(['kickoff', 'xp', 'two', 'fg', 'punt', 'kneel', 'spike', 'penalty']);
 const SNAP = new Set(['run', 'pass', 'sack']);
 const OFFENSE = new Set(['QB', 'RB', 'WR', 'TE', 'OT', 'OG', 'C']);
-export const STORY_ODDS = { boards: [15, 30, 30, 17, 8], gap: 15, bigMax: 2, smallMax: 1 };   // % chance of 0,1,2,3,4 boards; plays apart
+export const STORY_ODDS = { boards: [15, 30, 30, 17, 8], gap: 15, bigMax: 2, smallMax: 1, smallShow: 55 };   // smallShow: % of eligible small milestones shown   // % chance of 0,1,2,3,4 boards; plays apart
 
 // The board rows a leaderboard shows at play n: the top 5 coming in, with this game's players' numbers live.
 function boardRows(rows, cat, ctx, live, inGame, scope) {
@@ -35,13 +36,17 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
   const put = (from, test) => { for (let m = from; m < Math.min(plays.length, from + 5); m++) if (test(m)) return m; return -1; };
   // 1) records and milestones, as they happen
   let bigs = 0, smalls = 0; const shown = new Set();
+  const club = (e) => (ctx.board?.career?.[e.cat.key] || []).filter((r) => r.p !== e.id && Number(r.v) >= e.rung).length;   // others who got there (top 5)
   storyEvents(plays, ctx).forEach((e) => {
-    const who = `${e.id}${e.cat.key}`;
+    const who = `${e.id}${e.cat.key}`, sc = plays[e.n].after?.score || plays[e.n].before.score;
     if (shown.has(who)) return;   // one graphic per player per stat (the biggest one wins: they come in that order)
+    if (e.type !== 'record' && Math.abs(sc.home - sc.away) >= 21) return;   // a milestone in garbage time isn't a moment
+    // a milestone stops being news once it's common: small ones once 5 players in league history have it, big ones once 4 do
+    if (e.type === 'career' && club(e) >= (e.big ? 4 : 5)) return;
+    if (!e.big && roll(100) >= STORY_ODDS.smallShow) return;   // and the producer doesn't run every small one
     if (e.big && bigs < STORY_ODDS.bigMax) {
       const m = put(e.n + 1, free); if (m < 0) return;
-      const club = e.type === 'career' ? (ctx.board?.career?.[e.cat.key] || []).filter((r) => r.p !== e.id && Number(r.v) >= e.rung).length : 0;   // others who got there
-      out[m].side = { type: 'banner', ...e, club, side: sideOf[e.id] }; sideTaken.push(m); bigs += 1; shown.add(who);
+      out[m].side = { type: 'banner', ...e, club: e.type === 'career' ? club(e) : 0, side: sideOf[e.id] }; sideTaken.push(m); bigs += 1; shown.add(who);
     } else if (!e.big && smalls < STORY_ODDS.smallMax) {
       const m = put(e.n + 1, (k) => !blocked(k) && !KICKS.has(plays[k].kind) && !out[k].card); if (m < 0) return;
       out[m].card = { type: 'card', milestone: true, side: sideOf[e.id], id: e.id, lines: [`${e.rung.toLocaleString()} ${e.noun.replace(/ THIS SEASON$/, '')}`, e.type === 'season' ? 'SEASON MILESTONE' : 'CAREER MILESTONE'] };

@@ -85,5 +85,6 @@ export function goForTwo(G, diff) {
   const s = G.s, plan = G.teams[s.patSide || s.poss]?.plan || {};
   if (s.ot >= 2) return true;
   if (s.quarter < 4) return (plan.aggression || 0) > 0.2 && G.R.chance(0.05);
-  return [-2, -5, -10, 1, 5, 12].includes(diff) || (diff === -8 && s.clock < 120) || ((plan.aggression || 0) > 0.25 && diff === -1 && s.clock < 60);
+  if (diff === -1 && s.clock < 300) return G.R.chance(Math.min(0.92, 0.62 + Math.max(0, plan.aggression || 0) * 0.6));   // down 1 after a late TD: many go for the win instead of overtime
+  return [-2, -5, -10, 1, 5, 12].includes(diff) || (diff === -8 && s.clock < 120);
 }

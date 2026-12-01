@@ -4,7 +4,7 @@
 // and the crowd feeding on itself: a false start or a miscue in the noise makes it louder (heat). It only matters when the
 // visiting team has the ball. Loud enough, it causes false starts, delay of game, receivers running the wrong route and a
 // slightly shakier kick. The meter shows on the first snap of nearly every visiting drive, most 3rd downs, every 4th-down
-// try and kicks, and on more and more 1st and 2nd downs the louder it gets, and again right after a big stop by the home
+// try and field goal (a punt only when the crowd's into it), and on more and more 1st and 2nd downs the louder it gets, and again right after a big stop by the home
 // defense. Momentum (momentum.js) pushes it up or down, and whether the crowd still believes (crowdMood.js: is the game
 // still alive, a blowout, a home run of unanswered points) scales all of it.
 import { crowdBelief } from './crowdMood.js';
@@ -25,10 +25,23 @@ export function crowdEnergy(c) {
 // Does this crowd always get at least one false start out of the visitors? A sold-out house in one of the 7 biggest stadiums.
 export const bigHouse = (c) => !!c?.soldOut && (c.capRank ?? 99) <= 7;
 
-// How much the moment makes them stand up, 0-1. s: the game state; away has the ball.
-function moment(s) {
+// 4th down depends on what the visitors are doing: going for it is the loudest moment there is, a field goal try still
+// gets the house trying to rattle the kicker, but a punt is boring: quiet about 3 times in 4, unless the home team has the
+// momentum in a close game (then usually loud, still not always). Decided from the game state, not the game's dice.
+function fourthMoment(G, call) {
+  const s = G.s, close = Math.abs(s.score.home - s.score.away) <= 8, homeMo = (G.mom || 0) > 0.2;
+  if (call?.type === 'fg') return 0.85;
+  if (call?.type !== 'punt') return 0.95;
+  const loud = hash(G.seed || 1, G.plays.length * 7 + 3) < (homeMo && close ? 0.5 : 0.18);
+  G.puntLoud = loud;
+  return loud ? (homeMo && close ? 0.7 : 0.5) : 0.04;
+}
+
+// How much the moment makes them stand up, 0-1. s: the game state; away has the ball. call: what the offense is running.
+function moment(s, G, call) {
   const toGo = s.toGo, diff = Math.abs(s.score.home - s.score.away), q = s.quarter;
-  let m = s.down === 3 ? 0.62 + (toGo >= 7 ? 0.15 : toGo <= 2 ? -0.05 : 0.05) : s.down === 4 ? 0.85 : 0.25;
+  if (s.down === 4 && call?.type === 'punt') return fourthMoment(G, call);   // a quiet punt stays quiet, late or not
+  let m = s.down === 3 ? 0.62 + (toGo >= 7 ? 0.15 : toGo <= 2 ? -0.05 : 0.05) : s.down === 4 ? fourthMoment(G, call) : 0.25;
   if (q >= 5) m += 0.3; else if (q === 4 && diff <= 8) m += 0.22 * (1 - s.clock / (s.qlen || 360)) + 0.08;
   if (q === 2 && s.clock <= 120) m += 0.05;
   if (100 - s.ballOn <= 20) m += 0.08;                       // backed up against the home end zone
@@ -36,11 +49,12 @@ function moment(s) {
 }
 
 // The pulse for the coming snap. Returns { v (0-100, or null with no crowd), p (0-1 effect on the visitors), away (visitors have the ball) }.
-export function pulseNow(G) {
+export function pulseNow(G, call) {
   const c = G.opts?.crowd, s = G.s;
   if (!c) return { v: null, p: 0, away: false };
   const away = s.poss === 'away', e = G.crowdE ?? (G.crowdE = crowdEnergy(c)), mom = clamp(G.mom || 0, -1, 1), { b, run, state } = crowdBelief(G);
-  const raw = away ? (e * (0.3 + 0.72 * moment(s)) + (G.heat || 0) + (mom > 0 ? mom * 0.16 : mom * 0.12)) * b : e * 0.18;   // momentum: a rolling home team gets louder, a visiting surge quiets the house; b: do they still believe   // their own offense: the crowd hushes
+  G.puntLoud = false; const m = away ? moment(s, G, call) : 0, quietPunt = away && s.down === 4 && call?.type === 'punt' && !G.puntLoud;   // moment() flips the punt coin for this snap
+  const raw = away ? (e * (quietPunt ? 0.12 : 0.3 + 0.72 * m) + (G.heat || 0) + (mom > 0 ? mom * 0.16 : mom * 0.12)) * b : e * 0.18;   // momentum: a rolling home team gets louder, a visiting surge quiets the house; b: do they still believe   // their own offense: the crowd hushes
   const v = Math.round(clamp(raw > 0.8 ? 0.8 + (raw - 0.8) * 0.5 : raw, 0, 1) * 100);   // the top end comes hard: 100 (130 dB) takes everything at once
   return { v, p: away ? (v / 100) * 0.88 : 0, away, b, run, state };   // how hard it rattles the visitors
 }
@@ -50,7 +64,8 @@ export function pulseShows(G, play, pul) {
   if (pul.v == null || !pul.away || play.kind === 'kneel' || (pul.b ?? 1) < 0.06) return false;   // a dead house, or the visitors kneeling it out
   if (hash(play.n, G.seed || 1) > Math.min(1, (pul.b ?? 1) * 1.5)) return false;                     // a crowd that's given up rarely gets going
   const k = play.kind, d = play.before.down, e = G.crowdE || 0, r = hash(G.seed || 1, play.n);
-  if (k === 'fg' || k === 'punt' || d === 4) return e > 0.03;                 // 4th down, kicks: basically always
+  if (k === 'punt') return !!G.puntLoud && e > 0.03;                          // a punt only when the house is actually into it
+  if (k === 'fg' || d === 4) return e > 0.03;                                 // 4th-down tries and kicks: basically always
   if (G.lastOff !== play.off) return e > 0.06 ? r < 0.94 : r < 0.35;   // the first snap of a drive: the house greets them (rarely not)
   if (d === 3) return e > 0.12 ? r < 0.97 : r < 0.5;
   if (d === 2) return r < (pul.v >= 45 ? 0.75 : pul.v >= 25 ? 0.5 : e > 0.1 ? 0.25 : 0.08);

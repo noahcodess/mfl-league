@@ -82,15 +82,15 @@ export function scrimmage(G) {
   sides(G);
   const s = G.s, o = s.poss, d = G.defSide, play = start(G), R = G.R;
   play.keyPlay = isKeyPlay(G);
-  const pul = G.pul = pulseNow(G);   // how loud the house is for this snap (Stadium Pulse)
+  // a coach in the coaching room can make the call on a key play; otherwise the AI coach does
+  // a human coach calls key plays (never in test mode: bots coach everyone); the defense sees the formation first
+  const call = (play.keyPlay && !G.opts.testMode && G.opts.coachCall?.(G, o)) || offenseCall(G), def = defenseCall(G, call);
+  const pul = G.pul = pulseNow(G, call);   // how loud the house is for this snap (Stadium Pulse): the crowd sees the punt team coming on
   const pre = preSnapFlag(G, play);
   if (pre) { // five yards and replay the down
     if (pre.off) { s.ballOn -= pre.yards; s.toGo += pre.yards; } else { s.ballOn += pre.yards; s.toGo -= pre.yards; if (s.toGo <= 0) { s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); play.result.firstDown = true; } }
     s.running = false; play.result.endOn = s.ballOn; stampPulse(G, play, pul); return log(G, play, 0);
   }
-  // a coach in the coaching room can make the call on a key play; otherwise the AI coach does
-  // a human coach calls key plays (never in test mode: bots coach everyone); the defense sees the formation first
-  const call = (play.keyPlay && !G.opts.testMode && G.opts.coachCall?.(G, o)) || offenseCall(G), def = defenseCall(G, call);
   play.call = call; play.defCall = def; play.clock.playClockAtSnap = s.snapClock ?? PLAY_CLOCK;
   let res, ended = null, secs = 5, moving = false;
   const touchdown = (side, how) => { score(G, play, side, 6, how); play.result.td = true; play.headline = play.headline || 'TOUCHDOWN'; s.poss = side; s.phase = 'pat'; s.patSide = side; ended = side === o ? 'td' : 'defTd'; };
