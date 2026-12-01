@@ -42,7 +42,10 @@ export const awardsUntil = () => store.league.meta.awardsUntil ?? 3;   // last s
 // Test mode (the sandbox, green banner): every team is run by a bot coach and human coaches can't make moves. Leaving it ends that.
 export const isTestMode = () => !!store.league.meta.testMode;
 
-export const PHASE_NAMES = { offseason: 'Offseason', regular_season: 'Regular Season', playoffs: 'Playoffs' };
+// The badge above the week: 'Offseason', 'Regular Season' (Weeks 1-12) or 'Postseason' (Week 13 awards, 14-16 playoffs).
+export const phaseName = (week = currentWeek(), phase = currentPhase()) => (phase === 'offseason' ? 'Offseason' : week > 12 ? 'Postseason' : 'Regular Season');
+// Moves 1 for every game week, award ceremony, playoff round and offseason step (injuries heal on it).
+export const leagueClock = () => store.league.meta.leagueClock ?? 0;
 
 // Which offseason step is up next (0 = Birthday & Farewell ... 4 = Training camp).
 export function offseasonStep() {

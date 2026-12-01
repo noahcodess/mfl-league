@@ -1,6 +1,6 @@
 // Loads what the game engine needs to line two teams up: every player's ratings and archetype plus his injury ratings,
 // and each team's coach (scheme, personality, coach ratings) for the play callers, then builds both lineups and kick
-// teams. Works offline in demo mode with stand-in ratings and default coaches.
+// teams (the injured and holdouts sit). Works offline in demo mode with stand-in ratings and default coaches.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
@@ -9,6 +9,7 @@ import { getPlayers } from './players.js';
 import { buildLineup } from '../lib/simLineup.js';
 import { buildKickTeams } from '../lib/simKickTeams.js';
 import { activeInjuries } from './injuries.js';
+import { activeHoldouts } from './holdouts.js';
 
 const chunks = (a, n) => a.length ? [a.slice(0, n), ...chunks(a.slice(n), n)] : [];
 
@@ -22,8 +23,8 @@ export function loadLineups(teamIds) {
 }
 
 async function fetchLineups(teamIds) {
-  const hurt = await activeInjuries().catch(() => ({}));   // injured players sit; their backups start
-  const rosters = teamIds.map((id) => getPlayers(id).filter((p) => !hurt[p.id])), ids = rosters.flat().map((p) => p.id), attrs = {}, inj = {}, coaches = {};
+  const [hurt, held] = await Promise.all([activeInjuries().catch(() => ({})), activeHoldouts().catch(() => ({}))]);   // injured players sit (their backups start); holdouts never play
+  const rosters = teamIds.map((id) => getPlayers(id).filter((p) => !hurt[p.id] && !held[p.id])), ids = rosters.flat().map((p) => p.id), attrs = {}, inj = {}, coaches = {};
   if (!DEMO) {
     await Promise.all(chunks(ids, 150).flatMap((part) => [
       db.from('player_attributes').select('player_id, ratings, style').in('player_id', part).then(({ data }) => (data || []).forEach((r) => { attrs[r.player_id] = r; })),
@@ -34,6 +35,7 @@ async function fetchLineups(teamIds) {
   return teamIds.map((id, i) => {
     const lineup = buildLineup(getTeam(id), rosters[i], attrs, inj), out = getPlayers(id).filter((p) => hurt[p.id]);
     if (out.length) lineup.problems.unshift(...out.map((p) => `🩹 ${p.name} is out (${hurt[p.id].label}), so his backup plays`));
+    lineup.problems.unshift(...getPlayers(id).filter((p) => held[p.id]).map((p) => `🛑 ${p.name} is holding out (trade request), so he won't play`));
     return { ...lineup, injured: out.map((p) => ({ id: p.id, name: p.name, position: p.position, ...hurt[p.id] })), kickTeams: buildKickTeams(lineup), coach: coaches[id] || {} };
   });
 }

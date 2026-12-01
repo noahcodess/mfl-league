@@ -1,5 +1,6 @@
 /* Injuries on the broadcast: the INJURY takeover of the scorebug (built on the scoring takeover, scoreTakeover.css), the red
-   medical cross, and the injury report card that slides in from the right in the program's colors (bgx-<bug> variables). */
+   medical cross, the injury report card that slides in from the right in the program's colors (bgx-<bug> variables), and
+   the hurt / holding out badges on rosters and player cards. */
 .med-cross { display: block; width: 1em; height: 1em; filter: drop-shadow(0 .06em .12em #0008); }
 .sbt-inj { padding-right: .6em; }
 .sbt-inj::before { background: linear-gradient(100deg, color-mix(in srgb, var(--tc) 70%, #000) 0%, var(--tc) 45%, color-mix(in srgb, var(--tc) 35%, #000) 100%); box-shadow: inset 0 -.24em 0 #e01b24; }
@@ -50,3 +51,9 @@
 @keyframes ir-up { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
 .ptile-hurt { display: inline-flex; align-items: center; gap: .3em; padding: .1em .45em; border-radius: .3em; background: #e01b2422; color: #ff8a8f; font-size: .75rem; font-weight: 700; }
 .ptile-hurt .med-cross { width: .95em; height: .95em; }
+/* holdouts: asked for a trade, not traded in 2 weeks, won't play */
+.ptile-hold { display: inline-flex; align-items: center; gap: .3em; padding: .1em .45em; border-radius: .3em; background: #f5a62322; color: #ffc46b; font-size: .75rem; font-weight: 700; }
+.depth-row.holdout { opacity: .8; border-top: 1px dashed #f5a62355; }
+.depth-row.holdout .depth-slot { color: #ffc46b; font-size: .7rem; }
+.pcard-status { display: flex; flex-wrap: wrap; gap: .4em; margin: .35em 0; }
+.pcard-status .ptile-hurt, .pcard-status .ptile-hold { font-size: .82rem; padding: .2em .55em; }

@@ -1,7 +1,7 @@
 import React from 'react';
 import TeamWall from '../components/TeamWall.jsx';
 import ComingUp from '../components/ComingUp.jsx';
-import { getTeams, currentSeason, currentPhase, PHASE_NAMES } from '../data/teams.js';
+import { getTeams, currentSeason, phaseName } from '../data/teams.js';
 import { useOpenTeams } from '../data/openTeams.js';
 import { leagueLogo } from '../data/logos.js';
 import { links } from '../lib/router.js';
@@ -15,7 +15,7 @@ export default function HomePage({ signedIn }) {
       <section className="hero">
         <img className="hero-logo" src={leagueLogo.light} alt="MFL" />
         <div className="hero-text">
-          <div className="hero-kicker">Season {currentSeason()} · {PHASE_NAMES[currentPhase()]}</div>
+          <div className="hero-kicker">Season {currentSeason()} · {phaseName()}</div>
           <h1 className="hero-title">PLAY MFL</h1>
           <p className="hero-tag">A virtual football league. Real coaches, simulated games, streamed live every week.</p>
           <div className="hero-open">

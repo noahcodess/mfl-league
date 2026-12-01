@@ -4,7 +4,7 @@ import TeamTrophies from './TeamTrophies.jsx';
 import RatingChip from './RatingChip.jsx';
 import CapBar from './CapBar.jsx';
 import { links } from '../lib/router.js';
-import { currentSeason, currentPhase, PHASE_NAMES } from '../data/teams.js';
+import { currentSeason, phaseName } from '../data/teams.js';
 
 // Top of the coach dashboard: logo, team name and ratings in team colors, where the league is, and cap space.
 export default function DashHero({ team, capUsed, capLimit, coachName }) {
@@ -12,7 +12,7 @@ export default function DashHero({ team, capUsed, capLimit, coachName }) {
     <div className="team-head dash-hero">
       <TeamBadge team={team} size="lg" />
       <div className="team-title">
-        <span className="conf-tag">Welcome back{coachName ? `, ${coachName}` : ''} · Season {currentSeason()} {PHASE_NAMES[currentPhase()]}</span>
+        <span className="conf-tag">Welcome back{coachName ? `, ${coachName}` : ''} · Season {currentSeason()} {phaseName()}</span>
         <h1>{team.name}</h1>
         <TeamTrophies teamId={team.id} />
         <div className="chips">

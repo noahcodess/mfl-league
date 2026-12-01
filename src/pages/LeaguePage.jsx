@@ -10,7 +10,7 @@ import PlayoffPicture from '../components/PlayoffPicture.jsx';
 import AwardsCard from '../components/AwardsCard.jsx';
 import PlayerModal from '../components/PlayerModal.jsx';
 import { useLeagueNews } from '../data/leagueNews.js';
-import { getTeams, getTeam, currentSeason, PHASE_NAMES, currentPhase, leagueEvents } from '../data/teams.js';
+import { getTeams, getTeam, currentSeason, phaseName, leagueEvents } from '../data/teams.js';
 import { getAllPlayers, getFreeAgents } from '../data/players.js';
 import { links } from '../lib/router.js';
 
@@ -24,7 +24,7 @@ export default function LeaguePage() {
       <div className="page-head feed-head">
         <h1>League</h1>
         <a className="hist-btn" href={links.history}><span aria-hidden="true">📜</span><b>History</b><small>Records, season leaders, every champion</small></a>
-        <p className="dim">Season {currentSeason()} · {PHASE_NAMES[currentPhase()]} · {getTeams().length} teams · {getAllPlayers().filter((p) => p.teamId).length} players · {getFreeAgents().length} free agents</p>
+        <p className="dim">Season {currentSeason()} · {phaseName()} · {getTeams().length} teams · {getAllPlayers().filter((p) => p.teamId).length} players · {getFreeAgents().length} free agents</p>
       </div>
       <PlayoffPicture />
       {!news ? <p className="dim">Loading the latest...</p> : (

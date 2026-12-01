@@ -5,7 +5,7 @@ import Modal from './Modal.jsx';
 import DealInbox from './DealInbox.jsx';
 import FaRoundCard from './FaRoundCard.jsx';
 import { useNegotiations } from '../data/negotiations.js';
-import { currentPhase, offseasonStep, leagueEvents, PHASE_NAMES, FA_WINDOW } from '../data/teams.js';
+import { currentPhase, offseasonStep, leagueEvents, phaseName, FA_WINDOW } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
 import { advanceOffseason, undoLastStep, lastSnapshotLabel } from '../data/leagueEngine.js';
 import { previewStep } from '../lib/stepPreview.js';
@@ -70,7 +70,7 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
                 </section>
               ) : (
                 <section className="card next-step">
-                  <h3>{PHASE_NAMES[phase]}</h3>
+                  <h3>{phaseName()}</h3>
                   <p className="dim">The offseason is over. Game weeks run from the Season tab.</p>
                   {undoLabel && <button className="btn ghost" disabled={!canControl || busy} onClick={() => setConfirm('undo')}>Undo last step</button>}
                 </section>

@@ -1,4 +1,4 @@
-// Morale: player moods, why they feel that way, trade requests (locked on the block, cut at the deadline) and the commissioner's mood tools.
+// Morale: player moods, why they feel that way, trade requests (locked on the block; not traded within 2 tradeable weeks = a holdout) and the commissioner's mood tools.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
@@ -18,7 +18,7 @@ async function rpc(fn, args) {
   return data;
 }
 
-const toRequest = (r) => ({ id: r.id, playerId: r.player_id, teamId: r.team_id, season: r.season, mood: r.mood, madeBy: r.made_by, status: r.status, at: r.created_at, closedAt: r.closed_at, note: r.note });
+const toRequest = (r) => ({ id: r.id, playerId: r.player_id, teamId: r.team_id, season: r.season, mood: r.mood, madeBy: r.made_by, status: r.status, at: r.created_at, closedAt: r.closed_at, note: r.note, weeks: r.tradeable_weeks ?? 0, holdout: !!r.holdout });
 const demoReasons = [{ icon: '⏳', v: -1.2, text: 'Running out of time. Wants to win now, not rebuild (team ranked #13)' }, { icon: '🪑', v: -0.7, text: 'Wants more snaps' }, { icon: '🤝', v: 0.3, text: 'Loyal. Willing to ride it out.' }];
 
 // One player: { target, score, reasons: [{icon, text, v}] } computed live, and his open trade request (or null).

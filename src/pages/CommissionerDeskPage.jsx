@@ -11,7 +11,7 @@ import PlayerEditList from '../components/PlayerEditList.jsx';
 import TestTab from '../components/TestTab.jsx';
 import CraftBowlTab from '../components/CraftBowlTab.jsx';
 import AwardsTab from '../components/AwardsTab.jsx';
-import { currentSeason, currentPhase, PHASE_NAMES } from '../data/teams.js';
+import { currentSeason, phaseName } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
 
 // The Commissioner's Desk: every league office tool in one place, by tab. Offseason (steps, draft settings, league rules),
@@ -21,7 +21,7 @@ export default function CommissionerDeskPage({ canControl, reload, viewerKey, ac
     <div className="desk">
       <div className="console-head desk-head">
         <div className="desk-seal" aria-hidden>MFL</div>
-        <div><small className="desk-kicker">League office</small><h1>Commissioner's Desk</h1><div className="dim">Season {currentSeason()} · {PHASE_NAMES[currentPhase()]}. You set the pace; the league does the rest.</div></div>
+        <div><small className="desk-kicker">League office</small><h1>Commissioner's Desk</h1><div className="dim">Season {currentSeason()} · {phaseName()}. You set the pace; the league does the rest.</div></div>
       </div>
       {!canControl && <div className="notice">View only. The commissioner runs the league with his key.</div>}
       <Tabs initial={initialTab} tabs={[

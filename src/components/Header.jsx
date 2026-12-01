@@ -1,6 +1,6 @@
 import React from 'react';
 import { links } from '../lib/router.js';
-import { currentSeason, currentPhase, PHASE_NAMES } from '../data/teams.js';
+import { currentSeason, phaseName } from '../data/teams.js';
 import { leagueLogo } from '../data/logos.js';
 import { signOut } from '../data/session.js';
 import { useInbox } from '../data/inbox.js';
@@ -24,7 +24,7 @@ export default function Header({ page, session, ready, live }) {
       </nav>
       <div className="header-right">
         <span className="season" title={live ? 'Live league data' : 'Offline copy of the league data'}>
-          <span className={`live-dot${live ? ' on' : ''}`} /> Season {currentSeason()} · {PHASE_NAMES[currentPhase()]}
+          <span className={`live-dot${live ? ' on' : ''}`} /> Season {currentSeason()} · {phaseName()}
         </span>
         {ready && <a className={`bell${page === 'inbox' ? ' on' : ''}`} href={links.inbox} title="Inbox">🔔{unread > 0 && <span className="bell-n">{unread > 9 ? '9+' : unread}</span>}</a>}
         {session.status === 'in' ? (

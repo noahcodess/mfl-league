@@ -1,17 +1,18 @@
-// Injuries saved from finished games: who's hurt, with what, and the week he can play again. Lineups leave injured players
-// out (their backups start), and screens can show who's out. Only the commissioner's finished games save them.
+// Injuries saved from finished games: who's hurt, with what, and when he can play again. He heals on the league clock: every
+// game week, the award ceremony, each playoff round and each offseason step (re-signing, the draft...) counts as a week.
+// Lineups leave injured players out (their backups start), and screens can show who's out. Only finished games save them.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
-import { currentSeason, currentWeek } from './teams.js';
+import { currentWeek, currentPhase, leagueClock } from './teams.js';
 
-// Everyone who can't play this week: { playerId: { label, severity, weeks, return_week, week, type } }.
+// Everyone who can't play right now: { playerId: { label, severity, weeks, heal_at, week, season, type } }.
 export async function activeInjuries() {
   if (DEMO) return {};
-  const { data } = await db.from('player_injuries').select('player_id, type, label, severity, weeks, week, return_week, games!inner(status)')
-    .eq('season', currentSeason()).gt('return_week', Math.max(1, currentWeek())).eq('games.status', 'final');
+  const { data } = await db.from('player_injuries').select('player_id, type, label, severity, weeks, week, season, heal_at, games!inner(status)')
+    .gt('heal_at', leagueClock()).eq('games.status', 'final');
   const out = {};
-  (data || []).forEach((r) => { if (!out[r.player_id] || r.return_week > out[r.player_id].return_week) out[r.player_id] = r; });
+  (data || []).forEach((r) => { if (!out[r.player_id] || r.heal_at > out[r.player_id].heal_at) out[r.player_id] = r; });
   return out;
 }
 
@@ -31,5 +32,13 @@ export function useInjuries(version = 0) {
   return map;
 }
 
-// "Back Week 7", "Out for the season", "Day to day".
-export const returnText = (r) => (!r ? '' : r.return_week >= 999 ? 'Out for the season' : r.weeks === 0 ? 'Day to day' : `Back Week ${r.return_week}`);
+// "Back Week 7", "Back Week 14 (Quarterfinals)", "Out for the season", "Back in 5 weeks" (past this season), "Day to day".
+const ROUND = { 13: ' (Awards)', 14: ' (Quarterfinals)', 15: ' (Semifinals)', 16: ' (Craft Bowl)' };
+export function returnText(r) {
+  if (!r) return '';
+  if (r.weeks === 0) return 'Day to day';
+  const left = Math.max(1, (r.heal_at ?? 0) - leagueClock()), back = currentWeek() + left;
+  if (currentPhase() === 'regular_season' && back <= 16) return `Back Week ${back}${ROUND[back] || ''}`;
+  if (r.weeks >= 99) return 'Out for the season';
+  return `Back in ${left} week${left === 1 ? '' : 's'}`;
+}

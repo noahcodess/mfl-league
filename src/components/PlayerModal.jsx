@@ -14,6 +14,7 @@ import MoraleBox from './MoraleBox.jsx';
 import PlayerStats from './PlayerStats.jsx';
 import DripTab from './DripTab.jsx';
 import WatchButton from './WatchButton.jsx';
+import PlayerStatusTags from './PlayerStatusTags.jsx';
 import { contractOf, yearsLeft, contractLabel } from '../data/contracts.js';
 import { POSITION_NAMES } from '../data/positions.js';
 import { money, heightLabel } from '../lib/format.js';
@@ -36,6 +37,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
             <div className="pcard-num">#{player.number ?? '-'} · {POSITION_NAMES[player.position] || player.position}</div>
             <h2>{player.name}</h2>
             <div className="pcard-team">{team.name} · {player.depth === 'starter' ? 'Starter' : 'Backup'}</div>
+            <PlayerStatusTags player={player} />
             <AwardTags playerId={player.id} />
             <StarRating value={player.stars} elite={player.elite} peak={player.peakStars} showNumber />
           </div>

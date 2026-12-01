@@ -21,7 +21,7 @@ export default function TradeActions({ player, myTeamId, onDone }) {
   }
   return (
     <div className="pcard-actions">
-      {wantsOut ? <span className="pcard-locked">📣 He asked for a trade. Locked on the block until he's traded (or cut at the deadline).</span> : <>
+      {wantsOut ? <span className="pcard-locked">📣 He asked for a trade. Locked on the block until he's traded. Not traded within 2 game weeks, he holds out.</span> : <>
         <button className={`btn ghost${untouchable ? ' on' : ''}`} onClick={() => run(toggleUntouchable)}>{untouchable ? '🔒 Untouchable' : '🔓 Make untouchable'}</button>
         <button className={`btn ghost${onBlock ? ' on' : ''}`} onClick={() => run(toggleTradeBlock)}>{onBlock ? '📣 On the trade block' : '📣 Put on trade block'}</button>
       </>}

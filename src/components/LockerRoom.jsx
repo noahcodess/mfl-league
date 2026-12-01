@@ -1,15 +1,13 @@
 import React from 'react';
 import Headshot from './Headshot.jsx';
 import MoodTag from './MoodTag.jsx';
-import { useTeamMorale, useTradeRequests, useTradeDeadline, MOODS, MOOD_NAMES, moodRank } from '../data/morale.js';
-import { untilText, whenText } from '../data/schedule.js';
+import { useTeamMorale, useTradeRequests, MOODS, MOOD_NAMES, moodRank } from '../data/morale.js';
 
-// My Team → Overview → Locker room: how many players feel each way, anyone who asked for a trade (with the deadline),
+// My Team → Overview → Locker room: how many players feel each way, anyone who asked for a trade (with his 2-week clock),
 // and who to keep an eye on (upset now or heading that way) with the main reason.
 export default function LockerRoom({ team, players, onOpen }) {
   const morale = useTeamMorale(players.map((p) => p.id));
   const requests = (useTradeRequests() || []).filter((r) => r.teamId === team.id);
-  const deadline = useTradeDeadline();
   const counts = Object.fromEntries(MOODS.map((m) => [m, players.filter((p) => (p.mood || 'normal') === m).length]));
   const asked = new Set(requests.map((r) => r.playerId));
   const watch = players
@@ -27,8 +25,8 @@ export default function LockerRoom({ team, players, onOpen }) {
       {requests.map((r) => byId[r.playerId] && (
         <button key={r.id} className="locker-req" onClick={() => onOpen(byId[r.playerId])}>
           <Headshot player={byId[r.playerId]} team={team} size={40} />
-          <span><b>📣 {byId[r.playerId].name} wants out</b><small>Locked on your trade block. Trade him or he's cut at the deadline.</small></span>
-          <span className="locker-clock">⏰ {deadline ? untilText(new Date(deadline) - Date.now()) : 'Week 8'}<small>{deadline ? whenText(deadline) : 'deadline'}</small></span>
+          <span><b>{r.holdout ? '🛑' : '📣'} {byId[r.playerId].name} {r.holdout ? 'is holding out' : 'wants out'}</b><small>{r.holdout ? 'He won\'t play, even for an injury, and won\'t re-sign. Trade him to end it.' : 'Locked on your trade block. Trade him within 2 game weeks (trades open, offseason doesn\'t count) or he holds out.'}</small></span>
+          <span className="locker-clock">{r.holdout ? '🛑 Out' : `⏳ ${Math.min(2, r.weeks)}/2`}<small>{r.holdout ? 'holding out' : 'weeks used'}</small></span>
         </button>
       ))}
       {watch.length > 0 ? (
