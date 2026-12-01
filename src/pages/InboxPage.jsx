@@ -9,9 +9,11 @@ import { decideDrip } from '../data/drip.js';
 import EndZoneRequest from '../components/EndZoneRequest.jsx';
 import { decideEndZone } from '../data/endZones.js';
 import { links } from '../lib/router.js';
+import TeamBadge from '../components/TeamBadge.jsx';
+import { getTeam } from '../data/teams.js';
 import { shortDate } from '../lib/format.js';
 
-// Your inbox: trade offers and answers, trade block alerts, league news. The commissioner also gets every coach edit (View coach)
+// Your inbox: trade offers and answers, trade block alerts, league news, broken league records (with the team's logo). The commissioner also gets every coach edit (View coach)
 // and drip, number, jersey and end zone change requests (Accept / Decline, with before and after pictures).
 export default function InboxPage({ viewer }) {
   const { mail, lastRead, markAllRead } = useInbox(viewer?.user_id);
@@ -27,7 +29,8 @@ export default function InboxPage({ viewer }) {
       <ul className="mail">
         {mail.map((m) => (
           <li key={m.id} className={m.id > lastRead ? 'new' : ''}>
-            <span className="mail-icon">{MAIL_ICON[m.kind] || '📨'}</span>
+            {m.kind === 'record' && getTeam(m.data?.team) ? <span className="mail-icon mail-logo"><TeamBadge team={getTeam(m.data.team)} size="md" /><i aria-hidden="true">🏅</i></span>
+              : <span className="mail-icon">{MAIL_ICON[m.kind] || '📨'}</span>}
             <div className="mail-body">
               <b>{m.title}</b>
               {m.body && <p>{m.body}</p>}
@@ -37,6 +40,7 @@ export default function InboxPage({ viewer }) {
               <small className="dim">{shortDate(m.createdAt)}{m.toCommish ? ' · commissioner notice' : ''}</small>
             </div>
             {m.kind.startsWith('trade') && <a className="btn small ghost" href={links.trades}>Open trades</a>}
+            {m.kind === 'record' && <a className="btn small ghost" href={links.history}>📜 History</a>}
             {m.kind === 'coach_edit' && m.data?.team && <a className="btn small ghost" href={links.team(m.data.team)}>View coach</a>}
             {m.kind === 'jersey_request' && m.data?.request && (
               <span className="mail-btns">

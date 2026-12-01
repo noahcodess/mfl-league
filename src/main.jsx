@@ -77,5 +77,6 @@ import './styles/recap.css';
 import './styles/stadiumPulse.css';
 import './styles/refCall.css';
 import './styles/booth.css';
+import './styles/history.css';
 
 createRoot(document.getElementById('root')).render(<App />);
