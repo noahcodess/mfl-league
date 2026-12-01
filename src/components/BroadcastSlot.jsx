@@ -19,7 +19,7 @@ const leaving = (w, bt) => bt > w[1] - 0.45;
 export function slotCard(pre, pace, bt, live, teams, playerOf) {
   const w = slotWindow(pre, pace), p = pre?.type === 'card' && playerOf(pre.id);
   if (!live || !p || !showing(w, bt)) return null;
-  return { side: pre.side, player: p, team: teams[pre.side], lines: pre.lines, out: leaving(w, bt) };
+  return { side: pre.side, player: p, team: teams[pre.side], lines: pre.lines, out: leaving(w, bt), milestone: !!pre.milestone };
 }
 
 // The graphics that rise out of the top of the bug. live: before the snap, with the play on screen.

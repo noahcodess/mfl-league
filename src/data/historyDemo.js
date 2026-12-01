@@ -18,6 +18,9 @@ const CATS = [
   ['kick_fgm', 'Field goals made', 'Kicking', 'sum', 'int', 'K', 24], ['kick_long', 'Longest field goal', 'Kicking', 'max', 'yds', 'K', 54],
   ['all_td', 'Touchdowns scored', 'Overall', 'sum', 'int', 'RB', 14], ['all_scrim', 'Scrimmage yards', 'Overall', 'sum', 'int', 'RB', 1500],
 ];
+const NUM = { pass_yds: ['pyds'], pass_td: ['ptd'], pass_pct: ['cmp'], pass_rating: ['cmp'], pass_long: ['plong'], pass_int: ['int'], rush_yds: ['ryds'], rush_td: ['rtd'], rush_ypc: ['ryds'],
+  rush_long: ['rlong'], rec: ['rec'], rec_yds: ['recyds'], rec_td: ['rectd'], rec_long: ['reclong'], def_tkl: ['tkl'], def_sacks: ['sacks'], def_int: ['dint'], def_ff: ['ff'],
+  line_sack: ['sa'], kick_fgm: ['fgm'], kick_long: ['fglong'], all_td: ['rtd', 'rectd', 'dtd', 'krtd', 'prtd'], all_scrim: ['ryds', 'recyds'] };
 const GROUP = { QB: ['QB'], RB: ['RB'], WR: ['WR', 'TE'], LB: ['LB'], DE: ['DE', 'DT', 'DL'], CB: ['CB', 'SS'], OL: ['OT', 'OG', 'C'], K: ['K'] };
 
 function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -34,14 +37,14 @@ export function demoHistory() {
     board.season[key] = ranked(five.map((p, k) => row(p, kind, base, k, { s: k % 2 ? 7 : 8 })), kind);
     board.career[key] = ranked(five.map((p, k) => row(p, kind, kind === 'sum' ? base * 1.8 : base, k, { y: 2 })), kind);
     if (kind !== 'line') board.game[key] = ranked(five.map((p, k) => row(p, kind, kind === 'sum' ? base / 6 : base, k, { s: 8, w: 1 + k * 2, k: 'regular', g: 9000 + k })), kind);
-    [7, 8].forEach((s) => { board.leaders[s][key] = ranked(pick(g, 3).map((p, k) => row(p, kind, base * (s === 7 ? 0.95 : 1), k, {})), kind); });
+    [7, 8].forEach((s) => { board.leaders[s][key] = ranked(pick(g, 5).map((p, k) => row(p, kind, base * (s === 7 ? 0.95 : 1), k, {})), kind); });
   });
   const fr = teams.map((t, i) => ({ t: t.id, w: 20 - i, l: 4 + i, cw: 12 - (i >> 1), cl: 3 + (i >> 1), yrs: 2, po: i < 8 ? 2 : i < 12 ? 1 : 0, titles: i < 2 ? 2 - i : 0, bowls: i < 4 ? 1 + (i < 2) : 0, ty: i === 0 ? [1, 5] : i === 1 ? [7] : [], best: { s: 8, w: 10 - (i >> 2), l: 2 + (i >> 2) } }));
   const tg = (v) => teams.slice(0, 5).map((t, k) => ({ t: t.id, o: teams[k + 5]?.id, s: 8, w: 2 + k, k: 'regular', g: 9100 + k, v: Math.round(v * (1 - k * 0.06)), pf: 50 - k * 3, pa: 10 + k }));
   const ts = (v, lower) => teams.slice(0, 5).map((t, k) => ({ t: t.id, s: 8 - (k % 2), v: lower ? +(v * (1 + k * 0.06)).toFixed(2) : Math.round(v * (1 - k * 0.05)), w: 11 - k, l: 1 + k }));
   return {
     players: board, people: {},
-    cats: CATS.map(([key, label, grp, kind, fmt, , , den], i) => ({ key, label, grp, kind, fmt, den: den ? [den] : null, sort: i, lower: kind === 'line', game_ok: kind !== 'line', bad: key === 'pass_int' })),
+    cats: CATS.map(([key, label, grp, kind, fmt, , , den], i) => ({ key, label, grp, kind, fmt, num: NUM[key], den: den ? [den] : null, sort: i, lower: kind === 'line', game_ok: kind !== 'line', bad: key === 'pass_int' })),
     teams: { franchise: fr, champions: [{ s: 7, t: teams[1].id, r: 'champion' }, { s: 7, t: teams[3].id, r: 'craft_bowl_loss' }, { s: 5, t: teams[0].id, r: 'champion' }],
       game: { pts: tg(56), margin: tg(45), yds: tg(610), pyds: tg(430), ryds: tg(310) },
       season: { wins: ts(11), pf: ts(390), pa: ts(160, true), diff: ts(190), yds: ts(4400), sackrate: ts(3.1, true) } },

@@ -25,6 +25,8 @@ import RefCall from './RefCall.jsx';
 import { penaltyCall } from '../lib/penaltyCall.js';
 import { callStage, callCam, CALL_LEN, CALL_PANEL } from '../lib/refCallShow.js';
 import { planGraphics } from '../lib/broadcastGfx.js';
+import StorySide from './StorySide.jsx';
+import { useStoryPlan, withStory } from '../data/gameStory.js';
 import HalftimeReport from './HalftimeReport.jsx';
 import FinalReport from './FinalReport.jsx';
 import OvertimeRules from './OvertimeRules.jsx';
@@ -77,11 +79,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { if (done) onDone?.(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onPlay?.(i); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const live0 = useRef(null); useEffect(() => { if (S) live0.current = S; }, [S]);   // the play as it's being acted out right now (after the last one: frozen where it ended)
-  const plan = useMemo(() => planGraphics(game.plays), [game.plays]), g = plan[i] || {};
-  const callOf = useMemo(() => play && penaltyCall(play, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))), teams), [play, lineups, teams]);   // the referee's announcement for a flagged play   // every graphic, planned so only one is ever up
+  const callOf = useMemo(() => play && penaltyCall(play, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))), teams), [play, lineups, teams]);   // the referee's announcement for a flagged play
   const people = useMemo(() => Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))), [lineups]), playerOf = (id) => people[id];
   const inj = play && game.injuries?.find((x) => x.n === play.n), reps = useMemo(() => reportPlays(game.plays, game.injuries), [game.plays, game.injuries]), rep = reps[i];   // someone hurt on this play; the injury report due on this one
   const sideOf = useMemo(() => Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, s]))), [lineups]);
+  const story = useStoryPlan(game, match?.id, ids, people, sideOf, [cuts, intros, reps]), plan = useMemo(() => withStory(planGraphics(game.plays), story?.plan), [game.plays, story]), g = plan[i] || {};   // every graphic, planned so only one is ever up; League History ones (records, milestones, leaderboards) too
   const marks = useMemo(() => ({ q1: game.plays.findIndex((p) => p.before.quarter === 2), half: game.plays.findIndex((p) => p.before.quarter === 3), q3: game.plays.findIndex((p) => p.before.quarter === 4), ot: game.plays.findIndex((p) => p.before.quarter >= 5) }), [game.plays]);   // the first snap of the 2nd, the second-half kickoff, the first snap of the 4th, the first overtime snap
   useEffect(() => { if (!ending) return undefined; const t = setTimeout(() => setBrk({ kind: 'final', live: true }), 3000); return () => clearTimeout(t); }, [ending]);   // 0:00: the camera eases out to midfield, holds 2 s with the clock flashing, then the transition // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const kind = i === marks.half ? 'half' : i === marks.ot ? 'ot' : i === marks.q1 ? 'q1' : i === marks.q3 ? 'q3' : null; if (kind && i > 0 && !shownBrk.current.has(i)) { shownBrk.current.add(i); setBrk({ kind, live: true }); } }, [i, marks]);
@@ -176,6 +178,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {!beat.post && beat.phase !== 'cut' && pace?.keyPlay && !busy && <div className="pg-key">KEY PLAY</div>}
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}
         <BroadcastSlot pre={ix ? null : gpre} pace={pace} bt={bt} live={pre} play={play} teams={teams} bug={bc.bug} playerOf={playerOf} n={i} />
+        <StorySide x={story?.plan[i]?.side} pace={pace} bt={bt} live={pre && !brk?.live} bc={bc} teams={teams} playerOf={playerOf} people={story?.people} n={i} />
         {pzUp && !brk?.live && <StadiumPulse key={`sp${i}${pzAfter ? 'a' : ''}`} v={pzAfter ? pz.after : pz.v} net={bc.net.key} hit={pz.hit && beat.post} run={pz.run} out={pzOut} />}
         {bugUp && <div className="pg-shelf" />}
         {brk?.kind === 'final' && <FinalReport game={game} teams={teams} sideOf={sideOf} people={people} bc={bc} film={{ lineups, looks, seed: game.seed || 1 }} finale={finale} snd={snd} />}

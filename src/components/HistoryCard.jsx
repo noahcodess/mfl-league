@@ -1,6 +1,7 @@
 import React from 'react';
 import Headshot from './Headshot.jsx';
-import PixelPoop from './PixelPoop.jsx';
+import PixelSprite from './PixelSprite.jsx';
+import { POOP } from '../lib/pixelArt.js';
 import TeamBadge from './TeamBadge.jsx';
 import { getTeam } from '../data/teams.js';
 import { openPlayerCard } from '../lib/playerCard.js';
@@ -12,7 +13,7 @@ const MEDAL = ['gold', 'silver', 'bronze'];
 
 // A bad stat (interceptions thrown...) crowns its #1 with a poop instead, on a brown badge.
 function Badge({ rank, bad }) {
-  if (bad && rank === 1) return <span className="hrb hrb-poop" title="#1, not the good kind"><PixelPoop className="hrb-poo" />#1</span>;
+  if (bad && rank === 1) return <span className="hrb hrb-poop" title="#1, not the good kind"><PixelSprite art={POOP} className="hrb-poo" />#1</span>;
   return <span className={`hrb hrb-${MEDAL[rank - 1] || 'plain'}`} title={`#${rank}`}>{rank === 1 && <i className="hrb-crown" aria-hidden="true" />}#{rank}</span>;
 }
 
