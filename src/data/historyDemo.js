@@ -7,7 +7,7 @@ import { getTeams } from './teams.js';
 const CATS = [
   ['pass_yds', 'Passing yards', 'Passing', 'sum', 'int', 'QB', 3100], ['pass_td', 'Passing touchdowns', 'Passing', 'sum', 'int', 'QB', 28],
   ['pass_pct', 'Completion percentage', 'Passing', 'ratio', 'pct', 'QB', 68, 'att'], ['pass_rating', 'Passer rating', 'Passing', 'rating', 'dec1', 'QB', 104, 'att'],
-  ['pass_long', 'Longest pass', 'Passing', 'max', 'yds', 'QB', 78],
+  ['pass_long', 'Longest pass', 'Passing', 'max', 'yds', 'QB', 78], ['pass_int', 'Interceptions thrown', 'Passing', 'sum', 'int', 'QB', 14],
   ['rush_yds', 'Rushing yards', 'Rushing', 'sum', 'int', 'RB', 1150], ['rush_td', 'Rushing touchdowns', 'Rushing', 'sum', 'int', 'RB', 12],
   ['rush_ypc', 'Yards per carry', 'Rushing', 'ratio', 'dec1', 'RB', 5.4, 'car'], ['rush_long', 'Longest run', 'Rushing', 'max', 'yds', 'RB', 71],
   ['rec', 'Receptions', 'Receiving', 'sum', 'int', 'WR', 84], ['rec_yds', 'Receiving yards', 'Receiving', 'sum', 'int', 'WR', 1240],
@@ -41,7 +41,7 @@ export function demoHistory() {
   const ts = (v, lower) => teams.slice(0, 5).map((t, k) => ({ t: t.id, s: 8 - (k % 2), v: lower ? +(v * (1 + k * 0.06)).toFixed(2) : Math.round(v * (1 - k * 0.05)), w: 11 - k, l: 1 + k }));
   return {
     players: board, people: {},
-    cats: CATS.map(([key, label, grp, kind, fmt, , , den], i) => ({ key, label, grp, kind, fmt, den: den ? [den] : null, sort: i, lower: kind === 'line', game_ok: kind !== 'line' })),
+    cats: CATS.map(([key, label, grp, kind, fmt, , , den], i) => ({ key, label, grp, kind, fmt, den: den ? [den] : null, sort: i, lower: kind === 'line', game_ok: kind !== 'line', bad: key === 'pass_int' })),
     teams: { franchise: fr, champions: [{ s: 7, t: teams[1].id, r: 'champion' }, { s: 7, t: teams[3].id, r: 'craft_bowl_loss' }, { s: 5, t: teams[0].id, r: 'champion' }],
       game: { pts: tg(56), margin: tg(45), yds: tg(610), pyds: tg(430), ryds: tg(310) },
       season: { wins: ts(11), pf: ts(390), pa: ts(160, true), diff: ts(190), yds: ts(4400), sackrate: ts(3.1, true) } },

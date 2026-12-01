@@ -55,6 +55,16 @@
 .hrb-crown { position: absolute; top: -11px; left: 50%; translate: -50% 0; width: 18px; height: 10px; background: linear-gradient(180deg, #fff3b0, #ffd23f);
   clip-path: polygon(0 100%, 0 20%, 25% 60%, 50% 0, 75% 60%, 100% 20%, 100% 100%); filter: drop-shadow(0 1px 0 #000); }
 
+/* bad stats: a brown #1 badge with a pixel poop that bobs, and a muddy top row */
+.hrb-poop { color: #fff3dc; background: linear-gradient(180deg, #a06a3a, #6b4020 55%, #3e230f); box-shadow: inset 0 1px 0 #ffffff44, 0 2px 0 #000, 0 0 12px #7a4a2366; }
+.hrb-poo { position: absolute; top: -24px; left: 50%; width: 30px; height: 26px; translate: -50% 0; image-rendering: pixelated; filter: drop-shadow(0 1px 0 #000); animation: poo-bob 2.4s ease-in-out infinite; }
+@keyframes poo-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-2px) rotate(4deg); } }
+.hc-bad .hc-top { background: radial-gradient(120% 140% at 0% 0%, #7a4a2333, transparent 60%), #120b07; border-color: #7a4a2399; }
+.hc-bad .hc-top::after { display: none; }
+.hc-bad .hc-top .headshot { border-color: #7a4a23cc; }
+.hc-bad .hc-top .hc-val b { color: #d9a066; }
+.hc-bad .hc-top .hrb { margin-top: 12px; }
+
 /* franchise table */
 .hft-wrap { overflow-x: auto; border: 2px solid #000; border-radius: 12px; background: var(--panel); }
 .hft { width: 100%; border-collapse: collapse; font-size: 13px; }
