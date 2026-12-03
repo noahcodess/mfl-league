@@ -1,5 +1,5 @@
-// Holdouts: players who asked for a trade and weren't traded within 2 tradeable game weeks. They refuse to play (not even
-// for an injury), sit below the backups and won't re-sign. Lineups leave them out like the injured; screens show a badge.
+// Holdouts: players who asked for a trade and weren't traded within 2 weeks while trading was open (game weeks and
+// offseason steps both count). They refuse to play (not even for an injury), sit below the backups and won't re-sign. Lineups leave them out like the injured; screens show a badge.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';

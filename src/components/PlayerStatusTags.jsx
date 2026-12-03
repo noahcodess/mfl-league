@@ -10,7 +10,7 @@ export default function PlayerStatusTags({ player }) {
   return (
     <div className="pcard-status">
       {hurt && <span className="ptile-hurt" title={`${hurt.label} (${hurt.severity})`}><MedicalCross /> Out: {hurt.label} · {returnText(hurt)}</span>}
-      {held && <span className="ptile-hold" title="He wasn't traded within 2 game weeks of his trade request">🛑 Holding out: won't play or re-sign until he's traded</span>}
+      {held && <span className="ptile-hold" title="He wasn't traded within 2 weeks of his trade request">🛑 Holding out: won't play or re-sign until he's traded</span>}
     </div>
   );
 }

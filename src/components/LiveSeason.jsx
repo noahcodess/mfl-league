@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import WeekPicker from './WeekPicker.jsx';
+import SeasonBadge from './SeasonBadge.jsx';
 import LiveWeekGames from './LiveWeekGames.jsx';
 import WeekStars from './WeekStars.jsx';
 import TeamRanks from './TeamRanks.jsx';
@@ -10,7 +11,7 @@ import { currentSeason } from '../data/teams.js';
 import { records, seasonTotals } from '../lib/seasonStats.js';
 import { teamStats } from '../lib/teamRanks.js';
 
-// Live during the regular season. One card on top: LIVE · Season N, the week as the big heading (arrows to move) and how
+// Live during the regular season. One card on top: LIVE · Season N, a Regular Season badge, the week as the big heading (arrows to move) and how
 // many of its games are played and left. Then that week's games two across (click yours for the coaching room), players
 // of the week, top offenses and defenses, top players at each position, and the standings, all counted through the week
 // shown. (The playoff bracket lives on the League tab.)
@@ -28,6 +29,7 @@ export default function LiveSeason({ preview, canControl, teamId }) {
       {season.sample && <p className="ls-sample">🧪 Sample season: scores and stats are made up until the game engine is in.</p>}
       <header className="ls-top">
         <small className="ls-live"><span className="live-pulse" /> Live · Season {currentSeason()}</small>
+        <SeasonBadge week={n} />
         <WeekPicker week={n} max={season.weeks.length} current={season.current} onGo={setSel} />
         <div className="ls-sub">
           {n === season.current ? <span className="ls-tag">This week</span> : <button className="ls-back" onClick={() => setSel(season.current)}>↩ Back to Week {season.current}</button>}

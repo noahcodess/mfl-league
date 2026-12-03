@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import LiveWeekGames from './LiveWeekGames.jsx';
+import SeasonBadge from './SeasonBadge.jsx';
 import PlayoffBracket from './PlayoffBracket.jsx';
 import { useLiveSeason } from '../data/liveSeason.js';
 import { useCraftBowlPlan, logoSrc, roman } from '../data/craftBowlPlans.js';
@@ -11,7 +12,7 @@ import { playoffSeeds } from '../lib/playoffSeeds.js';
 import { ROUNDS, roundOfWeek } from '../lib/playoffRounds.js';
 import { DEMO_PLAY } from '../data/playoffDemo.js';
 
-// Live during the playoffs (after the award ceremony): the round as the big heading with tabs for every round, that round's
+// Live during the playoffs (after the award ceremony): a Postseason · Week 14 · Quarterfinals badge, the round as the big heading with tabs for every round, that round's
 // games (the same cards as a regular week, each team tagged with its seed), then the bracket filling in. Craft Bowl week
 // puts this season's Craft Bowl logo, colors and host stadium on top.
 export default function LivePlayoffs({ canControl, teamId }) {
@@ -30,6 +31,7 @@ export default function LivePlayoffs({ canControl, teamId }) {
       <header className="ls-top lp-top">
         <small className="ls-live"><span className="live-pulse" /> Live · Season {currentSeason()} Playoffs</small>
         {bowl && <img className="lp-bowl" src={logoSrc(plan?.logo) || trophyImg()} alt={`Craft Bowl ${roman(currentSeason())}`} />}
+        <SeasonBadge week={round.week} showWeek />
         <h2 className="lp-round">{bowl ? `Craft Bowl ${roman(currentSeason())}` : `${round.icon} ${round.name}`}</h2>
         {bowl && <small className="lp-host">📍 {host ? stadiums[host.id]?.name || host.name : 'Stadium to be picked'} · neutral site</small>}
         <nav className="lp-tabs">

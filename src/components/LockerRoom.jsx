@@ -25,7 +25,7 @@ export default function LockerRoom({ team, players, onOpen }) {
       {requests.map((r) => byId[r.playerId] && (
         <button key={r.id} className="locker-req" onClick={() => onOpen(byId[r.playerId])}>
           <Headshot player={byId[r.playerId]} team={team} size={40} />
-          <span><b>{r.holdout ? '🛑' : '📣'} {byId[r.playerId].name} {r.holdout ? 'is holding out' : 'wants out'}</b><small>{r.holdout ? 'He won\'t play, even for an injury, and won\'t re-sign. Trade him to end it.' : 'Locked on your trade block. Trade him within 2 game weeks (trades open, offseason doesn\'t count) or he holds out.'}</small></span>
+          <span><b>{r.holdout ? '🛑' : '📣'} {byId[r.playerId].name} {r.holdout ? 'is holding out' : 'wants out'}</b><small>{r.holdout ? 'He won\'t play, even for an injury, and won\'t re-sign. Trade him to end it.' : 'Locked on your trade block. Trade him within 2 weeks while trading is open or he holds out.'}</small></span>
           <span className="locker-clock">{r.holdout ? '🛑 Out' : `⏳ ${Math.min(2, r.weeks)}/2`}<small>{r.holdout ? 'holding out' : 'weeks used'}</small></span>
         </button>
       ))}

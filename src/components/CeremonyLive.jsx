@@ -3,6 +3,7 @@
 // so nobody can tell who won), which turn into the winners after the show.
 import React, { useState } from 'react';
 import CeremonyStage from './CeremonyStage.jsx';
+import SeasonBadge from './SeasonBadge.jsx';
 import ShowStart from './ShowStart.jsx';
 import { AWARDS } from '../lib/awardRank.js';
 import { SHOW_ORDER, useCeremony } from '../data/ceremony.js';
@@ -25,6 +26,7 @@ export default function CeremonyLive({ season, canControl }) {
   const lists = state?.revealed ? state.winners : state?.finalists;
   return (
     <div className="cer-live">
+      <SeasonBadge week={13} showWeek />
       <p className="cer-title">MFL Award Ceremony<b>Season {season}</b></p>
       <CeremonyStage season={season} state={state} />
       {state?.started && !state.finished && <p className="cer-live-note">🔴 The ceremony is happening now. Join the Discord call!</p>}

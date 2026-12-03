@@ -15,7 +15,7 @@ export default function CommishRequests({ canControl }) {
   return (
     <section className="creqs">
       <h3>📣 Trade requests <span className="count">{list?.length ?? 0}</span></h3>
-      <p className="dim">Deadline: {deadline ? `${whenText(deadline)} (${untilText(new Date(deadline) - Date.now())})` : 'not set, so after Week 8'}. Not traded within 2 tradeable game weeks (the offseason doesn't count), he holds out: no games, no re-signing. Make a player ask out from his editor in the Players tab.</p>
+      <p className="dim">Deadline: {deadline ? `${whenText(deadline)} (${untilText(new Date(deadline) - Date.now())})` : 'not set, so after Week 8'}. The deadline only closes trading. A player not traded within 2 weeks while trading is open (game weeks and offseason steps both count) holds out: no games, no re-signing. Make a player ask out from his editor in the Players tab.</p>
       {!list?.length && <p className="dim">Nobody has asked out.</p>}
       {(list || []).map((r) => {
         const p = byId[r.playerId]; const t = getTeam(r.teamId);

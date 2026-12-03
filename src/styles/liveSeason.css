@@ -106,3 +106,6 @@
 .live-playoffs.is-bowl .lp-top { background: linear-gradient(180deg, color-mix(in srgb, var(--cb1) 22%, #0000), #0000 70%); }
 .live-playoffs .pb { margin-top: 14px; }
 .live-playoffs.is-bowl .lw-games { grid-template-columns: minmax(0, 560px); justify-content: center; }
+/* Regular Season / Postseason badge above the week */
+.season-badge { display: inline-block; align-self: center; justify-self: center; margin: 4px auto 2px; padding: 3px 10px; border-radius: 999px; font: 700 11px var(--label); letter-spacing: .12em; text-transform: uppercase; background: #ffffff14; color: var(--dim); border: 1px solid #ffffff22; }
+.season-badge.post { background: #f5c54222; color: #ffd76a; border-color: #f5c54266; }
