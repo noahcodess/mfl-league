@@ -1,0 +1,20 @@
+// The Rulebook's penalties: every flag the game engine throws (simFlags, simOnside) and how it's enforced. Keep it in
+// step with the engine. Each penalty: { name, on, yards, rule }.
+export const PENALTY_BASICS = [
+  'A flagged play doesn\'t count: its yards and stats are wiped, and the penalty is enforced instead.',
+  'Half the distance: no penalty can move the ball more than half the way to the goal line.',
+  'Penalties stop the clock.',
+  'The referee announces the foul, the player\'s number and team, the yards and what happens to the down.',
+  'Players with low Discipline draw more flags.',
+];
+
+export const PENALTIES = [
+  { name: 'False Start', on: 'Offense', yards: '5', rule: 'A blocker moves before the snap. Back 5 yards, replay the down. A loud crowd causes more of them against the visitors.' },
+  { name: 'Offside', on: 'Defense', yards: '5', rule: 'A defender is across the line at the snap. Forward 5 yards, replay the down. If that reaches the line to gain, it\'s a 1st down.' },
+  { name: 'Delay of Game', on: 'Offense', yards: '5', rule: 'The play clock hits 0 before the snap. Back 5 yards, replay the down. Can happen when the offense can\'t hear the call over the crowd.' },
+  { name: 'Holding', on: 'Offense', yards: '10', rule: 'A blocker grabs a defender on a play that gained yards. Back 10 yards from the previous spot, replay the down.' },
+  { name: 'Offensive Pass Interference', on: 'Offense', yards: '10', rule: 'A receiver pushes off on a pass of 8 or more air yards. Back 10 yards from the previous spot, replay the down.' },
+  { name: 'Defensive Pass Interference', on: 'Defense', yards: 'Spot', rule: 'A defender blocks a catch on an incomplete pass of 8 or more air yards. A spot foul: the ball moves the length of the pass, and it\'s an automatic 1st down.' },
+  { name: 'Defensive Holding', on: 'Defense', yards: '5', rule: 'A defender holds a receiver on a pass play. Forward 5 yards and an automatic 1st down. Only enforced when the play gained less (otherwise it\'s declined).' },
+  { name: 'Illegal Touching (Onside Kick)', on: 'Kicking team', yards: 'Spot', rule: 'The kicking team touches an onside kick before it goes 10 yards. The receiving team gets the ball at that spot.' },
+];

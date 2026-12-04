@@ -64,7 +64,7 @@ export function buildScene(play, lineups, pace = {}, seed = 1, slack = null) {
   if (play.flagged && !S.flag) S.flag = { t: S.tEnd - 0.4, x: S.los, y: 2 };
   addRefs(S, seed);   // the officials (and who throws the flag, where and when)
   stageInjury(S);   // anyone hurt goes down and stays down
-  addNet(S, seed);    // the kicking net behind the posts (field goals and extra points; it needs S.tKick)
+  addNet(S);    // the kicking net behind the posts (field goals and extra points; it needs S.tKick)
   S.dur = S.tEnd + 2.4;
   S.rebuild = () => buildScene(play, lineups, pace, seed, slack);
   return S;

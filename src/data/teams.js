@@ -46,6 +46,8 @@ export const isTestMode = () => !!store.league.meta.testMode;
 export const phaseName = (week = currentWeek(), phase = currentPhase()) => (phase === 'offseason' ? 'Offseason' : week > 12 ? 'Postseason' : 'Regular Season');
 // Moves 1 for every game week, award ceremony, playoff round and offseason step (injuries heal on it).
 export const leagueClock = () => store.league.meta.leagueClock ?? 0;
+// Any league setting by its key (cap_limit, untouchable_max...), with a fallback when it isn't set.
+export const leagueSetting = (key, fallback) => store.league.meta.raw?.[key] ?? fallback;
 
 // Which offseason step is up next (0 = Birthday & Farewell ... 4 = Training camp).
 export function offseasonStep() {

@@ -14,7 +14,7 @@ import { getTeams, getTeam, currentSeason, phaseName, leagueEvents } from '../da
 import { getAllPlayers, getFreeAgents } from '../data/players.js';
 import { links } from '../lib/router.js';
 
-// League: a History button (League History) under the title, the playoff bracket (from Week 7), then a news feed. Standings, recent trades, trade requests, records, Craft Bowl champions, last season's awards, the trade block, the best players and league news.
+// League: History and Rulebook buttons under the title, the playoff bracket (from Week 7), then a news feed. Standings, recent trades, trade requests, records, Craft Bowl champions, last season's awards, the trade block, the best players and league news.
 // One scrolling column on phones (like a feed), two or three columns on bigger screens.
 export default function LeaguePage() {
   const news = useLeagueNews();
@@ -23,7 +23,10 @@ export default function LeaguePage() {
     <div className="league-feed">
       <div className="page-head feed-head">
         <h1>League</h1>
-        <a className="hist-btn" href={links.history}><span aria-hidden="true">📜</span><b>History</b><small>Records, season leaders, every champion</small></a>
+        <div className="hist-btns">
+          <a className="hist-btn" href={links.history}><span aria-hidden="true">📜</span><b>History</b></a>
+          <a className="hist-btn" href={links.rulebook}><span aria-hidden="true">📖</span><b>Rulebook</b></a>
+        </div>
         <p className="dim">Season {currentSeason()} · {phaseName()} · {getTeams().length} teams · {getAllPlayers().filter((p) => p.teamId).length} players · {getFreeAgents().length} free agents</p>
       </div>
       <PlayoffPicture />

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import LiveWeekGames from './LiveWeekGames.jsx';
 import SeasonBadge from './SeasonBadge.jsx';
 import PlayoffBracket from './PlayoffBracket.jsx';
@@ -12,14 +12,13 @@ import { playoffSeeds } from '../lib/playoffSeeds.js';
 import { ROUNDS, roundOfWeek } from '../lib/playoffRounds.js';
 import { DEMO_PLAY } from '../data/playoffDemo.js';
 
-// Live during the playoffs (after the award ceremony): a Postseason · Week 14 · Quarterfinals badge, the round as the big heading with tabs for every round, that round's
-// games (the same cards as a regular week, each team tagged with its seed), then the bracket filling in. Craft Bowl week
-// puts this season's Craft Bowl logo, colors and host stadium on top.
+// Live during the playoffs (after the award ceremony): a Postseason · Week 14 · Quarterfinals badge and this week's round
+// as the big heading. Only the round being played shows (no flipping between rounds: the Quarterfinals, then the next week
+// the Semifinals, then the Craft Bowl). Its games use the same cards as a regular week, each team tagged with its seed,
+// then the bracket filling in. Craft Bowl week puts this season's Craft Bowl logo, colors and host stadium on top.
 export default function LivePlayoffs({ canControl, teamId }) {
   const season = useLiveSeason(), plan = useCraftBowlPlan(currentSeason()), stadiums = useStadiums();
-  const now = roundOfWeek(DEMO_PLAY || currentWeek()) || ROUNDS[0];
-  const [sel, setSel] = useState(null);
-  const round = ROUNDS.find((r) => r.week === (sel ?? now.week)) || now;
+  const round = roundOfWeek(DEMO_PLAY || currentWeek()) || ROUNDS[0];   // this week's round, nothing else
   const rounds = season.playoffs || [];
   const games = rounds.find((r) => r.kind === round.kind)?.games || [];
   const rec = useMemo(() => records(season.weeks), [season]);
@@ -34,12 +33,6 @@ export default function LivePlayoffs({ canControl, teamId }) {
         <SeasonBadge week={round.week} showWeek />
         <h2 className="lp-round">{bowl ? `Craft Bowl ${roman(currentSeason())}` : `${round.icon} ${round.name}`}</h2>
         {bowl && <small className="lp-host">📍 {host ? stadiums[host.id]?.name || host.name : 'Stadium to be picked'} · neutral site</small>}
-        <nav className="lp-tabs">
-          {ROUNDS.map((r) => {
-            const set = rounds.some((x) => x.kind === r.kind);
-            return <button key={r.kind} className={r.kind === round.kind ? 'on' : ''} disabled={!set} onClick={() => setSel(r.week)}>{r.icon} {r.name}{r.week === now.week ? ' · now' : ''}</button>;
-          })}
-        </nav>
         <div className="ls-sub">{games.length > 0 && <span>{done} played · {games.length - done} left</span>}</div>
       </header>
       {games.length ? <LiveWeekGames week={{ week: round.week, games }} rec={rec} teamId={teamId} canControl={canControl} seedOf={seedOf} />

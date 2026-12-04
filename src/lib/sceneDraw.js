@@ -25,7 +25,7 @@ export function drawScene(ctx, S, cam, looks) {
     const f = S.lines.first; if (f != null && f > 0 && f < 100) { ctx.fillStyle = '#ffd83a'; ctx.fillRect(sx(f) - px, top, 2 * px, bottom - top); }
     ctx.globalAlpha = 1;
   }
-  drawNet(ctx, S, cam, px, sp);   // the kicking net and its crew, behind everyone
+  drawNet(ctx, S, cam, px, sp);   // the kicking net, behind everyone
   if (S.tee && t < S.tee.t1 + 0.6) { ctx.fillStyle = '#ff7a1a'; ctx.fillRect(sx(S.tee.x) - Math.round(1.5 * sp), sy(S.tee.y) - Math.round(4 * sp), Math.round(3 * sp), Math.round(4 * sp)); }
   const cp = S.callPose, refs = (S.refs || []).map((r) => (cp && r.code === cp.code ? { ...r, x: cp.x, y: cp.y, sp: 0 } : r));   // the close-up moves the referee clear of the pile
   const list = S.actors.concat(refs).sort((m, n) => m.y - n.y), holder = S.ball.holder;   // players and officials, back to front
