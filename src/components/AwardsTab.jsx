@@ -38,10 +38,10 @@ export default function AwardsTab({ canControl }) {
       if (!calc) return setData({ lists: {}, edited: {}, pool: null });
       const lists = {}, edited = {};
       for (const a of AWARDS) {
-        const s = saved[a.key], mine = calc.lists[a.key];
+        const s = saved[a.key], mine = calc.lists[a.key] || [];   // nobody qualified = an empty list (the award isn't given)
         if (s?.edited || (keep && s)) { lists[a.key] = s.entries; edited[a.key] = !!s.edited; } else {   // once confirmed, the saved lists are the lists
           lists[a.key] = mine;
-          if (canControl && !keep && JSON.stringify(s?.entries || []) !== JSON.stringify(mine)) saveAward(season, a.key, mine, false).catch(() => {});   // the numbers' list keeps itself current
+          if (canControl && !keep && (!s || JSON.stringify(s.entries || []) !== JSON.stringify(mine))) saveAward(season, a.key, mine, false).catch(() => {});   // the numbers' list keeps itself current (empty ones too, so confirming works)
         }
       }
       setData({ lists, edited, pool: pools(calc.inputs, calc.coaches || {}), calc: calc.lists });
