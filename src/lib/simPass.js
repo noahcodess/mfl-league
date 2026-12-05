@@ -8,7 +8,7 @@ import { outOfBounds } from './simClock.js';
 
 const PROTECT = { pass_block: 0.45, footwork: 0.2, anchor: 0.2, strength: 0.15 };
 const LINE = [['OT1', 'DE1'], ['OG1', 'DT1'], ['C', 'DL'], ['OG2', 'DT2'], ['OT2', 'DE2']];
-const DEPTH = { quick: { WR1: 5, WR2: 4, TE: 4, RB: 1 }, short: { WR1: 8, WR2: 7, TE: 6, RB: 2 }, medium: { WR1: 15, WR2: 12, TE: 9, RB: 3 }, deep: { WR1: 32, WR2: 24, TE: 14, RB: 3 } };
+const DEPTH = { quick: { WR1: 5, WR2: 4, TE: 4, RB: 1 }, short: { WR1: 8, WR2: 7, TE: 6, RB: 2 }, medium: { WR1: 15, WR2: 12, TE: 9, RB: 3 }, deep: { WR1: 37, WR2: 31, TE: 16, RB: 3 } };   // deep: the go balls really go (30 to 45 yards)
 const rushOf = (G, p) => top(G, p, ['speed_rush', 'power_moves', 'finesse_moves'], 45) * 0.6 + val(G, p, 'block_shed', 50) * 0.2 + val(G, p, 'strength', 50) * 0.2;
 const rushMove = (p) => [['speed_rush', 'speed rush'], ['power_moves', 'bull rush'], ['finesse_moves', 'swim move']].sort((a, b) => (p.r[b[0]] ?? 0) - (p.r[a[0]] ?? 0))[0][1];
 
@@ -74,12 +74,13 @@ function throwAway(G, play, qb, t, hit) {
 // plan: the playbook call ({ name, read: the order he reads it, depths, pa, screen }).
 export function passPlay(G, play, call, def, plan = {}) {
   const { R, O, D } = G, qb = O.QB, toGoal = 100 - G.s.ballOn, heat = rush(G, play, def), open = routes(G, call, def, plan);
-  heat.t = Math.max(0.9, heat.t + (plan.mods?.protect || 0) - (def.rush || 0));   // extra blockers buy time, a pressure call takes it away
+  const shot = call === 'deep' && plan.shot;   // a shot play: the line holds a beat longer and he lets it fly to a deep man who's close to open
+  heat.t = Math.max(0.9, heat.t + (plan.mods?.protect || 0) - (def.rush || 0) + (shot ? 0.45 : 0));   // extra blockers buy time, a pressure call takes it away
   const see = (1 - val(G, qb, 'vision', 55) / 100) * 2.2, bold = qb.style === 'gunslinger' ? 1.6 : 1;
   // the read: first look, then the next, then the next; he takes the first one open enough (that bar drops as time runs out)
   const order = [...(plan.read || ['WR1', 'WR2', 'TE']), 'WR1', 'WR2', 'TE', 'RB'].filter((v, k, a) => a.indexOf(v) === k);
   const ranked = order.map((sl) => open.find((o) => o.slot === sl)).filter(Boolean).map((o, k) => ({ ...o, seen: o.sep + R.gauss(0, see), at: o.at + k * 0.38 }));
-  let tgt = ranked.find((o, k) => o.seen >= 1.35 - k * 0.3 + (bold > 1 ? -0.4 : 0) && o.at < heat.t + 0.35) || null;
+  let tgt = ranked.find((o, k) => o.seen >= 1.35 - k * 0.3 + (bold > 1 ? -0.4 : 0) - (shot && o.depth >= 25 ? 0.55 : 0) && o.at < heat.t + 0.35) || null;
   if (!tgt) { // nobody's open: the smart ones throw it away, the rest force it to whoever looks best
     const best = ranked.slice().sort((a, b) => b.seen - a.seen)[0], inFace = heat.by && heat.t < best.at + 0.3;
     if (inFace && R.chance(0.22 + val(G, qb, 'awareness', 55) / 250 - (bold > 1 ? 0.15 : 0))) { // only with a rusher in his face

@@ -38,7 +38,8 @@ export default function CeremonyLive({ season, canControl }) {
             {ORDER.map((a) => (
               <article key={a.key} className="cer-card">
                 <header><span>{a.icon}</span><b>{a.name}</b></header>
-                <ol>{(lists[a.key] || []).map((r, n) => <Person key={r.id} r={r} won={state.revealed && n === 0} />)}</ol>
+                {(lists[a.key] || []).length ? <ol>{lists[a.key].map((r, n) => <Person key={r.id} r={r} won={state.revealed && n === 0} />)}</ol>
+                  : <p className="dim cer-none">No finalists. Nobody wins it this season.</p>}
               </article>
             ))}
           </div>

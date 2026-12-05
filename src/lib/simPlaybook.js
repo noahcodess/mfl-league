@@ -1,12 +1,12 @@
 // Picks the exact play from the 400-play book once the coach knows what he wants (run, or a pass of some depth). It weighs:
 // the moment (short yardage, red zone, goal line, two-minute, killing clock, 3rd and long), his scheme's favorite plays and
-// formations (never more than about half his calls), what has worked today, what the other defense keeps doing (blitzing,
+// formations (a small boost, smaller in clutch time), what has worked today, what the other defense keeps doing (blitzing,
 // sitting in zone, playing man), which receiver has the best matchup, and not running the same thing over and over.
 import { mix, val } from './simCore.js';
 import { RUNS } from './playbookRuns.js';
 import { PASSES } from './playbookPasses.js';
 import { FORMATIONS, SCHEME_FORMATIONS } from './playbookFormations.js';
-import { working, family, myTendency } from './coachPlan.js';
+import { working, family, myTendency, schemePull, soften } from './coachPlan.js';
 
 // How much better this receiver should beat his man today, roughly (positive = good matchup).
 function edge(G, slot) {
@@ -23,12 +23,12 @@ export function pickPlay(G, type, sub, ctx) {
   const mem = (G.calls ||= { home: [], away: [] })[side], tg = (G.targets ||= { home: {}, away: {} })[side];
   const total = Object.values(tg).reduce((a, b) => a + b, 0) || 1, ranOk = (G.runGain?.[side] || 0) / Math.max(1, G.runs?.[side] || 1);
   const seen = Math.max(4, od.plays), blitzRate = od.blitz / seen, zoneRate = od.zone / seen, sigShare = rep.sig.n ? rep.sig.off / rep.sig.n : 0;
-  const forms = SCHEME_FORMATIONS[plan.off] || SCHEME_FORMATIONS.balanced, qbFast = val(G, G.O.QB, 'speed', 50) >= 74;
+  const forms = SCHEME_FORMATIONS[plan.off] || SCHEME_FORMATIONS.balanced, qbFast = val(G, G.O.QB, 'speed', 50) >= 74, pull = schemePull(G);
   const list = type === 'run' ? (sub === 'sneak' ? RUNS.filter((p) => p.sub === 'sneak') : RUNS) : PASSES.filter((p) => p.sub === sub);
   const scored = list.map((pl) => {
-    let w = forms[pl.form] ?? 0.5;
+    let w = soften(forms[pl.form] ?? 0.5, pull);                                   // his scheme's formations and plays: a small boost
     const fit = pl.fit[plan.off] || 1;
-    w *= sigShare > 0.5 && fit >= 1.4 ? 1 : fit;                                   // his scheme's plays, up to about half the calls
+    w *= sigShare > 0.4 && fit >= 1.4 ? 1 : soften(fit, pull);
     CTX_TAGS.forEach((t) => { if (ctx[t] && pl.tags.includes(t)) w *= 2.4; });
     if (pl.tags.includes('goal') && !ctx.goal && !ctx.short) w *= 0.3;
     if (pl.form === 'jumbo') w *= ctx.goal || (ctx.short && ctx.red) ? 3 : ctx.short ? 0.6 : 0.03;
@@ -72,7 +72,7 @@ function toCall(type, pl) {
     call.mods = { yds: (m.yds || 0) + f.run, short: f.short || 0, var: m.var || 1, fool: m.fool || 0, vsRush: m.vsRush || 0, option: !!m.option };
     call.draw = pl.concept === 'Draw' || pl.concept === 'Delay';
   } else {
-    call.read = pl.read; call.depths = pl.depths; call.pa = !!m.pa; call.screen = !!m.screen;
+    call.read = pl.read; call.depths = pl.depths; call.pa = !!m.pa; call.screen = !!m.screen; call.shot = pl.tags.includes('shot');
     call.mods = { sep: f.sep, rub: (f.rub || 0) + (m.rub || 0), pa: f.pa, protect: f.protect + (m.protect || 0) + (m.rollout ? 0.2 : 0), rollout: !!m.rollout,
       beatsZone: m.beatsZone || 0, beatsMan: m.beatsMan || 0, beatsBlitz: m.beatsBlitz || 0, maxProtect: (m.protect || 0) >= 0.3 };
   }

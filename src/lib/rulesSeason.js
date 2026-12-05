@@ -40,6 +40,7 @@ export const seasonRules = (S) => [
     'Awarded every season at the Week 13 ceremony:',
     ...AWARDS.map((a) => `${a.icon} ${a.name}`),
     'The numbers rank a top 5 for each award, and the top 3 are the finalists. The commissioner can reorder and add to every list, and has to confirm the finalists before the ceremony.',
+    'An award needs 3 finalists or none. An award with no finalists isn\'t given that season (the commissioner gets a warning first).',
     'Once the finalists are confirmed only the order of the top 3 can change, and once the show starts the awards are set.',
   ] },
   { icon: '🔄', title: 'The Offseason', rules: [

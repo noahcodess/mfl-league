@@ -12,6 +12,7 @@ const local = (iso) => { if (!iso) return ''; const d = new Date(iso); return ne
 export default function CeremonyDesk({ season, state, lists, canControl, due, reload }) {
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const short = AWARDS.filter((a) => { const n = (lists[a.key] || []).length; return n > 0 && n < 3; });   // empty = not given this season
+  const empty = AWARDS.filter((a) => !(lists[a.key] || []).length), noOne = empty.map((a) => a.name).join(', ');
   const act = async (fn) => { setBusy(true); setErr(''); try { await fn(); await reload(); setStep(0); } catch (e) { setErr(e.message); } finally { setBusy(false); } };
   if (!state) return null;
   return (
@@ -29,6 +30,7 @@ export default function CeremonyDesk({ season, state, lists, canControl, due, re
             <div className="aw-cer-row">
               <button className="btn" disabled={!canControl || busy || short.length > 0} onClick={() => setStep(1)}>🔒 Confirm finalists</button>
               {short.length > 0 && <span className="dim">Needs 3 finalists: {short.map((a) => a.name).join(', ')}</span>}
+              {empty.length > 0 && <span className="aw-cer-warn">⚠️ No finalists: {noOne}. Nobody will win {empty.length === 1 ? 'it' : 'them'} this season.</span>}
             </div>
           </>}
       {inSandbox() && canControl && state.locked && <button className="btn small ghost" disabled={busy} onClick={() => act(() => showStep(season, 'reset'))}>🧪 Reset the ceremony (TEST only)</button>}
@@ -38,6 +40,7 @@ export default function CeremonyDesk({ season, state, lists, canControl, due, re
           {step === 1 ? <>
             <h2>⚠️ Confirm the finalists?</h2>
             <p>These 3 for every award become permanent. You can still change the order of the 3 (that picks the winner) until the show starts.</p>
+            {empty.length > 0 && <p className="notice bad">⚠️ {empty.length === 1 ? `${noOne} has no finalists, which means nobody will win the award` : `${noOne} have no finalists, which means nobody will win those awards`} this season. That's allowed, it just won't be in the show.</p>}
             <div className="aw-cer-sum">{AWARDS.map((a) => <div key={a.key}><b>{a.icon} {a.name}</b><span>{(lists[a.key] || []).length ? lists[a.key].slice(0, 3).map((r) => r.name).join(' · ') : 'Not given this season'}</span></div>)}</div>
             <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Not yet</button><button className="btn" onClick={() => setStep(2)}>Looks right</button></div>
           </> : <>

@@ -72,3 +72,13 @@ export function readOffense(plan, s, form) {
 export function myTendency(plan, form) {
   const k = plan.report.myForm?.[form]; return k && k.n >= 4 ? k.pass / k.n : null;
 }
+
+// How hard his scheme steers a call. It's the baseline, but only a small boost: about 2/3 strength on normal snaps, and
+// about 1/3 in clutch time and on key plays (4th downs, overtime, two-minute drills, the last 5 minutes of a close game),
+// where the moment calls the play. soften(m, k) pulls a scheme multiplier that much toward 1 (no lean).
+export function schemePull(G) {
+  const s = G.s, close = Math.abs(s.score.home - s.score.away) <= 8;
+  const clutch = s.ot || s.down === 4 || (s.quarter === 2 && s.clock < 120) || (s.quarter === 4 && s.clock < 300 && close);
+  return clutch ? 0.35 : 0.65;
+}
+export const soften = (m, k) => 1 + ((m ?? 1) - 1) * k;

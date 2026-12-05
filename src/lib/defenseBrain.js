@@ -7,7 +7,7 @@
 //  - the moment: down and distance, field zone, two-minute drill, a lead to protect.
 // He also keeps the offense guessing: the same coverage three times in a row gets rare.
 import { DEF_CALLS } from './playbookDefense.js';
-import { readOffense } from './coachPlan.js';
+import { readOffense, schemePull, soften } from './coachPlan.js';
 import { val } from './simCore.js';
 
 const secondsLeft = (s) => (s.ot ? 0 : (4 - s.quarter) * s.qlen + s.clock);
@@ -23,12 +23,12 @@ export function defenseCall(G, call = {}) {
   const passLean = readOffense(plan, s, form), longDown = s.toGo >= 8 && s.down >= 2, shortDown = s.toGo <= 2, goal = toGoal <= 4;
   const hurry = (s.quarter === 2 && s.clock < 90) || (late && offLead < 0 && t < 180);
   const qbRuns = (form === 'pistol' || form === 'shotgun' || form === 'gun_wing') && val(G, G.O.QB, 'speed', 50) >= 74;
-  const sig = plan.report.sig, sigShare = sig.dn ? sig.def / sig.dn : 0;
+  const sig = plan.report.sig, sigShare = sig.dn ? sig.def / sig.dn : 0, pull = schemePull(G);
   let total = 0;
   const scored = DEF_CALLS.filter((c) => !c.prevent).map((c) => {
     let w = 1;
     const fit = c.fit[plan.def] || 1;
-    w *= sigShare > 0.5 && fit >= 1.4 ? 1 : fit;                                 // his scheme's calls, up to about half the snaps
+    w *= sigShare > 0.4 && fit >= 1.4 ? 1 : soften(fit, pull);                     // his scheme's calls: a small boost
     w *= (c.vs?.[look] ?? 1) ** plan.sharp;                                       // line up to what the offense shows
     if (form === 'empty' && c.front === 'Spread') w *= 1.6;
     if (STACKED.includes(form)) w *= c.cov === 'zone' ? 1 + 0.5 * plan.sharp : 1 - 0.3 * plan.sharp;   // don't get picked off in man

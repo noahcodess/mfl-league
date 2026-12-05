@@ -4,7 +4,7 @@
 // drill, killing clock, way behind), and a hot or cold quarterback. Fourth downs go to fourthDown, the play to pickPlay.
 import { pickPlay } from './simPlaybook.js';
 import { fourthDown } from './fourthDown.js';
-import { working } from './coachPlan.js';
+import { working, schemePull, soften } from './coachPlan.js';
 import { SCHEME_LEAN } from './playbookFormations.js';
 import { clockGoal } from './simClock.js';
 
@@ -43,7 +43,7 @@ function play(G, must) {
     : s.toGo <= 1 ? 0.3 : s.toGo <= 3 ? (s.down === 2 ? 0.38 : 0.5) : s.toGo <= 6 ? (s.down === 2 ? 0.55 : 0.75) : s.down === 2 ? 0.68 : 0.88;
   // the leans, added up and capped so no team turns into a pure passing or pure running team on normal downs
   const runWorks = (working(plan, 'inside') + working(plan, 'outside')) / 2, passWorks = (working(plan, 'short') + working(plan, 'medium') + working(plan, 'quick')) / 3;
-  const lean = (SCHEME_LEAN[plan.off]?.pass || 0) - (plan.run || 0)                     // scheme and personality (small)
+  const lean = (SCHEME_LEAN[plan.off]?.pass || 0) * schemePull(G) - (plan.run || 0)     // scheme (a small boost) and personality
     + (G.O.passEdge || 0)                                                              // what his players do best (bigger)
     + Math.max(-0.06, Math.min(0.06, (passWorks - runWorks) * 0.2))                    // keep doing what's working
     + (hurry ? 0 : Math.max(-0.05, Math.min(0.05, (G.hot?.[side] || 0) * 0.015)));     // a hot quarterback keeps throwing
@@ -68,13 +68,13 @@ function play(G, must) {
 // How deep to throw: what the yardage asks for, then his scheme's taste, his risk appetite, momentum, and what's working.
 function depth(G, plan, ctx, must, up, t) {
   const { R, s } = G, need = must ? s.toGo : s.toGo * 0.8, roomDeep = 100 - s.ballOn > 22, mine = G.mom * (s.poss === 'home' ? 1 : -1);
-  const w = need > 12 ? { quick: 0.2, short: 0.6, medium: 2, deep: 2.3 } : need > 6 ? { quick: 0.6, short: 1.3, medium: 2, deep: 1 }
-    : need > 3 ? { quick: 1.3, short: 1.9, medium: 1.2, deep: 0.6 } : { quick: 2, short: 1.7, medium: 0.7, deep: 0.45 };   // shots down the field keep defenses honest
+  const w = need > 12 ? { quick: 0.2, short: 0.6, medium: 2, deep: 3 } : need > 6 ? { quick: 0.6, short: 1.3, medium: 2, deep: 1.5 }
+    : need > 3 ? { quick: 1.3, short: 1.9, medium: 1.2, deep: 0.95 } : { quick: 2, short: 1.7, medium: 0.7, deep: 0.75 };   // shots down the field keep defenses honest
   if (s.down === 2 && s.toGo <= 3) w.deep *= 2.2;                                 // 2nd and short: the shot play
   if (ctx.hurry && t < 40 && roomDeep) { w.deep *= 1.6; w.medium *= 1.3; }
   if (ctx.clock) { w.deep *= 0.4; w.quick *= 1.4; }
-  const lean = SCHEME_LEAN[plan.off]?.depth || {};
-  for (const k of Object.keys(w)) w[k] *= (lean[k] || 1) * working(plan, k);
+  const lean = SCHEME_LEAN[plan.off]?.depth || {}, pull = schemePull(G);
+  for (const k of Object.keys(w)) w[k] *= soften(lean[k], pull) * working(plan, k);
   w.deep *= Math.exp((plan.risk || 0) * 1.5 + Math.max(0, mine) * 0.4) * (up < -10 ? 1.4 : 1);
   if (!roomDeep) { w.deep = 0; w.medium *= 0.6; }
   return pickW(R, w);
