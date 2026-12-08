@@ -179,7 +179,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}
         <BroadcastSlot pre={ix ? null : gpre} pace={pace} bt={bt} live={pre} play={play} teams={teams} bug={bc.bug} playerOf={playerOf} n={i} />
         <StorySide x={story?.plan[i]?.side} pace={pace} bt={bt} live={pre && !brk?.live} bc={bc} teams={teams} playerOf={playerOf} people={story?.people} n={i} />
-        {pzUp && !brk?.live && <StadiumPulse key={`sp${i}${pzAfter ? 'a' : ''}`} v={pzAfter ? pz.after : pz.v} net={bc.net.key} hit={pz.hit && beat.post} run={pz.run} out={pzOut} />}
+        {pzUp && !brk?.live && <StadiumPulse key={`sp${i}${pzAfter ? 'a' : ''}`} v={pzAfter ? pz.after : pz.v} net={bc.net.key} run={pz.run} out={pzOut} />}
         {bugUp && <div className="pg-shelf" />}
         {brk?.kind === 'final' && <FinalReport game={game} teams={teams} sideOf={sideOf} people={people} bc={bc} film={{ lineups, looks, seed: game.seed || 1 }} finale={finale} snd={snd} />}
         {brk && brk.kind !== 'final' && (() => {   // the break plays at its mark, or wherever the booth previews it (at)

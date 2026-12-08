@@ -149,10 +149,22 @@ export function finishCarry(S, carrier, end, tEnd, { tk = null, td = false, oob 
     else { s.setPose(carrier, 'stumble', 0.9); tk2.brain = B.pursue(carrier, tk2.max * 1.15, 0.3); }
   });
   S.when(tEnd, (s) => {
-    if (td && reach) { s.knock(carrier, 1.1); if (s.tackler && dist(s.tackler.x, s.tackler.y, carrier.x, carrier.y) < 2.4) s.knock(s.tackler, 1.4); s.when(s.t + 1.15, (ss) => { carrier.celebrate = true; ss.setPose(carrier, 'cheer'); }); return; }   // in! he gets up celebrating
-    if (td) { // he scores: celebrate, teammates come over, the defense jogs off
-      carrier.brain = B.to(carrier.x + runDir * 1.5, carrier.y, 3); carrier.celebrate = true; s.setPose(carrier, 'cheer');
-      for (const a of s.actors) if (a !== carrier && a.side === carrier.side && dist(a.x, a.y, carrier.x, carrier.y) < 22) { a.pose = null; a.brain = B.gather(s, carrier.x, carrier.y, 2); s.when(s.t + 1.2, () => s.setPose(a, 'cheer')); }
+    const plane = runDir > 0 ? 100 : 0, past = () => (carrier.x - plane) * runDir;
+    if (td && reach) {   // in! the ball broke the plane as he went down. He gets up celebrating if he landed at the line, or trots in first
+      s.knock(carrier, 1.1); if (s.tackler && dist(s.tackler.x, s.tackler.y, carrier.x, carrier.y) < 2.4) s.knock(s.tackler, 1.4);
+      const up = (ss, left) => (past() >= -0.6 || left <= 0 ? (carrier.celebrate = true, ss.setPose(carrier, 'cheer')) : ss.when(ss.t + 0.05, (s3) => up(s3, left - 1)));
+      s.when(s.t + 1.15, (ss) => { if (past() < -0.6) carrier.brain = B.to(plane + runDir * 1.5, carrier.y, 4); up(ss, 80); });
+      return;
+    }
+    if (td) { // he scores: once he's really across the goal line (never before), celebrate, teammates come over, the defense jogs off
+      const over = () => past() >= 0.4;
+      const party = (ss) => {
+        carrier.brain = B.to(carrier.x + runDir * 1.5, carrier.y, 3); carrier.celebrate = true; ss.setPose(carrier, 'cheer');
+        for (const a of ss.actors) if (a !== carrier && a.side === carrier.side && dist(a.x, a.y, carrier.x, carrier.y) < 22) { a.pose = null; a.brain = B.gather(ss, carrier.x, carrier.y, 2); ss.when(ss.t + 1.2, () => ss.setPose(a, 'cheer')); }
+      };
+      const wait = (ss, left) => (over() || left <= 0 ? party(ss) : ss.when(ss.t + 0.05, (s3) => wait(s3, left - 1)));
+      if (!over()) carrier.brain = B.to(plane + runDir * 2.5, carrier.y, carrier.max);   // still short: he finishes the run into the end zone first
+      wait(s, 80);
       return;
     }
     if (oob) {

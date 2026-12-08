@@ -1,7 +1,8 @@
 // Stadium Pulse, the college football kind: how loud the home crowd is on a play, 0-100, on one scale for every stadium.
 // It's built from the crowd itself (how full, how big the place is, how much the fans believe), the occasion (a rivalry or a
 // color game like a whiteout goes up a few), the moment (3rd and long, 4th down, late in a close game, the red zone, overtime)
-// and the crowd feeding on itself: a false start or a miscue in the noise makes it louder (heat). It only matters when the
+// and the crowd feeding on itself: a false start or a miscue in the noise makes it louder (heat), and a false start or delay
+// of game the crowd caused keeps the next snap at least that loud, almost always (unless the house has given up). It only matters when the
 // visiting team has the ball. Loud enough, it causes false starts, delay of game, receivers running the wrong route and a
 // slightly shakier kick. The meter shows on the first snap of nearly every visiting drive, most 3rd downs, every 4th-down
 // try and field goal (a punt only when the crowd's into it), and on more and more 1st and 2nd downs the louder it gets, and again right after a big stop by the home
@@ -55,7 +56,9 @@ export function pulseNow(G, call) {
   const away = s.poss === 'away', e = G.crowdE ?? (G.crowdE = crowdEnergy(c)), mom = clamp(G.mom || 0, -1, 1), { b, run, state } = crowdBelief(G);
   G.puntLoud = false; const m = away ? moment(s, G, call) : 0, quietPunt = away && s.down === 4 && call?.type === 'punt' && !G.puntLoud;   // moment() flips the punt coin for this snap
   const raw = away ? (e * (quietPunt ? 0.12 : 0.3 + 0.72 * m) + (G.heat || 0) + (mom > 0 ? mom * 0.16 : mom * 0.12)) * b : e * 0.18;   // momentum: a rolling home team gets louder, a visiting surge quiets the house; b: do they still believe   // their own offense: the crowd hushes
-  const v = Math.round(clamp(raw > 0.8 ? 0.8 + (raw - 0.8) * 0.5 : raw, 0, 1) * 100);   // the top end comes hard: 100 (130 dB) takes everything at once
+  let v = Math.round(clamp(raw > 0.8 ? 0.8 + (raw - 0.8) * 0.5 : raw, 0, 1) * 100);   // the top end comes hard: 100 (130 dB) takes everything at once
+  const carry = away ? G.crowdCarry : null; G.crowdCarry = null;   // they just forced a flag: the house smells blood
+  if (carry != null && hash(G.seed || 1, G.plays.length * 13 + 5) < (b >= 0.3 ? 0.94 : 0.6)) v = Math.min(100, Math.max(v, carry + Math.floor(hash(G.plays.length, G.seed || 1) * 5)));
   return { v, p: away ? (v / 100) * 0.88 : 0, away, b, run, state };   // how hard it rattles the visitors
 }
 
@@ -95,6 +98,7 @@ export function stampPulse(G, play, pul) {
   const stop = pul.away && (r.turnover === 'int' || r.turnover === 'fumble' || r.turnover === 'downs');
   play.pulse = { v: pul.v, show: pulseShows(G, play, pul), hit: !!play.crowdHit, after: afterPlay(play, pul), run: pul.away && pul.state === 'comeback' && pul.run >= 10 ? pul.run : null };   // run: the home side's unanswered points, for the meter
   pulseAfter(G, pul, loud, stop);
+  G.crowdCarry = pul.away && play.crowdHit && play.kind === 'penalty' ? pul.v : null;   // a false start or delay of game the noise caused
   G.lastOff = play.off;
 }
 

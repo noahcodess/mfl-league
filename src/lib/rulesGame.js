@@ -106,6 +106,7 @@ export const GAME_RULES = [
   { icon: '📣', title: 'Home Field and the Crowd', rules: [
     'The home crowd only matters when the visiting team has the ball.',
     'A loud crowd can cause false starts, delay of game, receivers running the wrong route and slightly shakier kicks.',
+    'When the crowd causes a false start or delay of game, it feeds on it: the next snap is almost always at least as loud (unless the home fans have given up on the game).',
     'The crowd is louder on big downs (3rd and long, 4th down, late in a close game, the red zone, overtime), in rivalry and color games, and when the home team has momentum.',
     'Momentum is hidden. It swings on big plays and nudges every player\'s ratings a little (about 1.5 points either way).',
   ] },

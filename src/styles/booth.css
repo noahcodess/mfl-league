@@ -53,3 +53,7 @@
 .booth-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; } .booth-link:hover b { text-decoration: underline; }
 .modal.booth-roster { width: min(1200px, 96vw); max-height: 92vh; overflow: auto; position: relative; }
 .booth-roster-x { position: sticky; top: 0; float: right; z-index: 5; }
+/* Spoilers: hidden until he clicks twice (Hidden → Unhide → shown) */
+.spoiler { display: inline-flex; align-items: center; gap: .3em; padding: 2px 8px; border-radius: 6px; border: 1px dashed #ffffff55; background: #ffffff10; color: var(--dim); font: inherit; font-size: .92em; cursor: pointer; }
+.spoiler:hover { background: #ffffff1c; color: var(--text); }
+.spoiler.ask { border-style: solid; border-color: #f5c542; color: #ffd76a; background: #f5c54222; }
