@@ -88,3 +88,8 @@
 .mail-logo { position: relative; background: #000; } .mail-logo .logo-md { width: 30px; height: 30px; }
 .mail-logo i { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 14px; }
 @media (max-width: 520px) { .hg-grid { grid-template-columns: 1fr; } .hc-top .hc-val b { font-size: 22px; } }
+/* Team record books: the team picker (every logo, the picked one lit in its color) */
+.hfr-teams { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.hfr-team { padding: 4px; border-radius: 10px; border: 2px solid transparent; background: #ffffff0d; cursor: pointer; opacity: .6; }
+.hfr-team:hover { opacity: 1; } .hfr-team.on { opacity: 1; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, transparent); }
+.hfr-title { display: flex; align-items: center; gap: 8px; }

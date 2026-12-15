@@ -1,5 +1,6 @@
 // A made-up League History for demo mode (no database): two seasons of leaders and records from the demo league, so
-// the History page can be seen and tested offline. Same shape as the database's history_board.
+// the History page can be seen and tested offline. Same shape as the database's history_board. With a team: that franchise's
+// own record book (its players only, a little lower than the league's).
 import { getAllPlayers } from './players.js';
 import { getTeams } from './teams.js';
 
@@ -25,10 +26,11 @@ const GROUP = { QB: ['QB'], RB: ['RB'], WR: ['WR', 'TE'], LB: ['LB'], DE: ['DE',
 
 function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
-export function demoHistory() {
-  const r = rng(8128), players = getAllPlayers().filter((p) => p.teamId), teams = getTeams();
+export function demoHistory(team = null) {
+  const r = rng(team ? 8128 + [...team].reduce((a, ch) => a + ch.charCodeAt(0), 0) : 8128), teams = getTeams();
+  const players = getAllPlayers().filter((p) => p.teamId && (!team || p.teamId === team)), scale = team ? 0.8 : 1;
   const pick = (g, n) => [...players.filter((p) => GROUP[g].includes(p.position))].sort(() => r() - 0.5).slice(0, n);
-  const val = (kind, base, k) => (kind === 'line' ? +(base + k * 0.05).toFixed(2) : kind === 'sum' || kind === 'max' ? Math.round(base * (1 - k * 0.08) * (0.9 + r() * 0.2)) : +(base * (1 - k * 0.04)).toFixed(1));
+  const val = (kind, base, k) => (kind === 'line' ? +(base + k * 0.05).toFixed(2) : kind === 'sum' || kind === 'max' ? Math.round(scale * base * (1 - k * 0.08) * (0.9 + r() * 0.2)) : +(base * (1 - k * 0.04)).toFixed(1));
   const row = (p, kind, base, k, extra) => ({ p: p.id, t: p.teamId, v: val(kind, base, k), d: kind === 'line' ? 420 - k * 30 : kind === 'sum' || kind === 'max' ? null : 300 - k * 20, n: kind === 'line' ? k : null, ...extra });
   const board = { game: {}, season: {}, career: {}, leaders: { 7: {}, 8: {} } };
   const ranked = (list, kind) => list.sort((a, b) => (kind === 'line' ? a.v - b.v : b.v - a.v));

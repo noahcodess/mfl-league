@@ -1,10 +1,12 @@
 // The history producer: decides which history graphics a game gets and on which snap, before it plays.
-//  - big banner (side): a record falling or a big career rung. At most 2 a game, on the snap after it happened.
+//  - big banner (side): a record falling or a big career rung. At most 2 a game, on the snap after it happened. A franchise
+//    record ("most touchdowns ever by a Creeper") gets the same banner in his team's colors, up to 2 more a game.
 //  - scorebug milestone: a small career rung or a one-season mark, in the player's spot on the bug. At most 1 a game, about
 //    half the eligible ones, skipped in a blowout (records and big rungs always show), and a rung stops showing once 5
 //    players in league history have it.
 //  - leaderboard (side, top 5, "PLAYING TODAY"): 0 to 4 a game for players in this game sitting top 5 on a board (this
-//    season's leaders, all-time careers, all-time single seasons). Never the same board twice; the first one usually
+//    season's leaders, all-time careers, all-time single seasons, his own team's all-time and best seasons). Never the same
+//    board twice; the first one usually
 //    comes on that player's team's opening drive, the rest spread out, never close to another side graphic.
 import { storyEvents, gameTotalsThrough, GATES } from './storyEvents.js';
 import { catValue } from './milestones.js';
@@ -14,7 +16,7 @@ import { paceFor } from './pacing.js';
 const KICKS = new Set(['kickoff', 'xp', 'two', 'fg', 'punt', 'kneel', 'spike', 'penalty']);
 const SNAP = new Set(['run', 'pass', 'sack']);
 const OFFENSE = new Set(['QB', 'RB', 'WR', 'TE', 'OT', 'OG', 'C']);
-export const STORY_ODDS = { boards: [15, 30, 30, 17, 8], gap: 15, bigMax: 2, smallMax: 1, smallShow: 55 };   // smallShow: % of eligible small milestones shown   // % chance of 0,1,2,3,4 boards; plays apart
+export const STORY_ODDS = { boards: [15, 30, 30, 17, 8], gap: 15, bigMax: 2, teamMax: 2, smallMax: 1, smallShow: 55 };   // smallShow: % of eligible small milestones shown   // % chance of 0,1,2,3,4 boards; plays apart
 
 // The board rows a leaderboard shows at play n: the top 5 coming in, with this game's players' numbers live.
 function boardRows(rows, cat, ctx, live, inGame, scope) {
@@ -37,7 +39,7 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
   const free = (m, must) => m < plays.length && !blocked(m) && !out[m].side && (paceFor(plays[m]).T0 >= 5 || (must && paceFor(plays[m]).mode === 'fast')) && sideTaken.every((t) => Math.abs(t - m) >= 4);
   const put = (from, test) => { for (let m = from; m < Math.min(plays.length, from + 5); m++) if (test(m)) return m; return -1; };
   // 1) records and milestones, as they happen
-  let bigs = 0, smalls = 0; const shown = new Set();
+  let bigs = 0, teams = 0, smalls = 0; const shown = new Set();
   const club = (e) => (ctx.board?.career?.[e.cat.key] || []).filter((r) => r.p !== e.id && Number(r.v) >= e.rung).length;   // others who got there (top 5)
   storyEvents(plays, ctx).forEach((e) => {
     const who = `${e.id}${e.cat.key}`, sc = plays[e.n].after?.score || plays[e.n].before.score;
@@ -46,9 +48,10 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
     // a milestone stops being news once it's common: small ones once 5 players in league history have it, big ones once 4 do
     if (e.type === 'career' && club(e) >= (e.big ? 4 : 5)) return;
     if (!e.big && roll(100) >= STORY_ODDS.smallShow) return;   // and the producer doesn't run every small one
-    if (e.big && bigs < STORY_ODDS.bigMax) {
+    const fr = e.type === 'team';
+    if (e.big && (fr ? teams < STORY_ODDS.teamMax : bigs < STORY_ODDS.bigMax)) {
       const m = put(e.n + 1, (k) => free(k, true)); if (m < 0) return;
-      out[m].side = { type: 'banner', ...e, club: e.type === 'career' ? club(e) : 0, side: sideOf[e.id] }; sideTaken.push(m); bigs += 1; shown.add(who);
+      out[m].side = { type: 'banner', ...e, club: e.type === 'career' ? club(e) : 0, side: sideOf[e.id] }; sideTaken.push(m); if (fr) teams += 1; else bigs += 1; shown.add(who);
     } else if (!e.big && smalls < STORY_ODDS.smallMax) {
       const m = put(e.n + 1, (k) => !blocked(k) && !KICKS.has(plays[k].kind) && !out[k].card); if (m < 0) return;
       out[m].card = { type: 'card', milestone: true, side: sideOf[e.id], id: e.id, lines: [`${e.rung.toLocaleString()} ${e.noun.replace(/ THIS SEASON$/, '')}`, e.type === 'season' ? 'SEASON MILESTONE' : 'CAREER MILESTONE'] };
@@ -58,9 +61,15 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
   // 2) leaderboards: who in this game is top 5 on a board coming in
   const cats = ctx.cats.filter((c) => c.notify && !c.bad && c.kind === 'sum'), b = ctx.board || {}, cand = [];
   const scopes = [['season', b.leaders?.[ctx.season], 1], ...(ctx.seasons >= GATES.careers ? [['career', b.career, 2], ['single', b.season, 1.6]] : [])];
-  scopes.forEach(([scope, lists, w]) => cats.forEach((c) => (lists?.[c.key] || []).forEach((r, k) => {
-    if (inGame.has(r.p) && (scope !== 'single' || r.s === ctx.season)) cand.push({ scope, cat: c, id: r.p, rank: k + 1, w: w * (6 - k) });
+  if (ctx.seasons >= GATES.careers) Object.entries(ctx.franchise || {}).forEach(([team, f]) => scopes.push([`career:${team}`, f.career, 1.5], [`single:${team}`, f.season, 1.1]));
+  scopes.forEach(([key, lists, w]) => cats.forEach((c) => (lists?.[c.key] || []).forEach((r, k) => {
+    const [scope, team] = key.split(':');   // a team's own boards only for its own players
+    if (inGame.has(r.p) && (!team || ctx.teamof?.[r.p] === team) && (scope !== 'single' || r.s === ctx.season)) cand.push({ scope: key, lists, cat: c, id: r.p, rank: k + 1, w: w * (6 - k) });
   })));
+  // his team's own boards are many (every player is near the top of his own team's book): together they weigh no more
+  // than the league's boards, so about half the leaderboards are the team's and half the league's
+  const tw = cand.filter((c) => c.scope.includes(':')).reduce((x, c) => x + c.w, 0), lw = cand.reduce((x, c) => x + c.w, 0) - tw;
+  if (tw > lw && lw > 0) cand.forEach((c) => { if (c.scope.includes(':')) c.w *= lw / tw; });
   const want = (() => { let x = roll(100); for (let k = 0; k < 5; k++) { x -= STORY_ODDS.boards[k]; if (x < 0) return k; } return 0; })();
   const picks = [], per = {};
   while (picks.length < want && cand.length) {
@@ -79,8 +88,8 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
       if (free(j) && onField(c, j) && sideTaken.every((t) => Math.abs(t - j) >= STORY_ODDS.gap)) m = j;
     }
     if (m < 0) return;
-    const live = gameTotalsThrough(plays, m - 1), lists = c.scope === 'season' ? b.leaders[ctx.season] : c.scope === 'career' ? b.career : b.season;
-    out[m].side = { type: 'board', scope: c.scope, cat: c.cat, id: c.id, side: sideOf[c.id], rank: c.rank, season: ctx.season, live: ctx.kind === 'regular', rows: boardRows(lists[c.cat.key], c.cat, ctx, live, inGame, c.scope) };
+    const live = gameTotalsThrough(plays, m - 1), [scope, team] = c.scope.split(':');
+    out[m].side = { type: 'board', scope, team: team || null, cat: c.cat, id: c.id, side: sideOf[c.id], rank: c.rank, season: ctx.season, live: ctx.kind === 'regular', rows: boardRows(c.lists[c.cat.key], c.cat, ctx, live, inGame, scope) };
     sideTaken.push(m);
   });
   return out;

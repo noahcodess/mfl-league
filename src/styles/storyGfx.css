@@ -40,6 +40,7 @@
 .sg-banner { width: 30cqw; top: 5.6cqw; overflow: hidden; background: var(--g-bg); border-radius: var(--g-r, .3cqw); border: .25cqw solid var(--g-acc);
   box-shadow: 0 0 0 .2cqw #000, 0 .8cqw 2.4cqw #000c, 0 0 3cqw color-mix(in srgb, var(--g-acc) 45%, transparent); animation: sgb-in .7s cubic-bezier(.2, 1.25, .3, 1) both; }
 .sgb-record { --g-acc: #ffd23f; --g-acc-fg: #2a1d00; }
+.sgb-team { --g-acc: var(--tc, #ffd23f); --g-acc-fg: #fff; }   /* a franchise record: the team's color instead of league gold */
 @keyframes sgb-in { 0% { transform: translateX(40%) scale(.75); opacity: 0; filter: brightness(3); } 60% { opacity: 1; filter: brightness(1.6); } 100% { transform: none; filter: none; } }
 .sg-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, #fff7 50%, transparent 62%) -160% 0 / 220% 100% no-repeat;
   animation: sg-sweep 1.1s ease-out .55s both, sgb-shine 3.6s ease-in-out 2.4s infinite; }

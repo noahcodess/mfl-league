@@ -42,4 +42,4 @@ export const SCOPES = [
 ];
 
 // Which categories a records list shows: a longest play is one record, so it only shows with single games.
-export const catsFor = (cats, scope) => (cats || []).filter((c) => (scope === 'game' ? c.game_ok : c.kind !== 'max' || scope === 'leaders'));
+export const catsFor = (cats, scope) => (cats || []).filter((c) => (scope === 'game' ? c.game_ok : (c.kind !== 'max' || scope === 'leaders') && (scope !== 'season' || c.season_ok !== false)));   // games played is no single-season record
