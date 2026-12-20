@@ -93,3 +93,13 @@
 .hfr-team { padding: 4px; border-radius: 10px; border: 2px solid transparent; background: #ffffff0d; cursor: pointer; opacity: .6; }
 .hfr-team:hover { opacity: 1; } .hfr-team.on { opacity: 1; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, transparent); }
 .hfr-title { display: flex; align-items: center; gap: 8px; }
+/* Team history (trophy case): what the season that just ended added */
+.htr td { white-space: nowrap; }
+.htr-new { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--gold); color: #1a1205; font: 700 11px var(--label); font-style: normal; }
+.htr-new.soft { background: #ffd23f33; color: var(--gold); }
+.htr-hot td, li.htr-hot { background: linear-gradient(90deg, #ffd23f1f, transparent 70%); }
+.htr-key { margin-top: 8px; font-size: 12px; }
+.htr-tm { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+.htr-seasons { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.htr-seasons li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 12px; border: 2px solid #000; border-radius: 12px; background: var(--panel); }
+.htr-s { font: 700 12px var(--label); color: var(--gold); text-transform: uppercase; min-width: 90px; }

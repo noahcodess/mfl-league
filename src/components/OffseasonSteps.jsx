@@ -11,6 +11,9 @@ export const OFFSEASON_STEPS = [
   ['Training camp', 'Set depth charts before Week 1.'],
 ];
 
+// The offseason's first step, right after the Craft Bowl (step -1): the season is official, then the next one starts.
+export const HISTORY_STEP = ['History updates', 'The season that just ended is official: its champion, Commissioner\'s Cup, conference titles and records are saved to League History. Running it starts the next season.'];
+
 // compact: a one-line step bar plus what's happening now (for the dashboard).
 export default function OffseasonSteps({ current = 0, title = 'Offseason road map', compact = false }) {
   if (compact) {

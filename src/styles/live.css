@@ -50,3 +50,13 @@
 .pflag { display: grid; grid-template-columns: 12px auto 1fr; align-items: center; gap: 4px 8px; padding: 6px 10px; background: #000; border: 2px solid var(--line); font-size: 13px; }
 .pflag i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); } .pflag b { font-family: var(--label); } .pflag span { color: var(--dim); }
 .pflag.red i { background: var(--bad); box-shadow: 0 0 8px var(--bad); } .pflag.amber i { background: var(--gold); } .pflag.green i { background: var(--good); }
+/* History updates (offseason, right after the Craft Bowl) */
+.lh { display: grid; gap: 14px; }
+.lh-champ { text-align: center; background: radial-gradient(120% 120% at 50% 0%, #ffd23f2a, transparent 60%), var(--panel); }
+.lh-champ h2 { margin: 4px 0 10px; color: var(--gold); }
+.lh-champ .lh-tm b { font-size: 22px; }
+.lh-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.lh-tm { display: inline-flex; align-items: center; gap: 8px; }
+.lh-list { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
+.lh-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: linear-gradient(90deg, #ffd23f1f, transparent 70%); }
+.live-title .season-badge { align-self: flex-start; }

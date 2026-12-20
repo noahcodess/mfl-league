@@ -42,14 +42,16 @@ export const awardsUntil = () => store.league.meta.awardsUntil ?? 3;   // last s
 // Test mode (the sandbox, green banner): every team is run by a bot coach and human coaches can't make moves. Leaving it ends that.
 export const isTestMode = () => !!store.league.meta.testMode;
 
-// The badge above the week: 'Offseason', 'Regular Season' (Weeks 1-12) or 'Postseason' (Week 13 awards, 14-16 playoffs).
-export const phaseName = (week = currentWeek(), phase = currentPhase()) => (phase === 'offseason' ? 'Offseason' : week > 12 ? 'Postseason' : 'Regular Season');
+// The part of the year, shown above the week: 'Preseason' (after the draft: training camp and preseason games),
+// 'Regular Season' (Weeks 1-12), 'Postseason' (Week 13 awards, 14-16 playoffs) or 'Offseason' (History updates to the draft).
+export const phaseName = (week = currentWeek(), phase = currentPhase(), step = offseasonStep()) => (phase === 'offseason'
+  ? (step === 4 ? 'Preseason' : 'Offseason') : week > 12 ? 'Postseason' : 'Regular Season');
 // Moves 1 for every game week, award ceremony, playoff round and offseason step (injuries heal on it).
 export const leagueClock = () => store.league.meta.leagueClock ?? 0;
 // Any league setting by its key (cap_limit, untouchable_max...), with a fallback when it isn't set.
 export const leagueSetting = (key, fallback) => store.league.meta.raw?.[key] ?? fallback;
 
-// Which offseason step is up next (0 = Birthday & Farewell ... 4 = Training camp).
+// Which offseason step is up next (-1 = History updates, right after the Craft Bowl; 0 = Birthday & Farewell ... 4 = Training camp).
 export function offseasonStep() {
   return store.league.meta.offseasonStep ?? 0;
 }

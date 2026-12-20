@@ -11,10 +11,12 @@ import { playoffSeeds } from '../lib/playoffSeeds.js';
 import { roundOfWeek } from '../lib/playoffRounds.js';
 import { inSandbox } from '../data/sandbox.js';
 import { useCeremony } from '../data/ceremony.js';
+import { endSeason } from '../data/trophyCase.js';
 
 // Commissioner's Desk → Season: the current game week and "Go to next week". Moving on also runs the bots' weekly moves.
 // After the award ceremony it moves the playoffs round by round (Quarterfinals, Semifinals, Craft Bowl), quick-simming any
-// game left in the round first. Nothing comes after the Craft Bowl yet.
+// game left in the round first. After the Craft Bowl it ends the season: the results become official and the offseason
+// opens with History updates.
 export default function WeekControl({ canControl, reload }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(''), [simming, setSimming] = useState(null), [mustLock, setMustLock] = useState(false);
@@ -25,7 +27,9 @@ export default function WeekControl({ canControl, reload }) {
     : (games || []).filter((g) => g.kind === 'regular' && g.week <= wk && g.status !== 'final');   // this week's unplayed games
   const needAwards = inSeason && wk >= 12 && cer && !cer.locked;   // past Week 12 only once the award finalists are confirmed
   const toAwards = inSeason && wk === 12 && cw <= 12, atAwards = inSeason && cw === 13;   // Week 12's button goes to the ceremony
-  const seasonOver = inSeason && cw >= 16;   // Craft Bowl week: nothing to move on to yet
+  const seasonOver = inSeason && cw >= 16;   // Craft Bowl week: the last game of the season
+  const bowlDone = seasonOver && (games || []).some((g) => g.kind === 'craft_bowl' && g.status === 'final');
+  const finish = async () => { setError(''); setResult(null); const d = await endSeason(); setResult({ ended: true, ...d }); await reload?.(); };
   const goPlayoffs = async () => {   // the next round: finish this one, then set the next
     setError(''); setResult(null);
     const real = await savedWeek();
@@ -56,11 +60,13 @@ export default function WeekControl({ canControl, reload }) {
       <section className="card week-card">
         <span className="week-label">Season {currentSeason()}</span>
         <b className="week-num">{round ? `${round.icon} ${round.name}` : atAwards ? '🏅 Award Ceremony' : inSeason ? `Week ${wk}` : 'Offseason'}</b>
-        <p className="dim">{seasonOver ? 'Craft Bowl week: the last game of the season. Nothing comes after it yet.' : round ? `Playoffs: every game is one and done. When this round is over, set the ${nextRound?.name}.`
+        <p className="dim">{seasonOver ? (bowlDone ? 'The Craft Bowl is over. End the season to make it official: everything goes into League History, then the offseason starts.' : 'Craft Bowl week: the last game of the season.') : round ? `Playoffs: every game is one and done. When this round is over, set the ${nextRound?.name}.`
           : atAwards ? 'The regular season is over. Run the show from the Live tab, then start the playoffs: the Quarterfinals (top 4 in each conference).' : inSeason
           ? 'Go to the next week any time: games this week that haven\'t been played get quick-simmed first.'
           : 'Game weeks start when the regular season begins (the last offseason step, Training camp, starts Week 1).'}</p>
-        {inPlayoffs ? <ConfirmButton className="btn" label={seasonOver ? '🏆 Season complete' : `${nextRound.icon} ${atAwards ? 'Start the playoffs' : `Go to the ${nextRound.name}`}`} disabled={!canControl || seasonOver || !!simming}
+        {seasonOver ? <ConfirmButton className="btn" label={bowlDone ? '📜 End the season' : '🏆 Play the Craft Bowl first'} disabled={!canControl || !bowlDone} title={`End Season ${currentSeason()}?`} yes="End the season"
+          text={`${inSandbox() ? '🧪 TEST mode. ' : ''}The season becomes official: the champion, Commissioner's Cup, conference titles and every team's record are saved to League History. The offseason starts with History updates. Every coach gets a notice.`} onConfirm={finish} />
+        : inPlayoffs ? <ConfirmButton className="btn" label={seasonOver ? '🏆 Season complete' : `${nextRound.icon} ${atAwards ? 'Start the playoffs' : `Go to the ${nextRound.name}`}`} disabled={!canControl || seasonOver || !!simming}
           title={atAwards ? 'Start the playoffs?' : `Finish the ${round?.name}?`} yes={atAwards ? 'Start the Quarterfinals' : `Set the ${nextRound?.name}`}
           text={`${inSandbox() ? '🧪 TEST mode. ' : ''}${atAwards && cer && !cer.finished ? '⚠️ The award show hasn\'t run yet: starting the playoffs skips it. ' : ''}${left.length ? `${left.length} unplayed game${left.length === 1 ? '' : 's'} this round get${left.length === 1 ? 's' : ''} quick-simmed first (final results, no broadcast). ` : ''}${atAwards ? 'Seeds come from the final standings: 1 hosts 4 and 2 hosts 3 in each conference.' : nextRound?.kind === 'craft_bowl' ? 'The two conference champions meet in the Craft Bowl.' : 'The winners meet for each conference title, the better seed at home.'} Every coach gets a notice.`} onConfirm={goPlayoffs} />
         : needAwards && !left.length ? <button className="btn" disabled={!canControl} onClick={() => setMustLock(true)}>🏅 Go to award ceremony</button>
@@ -75,8 +81,9 @@ export default function WeekControl({ canControl, reload }) {
           </Modal>
         )}
         {error && <p className="form-error">{error}</p>}
+        {result?.ended && <p className="week-result">✅ Season {result.season} is official. The offseason starts with History updates (Commissioner's Desk → Offseason).</p>}
         {result?.playoffs && <p className="week-result">✅ {result.round} {result.games === 1 ? 'is' : 'are'} set: {result.games} game{result.games === 1 ? '' : 's'} on the Live tab.</p>}
-        {result && !result.playoffs && <p className="week-result">✅ Week {result.week} is here. Bots: {result.bots.blocks} on the block · {result.bots.deals} bot trade{result.bots.deals === 1 ? '' : 's'} · {result.bots.offers} offer{result.bots.offers === 1 ? '' : 's'} to coaches · {result.bots.filled} free agents signed.</p>}
+        {result && !result.playoffs && !result.ended && <p className="week-result">✅ Week {result.week} is here. Bots: {result.bots.blocks} on the block · {result.bots.deals} bot trade{result.bots.deals === 1 ? '' : 's'} · {result.bots.offers} offer{result.bots.offers === 1 ? '' : 's'} to coaches · {result.bots.filled} free agents signed.</p>}
       </section>
       <section className="card">
         <h3>🤖 What the bots do after every week</h3>

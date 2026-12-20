@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import OffseasonSteps, { OFFSEASON_STEPS } from './OffseasonSteps.jsx';
+import OffseasonSteps, { OFFSEASON_STEPS, HISTORY_STEP } from './OffseasonSteps.jsx';
 import LeagueLog from './LeagueLog.jsx';
 import Modal from './Modal.jsx';
 import DealInbox from './DealInbox.jsx';
 import FaRoundCard from './FaRoundCard.jsx';
 import { useNegotiations } from '../data/negotiations.js';
-import { currentPhase, offseasonStep, leagueEvents, phaseName, FA_WINDOW } from '../data/teams.js';
+import { currentPhase, currentSeason, offseasonStep, leagueEvents, phaseName, FA_WINDOW } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
 import { advanceOffseason, undoLastStep, lastSnapshotLabel } from '../data/leagueEngine.js';
 import { previewStep } from '../lib/stepPreview.js';
@@ -25,8 +25,9 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
   const negotiations = useNegotiations(viewerKey, version);
   const phase = currentPhase(), step = offseasonStep();
   const inOffseason = phase === 'offseason';
-  const [name, help] = OFFSEASON_STEPS[step] || [];
-  const preview = previewStep(step);
+  const hist = step === -1;   // right after the Craft Bowl: History updates, then the next season starts
+  const [name, help] = hist ? HISTORY_STEP : OFFSEASON_STEPS[step] || [];
+  const preview = hist ? { text: `Running it starts Season ${currentSeason() + 1}: Birthday & Farewell is next.`, list: [] } : previewStep(step);
 
   useEffect(() => { if (canControl) lastSnapshotLabel().then(setUndoLabel); }, [canControl, step, phase]);
 
@@ -63,10 +64,10 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
                     </details>
                   )}
                   <div className="step-actions">
-                    <button className={`btn${step === FA_WINDOW ? ' ghost' : ''}`} disabled={!canControl || busy} onClick={() => setConfirm('run')}>{step === FA_WINDOW ? 'Close free agency (finishes any picks left)' : `Run ${name}`}</button>
-                    {undoLabel && <button className="btn ghost" disabled={!canControl || busy} onClick={() => setConfirm('undo')}>Undo last step</button>}
+                    <button className={`btn${step === FA_WINDOW ? ' ghost' : ''}`} disabled={!canControl || busy} onClick={() => setConfirm('run')}>{step === FA_WINDOW ? 'Close free agency (finishes any picks left)' : hist ? `📜 Finish History updates: start Season ${currentSeason() + 1}` : `Run ${name}`}</button>
+                    {undoLabel && !hist && <button className="btn ghost" disabled={!canControl || busy} onClick={() => setConfirm('undo')}>Undo last step</button>}
                   </div>
-                  {undoLabel && <p className="dim help">Undo puts the league back to: {undoLabel.toLowerCase()}.</p>}
+                  {undoLabel && !hist && <p className="dim help">Undo puts the league back to: {undoLabel.toLowerCase()}.</p>}
                 </section>
               ) : (
                 <section className="card next-step">

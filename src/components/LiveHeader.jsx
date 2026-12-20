@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useSchedule, untilText, whenText, SCHEDULE_EVENTS } from '../data/schedule.js';
-import { currentSeason } from '../data/teams.js';
+import { currentSeason, phaseName } from '../data/teams.js';
 import { STAGES } from '../lib/liveStage.js';
 
 const LABEL = Object.fromEntries(SCHEDULE_EVENTS);
 
-// Live tab banner: what's happening now, and a live countdown to the next thing on the commissioner's calendar.
+// Live tab banner: the part of the year (Preseason, Offseason...), what's happening now, and a live countdown to the next thing on the commissioner's calendar.
 export default function LiveHeader({ stage }) {
   const s = STAGES[stage];
   const rows = useSchedule(currentSeason()) || [];
@@ -18,6 +18,7 @@ export default function LiveHeader({ stage }) {
       <div className="live-title">
         <span className="live-pulse" />
         <small>Live · Season {currentSeason()}</small>
+        <span className="season-badge">{phaseName()}</span>
         <h1>{s.icon} {s.title}</h1>
       </div>
       {target && (   // nothing on the calendar yet: no countdown at all
