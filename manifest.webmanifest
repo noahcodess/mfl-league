@@ -1,0 +1,13 @@
+{
+  "name": "MFL | Minecraft Football League",
+  "short_name": "MFL",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#1a0d06",
+  "theme_color": "#120a06",
+  "icons": [
+    { "src": "icons/App%20Icon%20192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/App%20Icon%20512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/App%20Icon%20Round%20512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
