@@ -1,5 +1,5 @@
 // Season awards: gathers a season's numbers (every player's regular-season stats, the games and their scoring, each team's
-// moves, draft picks, young talent and its coach's activity) for awardRank, and saves and loads each award's list (the
+// moves, how fair its trades were, draft picks, young talent and its coach's activity) for awardRank, and saves and loads each award's list (the
 // commissioner's order). Lists keep a snapshot of each name, so they read right even after players move on.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
@@ -54,7 +54,8 @@ export async function seasonInputs(season) {
     t.helped = total ? mine.filter(([pid]) => came[id]?.has(pid)).reduce((n, [pid]) => n + worth(pid), 0) / total : 0;
   }
   const since = games.map((g) => g.created_at).sort()[0]?.slice(0, 10) || new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-  const { data: act } = await db.rpc('coach_activity_summary', { p_since: since });
+  const [{ data: act }, { data: fair }] = await Promise.all([db.rpc('coach_activity_summary', { p_since: since }), db.rpc('coach_trade_fairness', { p_season: season })]);
+  Object.entries(fair || {}).forEach(([id, f]) => { if (teams[id]) teams[id].trades = f; });   // { trades, ratio (got / gave, 1 = even), lost }
   (act || []).forEach((a) => { if (teams[a.team_id]) teams[a.team_id].activity = { days: a.days, minutes: a.minutes }; });
   const seasonDays = Math.min(150, Math.max(1, Math.round((Date.now() - new Date(since).getTime()) / 864e5)));
   const list = regular.map((r) => { const g = kinds[r.game_id]; return { id: r.game_id, week: r.week, home: g.home_team, away: g.away_team, hs: r.home_score, as: r.away_score, ot: r.overtimes || 0, scoring: r.scoring || [], prime: !!g.prime }; });

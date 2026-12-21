@@ -53,6 +53,8 @@ export default function WeekControl({ canControl, reload }) {
     }
     setSimming(null);
     if (needAwards) { await reload?.(); setMustLock(true); return; }
+    const now = await savedWeek();   // saving the week's last game already moves the league on: don't move it twice
+    if (now != null && now > Math.min(12, cw || 1)) { setResult({ moved: now }); await reload?.(); return; }
     setResult(await advanceWeek()); await reload?.();
   };
   return (
@@ -83,7 +85,8 @@ export default function WeekControl({ canControl, reload }) {
         {error && <p className="form-error">{error}</p>}
         {result?.ended && <p className="week-result">✅ Season {result.season} is official. The offseason starts with History updates (Commissioner's Desk → Offseason).</p>}
         {result?.playoffs && <p className="week-result">✅ {result.round} {result.games === 1 ? 'is' : 'are'} set: {result.games} game{result.games === 1 ? '' : 's'} on the Live tab.</p>}
-        {result && !result.playoffs && !result.ended && <p className="week-result">✅ Week {result.week} is here. Bots: {result.bots.blocks} on the block · {result.bots.deals} bot trade{result.bots.deals === 1 ? '' : 's'} · {result.bots.offers} offer{result.bots.offers === 1 ? '' : 's'} to coaches · {result.bots.filled} free agents signed.</p>}
+        {result?.moved && <p className="week-result">✅ Week {result.moved} is here.</p>}
+        {result && !result.playoffs && !result.ended && !result.moved && <p className="week-result">✅ Week {result.week} is here. Bots: {result.bots.blocks} on the block · {result.bots.deals} bot trade{result.bots.deals === 1 ? '' : 's'} · {result.bots.offers} offer{result.bots.offers === 1 ? '' : 's'} to coaches · {result.bots.filled} free agents signed.</p>}
       </section>
       <section className="card">
         <h3>🤖 What the bots do after every week</h3>

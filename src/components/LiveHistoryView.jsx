@@ -1,42 +1,53 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { useTrophyCase } from '../data/trophyCase.js';
+import { useHistory } from '../data/history.js';
 import { getTeam, currentSeason } from '../data/teams.js';
+import { seasonTiles } from '../lib/seasonTiles.js';
 import { links } from '../lib/router.js';
 
-// Live during History updates (the offseason's first step, right after the Craft Bowl): the season that just ended is
-// official. Its champion, Commissioner's Cup and conference winners, then every team whose trophy case grew, highlighted,
-// with a button to League History. Birthday & Farewell (the next season) comes next.
-const Tm = ({ id, size = 'md' }) => { const t = getTeam(id); return t ? <span className="lh-tm"><TeamBadge team={t} size={size} /><b>{t.name}</b></span> : null; };
-const GAINS = [['titles', '🏆 Craft Bowl champion'], ['cups', "🥇 Commissioner's Cup"], ['conf', '👑 Conference title'], ['bowls', '🎖️ Craft Bowl trip'], ['playoffs', '🏅 Playoff trip']];
+// Live during History updates (the offseason's first step, right after the Craft Bowl). The same for everyone: the season's
+// champion (its logo bouncing, confetti falling in the tile), then 3 to 10 tiles of what the season left behind (the
+// Commissioner's Cup, conference champions, records broken, the best offense and defense), and a way into League History.
+const COLORS = ['#ffd23f', '#ff5d5d', '#5dd0ff', '#8dff7a', '#ffffff', '#ff9a3d'];
+
+function Confetti() {
+  const bits = useMemo(() => Array.from({ length: 34 }, (_, i) => ({ left: Math.random() * 100, delay: -Math.random() * 6, dur: 3.8 + Math.random() * 3,
+    color: COLORS[i % COLORS.length], size: 5 + Math.random() * 6, spin: Math.random() < 0.5 ? -1 : 1 })), []);
+  return <div className="lh-confetti" aria-hidden="true">{bits.map((b, i) => (
+    <i key={i} style={{ left: `${b.left}%`, animationDelay: `${b.delay}s`, animationDuration: `${b.dur}s`, background: b.color, width: b.size, height: b.size * 0.45, '--spin': b.spin }} />
+  ))}</div>;
+}
 
 export default function LiveHistoryView() {
-  const data = useTrophyCase();
-  const s = data?.seasons?.find((x) => x.season === currentSeason()) || data?.seasons?.[0];
-  if (!data) return <p className="dim">Opening the trophy case...</p>;
-  if (data.error || !s) return <section className="card"><p className="dim">The season's results are being saved to League History.</p></section>;
-  const grew = data.teams.filter((r) => r.new && GAINS.some(([k]) => r.new[k] > 0))
-    .sort((a, b) => b.new.titles - a.new.titles || b.new.cups - a.new.cups || b.new.conf - a.new.conf || b.new.bowls - a.new.bowls);
+  const tc = useTrophyCase(), board = useHistory();
+  const s = tc?.seasons?.find((x) => x.season === currentSeason()) || tc?.seasons?.[0];
+  if (!tc) return <p className="dim">Opening the trophy case...</p>;
+  if (tc.error || !s) return <section className="card"><p className="dim">The season's results are being saved to League History.</p></section>;
+  const champ = getTeam(s.champion), ru = getTeam(s.runner_up), tiles = seasonTiles(s, tc, board && !board.error ? board : null);
   return (
     <div className="lh">
-      <section className="card lh-champ">
-        <small className="dim">Season {s.season} is official</small>
-        <h2>🏆 Craft Bowl champion</h2>
-        <Tm id={s.champion} size="lg" />
-        <p className="dim">Beat <Tm id={s.runner_up} size="sm" /> {s.score}</p>
+      <section className="lh-champ" style={{ '--team': champ?.color || '#ffd23f' }}>
+        <Confetti />
+        <small>Season {s.season} champion</small>
+        {champ && <div className="lh-logo"><TeamBadge team={champ} size="lg" /></div>}
+        <h2>{champ?.name || s.champion}</h2>
+        {ru && <p>Won the Craft Bowl {s.score} over {ru.name}</p>}
       </section>
-      <div className="lh-row">
-        <section className="card"><h3>🥇 Commissioner's Cup</h3><p className="dim">Best record in the whole league</p><Tm id={s.cup} /></section>
-        {Object.entries(s.conf || {}).map(([c, t]) => <section key={c} className="card"><h3>👑 {c} champion</h3><p className="dim">Best record in the conference</p><Tm id={t} /></section>)}
-      </div>
-      <section className="card">
-        <h3>✨ Updated in League History</h3>
-        <ul className="lh-list">{grew.map((r) => (
-          <li key={r.t}><Tm id={r.t} size="sm" /> {GAINS.filter(([k]) => r.new[k] > 0).map(([k, label]) => <span key={k} className="htr-new">{label}</span>)}</li>
-        ))}</ul>
-        <p className="dim">Every team's all-time record, playoff trips and Craft Bowl trips are updated too, and so are the coaches' records.</p>
-        <a className="btn" href={links.history}>📜 See it in League History</a>
-      </section>
+      <div className="lh-tiles">{tiles.map((t, i) => {
+        const team = getTeam(t.team);
+        return (
+          <div key={i} className="lh-tile" style={{ '--team': team?.color || '#ffd23f' }}>
+            <span className="lh-ic" aria-hidden="true">{t.icon}</span>
+            <div>
+              <small>{t.title}</small>
+              <b>{team && <TeamBadge team={team} size="sm" />}{t.player || team?.name}</b>
+              <em>{t.sub}</em>
+            </div>
+          </div>
+        );
+      })}</div>
+      <a className="hist-btn lh-go" href={links.history}><span aria-hidden="true">📜</span><b>See it all in League History</b></a>
     </div>
   );
 }

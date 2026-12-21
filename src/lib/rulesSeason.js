@@ -6,6 +6,7 @@ import { AWARDS } from './awardRank.js';
 export const seasonRules = (S) => [
   { icon: '🗓️', title: 'The Calendar', rules: [
     'Weeks 1 to 12: the regular season.',
+    'A week ends only once all of its games are played. Saving the last game of the week moves the league on by itself.',
     'Week 13: the award ceremony.',
     'Week 14: the Quarterfinals. Week 15: the Semifinals. Week 16: the Craft Bowl.',
     'The year has 4 parts: the Preseason (after the draft: training camp and preseason games), the Regular Season (Weeks 1 to 12), the Postseason (the award ceremony and the playoffs) and the Offseason.',

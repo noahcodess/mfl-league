@@ -50,13 +50,27 @@
 .pflag { display: grid; grid-template-columns: 12px auto 1fr; align-items: center; gap: 4px 8px; padding: 6px 10px; background: #000; border: 2px solid var(--line); font-size: 13px; }
 .pflag i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); } .pflag b { font-family: var(--label); } .pflag span { color: var(--dim); }
 .pflag.red i { background: var(--bad); box-shadow: 0 0 8px var(--bad); } .pflag.amber i { background: var(--gold); } .pflag.green i { background: var(--good); }
-/* History updates (offseason, right after the Craft Bowl) */
-.lh { display: grid; gap: 14px; }
-.lh-champ { text-align: center; background: radial-gradient(120% 120% at 50% 0%, #ffd23f2a, transparent 60%), var(--panel); }
-.lh-champ h2 { margin: 4px 0 10px; color: var(--gold); }
-.lh-champ .lh-tm b { font-size: 22px; }
-.lh-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-.lh-tm { display: inline-flex; align-items: center; gap: 8px; }
-.lh-list { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
-.lh-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: linear-gradient(90deg, #ffd23f1f, transparent 70%); }
-.live-title .season-badge { align-self: flex-start; }
+/* History updates (offseason, right after the Craft Bowl): the same for everyone */
+.lh { display: grid; gap: 16px; }
+.lh-champ { position: relative; overflow: hidden; text-align: center; padding: 26px 18px 22px; border: 2px solid #000; border-radius: 18px;
+  background: radial-gradient(90% 120% at 50% 0%, color-mix(in srgb, var(--team) 45%, transparent), transparent 70%), linear-gradient(180deg, #3a2414, #1a110b);
+  box-shadow: 0 5px 0 #000, inset 0 1px 0 #ffd23f44; }
+.lh-champ small { position: relative; display: block; font: 700 13px var(--label); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+.lh-champ h2 { position: relative; margin: 8px 0 4px; font-size: 30px; color: #fff; text-shadow: 0 3px 0 #000; }
+.lh-champ p { position: relative; margin: 0; color: var(--dim); }
+.lh-logo { position: relative; display: block; width: fit-content; margin: 12px auto 0; animation: lh-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 0 18px #ffd23f88); }
+.lh-logo .logo-lg, .lh-logo .badge-lg { width: 120px; height: 120px; }
+@keyframes lh-bob { 0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); } 50% { transform: translateY(-10px) rotate(3deg) scale(1.06); } }
+.lh-confetti { position: absolute; inset: 0; pointer-events: none; }
+.lh-confetti i { position: absolute; top: -12px; border-radius: 2px; animation: lh-fall linear infinite; }
+@keyframes lh-fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(380px) rotate(calc(var(--spin) * 720deg)); opacity: 0; } }
+.lh-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.lh-tile { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 2px solid #000; border-radius: 14px;
+  background: linear-gradient(180deg, #3a2414, #24170f); box-shadow: 0 4px 0 #000, inset 0 1px 0 #ffd23f33, inset 4px 0 0 var(--team); }
+.lh-ic { font-size: 28px; line-height: 1; }
+.lh-tile div { display: grid; gap: 2px; min-width: 0; }
+.lh-tile small { font: 700 11px var(--label); letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+.lh-tile b { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 1.2; color: #fff; }
+.lh-tile em { font-style: normal; font-size: 12px; color: var(--dim); }
+.lh-go { justify-self: center; }
+@media (prefers-reduced-motion: reduce) { .lh-logo, .lh-confetti i { animation: none; } }

@@ -1,5 +1,5 @@
 // What the ceremony's big screen shows, painted live in world units (the canvas is already scaled to the world), in the
-// Craft Bowl's colors with scanlines over it: the countdown, the MFL title, "tonight", the list of awards, an award's
+// Craft Bowl's colors with scanlines over it: the countdown, the MFL title, the list of awards, an award's
 // title card, its finalists stacked (players and coaches with logos and stat lines; games with both logos, the final
 // score and the week), "and the winner is..." during the drum roll, the winner, and the night's winners.
 import { SCREEN } from './stageArt.js';
@@ -38,7 +38,7 @@ function base(ctx, t, th) {   // the screen: Craft Bowl gradient, a slow light s
 }
 function scan(ctx) { const { x, y, w, h } = SCREEN; ctx.fillStyle = 'rgba(0,0,0,0.17)'; for (let yy = y; yy < y + h; yy += 1) ctx.fillRect(x, yy, w, 0.4); }
 
-// mode: countdown | title | tonight | list | intro | finalists | drum | winner | winners | live | after. d: its details
+// mode: countdown | title | list | intro | finalists | drum | winner | winners | live | after. d: its details
 // (season, logos, lines, rows, winner...). p: its animation 0..1. th: showTheme.
 export function drawScreen(ctx, t, mode, d = {}, p = 1, th) {
   const { x, y, w, h } = SCREEN, cx = x + w / 2, L = d.logos || {};
@@ -55,9 +55,6 @@ export function drawScreen(ctx, t, mode, d = {}, p = 1, th) {
     ctx.fillStyle = `rgba(240,204,112,${b})`; ctx.fillRect(cx - 36 * b, y + 37, 72 * b, 0.4);
     text(ctx, 'AWARD CEREMONY', cx, y + 43, 6, { spacing: 1.2, alpha: b });
     text(ctx, `SEASON ${d.season}`, cx, y + 51, 4, { gold: true, spacing: 1.5, alpha: b });
-  } else if (mode === 'tonight') {
-    text(ctx, 'TONIGHT', cx, y + 24, 14, { weight: 900, gold: true, glow: 10, alpha: ease(p * 2), spacing: 1.5 });
-    text(ctx, `${d.count} awards revealed`, cx, y + 39, 5.4, { font: SANS, weight: 600, color: '#f4ead2', alpha: ease(p * 2 - 0.8), spacing: 0.4 });
   } else if (mode === 'list') {
     text(ctx, "TONIGHT'S AWARDS", cx, y + 7, 4.4, { gold: true, spacing: 1, glow: 3 });
     const many = (d.names || []).length > 6, step = many ? 5.3 : 7;   // 8 awards still fit

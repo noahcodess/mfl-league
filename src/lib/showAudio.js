@@ -14,11 +14,15 @@ export function createShowAudio(keys = Object.keys(FILES)) {
   });
   return {
     // key: a sound. gain 0..1. delay: seconds from now. fadeAfter: seconds before it fades out (for long ones).
-    play(key, { gain = 1, delay = 0, fadeAfter = null } = {}) {
+    // offset: start this far into the file. loop: [from, to] seconds to repeat (a longer drum roll), cut after stopAfter.
+    play(key, { gain = 1, delay = 0, fadeAfter = null, offset = 0, loop = null, stopAfter = null } = {}) {
       const b = bufs[key]; if (!b) return () => {};
       if (ctx.state === 'suspended') ctx.resume();
       const src = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + delay;
-      src.buffer = b; g.gain.value = gain; src.connect(g); g.connect(master); src.start(at);
+      src.buffer = b; g.gain.value = gain; src.connect(g); g.connect(master);
+      if (loop) { src.loop = true; [src.loopStart, src.loopEnd] = loop; }
+      src.start(at, offset);
+      if (stopAfter != null) { g.gain.setValueAtTime(gain, at + stopAfter); g.gain.linearRampToValueAtTime(0, at + stopAfter + 0.15); src.stop(at + stopAfter + 0.2); }
       if (fadeAfter != null) { g.gain.setValueAtTime(gain, at + fadeAfter); g.gain.linearRampToValueAtTime(0, at + fadeAfter + 1.5); src.stop(at + fadeAfter + 1.6); }
       return () => { try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); src.stop(ctx.currentTime + 0.4); } catch { /* already stopped */ } };
     },

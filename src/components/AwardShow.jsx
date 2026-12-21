@@ -1,9 +1,9 @@
 // The commissioner's award show: it opens on the stage and pulls back into the auditorium, then asks for full screen and
-// holds on the title. "Tonight", the list of awards, then each award (MVP last): its title card, the finalists walking
+// holds on the title. The list of awards, then each award (MVP last): its title card, the finalists walking
 // on, and the reveal with the drum roll. The winners card, then the room fades back to the stage. Next / Back at the
 // bottom right or the arrow keys; Next waits for each animation. The slides are fixed when the show opens (so nothing
-// restarts) and the camera always carries on from where it is. Reaching the winners card finishes the show; where he
-// left off is remembered.
+// restarts) and the camera always carries on from where it is. Reaching the winners card finishes the show. It always
+// opens on the first slide, so nothing is spoiled.
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import useShowCast from './useShowCast.js';
@@ -17,8 +17,6 @@ import { createCrowdAudio } from '../lib/crowdAudio.js';
 import { createShowAudio } from '../lib/showAudio.js';
 
 const DW = 1600, DH = 900;
-const saved = (season) => { try { return Number(localStorage.getItem(`mfl-show-${season}`)) || 0; } catch { return 0; } };
-const remember = (season, i) => { try { localStorage.setItem(`mfl-show-${season}`, String(i)); } catch { /* private mode */ } };
 const bypass = () => import.meta.env.DEV && /devshow/.test(window.location.search);   // dev: screenshots without full screen
 
 export default function AwardShow({ season, state, onFinish, onExit }) {
@@ -27,7 +25,7 @@ export default function AwardShow({ season, state, onFinish, onExit }) {
     return { slides: showSlides(order, winners), info: { season, order, names: listNames(order), short: SHORT, winners } };
   });
   const { slides } = show, cast = useShowCast(slides), plan = useCraftBowlPlan(season), theme = showTheme(plan);
-  const first = Number(new URLSearchParams(window.location.search).get('devslide')) || saved(season);
+  const first = Number(new URLSearchParams(window.location.search).get('devslide')) || 0;   // always from the top: no spoilers
   const [idx, setIdx] = useState(Math.min(first, slides.length - 1)), [done, setDone] = useState(false), [full, setFull] = useState(!!document.fullscreenElement || bypass());
   const [sound, setSound] = useState(true), root = useRef(null), cv = useRef(null), audio = useRef(null), sfx = useRef(null), finished = useRef(!!state?.finished);
   const live = useRef({ idx, t0: performance.now(), start: null, cam: null, opened: performance.now(), leave: {} });   // what the drawing loop reads (set right away, no waiting on React)
@@ -47,14 +45,17 @@ export default function AwardShow({ season, state, onFinish, onExit }) {
   }, []);
   useEffect(() => { audio.current?.setVolume(sound ? 1 : 0); sfx.current?.setVolume(sound ? 1 : 0); }, [sound]);
   useEffect(() => {   // each slide: Next unlocks when its animation is done; its sound cues
-    remember(season, idx);
     const x = sfx.current, timers = [setTimeout(() => setDone(true), sl.len * 1000)], stops = [];
     const at = (sec, key, o) => timers.push(setTimeout(() => { const st = x?.play(key, o); if (st && key === 'drum') stops.push(st); }, sec * 1000));   // only the drum roll stops if he moves on mid-roll
     if (sl.kind === 'opening') at(2.1, 'chime', { gain: 0.9 });
-    if (sl.kind === 'tonight') at(0.6, 'applause', { gain: 0.8, fadeAfter: 4.5 });
     if (sl.kind === 'intro') at(0.25, 'chime', { gain: 0.5 });
     if (sl.kind === 'finalists') [0, 1, 2].forEach((i) => at(1.2 + i * 0.53, 'ping', { gain: 0.8 }));
-    if (sl.kind === 'reveal') { at(DRUM_AT, 'drum', { gain: 0.9 }); at(HIT, 'fanfare', { gain: 0.8, fadeAfter: 6.5 }); at(HIT + 0.15, 'applause', { gain: 0.95, fadeAfter: 6 }); }
+    if (sl.kind === 'reveal') {   // the drum rolls from when the lights drop; a longer wait loops the middle of the roll, then its last hit lands on the reveal
+      const extra = sl.hit - HIT;
+      if (extra < 0.05) at(DRUM_AT, 'drum', { gain: 0.9 });
+      else { at(DRUM_AT, 'drum', { gain: 0.9, loop: [1, 3], stopAfter: extra + 1.15 }); at(DRUM_AT + extra + 1, 'drum', { gain: 0.9, offset: 1 }); }
+      at(sl.hit, 'fanfare', { gain: 0.8, fadeAfter: 6.5 }); at(sl.hit + 0.15, 'applause', { gain: 0.95, fadeAfter: 6 });
+    }
     if (sl.kind === 'finale') { at(0.3, 'applause', { gain: 0.9, fadeAfter: 6 }); at(0.5, 'chime', { gain: 0.8 }); }
     if (sl.kind === 'close') audio.current?.setBeds([0.25, 0.1, 0, 0], 3);   // the room empties
     if ((sl.kind === 'finale' || sl.kind === 'close') && !finished.current) { finished.current = true; onFinish?.(); }

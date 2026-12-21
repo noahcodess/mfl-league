@@ -1,4 +1,4 @@
-/* Commissioner Window: Broadcast Booth (plain and technical, like the draft desk), plus the TIMEOUT banner on the broadcast. */
+/* Commissioner Window: Broadcast Booth (plain and technical, like the draft desk). */
 .booth .desk-top em.on { color: var(--good); }
 .booth-score { display: flex; align-items: center; gap: 14px; } .booth-score span { display: flex; align-items: center; gap: 6px; font-weight: 800; }
 .booth-score img { width: 26px; height: 26px; object-fit: contain; } .booth-score b { font-size: 22px; color: var(--gold); } .booth-score em { font-style: normal; font-weight: 800; color: var(--dim); }
@@ -43,10 +43,6 @@
 .booth-test summary { cursor: pointer; font-family: var(--label); font-weight: 800; } .booth-test summary small { color: var(--dim); font-weight: 400; }
 .booth-test .booth-row > span { min-width: 92px; color: var(--dim); }
 
-/* the TIMEOUT banner on the broadcast: slides out of the top, in the calling team's color */
-  background: linear-gradient(90deg, var(--tc), color-mix(in srgb, var(--tc) 40%, #000)); border: .2cqw solid #000; box-shadow: .3cqw .3cqw 0 #000; color: #fff;
-  font-family: var(--hf, 'Barlow Condensed'), sans-serif; animation: pg-to 3.4s cubic-bezier(.2, .9, .3, 1) both; }
-@keyframes pg-to { 0% { opacity: 0; transform: translate(-50%, -1.5cqw); } 10% { opacity: 1; transform: translate(-50%, 0); } 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -1cqw); } }
 /* either team's roster, from the score in the header or a coach's team name */
 .booth-team { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent; border-radius: 4px; color: inherit; font: inherit; cursor: pointer; padding: 2px 6px; }
 .booth-team:hover { border-color: #ffffff40; background: #ffffff10; }
