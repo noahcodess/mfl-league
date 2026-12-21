@@ -5,13 +5,13 @@
   --mfl: #661a00; --mfl-hi: #a8350f; --mfl-glow: #d9622f; --leather-dark: #290a00;
   --gold: #ffd23f; --elite: #ffb21a; --good: #4fd18b; --warn: #ffa046; --bad: #ff5d5d; --link: #ffb48a;
   --brand: var(--mfl-hi); --brand-accent: #ffffff;
-  --pixel: 'Pixelify Sans', ui-monospace, monospace;
-  --score: 'Barlow Condensed', 'Arial Narrow', sans-serif; /* scores and game numbers: the broadcast font, easy to read */
-  --label: Inter, 'Segoe UI', system-ui, sans-serif; /* small text: readable, numbers line up */
+  --pixel: 'MFL Icons', 'Pixelify Sans', ui-monospace, monospace;
+  --score: 'MFL Icons', 'Barlow Condensed', 'Arial Narrow', sans-serif; /* scores and game numbers: the broadcast font, easy to read */
+  --label: 'MFL Icons', Inter, 'Segoe UI', system-ui, sans-serif; /* small text: readable, numbers line up */
   --shadow: 4px 4px 0 #000;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'MFL Icons', Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; }
 body {
   background-image: radial-gradient(#ffffff08 1px, transparent 1px), linear-gradient(180deg, #1b0d06 0%, var(--bg) 340px);
   background-size: 6px 6px, 100% 100%; min-height: 100vh;

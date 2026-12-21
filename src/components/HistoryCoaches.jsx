@@ -2,35 +2,27 @@ import React from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { getTeam } from '../data/teams.js';
 
-// Team history, part two: every coach's record (counted from Season 8, when the site started saving seasons) and the
-// official seasons, newest first: champion, Craft Bowl score, Commissioner's Cup and conference winners.
-const Team = ({ id }) => { const t = getTeam(id); return t ? <span className="htr-tm"><TeamBadge team={t} size="sm" />{t.name}</span> : null; };
+// League History, Coaches: every coach's record, seasons, titles, Commissioner's Cups and playoff trips, counted from
+// Season 8 and saved in History week.
+const COLS = [['w', '📊', 'Record'], ['seasons', '📅', 'Seasons'], ['titles', '🏆', 'Champions'], ['cups', '🥇', "Commish's Cup"], ['playoffs', '🏅', 'Playoffs']];
 
-export default function HistoryCoaches({ coaches = [], seasons = [], latest }) {
+export default function HistoryCoaches({ tc }) {
+  if (!tc) return <p className="dim">Opening the coaches' records...</p>;
+  if (!tc.coaches?.length) return <p className="dim">Coach records start when the first season ends on the site.</p>;
   return (
-    <>
-      <h2 className="hist-h">🧢 Coach records</h2>
-      {coaches.length === 0 ? <p className="dim">Coach records start when the first season ends on the site.</p> : (
-        <div className="hft-wrap">
-          <table className="hft">
-            <thead><tr><th>Coach</th><th>Record</th><th>Seasons</th><th>🏆</th><th>🥇</th><th>🏅</th><th>Teams</th></tr></thead>
-            <tbody>{coaches.map((c) => (
-              <tr key={c.coach}><td><b>{c.coach}</b></td><td><b>{c.w}-{c.l}</b></td><td>{c.seasons}</td><td>{c.titles}</td><td>{c.cups}</td><td>{c.playoffs}</td>
-                <td>{(c.teams || []).map((t) => <Team key={t} id={t} />)}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-      <h2 className="hist-h">📅 Official seasons</h2>
-      {seasons.length === 0 ? <p className="dim">A season becomes official when the commissioner ends it after the Craft Bowl.</p> : (
-        <ol className="htr-seasons">{seasons.map((s) => (
-          <li key={s.season} className={s.season === latest ? 'htr-hot' : ''}>
-            <span className="htr-s">Season {s.season}{s.season === latest ? ' ✨' : ''}</span>
-            <span>🏆 <Team id={s.champion} /> <small className="dim">{s.score}</small></span>
-            <small className="dim">🥇 <Team id={s.cup} /> · 👑 {Object.values(s.conf || {}).map((t) => <Team key={t} id={t} />)}</small>
-          </li>
-        ))}</ol>
-      )}
-    </>
+    <div className="hft-wrap">
+      <table className="hft htr">
+        <thead><tr><th>Coach</th>{COLS.map(([k, icon, label]) => <th key={k} className="plain"><span aria-hidden="true">{icon}</span>{label}</th>)}</tr></thead>
+        <tbody>{tc.coaches.map((c, i) => {
+          const teams = (c.teams || []).map(getTeam).filter(Boolean);
+          return (
+            <tr key={c.coach} style={{ '--team': teams[0]?.color }}>
+              <td className="hft-team"><span className="hft-coach"><span className="hft-rank">{i + 1}</span>{teams.map((t) => <TeamBadge key={t.id} team={t} size="sm" />)}<b>{c.coach}</b></span></td>
+              {COLS.map(([k]) => <td key={k}>{k === 'w' ? <b>{c.w}-{c.l}</b> : <b className={c[k] ? '' : 'zero'}>{c[k] || '–'}</b>}</td>)}
+            </tr>
+          );
+        })}</tbody>
+      </table>
+    </div>
   );
 }

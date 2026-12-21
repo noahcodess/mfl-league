@@ -2,7 +2,7 @@
    the bottom of the FOX MFL logo. CBS: square white bar with navy boxes (unchanged). ESPN (Saturday and Monday night): angled
    slate bar with red glow and a gray drop shadow, like the ESPN logo's 3D letters. TNF and SNF are in scorebugShapes.css. */
 .sb-fox { --sb-bg: linear-gradient(180deg, #2a2a2a, #070707); --sb-box: #0b0b0b; --sb-acc: linear-gradient(180deg, #ffd34a, #f4b800); --sb-acc-fg: #111;
-  --sb-font: 'Anton', Impact, sans-serif; --sb-num: 'Anton', Impact, sans-serif; --sb-down-fg: #f4b800; --sb-radius: .15em; }
+  --sb-font: 'MFL Icons', 'Anton', Impact, sans-serif; --sb-num: 'MFL Icons', 'Anton', Impact, sans-serif; --sb-down-fg: #f4b800; --sb-radius: .15em; }
 .sb.sb-fox { filter: drop-shadow(0 .3em .45em #000a); }
 .sb.sb-fox .sb-bar { overflow: visible; box-shadow: none; border-bottom: .2em solid #f4b800; }
 .sb-fox .sb-net { background: #000; box-shadow: inset 0 0 0 .14em #f4b800; }
@@ -20,8 +20,8 @@
 .sb-fox .sb-time .sb-play { font-size: .68em; padding: 0 .35em; line-height: 1.3; }
 .sb-fox .sb-down { font-size: 1em; }
 
-.sb-cbs { --sb-bg: #ffffff; --sb-fg: #0b3a82; --sb-box: #0b3a82; --sb-box-fg: #fff; --sb-acc: #0b3a82; --sb-acc-fg: #fff; --sb-font: 'Barlow Condensed', sans-serif;
-  --sb-num: 'Barlow Condensed', sans-serif; --sb-net-bg: #0b3a82; --sb-down-fg: #0b3a82; --sb-radius: 0; }
+.sb-cbs { --sb-bg: #ffffff; --sb-fg: #0b3a82; --sb-box: #0b3a82; --sb-box-fg: #fff; --sb-acc: #0b3a82; --sb-acc-fg: #fff; --sb-font: 'MFL Icons', 'Barlow Condensed', sans-serif;
+  --sb-num: 'MFL Icons', 'Barlow Condensed', sans-serif; --sb-net-bg: #0b3a82; --sb-down-fg: #0b3a82; --sb-radius: 0; }
 .sb.sb-cbs .sb-bar { box-shadow: 0 0 0 .14em #0b3a82, 0 .3em .9em #0008; }
 .sb-cbs .sb-team { background: #fff; border-left: .45em solid var(--tc); }
 .sb-cbs .sb-code { color: #0b3a82; text-shadow: none; font-weight: 800; }
@@ -30,7 +30,7 @@
 .sb-cbs .sb-score, .sb-cbs .sb-clock { font-weight: 800; }
 
 .sb-espn { --sb-bg: linear-gradient(180deg, #4b5560 0%, #333b43 55%, #262d34 100%); --sb-box: #1b2026; --sb-acc: linear-gradient(180deg, #ff4a3d, #c8180f 60%, #a3120b); --sb-acc-fg: #fff;
-  --sb-font: 'Russo One', sans-serif; --sb-num: 'Russo One', sans-serif; --sb-down-fg: #fff; --sb-down-bg: #1b2026; --sb-radius: 0; }
+  --sb-font: 'MFL Icons', 'Russo One', sans-serif; --sb-num: 'MFL Icons', 'Russo One', sans-serif; --sb-down-fg: #fff; --sb-down-bg: #1b2026; --sb-radius: 0; }
 .sb.sb-espn { filter: drop-shadow(0 .3em 0 #22272c) drop-shadow(0 .45em .4em #000a) drop-shadow(0 0 .8em #e3261b55); }
 .sb.sb-espn .sb-bar { clip-path: polygon(.9em 0, 100% 0, calc(100% - .9em) 100%, 0 100%); padding: 0 .9em; border-top: .2em solid #e3261b; box-shadow: inset 0 -.22em 0 #1b2026; }
 .sb-espn .sb-team { clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%); margin: 0 -.2em; padding-left: .9em; box-shadow: inset 0 .2em 0 #ffffff30; }

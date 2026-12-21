@@ -46,7 +46,7 @@ export default function SeasonGames({ canControl }) {
     act(() => setWeekOrder(season, week, ids));
   };
   return (
-    <div className="sg">
+    <div className="season-games">
       <div className="sg-tools">
         <button className="btn small" disabled={!canControl} onClick={bestFirst}>⭐ Best matchups to prime time (every week)</button>
         {!played && <ConfirmButton className="btn small ghost" label="🎲 Regenerate" disabled={!canControl} title="Throw this schedule out and make a new one?" yes="Regenerate"

@@ -13,7 +13,7 @@ export default function CraftBowlTile({ plan, stadiums, on, rolling, shown, onCl
       <small className="cb-season">Season {plan.season}</small>
       <div className="cb-art">{src ? <img src={src} alt={`Craft Bowl ${roman(plan.season)}`} /> : <span className="cb-roman"><b>{roman(plan.season)}</b><em>Craft Bowl</em></span>}</div>
       <div className="cb-where">{host ? <><img src={host.logo} alt="" /><span>{stadiums[host.id]?.name || host.name}</span></> : <span>📍 No stadium yet</span>}</div>
-      {plan.network && <div className="cb-net">📺 {plan.network.toUpperCase()}</div>}
+      {plan.network && <div className="cbt-net">📺 {plan.network.toUpperCase()}</div>}
     </button>
   );
 }

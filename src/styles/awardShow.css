@@ -1,11 +1,11 @@
 /* The full-screen award show: the canvas filling the screen, Next/Back at the bottom right, the full-screen gate. */
-.show { position: fixed; inset: 0; z-index: 5000; background: #000; display: grid; place-items: center; font-family: 'Inter', system-ui, sans-serif; }
+.show { position: fixed; inset: 0; z-index: 5000; background: #000; display: grid; place-items: center; font-family: 'MFL Icons', 'Inter', system-ui, sans-serif; }
 .show-canvas { width: 100vw; height: 100vh; object-fit: contain; display: block; }
 .show-ctrl { position: absolute; right: 1.4rem; bottom: 1.2rem; display: flex; align-items: center; gap: .5rem; opacity: .55; transition: opacity .25s; }
 .show:hover .show-ctrl, .show-ctrl:focus-within { opacity: 1; }
 .show-count { color: #cdbf9a; font-size: .8rem; font-variant-numeric: tabular-nums; margin-right: .3rem; }
 .show-btn { position: relative; overflow: hidden; border: 1px solid #e9c36855; background: #0d0812cc; color: #f4e9d0; border-radius: 10px; padding: .55rem .95rem;
-  font: 700 .9rem 'Inter', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
+  font: 700 .9rem 'MFL Icons', 'Inter', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
 .show-btn:disabled { opacity: .45; cursor: default; }
 .show-btn.next { padding: .55rem 1.2rem; }
 .show-btn.next i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #e9c368; transform-origin: left; animation: show-wait linear forwards; }
@@ -17,6 +17,6 @@
 .show-loading { position: absolute; bottom: 1.4rem; left: 1.6rem; color: #e9c368; font-size: .85rem; letter-spacing: .1em; }
 .show-gate { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: grid; justify-items: center; gap: .55rem; padding: 1.1rem 1.6rem;
   background: #0b0710d9; border: 1px solid #e9c36866; border-radius: 16px; color: #fff; text-align: center; backdrop-filter: blur(6px); box-shadow: 0 10px 40px #000a; animation: show-gate-in .8s ease both; }
-.show-gate b { font: 700 1.3rem 'Cinzel', serif; color: #f0cc70; letter-spacing: .06em; }
+.show-gate b { font: 700 1.3rem 'MFL Icons', 'Cinzel', serif; color: #f0cc70; letter-spacing: .06em; }
 @keyframes show-gate-in { from { opacity: 0; transform: translate(-50%, 12px); } }
 .show-gate span { color: #d6cbb3; }

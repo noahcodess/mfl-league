@@ -1,7 +1,7 @@
 /* League History on the broadcast (StoryBoard, StoryBanner, the scorebug milestone): the "playing today" leaderboard and the
    big record/milestone banner slide in on the right side of the field in the program's look (bgx-<bug> variables: --g-bg,
    --g-fg, --g-acc, --g-acc-fg, --g-font), and the milestone card on the scorebug gets a gold star and shine. */
-.sg { position: absolute; right: 1.6cqw; top: 6.2cqw; z-index: 7; pointer-events: none; color: var(--g-fg, #fff); font-family: var(--g-font, 'Barlow Condensed', sans-serif); }
+.sg { position: absolute; right: 1.6cqw; top: 6.2cqw; z-index: 7; pointer-events: none; color: var(--g-fg, #fff); font-family: var(--g-font, 'MFL Icons', 'Barlow Condensed', sans-serif); }
 .sg-gold { --g-acc: #e8c34a; --g-acc-fg: #2a1d00; }
 
 /* ── the leaderboard ── */
@@ -24,15 +24,15 @@
 .sg-board li.star::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 35%, #ffffff55 50%, transparent 65%) -150% 0 / 200% 100% no-repeat;
   animation: sg-sweep 1s ease-out calc(var(--d) + .4s) both; }
 @keyframes sg-sweep { to { background-position: 150% 0; } }
-.sg-ribbon { position: absolute; left: 4.6cqw; top: -1.25cqw; padding: .12cqw .55cqw; background: var(--g-acc); color: var(--g-acc-fg); font: normal 900 .78cqw/1.2 var(--g-font, 'Barlow Condensed', sans-serif);
+.sg-ribbon { position: absolute; left: 4.6cqw; top: -1.25cqw; padding: .12cqw .55cqw; background: var(--g-acc); color: var(--g-acc-fg); font: normal 900 .78cqw/1.2 var(--g-font, 'MFL Icons', 'Barlow Condensed', sans-serif);
   letter-spacing: .14em; border-radius: .2cqw .2cqw 0 0; animation: sg-rib .5s cubic-bezier(.2, 1.6, .4, 1) calc(var(--d) + .25s) both; }
 @keyframes sg-rib { from { transform: translateY(.8cqw) scale(.6); opacity: 0; } }
-.sg-rk { font: 900 1.25cqw/1 var(--g-font, 'Barlow Condensed', sans-serif); text-align: center; opacity: .85; }
+.sg-rk { font: 900 1.25cqw/1 var(--g-font, 'MFL Icons', 'Barlow Condensed', sans-serif); text-align: center; opacity: .85; }
 .sg-face { width: 2.7cqw; height: 2.7cqw; display: grid; place-items: end center; overflow: hidden; border-radius: .2cqw; background: #0006; }
 .sg-face img, .sg-face canvas { width: 100%; height: auto; image-rendering: pixelated; }
 .sg-nm { display: grid; min-width: 0; line-height: 1.05; } .sg-nm b { font-size: 1.12cqw; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-nm small { display: flex; align-items: center; gap: .3cqw; font-size: .75cqw; opacity: .8; } .sg-nm img { width: 1cqw; height: 1cqw; object-fit: contain; image-rendering: pixelated; }
-.sg-v { font: 900 1.4cqw/1 var(--g-font, 'Barlow Condensed', sans-serif); font-variant-numeric: tabular-nums; }
+.sg-v { font: 900 1.4cqw/1 var(--g-font, 'MFL Icons', 'Barlow Condensed', sans-serif); font-variant-numeric: tabular-nums; }
 .sg-board li.star .sg-v { font-size: 1.65cqw; text-shadow: 0 .12cqw 0 #0008; }
 .sg-board footer { padding: .45cqw .9cqw .6cqw; font-size: .74cqw; font-weight: 800; letter-spacing: .1em; opacity: .85; border-top: .15cqw solid #ffffff1a; }
 
@@ -61,7 +61,7 @@
 .sgb-nm { display: grid; gap: .3cqw; color: #fff; } .sgb-nm b { font-size: 2.1cqw; font-weight: 900; line-height: .95; text-shadow: 0 .15cqw 0 #0009; }
 .sgb-nm small { display: flex; align-items: center; gap: .4cqw; font-size: 1cqw; font-weight: 800; letter-spacing: .08em; } .sgb-nm img { width: 1.5cqw; height: 1.5cqw; object-fit: contain; image-rendering: pixelated; }
 .sgb-num { display: grid; justify-items: center; padding: .7cqw 1cqw .2cqw; }
-.sgb-num b { font: 900 5.4cqw/1 var(--g-font, 'Barlow Condensed', sans-serif); color: #ffd23f; text-shadow: 0 .3cqw 0 #000, 0 0 2cqw color-mix(in srgb, var(--g-acc) 60%, transparent); font-variant-numeric: tabular-nums; animation: sgb-pop .5s cubic-bezier(.2, 1.6, .4, 1) .5s both; }
+.sgb-num b { font: 900 5.4cqw/1 var(--g-font, 'MFL Icons', 'Barlow Condensed', sans-serif); color: #ffd23f; text-shadow: 0 .3cqw 0 #000, 0 0 2cqw color-mix(in srgb, var(--g-acc) 60%, transparent); font-variant-numeric: tabular-nums; animation: sgb-pop .5s cubic-bezier(.2, 1.6, .4, 1) .5s both; }
 @keyframes sgb-pop { from { transform: scale(.4); opacity: 0; } }
 .sgb-num small { font-size: 1cqw; font-weight: 900; letter-spacing: .16em; opacity: .9; }
 .sg-banner footer { margin-top: .5cqw; padding: .55cqw 1cqw .7cqw; text-align: center; font-size: .9cqw; font-weight: 800; letter-spacing: .1em; background: #0005; }

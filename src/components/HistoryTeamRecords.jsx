@@ -1,40 +1,33 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { getTeam } from '../data/teams.js';
 import { gameWhen } from '../lib/playoffRounds.js';
+import { TEAM_GAME, TEAM_SEASON, teamRecordValue } from '../lib/teamRecords.js';
 
-// League History, team records: the top 5 team games (points, biggest win, yards) and team seasons (wins, points,
-// fewest allowed, differential, yards, and the fewest sacks allowed per play, where more plays with fewer sacks wins).
-const GAME = [['pts', 'Most points in a game'], ['margin', 'Biggest win'], ['yds', 'Most total yards'], ['pyds', 'Most passing yards'], ['ryds', 'Most rushing yards']];
-const SEASON = [['wins', 'Most wins in a season'], ['pf', 'Most points in a season'], ['pa', 'Fewest points allowed (full season)'], ['diff', 'Best point differential'],
-  ['yds', 'Most total yards in a season'], ['sackrate', 'Fewest sacks allowed per play']];
+// Team records: the best team seasons and games (points, wins, yards, biggest win...). The holder shows; tap the title for
+// #2 to #5. pick: the record a search opened.
 const MEDAL = ['gold', 'silver', 'bronze'];
-
-function value(key, r, scope) {
-  if (key === 'sackrate') return `${Number(r.v).toFixed(2)}%`;
-  if (key === 'margin') return `+${r.v}`;
-  if (key === 'diff') return `${r.v > 0 ? '+' : ''}${r.v}`;
-  return Number(r.v).toLocaleString() + (scope === 'game' && key !== 'pts' ? ' yds' : '');
-}
 
 function sub(key, r, scope) {
   if (scope === 'game') { const o = getTeam(r.o); return `${r.pf}-${r.pa} vs ${o?.code || r.o} · S${r.s} ${gameWhen({ kind: r.k, week: r.w })}`; }
-  return `Season ${r.s} · ${r.w}-${r.l}${key === 'sackrate' ? ' · adjusted' : ''}`;
+  return `Season ${r.s} · ${r.w}-${r.l}`;
 }
 
-function Card({ label, rows, scope, k }) {
+function Card({ label, rows, scope, k, lit }) {
+  const [open, setOpen] = useState(lit), box = useRef(null), list = rows || [];
+  useEffect(() => { if (lit) box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [lit]);
   return (
-    <article className="hc hft-card">
-      <header><b>{label}</b><small>{scope === 'game' ? 'Team · single game' : 'Team · single season'}</small></header>
-      {!rows?.length ? <p className="hc-empty dim">No one yet.</p> : (
+    <article ref={box} className={`hc hft-card${open ? ' open' : ''}${lit ? ' hc-lit' : ''}`}>
+      <button type="button" className="hc-title" disabled={list.length < 2} aria-expanded={open} onClick={() => setOpen(!open)}><b>{label}</b>{list.length > 1 && <i aria-hidden="true" />}</button>
+      {!list.length ? <p className="hc-empty dim">No one yet</p> : (
         <ol className="hc-rest">
-          {rows.map((r, i) => {
+          {(open ? list : list.slice(0, 1)).map((r, i) => {
             const t = getTeam(r.t);
             return (
               <li key={`${r.t}-${r.s}-${r.g}`} className={i === 0 ? 'first' : ''}>
                 <span className={`hrb hrb-${MEDAL[i] || 'plain'}`}>{i === 0 && <i className="hrb-crown" aria-hidden="true" />}#{i + 1}</span>
                 <span className="hc-who">{t && <TeamBadge team={t} size={i === 0 ? 'md' : 'sm'} />}<span className="hc-name"><b>{t?.name || r.t}</b><small>{sub(k, r, scope)}</small></span></span>
-                <span className="hc-val"><b>{value(k, r, scope)}</b></span>
+                <span className="hc-val"><b>{teamRecordValue(k, r, scope)}</b></span>
               </li>
             );
           })}
@@ -44,14 +37,11 @@ function Card({ label, rows, scope, k }) {
   );
 }
 
-export default function HistoryTeamRecords({ teams }) {
+export default function HistoryTeamRecords({ teams, pick }) {
   return (
-    <>
-      <h2 className="hist-h">📈 Team records</h2>
-      <div className="hg-grid">
-        {SEASON.map(([k, label]) => <Card key={k} k={k} label={label} rows={teams?.season?.[k]} scope="season" />)}
-        {GAME.map(([k, label]) => <Card key={k} k={k} label={label} rows={teams?.game?.[k]} scope="game" />)}
-      </div>
-    </>
+    <div className="hg-grid">
+      {TEAM_SEASON.map(([k, label]) => <Card key={`s${k}`} k={k} label={label} rows={teams?.season?.[k]} scope="season" lit={pick === `season-${k}`} />)}
+      {TEAM_GAME.map(([k, label]) => <Card key={`g${k}`} k={k} label={label} rows={teams?.game?.[k]} scope="game" lit={pick === `game-${k}`} />)}
+    </div>
   );
 }

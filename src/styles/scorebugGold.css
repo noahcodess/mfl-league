@@ -1,7 +1,7 @@
 /* The Craft Bowl on every scorebug: the network's own bug with gold edges, gold gems at the ends, a gold light sweeping
    across every few seconds and a small gold Craft Bowl tab on top. Plus playoff seeds next to each abbreviation. */
 .sb-seed { display: inline-grid; place-items: center; min-width: 1.15em; height: 1.15em; margin-right: .28em; padding: 0 .15em; border-radius: .25em;
-  font: 800 .62em/1 var(--sb-font, 'Barlow Condensed', sans-serif); background: #ffffff24; color: inherit; vertical-align: .15em; }
+  font: 800 .62em/1 var(--sb-font, 'MFL Icons', 'Barlow Condensed', sans-serif); background: #ffffff24; color: inherit; vertical-align: .15em; }
 .sb-gold .sb-seed { background: linear-gradient(180deg, #ffe98a, #c9a227); color: #2a1d00; }
 
 .sb-gold .sb-bar, .sb-gold .snf { position: relative; }
@@ -22,7 +22,7 @@
 .sbg-gem.l { left: -.42em; } .sbg-gem.r { right: -.42em; animation-delay: 1.5s; }
 @keyframes sbg-gem { 50% { box-shadow: 0 0 0 .08em #3d2a00, 0 0 1.1em #fff3b0; filter: brightness(1.25); } }
 .sbg-tab { position: absolute; z-index: 4; left: 1.4em; bottom: 100%; translate: 0 -.1em; padding: .12em .7em .08em; white-space: nowrap; pointer-events: none;
-  font: 800 .55em/1.2 var(--sb-font, 'Barlow Condensed', sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #2a1d00;
+  font: 800 .55em/1.2 var(--sb-font, 'MFL Icons', 'Barlow Condensed', sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #2a1d00;
   background: linear-gradient(180deg, #fff3b0, #e8c34a 55%, #b8860b); clip-path: polygon(.6em 0, calc(100% - .6em) 0, 100% 100%, 0 100%); box-shadow: 0 0 .8em #ffd84a88; }
 /* the trim layer shares the bar's grid cell, so it lines up with the bar but is never clipped by it */
 .sb-gold > .sb-bar, .sbg-frame { grid-row: 2; grid-column: 1; }

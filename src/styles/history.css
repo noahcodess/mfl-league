@@ -1,5 +1,5 @@
 /* League History: the History and Rulebook buttons on the League page, the record cards (gold, silver and bronze badges, a crown for
-   the holder), group chips, the franchise table and the Craft Bowl champions list. */
+   the holder), group chips and the trophy case table. The page's tabs, search, seasons and team header: historyPage.css. */
 .feed-head:has(.hist-btn) { flex-direction: column; align-items: flex-start; gap: 2px; }
 .hist-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .hist-btn { display: inline-flex; gap: 10px; align-items: center; margin: 6px 0 8px;
@@ -9,21 +9,21 @@
 .hist-btn span { font-size: 24px; }
 .hist-btn b { font-family: var(--label); font-size: 16px; color: var(--gold); } .hist-btn small { color: var(--dim); font-size: 12px; }
 
-.hist-head { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; } .hist-head h1 { margin-top: -2px; }
-.hist-sec { margin-top: 14px; } .hist-note { margin: 8px 0 10px; font-size: 12px; }
-.hist-scope { max-width: 560px; } .hist-scope button { border-radius: 0; } .hist-scope button:first-child { border-radius: 10px 0 0 10px; } .hist-scope button:last-child { border-radius: 0 10px 10px 0; }
-.hist-h { margin: 24px 0 10px; font-family: var(--label); font-weight: 800; }
-.hist-seasons { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.hist-hero { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; } .hist-hero span { font-size: 40px; line-height: 1; } .hist-hero h1 { margin: 0; font-size: 36px; }
+.hist-scope { max-width: 460px; margin-bottom: 12px; } .hist-scope button { border-radius: 0; } .hist-scope button:first-child { border-radius: 10px 0 0 10px; } .hist-scope button:last-child { border-radius: 0 10px 10px 0; }
+.hist-h { margin: 18px 0 8px; font-family: var(--label); font-weight: 800; font-size: 14px; color: var(--gold); }
 
-.hg-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+.hg-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; } .hg-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.hg-all { padding: 5px 12px; border: 0; background: none; color: var(--dim); font: 700 12px var(--label); cursor: pointer; } .hg-all:hover, .hg-all.on { color: var(--gold); }
 .hg-chip { padding: 5px 12px; border-radius: 999px; border: 2px solid #000; background: var(--panel2); color: var(--dim); font: 700 12px var(--label); cursor: pointer; }
-.hg-chip.big { font-size: 14px; padding: 7px 16px; }
 .hg-chip.on { background: var(--gold); color: #2a1d00; box-shadow: 0 0 12px #ffd23f44; }
-.hg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.hg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
 
 .hc { background: var(--panel); border: 2px solid #000; border-radius: 14px; padding: 12px; box-shadow: 0 5px 0 #0007; animation: feed-in .4s ease-out both; }
-.hc > header { display: flex; flex-direction: column; margin-bottom: 8px; } .hc > header b { font: 800 15px var(--label); }
-.hc > header small { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.hc-title { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 8px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.hc-title:disabled { cursor: default; } .hc-title b { font: 800 14px var(--label); } .hc-title:hover:not(:disabled) b { color: var(--gold); }
+.hc-title i { width: 8px; height: 8px; margin-right: 4px; border: solid var(--faint); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; } .hc.open .hc-title i { transform: rotate(-135deg) translate(-3px, -3px); }
+.hc-lit { border-color: var(--gold); box-shadow: 0 5px 0 #0007, 0 0 22px #ffd23f55; }
 .hc-empty { margin: 6px 0 2px; font-size: 13px; }
 .hc-top { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px; border-radius: 12px;
   background: radial-gradient(120% 140% at 0% 0%, #ffd23f2b, transparent 60%), #120b07; border: 2px solid #ffd23f55; }
@@ -38,7 +38,7 @@
 .hc-name small .logo-sm, .hc-name small .badge-sm { width: 16px; height: 16px; font-size: 8px; }
 .hc-top .hc-name b { font-size: 16px; white-space: normal; line-height: 1.15; }
 .hc-val { display: grid; justify-items: end; text-align: right; } .hc-val b { font: 800 18px var(--score); color: var(--text); white-space: nowrap; }
-.hc-top .hc-val b { font-size: 28px; color: var(--gold); text-shadow: 0 2px 0 #000; }
+.hc-top .hc-val b { font-size: 26px; color: var(--gold); text-shadow: 0 2px 0 #000; }
 .hc-val small { color: var(--faint); font-size: 10.5px; line-height: 1.25; max-width: 130px; }
 .hc-rest { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .hc-rest li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 9px; background: #ffffff06; }
@@ -73,33 +73,19 @@
 .hft th.on { color: var(--gold); } .hft th:first-child { cursor: default; }
 .hft td { padding: 7px 10px; border-top: 1px solid var(--line2); white-space: nowrap; }
 .hft tr:hover td { background: color-mix(in srgb, var(--team) 10%, transparent); }
-.hft-team a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); vertical-align: middle; } .hft-rank { display: inline-block; width: 22px; color: var(--faint); font-weight: 700; vertical-align: middle; }
-.hft-cups span { letter-spacing: -2px; }
-
-/* Craft Bowl champions */
-.hcb { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.hcb li { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; border: 2px solid #000; background: linear-gradient(135deg, color-mix(in srgb, var(--team) 35%, #120b07), #120b07 70%);
-  box-shadow: 0 4px 0 #0007; }
-.hcb-s { font: 800 11px var(--label); color: var(--gold); text-transform: uppercase; letter-spacing: .6px; }
-.hcb-champ { display: flex; align-items: center; gap: 8px; } .hcb-champ b { font: 800 15px var(--label); }
-.hcb small { display: flex; align-items: center; gap: 4px; font-size: 11px; } .hcb small .logo-sm { width: 16px; height: 16px; }
+.hft-team button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; } .hft-team button:hover b { color: var(--gold); }
+.hft-team button, .hft-coach { display: inline-flex; align-items: center; gap: 8px; color: var(--text); vertical-align: middle; } .hft-rank { display: inline-block; width: 22px; color: var(--faint); font-weight: 700; vertical-align: middle; }
+.hft th span { margin-right: 6px; font-size: 18px; vertical-align: -3px; } .hft th.plain { cursor: default; } .hft .zero { color: var(--faint); font-weight: 400; } .htr td.on { background: #ffd23f0d; }
 
 /* a broken record in the inbox: the team's logo with a medal */
 .mail-logo { position: relative; background: #000; } .mail-logo .logo-md { width: 30px; height: 30px; }
 .mail-logo i { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 14px; }
 @media (max-width: 520px) { .hg-grid { grid-template-columns: 1fr; } .hc-top .hc-val b { font-size: 22px; } }
-/* Team record books: the team picker (every logo, the picked one lit in its color) */
-.hfr-teams { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+/* Team record books: the team picker (every logo, the picked one lit in its color) and the team's trophies */
+.hfr-teams { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .hfr-team { padding: 4px; border-radius: 10px; border: 2px solid transparent; background: #ffffff0d; cursor: pointer; opacity: .6; }
 .hfr-team:hover { opacity: 1; } .hfr-team.on { opacity: 1; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, transparent); }
-.hfr-title { display: flex; align-items: center; gap: 8px; }
-/* Team history (trophy case): what the season that just ended added */
+/* The trophy case: what the season that just ended added */
 .htr td { white-space: nowrap; }
 .htr-new { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--gold); color: #1a1205; font: 700 11px var(--label); font-style: normal; }
 .htr-new.soft { background: #ffd23f33; color: var(--gold); }
-.htr-hot td, li.htr-hot { background: linear-gradient(90deg, #ffd23f1f, transparent 70%); }
-.htr-key { margin-top: 8px; font-size: 12px; }
-.htr-tm { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
-.htr-seasons { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.htr-seasons li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 12px; border: 2px solid #000; border-radius: 12px; background: var(--panel); }
-.htr-s { font: 700 12px var(--label); color: var(--gold); text-transform: uppercase; min-width: 90px; }

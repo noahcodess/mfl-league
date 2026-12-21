@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Headshot from './Headshot.jsx';
 import PixelSprite from './PixelSprite.jsx';
 import { POOP } from '../lib/pixelArt.js';
@@ -7,8 +7,9 @@ import { getTeam } from '../data/teams.js';
 import { openPlayerCard } from '../lib/playerCard.js';
 import { histValue, histSub, histPerson } from '../lib/historyFormat.js';
 
-// One category in League History: the holder up top (big headshot, crown badge, team logo, the number), then #2 to #5
-// with their own badges (a poop instead of the crown when the stat is a bad one). Tap a player to open his card. scope: 'season' | 'career' | 'game' | 'leaders'.
+// One category in League History: the holder (headshot, crown badge, team logo, the number); tap the title for #2 to #5
+// with their own badges (a poop instead of the crown when the stat is a bad one). Tap a player to open his player card.
+// scope: 'season' | 'career' | 'game' | 'leaders'. start: open from the start. lit: a search landed here (scrolled to, glowing).
 const MEDAL = ['gold', 'silver', 'bronze'];
 
 // A bad stat (interceptions thrown...) crowns its #1 with a poop instead, on a brown badge.
@@ -28,25 +29,27 @@ function Who({ row, people, size }) {
   );
 }
 
-export default function HistoryCard({ cat, rows, scope, people, limit = 5 }) {
-  const list = (rows || []).slice(0, limit), [top, ...rest] = list;
+export default function HistoryCard({ cat, rows, scope, people, limit = 5, start = false, lit = false }) {
+  const list = (rows || []).slice(0, limit), [top, ...rest] = list, [open, setOpen] = useState(start), box = useRef(null);
   const sub = (r) => histSub(r, cat, scope === 'leaders' ? null : scope);
+  useEffect(() => { if (lit) box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [lit]);
+  const tip = cat.kind === 'line' ? 'The more snaps with the fewer sacks, the better' : cat.bad ? 'Not a record you want' : undefined;
   return (
-    <article className={`hc${cat.kind === 'line' ? ' hc-line' : ''}${cat.bad ? ' hc-bad' : ''}`}>
-      <header><b>{cat.label}</b><small>{cat.grp}{cat.kind === 'line' ? ' · the more snaps, the fewer sacks, the better' : ''}{cat.bad ? ' · not a record you want' : ''}</small></header>
-      {!top ? <p className="hc-empty dim">{cat.kind === 'line' ? 'Needs more snaps first.' : 'No one yet.'}</p> : (
+    <article ref={box} className={`hc${cat.kind === 'line' ? ' hc-line' : ''}${cat.bad ? ' hc-bad' : ''}${lit ? ' hc-lit' : ''}${open ? ' open' : ''}`}>
+      <button type="button" className="hc-title" title={tip} disabled={!rest.length} aria-expanded={open} onClick={() => setOpen(!open)}><b>{cat.label}</b>{rest.length > 0 && <i aria-hidden="true" />}</button>
+      {!top ? <p className="hc-empty dim">{cat.kind === 'line' ? 'Needs more snaps first' : 'No one yet'}</p> : (
         <>
           <div className="hc-top">
             <Badge rank={1} bad={cat.bad} />
-            <Who row={top} people={people} size={64} />
+            <Who row={top} people={people} size={52} />
             <span className="hc-val"><b>{histValue(top, cat)}</b><small>{sub(top)}</small></span>
           </div>
-          {rest.length > 0 && (
+          {open && rest.length > 0 && (
             <ol className="hc-rest">
               {rest.map((r, i) => (
                 <li key={`${r.p}-${r.s}-${r.g}`}>
                   <Badge rank={i + 2} />
-                  <Who row={r} people={people} size={30} />
+                  <Who row={r} people={people} size={28} />
                   <span className="hc-val"><b>{histValue(r, cat)}</b><small>{sub(r)}</small></span>
                 </li>
               ))}

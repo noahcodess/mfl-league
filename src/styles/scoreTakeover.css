@@ -12,7 +12,7 @@
 .pg-bug { transition: transform .5s cubic-bezier(.22, .9, .3, 1), opacity .35s ease .3s; } .pg-bug.replay { opacity: 0; }   /* no scorebug during replays: gone under the transition, back as the next one clears */
 .sbt.closing { animation: sbt-close .5s cubic-bezier(.6, 0, .8, .4) forwards; }
 @keyframes sbt-close { from { clip-path: inset(-3em 0 0 0); opacity: 1; } to { clip-path: inset(-3em 46% 0 46%); opacity: 0; } }
-.sbt { --g-font: 'Barlow Condensed', sans-serif; --g-acc: #f4b800; --g-acc-fg: #111; --g-r: .3em;
+.sbt { --g-font: 'MFL Icons', 'Barlow Condensed', sans-serif; --g-acc: #f4b800; --g-acc-fg: #111; --g-r: .3em;
   position: absolute; left: 50%; bottom: 0; z-index: 2; display: flex; align-items: center; gap: .9em; height: 3.4em; padding: 0 0 0 .6em;
   font-size: 1.35cqw; color: #fff; white-space: nowrap; transform: translateX(-50%); isolation: isolate;
   animation: sbt-open .55s cubic-bezier(.22, .9, .3, 1) both; filter: drop-shadow(0 .3em .6em #000a); }
@@ -47,19 +47,19 @@
 @keyframes sbt-in { from { opacity: 0; } }
 
 /* each program's take */
-.sbt.bgx-fox { --g-font: 'Anton', Impact, sans-serif; --g-r: .15em; }
+.sbt.bgx-fox { --g-font: 'MFL Icons', 'Anton', Impact, sans-serif; --g-r: .15em; }
 .sbt.bgx-fox::before { box-shadow: inset 0 -.25em 0 #f4b800; }
 .sbt.bgx-fox .sbt-word { font-style: italic; }
 .sbt.bgx-cbs { --g-r: 0; }
 .sbt.bgx-cbs::before { box-shadow: 0 0 0 .14em #0b3a82, inset 0 -.2em 0 #fff; }
 .sbt.bgx-cbs .sbt-score { background: #fff; color: #0b3a82; }
-.sbt.bgx-espn { --g-font: 'Russo One', sans-serif; --g-r: 0; padding-left: 1.2em; }
+.sbt.bgx-espn { --g-font: 'MFL Icons', 'Russo One', sans-serif; --g-r: 0; padding-left: 1.2em; }
 .sbt.bgx-espn::before { clip-path: polygon(.9em 0, 100% 0, calc(100% - .9em) 100%, 0 100%); box-shadow: inset 0 .22em 0 #e3261b; }
 .sbt.bgx-espn .sbt-score { background: #e3261b; clip-path: polygon(0 0, 100% 0, calc(100% - .9em) 100%, 0 100%); padding-right: 1.2em; }
-.sbt.bgx-tnf { --g-font: 'Bungee', sans-serif; --g-r: 1.2em; font-size: 1.6cqw; }
+.sbt.bgx-tnf { --g-font: 'MFL Icons', 'Bungee', sans-serif; --g-r: 1.2em; font-size: 1.6cqw; }
 .sbt.bgx-tnf::before { box-shadow: 0 0 0 .18em #fff, 0 0 0 .32em #0b46a855; }
 .sbt.bgx-tnf .sbt-word { font-size: 1.5em; }
-.sbt.bgx-snf { --g-font: 'Exo 2', sans-serif; --g-r: 0; padding-left: 1.8em; }
+.sbt.bgx-snf { --g-font: 'MFL Icons', 'Exo 2', sans-serif; --g-r: 0; padding-left: 1.8em; }
 .sbt.bgx-snf::before { clip-path: polygon(1.6em 0, calc(100% - 1.6em) 0, 100% 100%, 0 100%); box-shadow: inset 0 .16em 0 #d6dee8, inset 0 -.22em 0 #6460aa; }
 .sbt.bgx-snf .sbt-word, .sbt.bgx-snf .sbt-p b { font-style: italic; font-weight: 800; }
 .sbt.bgx-snf .sbt-score { margin-right: 1.4em; border-radius: 0; }

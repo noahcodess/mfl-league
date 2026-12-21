@@ -6,13 +6,13 @@
   background: linear-gradient(100deg, color-mix(in srgb, var(--team) 34%, #120c09), #140e0b 70%); box-shadow: var(--shadow); }
 .ph-stint.now .ph-card { outline: 2px solid var(--gold); outline-offset: 2px; }
 .ph-art { position: relative; display: grid; place-items: center; min-height: 84px; overflow: hidden; container-type: inline-size; }
-.ph-big { font: 900 15cqw/1 'Russo One', 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
+.ph-big { font: 900 15cqw/1 'MFL Icons', 'Russo One', 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
   color: color-mix(in srgb, var(--team) 62%, #fff 38%); opacity: .62; -webkit-text-stroke: 1px #0009; }
 .ph-art .logo, .ph-art .badge { position: absolute; filter: drop-shadow(0 4px 0 #000a) drop-shadow(0 0 14px #000c); }
 .logo-xl { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .badge-xl { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; font: 800 18px var(--label); border: 2px solid #000; }
 .ph-info { display: grid; gap: 3px; min-width: 0; }
-.ph-info b { font: 800 17px 'Barlow Condensed', var(--label); letter-spacing: .02em; }
+.ph-info b { font: 800 17px 'MFL Icons', 'Barlow Condensed', var(--label); letter-spacing: .02em; }
 .ph-info .career-tag { justify-self: start; }
 .ph-info small { color: var(--dim); font-size: 12.5px; }
 .ph-link { justify-self: center; position: relative; padding: 14px 0 8px; font: 700 12px var(--label); color: var(--dim); letter-spacing: .04em; }

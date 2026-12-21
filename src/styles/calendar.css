@@ -47,7 +47,7 @@
 .cboard-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .cboard-top .seg { min-width: 240px; }
 .ctable { width: 100%; border-collapse: collapse; } .ctable th { text-align: left; color: var(--dim); font-weight: 700; padding: 4px 6px; border-bottom: 2px solid var(--line); position: sticky; top: -10px; background: var(--panel); }
 .ctable td { padding: 4px 6px; border-bottom: 1px solid var(--line2); } .ctable td small { color: var(--dim); }
-.ctable .mono { font-family: ui-monospace, monospace; color: var(--link); } .ctable .flagged { color: #ff6b3d; }
+.ctable .mono { font-family: 'MFL Icons', ui-monospace, monospace; color: var(--link); } .ctable .flagged { color: #ff6b3d; }
 .desk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; margin-bottom: 12px; background: #000c; border: 2px solid var(--gold); font-family: var(--label); }
 .desk-bar b { color: var(--gold); margin-right: auto; } .desk-bar-alert { color: #fff; background: #b8860b; padding: 2px 8px; font-weight: 800; animation: blink 1.2s ease-in-out infinite; }
 @media (max-width: 900px) { .desk-cols { grid-template-columns: 1fr; } }

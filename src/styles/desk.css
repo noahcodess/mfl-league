@@ -4,7 +4,7 @@
 .desk-head { position: relative; display: flex; align-items: center; gap: 18px; padding: 18px 20px; margin-bottom: 14px; border: 3px solid #000;
   background: linear-gradient(115deg, #142038 0%, #0e1626 55%, #1c1508 100%); box-shadow: inset 0 -4px 0 var(--desk-gold), 0 6px 0 #0007; }
 .desk-head h1 { margin: 2px 0; } .desk-kicker { color: var(--desk-gold); font-family: var(--label); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; font-size: 12px; }
-.desk-head .test-card { margin-left: auto; }
+.console-head.desk-head { justify-content: flex-start; } .desk-head .test-card { margin-left: auto; }
 .desk-seal { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 50%; font-family: var(--pixel, var(--label)); font-size: 15px; color: var(--desk-ink);
   background: radial-gradient(circle at 35% 30%, #fff2b3, var(--desk-gold) 55%, #9a7410); border: 3px solid #000; box-shadow: 0 0 0 3px var(--desk-gold), 0 0 18px #e8b92366; animation: seal-in .6s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes seal-in { from { transform: rotate(-90deg) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }

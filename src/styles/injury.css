@@ -10,7 +10,7 @@
 @keyframes med-pop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
 @keyframes med-beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.12); } 24% { transform: scale(1); } 36% { transform: scale(1.07); } }
 
-:where(.ir) { --g-bg: linear-gradient(180deg, #2a2d33, #0d0f12); --g-fg: #fff; --g-acc: #e01b24; --g-acc-fg: #fff; --g-font: 'Barlow Condensed', sans-serif; --g-r: .5cqw; }   /* defaults: each program's bgx-<bug> wins */
+:where(.ir) { --g-bg: linear-gradient(180deg, #2a2d33, #0d0f12); --g-fg: #fff; --g-acc: #e01b24; --g-acc-fg: #fff; --g-font: 'MFL Icons', 'Barlow Condensed', sans-serif; --g-r: .5cqw; }   /* defaults: each program's bgx-<bug> wins */
 .ir { position: absolute; right: 2cqw; top: 3.4cqw; z-index: 6; width: 23cqw; display: grid; gap: .7cqw; padding: 0 0 1cqw; overflow: hidden;
   background: var(--g-bg); color: var(--g-fg, #fff); border-radius: var(--g-r); box-shadow: 0 1cqw 2.4cqw #000b, inset 0 0 0 .14cqw #ffffff22;
   font-size: 1.05cqw; animation: ir-in .6s cubic-bezier(.22, .9, .3, 1) both; pointer-events: none; }

@@ -7,6 +7,7 @@ import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/500.css';
 import '@fontsource/pixelify-sans/600.css';
 import App from './App.jsx';
+import './styles/icons.css';
 import './styles/theme.css';
 import './styles/league.css';
 import './styles/auth.css';
@@ -78,6 +79,7 @@ import './styles/stadiumPulse.css';
 import './styles/refCall.css';
 import './styles/booth.css';
 import './styles/history.css';
+import './styles/historyPage.css';
 import './styles/rulebook.css';
 import './styles/storyGfx.css';
 

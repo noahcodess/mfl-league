@@ -1,9 +1,11 @@
 // Team history (the trophy case): each team's Craft Bowl titles, Commissioner's Cups, conference titles, playoff and Craft
-// Bowl trips and all-time record (Sergio's totals through Season 7 plus every official season since), what the latest
-// season added, coach records and the official seasons. Also ends the season after the Craft Bowl.
+// Bowl trips and all-time record (Sergio's totals through Season 7 plus every season since, live: it reloads after every
+// saved game), what the latest official season added, coach records and the official seasons (both saved in History
+// week). Also ends the season after the Craft Bowl.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
+import { currentPhase, currentSeason, offseasonStep } from './teams.js';
 
 const BASE = { snm: [1, 3, 2, 7, 3, 71, 19], void: [3, 4, 2, 7, 4, 67, 15], edc: [2, 2, 1, 5, 1, 53, 32], lsc: [1, 2, 1, 6, 2, 53, 31],
   crf: [0, 1, 0, 6, 1, 52, 31], ddc: [0, 1, 1, 4, 1, 47, 35], ocm: [0, 0, 0, 1, 0, 26, 31], ocn: [0, 0, 0, 1, 0, 17, 40], dst: [0, 0, 0, 0, 0, 2, 22],
@@ -30,10 +32,19 @@ export function useTrophyCase() {
   useEffect(() => {
     let live = true;
     if (DEMO) { setData(demoCase()); return undefined; }
-    db.rpc('team_history').then(({ data: d, error }) => { if (live) setData(error ? { error: error.message } : d); });
-    return () => { live = false; };
+    const load = () => db.rpc('team_history').then(({ data: d, error }) => { if (live) setData(error ? { error: error.message } : d); });
+    load();
+    window.addEventListener('mfl-games-changed', load);
+    return () => { live = false; window.removeEventListener('mfl-games-changed', load); };
   }, []);
   return data;
+}
+
+// The +1 marks: only what the season that just ended added, and only through History updates (step -1), Birthday & Farewell
+// (0 and 1) and Re-signing (2). From free agency on they're gone. Returns that season's number, or null.
+export function freshSeason(data) {
+  const step = offseasonStep(), just = step === -1 ? currentSeason() : currentSeason() - 1;
+  return currentPhase() === 'offseason' && step <= 2 && data?.latest === just ? just : null;
 }
 
 // After the Craft Bowl: the season becomes official and the offseason opens with History updates.

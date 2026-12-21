@@ -36,8 +36,8 @@ export function histPerson(id, people) {
 }
 
 export const SCOPES = [
-  { key: 'season', label: 'Single season', icon: '📅' },
   { key: 'career', label: 'Career', icon: '🏛️' },
+  { key: 'season', label: 'Single season', icon: '📅' },
   { key: 'game', label: 'Single game', icon: '⚡' },
 ];
 
