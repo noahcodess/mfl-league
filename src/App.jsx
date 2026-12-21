@@ -27,6 +27,7 @@ import PlayerCardHost from './components/PlayerCardHost.jsx';
 import { setViewer } from './data/viewer.js';
 import SandboxBanner from './components/SandboxBanner.jsx';
 import DraftAlert from './components/DraftAlert.jsx';
+import KeyPlayWatch from './components/KeyPlayWatch.jsx';
 import ScheduleNotice from './components/ScheduleNotice.jsx';
 import { usePresenceHeartbeat } from './data/presence.js';
 import { useLeagueTick } from './data/leagueTick.js';
@@ -40,7 +41,7 @@ import { getTeam } from './data/teams.js';
 const FORCED = { changePassword: ChangePasswordPage, keySetup: KeySetupPage, keyUnlock: KeyUnlockPage };
 
 // Picks the screen: unfinished login steps come first, then whatever the address asks for.
-function Screen({ route, session, step, reload }) {
+function Screen({ route, session, step, reload, keyState }) {
   const Forced = FORCED[step];
   if (Forced) return <Forced session={session} />;
   if (route.page === 'login') return step === 'ready' ? <Redirect to={homeFor(session.profile)} /> : step === 'login' ? <LoginPage notice={session.error} /> : null;
@@ -92,7 +93,7 @@ function Screen({ route, session, step, reload }) {
   }
   if (route.page === 'coaching') {
     const p = step === 'ready' ? session.profile : null;
-    return <CoachingRoomPage id={route.id} teamId={p?.team_id} canControl={p?.role === 'commissioner' || !!p?.site_owner /* TEMPORARY: owner tests the desk */} />;
+    return <CoachingRoomPage id={route.id} keyState={keyState} teamId={p?.team_id} canControl={p?.role === 'commissioner' || !!p?.site_owner /* TEMPORARY: owner tests the desk */} />;
   }
   if (route.page === 'live') {
     const p = step === 'ready' ? session.profile : null;
@@ -107,6 +108,7 @@ export default function App() {
   const step = loginStep(session);
   const [live, setLive] = useState(false);
   const [version, setVersion] = useState(0);
+  const [keyState, setKeyState] = useState({});   // the coach's key plays right now (KeyPlayWatch)
   const reload = async () => { setLive(await loadLeague()); setVersion((v) => v + 1); };
   useEffect(() => { loadLeague().then(setLive); }, []);
   useEffect(() => { const on = () => loadLeague().then(setLive); window.addEventListener('mfl-week-changed', on); return () => window.removeEventListener('mfl-week-changed', on); }, []);   // simming moved the week
@@ -119,11 +121,12 @@ export default function App() {
       {!route.stage && <Header page={route.page} session={session} ready={step === 'ready'} live={live} />}
       {!route.stage && <SandboxBanner />}
       {myTeam && !route.stage && <DraftAlert teamId={myTeam.id} page={route.page} />}
+      {myTeam && !route.stage && <KeyPlayWatch team={myTeam} route={route} onState={(x) => setKeyState((s) => ({ ...s, ...x }))} />}
       {!route.stage && <ScheduleNotice />}
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
       {step === 'ready' || session.status === 'out' ? <BirthdayShowGate page={route.page} viewer={step === 'ready' ? session.profile : null} version={version} /> : null}
-      <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} /></div></main>
+      <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );
 }

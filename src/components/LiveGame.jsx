@@ -1,7 +1,7 @@
 // The game itself, right after the intro: loads both teams' starters, plays it with the official engine run (the server's
 // kickoff seed and real coin flip, same as a quick sim), shows it on the pixel broadcast, and makes it final when it ends.
 // It saves the run and which play it's on, so closing it pauses the game; resume (a play number) picks up right there.
-// Live inputs (a coach's timeout from his room, the commissioner's timeouts and test tools from the Broadcast Booth) replay
+// Live inputs (a coach's timeout from his room, his call on a key play, the commissioner's timeouts and test tools from the Broadcast Booth) replay
 // the engine from the next play on; everything already shown stays exactly as it was.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PixelGame from './PixelGame.jsx';
@@ -13,6 +13,7 @@ import { setBallStyle } from '../lib/sceneBall.js';
 
 const seedOf = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const DEV_INJ = import.meta.env.DEV && Number(new URLSearchParams(window.location.search).get('devinjury'));   // dev only: ?devinjury=N hurts someone on play N
+const DEV_KEY = import.meta.env.DEV && Number(new URLSearchParams(window.location.search).get('devkey'));   // dev only: ?devkey=N makes a key play of the first snap from play N
 const sameInputs = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b);
 
 // game: the scheduled game. home/away: team objects. kick: { receiving, seed } from the kickoff. st: the live game state
@@ -20,7 +21,7 @@ const sameInputs = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b);
 export default function LiveGame({ game, home, away, kick, resume = 0, st = null, rec = null, season, onFinal }) {
   const lineups = useGameLineups(home.id, away.id);
   const [rivalry, setRivalry] = useState(null), [done, setDone] = useState(''), real = isRealGame(game.id);
-  const [inputs, setInputs] = useState(() => (kick?.already ? st?.inputs || [] : DEV_INJ ? [{ kind: 'injury', n: DEV_INJ }] : []));
+  const [inputs, setInputs] = useState(() => (kick?.already ? st?.inputs || [] : DEV_INJ ? [{ kind: 'injury', n: DEV_INJ }] : DEV_KEY ? [{ kind: 'sit', n: DEV_KEY, side: 'home', ask: 'me' }] : []));
   const [crowd, setCrowd] = useState(undefined);   // the crowd (Stadium Pulse), fixed before kickoff so every rerun plays the same
   useEffect(() => { setBallStyle(game.kind === 'craft_bowl' ? 'gold' : 'brown'); return () => setBallStyle('brown'); }, [game.kind]);   // the Craft Bowl plays with a gold ball
   useEffect(() => { let on = true; loadCrowd(game).then((c) => on && setCrowd(c || null)); return () => { on = false; }; }, [game.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -36,14 +37,14 @@ export default function LiveGame({ game, home, away, kick, resume = 0, st = null
   const cur = useRef(resume), prev = useRef(null);
   const result = useMemo(() => {
     if (!base) return null;
-    const old = prev.current, keep = cur.current;
+    const old = prev.current, last = inputs[inputs.length - 1], keep = last?.kind === 'call' || last?.kind === 'delay' ? Math.min(cur.current, last.n - 2) : cur.current;   // a coach's call changes the play on screen (it hasn't been snapped yet)
     const out = old && old !== base ? { ...base, plays: base.plays.map((p, n) => (n <= keep && old.plays[n]?.text === p.text ? old.plays[n] : p)) } : base;
     prev.current = out; return out;
   }, [base]);
-  const onInput = async (x) => {   // before the next play
-    const input = { ...x, n: cur.current + 2 };
-    if (real) { try { await addGameInput(game.id, input); } catch { return; } }
-    setInputs((list) => [...list, input]);
+  const onInput = async (x) => {   // before the next play (a key play's call says which play it's for). Returns false if it didn't go through
+    const input = { ...x, n: x.n ?? cur.current + 2 };
+    if (real) { try { await addGameInput(game.id, input); } catch { return false; } }
+    setInputs((list) => [...list, input]); return true;
   };
   const seenTo = useRef(st?.last_timeout_at || null);   // a coach's timeout from his coaching room
   useEffect(() => {

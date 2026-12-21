@@ -72,8 +72,6 @@ def bandage(g): g.L(3, 11, 11, 3, 'skin', 4).P([(6, 8), (9, 5), (12, 8), (9, 11)
 def telescope(g): g.L(7, 9, 5, 16, 'wood').L(9, 9, 11, 16, 'wood').P([(1, 8), (13, 1), (16, 6), (3, 11)], 'blue').P([(11, 2), (13, 1), (16, 6), (13, 7)], 'gold')
 
 
-def door(g): g.R(3, 1, 14, 16, 'wood').R(5, 3, 8, 7, 'dark').R(9, 3, 12, 7, 'dark', o=False).R(5, 9, 12, 14, 'wood').X('yellow', (12, 10), (12, 11), (11, 10), (11, 11))
-
 
 def die(g):
     g.R(2, 2, 15, 15, 'white')
@@ -139,6 +137,6 @@ def book(g): g.R(3, 1, 15, 16, 'red').R(4, 13, 15, 15, 'white', o=False).R(3, 1,
 
 ICONS = {'📅': calendar, '📆': lambda g: calendar(g, 'blue'), '🗓': lambda g: calendar(g, 'green'), '🔒': lock, '🔓': lambda g: lock(g, True), '🔑': key, '💰': bag, '📨': letter,
          '📤': lambda g: tray(g, -1), '📥': lambda g: tray(g, 1), '📜': scroll, '🤖': robot, '📊': bars, '📈': trend, '📉': lambda g: trend(g, False), '🔥': fire, '⚡': bolt, '📋': clipboard,
-         '🩹': bandage, '🔭': telescope, '🚪': door, '🎲': die, '🎓': gradcap, '🎬': clapper, '🎂': cake, '🤝': shake, '🏠': house, '👤': person, '👥': people, '🧑': person, '🎨': palette,
-         '✍': pen, '✏': pencil, '📝': memo, '🔔': bell, '📺': tv, '🎛': knobs, '🪑': chair, '🧪': potion, '📣': horn, '🔊': speaker, '🔇': lambda g: speaker(g, False), '🎭': masks, '🎙': mic,
+         '🩹': bandage, '🔭': telescope, '🎲': die, '🎓': gradcap, '🎬': clapper, '🎂': cake, '🤝': shake, '🏠': house, '👤': person, '👥': people, '🧑': person, '🎨': palette,
+         '✍': pen, '✏': pencil, '📝': memo, '🔔': bell, '📺': tv, '🎛': knobs, '🪑': chair, '🧪': potion, '📣': horn, '🔊': speaker, '🔇': lambda g: speaker(g, False), '🎭': masks,
          '🔎': lens, '🔍': lens, '💬': bubble, '🎟': ticket, '🧱': brick, '🛒': cart, '📖': openbook, '📕': book}

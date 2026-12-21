@@ -14,7 +14,7 @@ export default function ConferenceTable({ name, teams }) {
       <div className="table-wrap">
         <table className="table teams">
           <thead><tr><th>Lg</th><th>Team</th><th>Overall</th><th>Offense</th><th>Defense</th><th>Cap used</th><th>Roster</th></tr></thead>
-          <tbody>{teams.map((t) => (
+          <tbody>{[...teams].sort((a, b) => (a.overall?.rank ?? 99) - (b.overall?.rank ?? 99)).map((t) => (
             <tr key={t.id} onClick={() => { window.location.hash = links.team(t.id); }} style={{ '--team': t.color }}>
               <td className="dim">{t.overall ? ordinal(t.overall.rank) : '-'}</td>
               <td><a href={links.team(t.id)} className="team-cell"><TeamBadge team={t} size="sm" /> {t.name}</a></td>

@@ -21,6 +21,9 @@ const SHAPES = {
   cross: (l, d, o) => [[d * 0.6, l], [d, l - o * 13]],
   screen: (l, d, o) => [[-1, l + o * 0.5], [Math.max(d, 0), l + o * 1.5]],
   double: (l, d, o) => [[7, l], [8, l + o * 2], [d, l - o * 0.5]],   // a stop-and-go
+  whip: (l, d, o) => [[Math.max(2, d * 0.8), l - o * 3], [d, l + o * 3]],   // starts inside, then breaks back out
+  leak: (l, d, o) => [[0.5, l - o * 2], [Math.max(4, d * 0.4), l - o * 9], [d, l - o * 15]],   // slips behind the line and out the back side
+  swing: (l, d, o) => [[-3, l + o * 5], [Math.max(d, 0), l + o * 9]],
 };
 const DEEP = new Set(['go', 'fade', 'seam', 'post', 'corner', 'wheel', 'double']);
 const SHORTER = { go: 'hitch', fade: 'hitch', seam: 'stick', post: 'slant', corner: 'out', wheel: 'flat', double: 'hitch', comeback: 'out', cross: 'drag', dig: 'slant' };
@@ -45,6 +48,12 @@ const CONCEPTS = {
   'Max Protect Go': { WR1: 'go', WR2: 'go' }, 'Post-Wheel': { WR2: 'post', RB: 'wheel', WR1: 'go' }, 'Go Route': { WR1: 'go', TE: 'stick', WR2: 'out' },
   'Double Move': { WR2: 'double', WR1: 'double' }, Sluggo: { WR1: 'double', WR2: 'slant', TE: 'stick' }, 'Corner-Post': { WR2: 'corner', WR1: 'post', TE: 'seam' },
   Seam: { TE: 'seam', WR2: 'go', WR1: 'hitch' }, 'Hail Mary': { WR1: 'go', WR2: 'go', TE: 'go' },
+  'Swing Screen': { RB: 'swing', WR1: 'go', WR2: 'go', TE: 'stick' }, 'TE Screen': { TE: 'screen', RB: 'flat', WR1: 'go', WR2: 'go' }, 'Double Slants': { WR1: 'slant', WR2: 'slant', TE: 'flat' },
+  'Speed Outs': { WR1: 'out', WR2: 'out', TE: 'seam', RB: 'flat' }, Whip: { WR1: 'whip', TE: 'stick', WR2: 'slant' }, 'PA Pop': { TE: 'seam', RB: 'flat', WR1: 'slant' },
+  'Slip Screen': { RB: 'screen', WR1: 'cross', WR2: 'go', TE: 'drag' }, Pivot: { WR2: 'whip', TE: 'dig', RB: 'flat', WR1: 'go' }, 'Sprint Out': { WR2: 'out', TE: 'flat', RB: 'flat', WR1: 'post' },
+  Follow: { TE: 'drag', WR1: 'dig', WR2: 'go', RB: 'flat' }, Scissors: { TE: 'corner', WR2: 'post', WR1: 'hitch', RB: 'flat' }, Comebacks: { WR1: 'comeback', WR2: 'comeback', TE: 'drag', RB: 'flat' },
+  'Deep Outs': { WR1: 'out', WR2: 'out', TE: 'seam', RB: 'flat' }, 'PA Leak': { TE: 'leak', WR1: 'post', WR2: 'cross' }, 'PA Deep Cross': { WR2: 'cross', WR1: 'post', TE: 'flat' },
+  'Flea Flicker': { WR1: 'go', WR2: 'post', TE: 'drag' }, 'Switch Verticals': { WR1: 'wheel', WR2: 'post', TE: 'seam', RB: 'flat' }, 'Fade and Seam': { TE: 'seam', WR1: 'fade', WR2: 'fade', RB: 'flat' },
 };
 
 function byDepth(slot, d, n) { // no concept route: pick one that fits the depth, mixing inside and outside breaks
@@ -63,6 +72,6 @@ export function routeFor(concept, slot, l0, d, n) {
   let name = CONCEPTS[concept]?.[slot] || byDepth(slot, d, n);
   if (DEEP.has(name) && d < 11) name = SHORTER[name] || 'hitch';
   else if (!DEEP.has(name) && name !== 'comeback' && d >= 17) name = LONGER[name] || 'go';
-  if (name === 'screen' && d > 3) name = 'flat';
+  if ((name === 'screen' || name === 'swing') && d > 3) name = 'flat';
   return SHAPES[name](l0, Math.max(name === 'screen' ? -1 : 0, d), out).map(([al, lat]) => [al, Math.max(-25, Math.min(25, lat))]);
 }

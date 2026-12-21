@@ -1,5 +1,5 @@
 // The kicking math: how far a kicker's leg carries and how often he hits it, straight from his bars (a 10 bar = 100).
-// Kick Power is his range: a 10 makes about 75% from 60, about 1 in 10 from 65, about 1 in 50 from 67, and nothing past 68.
+// Kick Power is his range: a 10 makes about 75% from 60, about 1 in 10 from 65, about 1 in 50 from 67, a prayer from 69, and nothing past that.
 // A 9 tops out around 56-60, an 8 around 51-54.
 // Kick Accuracy barely matters up close (a 6 still makes his 30-yarders) and matters more with every yard past 35.
 // Kickers have a day like everyone else, just a smaller one. Weather and wind join in Part 4.
@@ -15,7 +15,7 @@ export function legRating(G, K, key) {
 // The kick he makes about half the time (yards): 100 -> 62.7, 90 -> 57.4, 80 -> 51.5, 70 -> 47, 60 -> 42.5, 40 -> 33.5.
 export const longest = (kp) => (kp <= 80 ? 38 + (kp - 50) * 0.45 : 51.5 + (kp - 80) * 0.62 - (kp - 80) ** 2 * 0.003);
 // Nobody makes one longer than this.
-export const MAX_FG = 68;
+export const MAX_FG = 69;
 
 // The chance a field goal from `dist` yards is good: does it carry (power), and is it straight (accuracy).
 export function makeOdds(dist, kp, ka) {

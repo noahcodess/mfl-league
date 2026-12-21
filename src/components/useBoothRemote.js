@@ -31,6 +31,8 @@ export default function useBoothRemote({ gameId, game, i, read, act, people, sid
         if (p) setManual({ id: p.id, side: L.sideOf[p.id], kind: cardKindFor(p.pos, s), lines: cardLines(cardKindFor(p.pos, s), s), until: Date.now() + (m.secs || 7) * 1000 });
       } else if (m.cmd === 'clearCard') setManual(null);
       else if (m.cmd === 'timeout' || m.cmd === 'test') a.onInput?.(m.input);
+      else if (m.cmd === 'keyPick') a.keyPick?.(m.v);   // the tester: the booth calls the play
+      else if (m.cmd === 'keyRefresh') a.keyRefresh?.();
       else if (m.cmd === 'preview') a.preview?.(m.v);
     };
     const sendStats = () => { const L = live.current; c.postMessage({ type: 'stats', i: L.i, players: tally(L.game.plays.slice(0, L.i)).players }); };

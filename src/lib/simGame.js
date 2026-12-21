@@ -56,7 +56,7 @@ export function stepGame(G) {
 }
 
 // home, away: lineups from loadLineups. seed: any whole number.
-// opts: { quarterSeconds, rivalry, receiver ('home' | 'away', from the real coin flip), coachCall(G, side) -> a call for a key play, or nothing to let the AI pick,
+// opts: { quarterSeconds, rivalry, receiver ('home' | 'away', from the real coin flip),
 //   inputs: [{ n, kind, ... }] things people did live (simInputs) }.
 // A team's day: usually close to normal, but about 1 game in 9 a team comes out flat or plays out of its mind.
 const teamDay = (R) => R.gauss(0, 2.4) + (R.chance(0.11) ? (R.chance(0.5) ? 1 : -1) * (4 + R.r() * 3) : 0);

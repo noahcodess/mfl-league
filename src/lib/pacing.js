@@ -34,7 +34,7 @@ export function modeOf(play) {
 // Before the scene is built: { mode, T0 (seconds before the snap), dead (seconds after the whistle), keyPlay }.
 export function paceFor(play) {
   const mode = modeOf(play), m = MODES[mode], key = !!play.keyPlay;
-  return { mode, T0: m.T0 + (key ? 1.2 : 0), dead: m.dead + (play.result.td ? 1 : 0), keyPlay: key };
+  return { mode, T0: play.coachDelay ? 3 : m.T0 + (key ? 1.2 : 0), dead: m.dead + (play.result.td ? 1 : 0), keyPlay: key };
 }
 
 // After the scene is built: { slow: [[t0, t1, speed]], replay: { from, to, speed } | null, flag: { x, y, text } | null, dur }.

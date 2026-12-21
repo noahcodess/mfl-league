@@ -1,4 +1,4 @@
-// Picks the exact play from the 400-play book once the coach knows what he wants (run, or a pass of some depth). It weighs:
+// Picks the exact play from the 500-play book once the coach knows what he wants (run, or a pass of some depth). It weighs:
 // the moment (short yardage, red zone, goal line, two-minute, killing clock, 3rd and long), his scheme's favorite plays and
 // formations (a small boost, smaller in clutch time), what has worked today, what the other defense keeps doing (blitzing,
 // sitting in zone, playing man), which receiver has the best matchup, and not running the same thing over and over.
@@ -43,10 +43,13 @@ export function pickPlay(G, type, sub, ctx) {
       w *= working(plan, pl.sub === 'outside' ? 'outside' : 'inside');
       if (pl.sub === 'sneak') w = ctx.short ? (ctx.goal ? 3 : 2) * (val(G, G.O.QB, 'strength', 55) >= 60 ? 1.3 : 1) : 0;
       if (m.option) w *= qbFast ? 1.8 : 0.3;                                       // option runs need a quarterback who can run
+      if (m.qb) w *= qbFast ? 0.45 : 0.06;                                         // designed quarterback runs: only for one who can move
+      if (m.carrier) w *= 0.3;                                                     // jets and end arounds: a change-up now and then
       if (m.vsRush) w *= ctx.long ? 1 + blitzRate * 2 : 0.5;
     } else {
       w *= working(plan, pl.mods.screen ? 'screen' : pl.mods.pa ? 'pa' : pl.sub);
-      if (m.pa) w *= (ranOk > 4.4 ? 1.8 : ranOk < 3.2 ? 0.6 : 1) * 1.4;              // play action works once the run is working
+      if (m.flea) w *= ranOk > 4 ? 0.15 : 0.05;                                    // a trick play, not a habit
+      if (m.pa) w *= (m.screen ? 0.5 : 1) * (ranOk > 4.4 ? 1.8 : ranOk < 3.2 ? 0.6 : 1) * 1.4;              // play action works once the run is working
       if (m.rpo) w *= working(plan, 'inside') > 1.05 ? 1.5 : 1;
       w *= 1 + ((m.beatsZone || 0) * (zoneRate - 0.4) + (m.beatsMan || 0) * (0.6 - zoneRate) + (m.beatsBlitz || 0) * blitzRate) * 2 * plan.sharp;
       const first = pl.read[0];
@@ -64,15 +67,26 @@ export function pickPlay(G, type, sub, ctx) {
   return toCall(type, pick);
 }
 
+// A play by its key ("run:pistol:Counter", "pass:gun_trips:Mesh"; keyPlays makes them): what a coach picks on a key play.
+const KEYS = new Map([...RUNS.map((p) => ['run', p]), ...PASSES.map((p) => ['pass', p])].map(([type, p]) => [`${type}:${p.form}:${p.concept || p.name}`, { type, ...p }]));
+export const playByKey = (key) => KEYS.get(key) || null;
+export const PLAY_KEYS = [...KEYS.keys()];
+export function callByKey(G, key) {
+  if (key === 'fg' || key === 'punt' || key === 'kneel' || key === 'spike') return { type: key };
+  const pl = playByKey(key); if (!pl) return null;
+  const mem = (G.calls ||= { home: [], away: [] })[G.s.poss]; mem.push(pl.concept || pl.name); if (mem.length > 8) mem.shift();
+  return toCall(pl.type, pl);
+}
+
 // The call the engine runs: the play plus its formation's small effects folded in.
 function toCall(type, pl) {
   const f = FORMATIONS[pl.form] || FORMATIONS.singleback, m = pl.mods || {};
   const call = { type, sub: pl.sub, name: pl.name, concept: pl.concept || pl.name, formation: f.name, form: pl.form, look: f.look };
   if (type === 'run') {
-    call.mods = { yds: (m.yds || 0) + f.run, short: f.short || 0, var: m.var || 1, fool: m.fool || 0, vsRush: m.vsRush || 0, option: !!m.option };
-    call.draw = pl.concept === 'Draw' || pl.concept === 'Delay';
+    call.mods = { yds: (m.yds || 0) + f.run, short: f.short || 0, var: m.var || 1, fool: m.fool || 0, vsRush: m.vsRush || 0, option: !!m.option, qb: !!m.qb, carrier: m.carrier || null };
+    call.draw = /Draw|Delay/.test(pl.concept || '');
   } else {
-    call.read = pl.read; call.depths = pl.depths; call.pa = !!m.pa; call.screen = !!m.screen; call.shot = pl.tags.includes('shot');
+    call.read = pl.read; call.depths = pl.depths; call.pa = !!m.pa; call.screen = !!m.screen; if (m.flea) call.flea = true; call.shot = pl.tags.includes('shot');
     call.mods = { sep: f.sep, rub: (f.rub || 0) + (m.rub || 0), pa: f.pa, protect: f.protect + (m.protect || 0) + (m.rollout ? 0.2 : 0), rollout: !!m.rollout,
       beatsZone: m.beatsZone || 0, beatsMan: m.beatsMan || 0, beatsBlitz: m.beatsBlitz || 0, maxProtect: (m.protect || 0) >= 0.3 };
   }

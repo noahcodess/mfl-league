@@ -157,7 +157,7 @@ export function passPlay(G, play, call, def, plan = {}) {
   }
   const type = tight ? (val(G, tgt.p, 'spectacular_catch', 0) > 82 && R.chance(0.4) ? 'one-handed' : 'contested') : d > 20 ? 'over the shoulder' : 'in stride';
   addEvent(play, 'catch', tCatch, { target: tgt.p.id, def: tgt.c.id, result: 'catch', catchType: type, sep: Math.round(tgt.sep * 10) / 10, contested: tight });
-  const help = [D.SS, D.LB1, D.LB2, D.CB1, D.CB2].filter((p) => p !== tgt.c).sort(() => R.r() - 0.5);
+  const help = R.shuffle([D.SS, D.LB1, D.LB2, D.CB1, D.CB2].filter((p) => p !== tgt.c));
   const out = carry(G, play, tgt.p, d, [{ p: tgt.c, at: d + Math.max(0, tgt.sep - 0.6) * 1.3 }, { p: help[0], at: d + 4 + R.int(0, 3) }, { p: help[1], at: d + 9 + R.int(0, 4) }, { p: help[2], at: d + 17 }], toGoal, [D.CB1, D.CB2, D.SS], tCatch, G.s.toGo);
   const gain = Math.round(out.end);
   stat(play, qb, 'cmp'); stat(play, qb, 'pyds', gain); stat(play, qb, 'plong', gain); stat(play, tgt.p, 'rec'); stat(play, tgt.p, 'recyds', gain); stat(play, tgt.p, 'reclong', gain); stat(play, tgt.p, 'yac', gain - d); stat(play, tgt.c, 'cmpd');

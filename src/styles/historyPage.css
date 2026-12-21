@@ -33,3 +33,20 @@
 .hfr-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; } .hfr-facts span { display: grid; grid-template-columns: auto auto; gap: 0 8px; align-items: center; } .hfr-facts span.zero { opacity: .45; }
 .hfr-facts i { grid-row: span 2; font-style: normal; font-size: 26px; line-height: 1; } .hfr-facts b { font: 800 18px/1 var(--score); } .hfr-facts small { color: var(--dim); font-size: 11px; }
 @media (max-width: 640px) { .hist-tabs { gap: 6px; } .hist-tabs button { flex-direction: column; gap: 2px; padding: 8px 2px; font-size: 12px; } .hs-list { grid-template-columns: 1fr; } .hfr-head { align-items: flex-start; padding: 12px; } .hfr-head .logo-lg, .hfr-head .badge-lg { width: 56px; height: 56px; } .hsn-champ b { font-size: 18px; } .hsn-champ > i { font-size: 40px; } }
+
+/* Flipping through teams (TeamFlip): arrows to the team before and after, the one you're on in the middle, every logo under them. */
+.tf { position: sticky; top: 0; z-index: 5; display: grid; gap: 8px; margin: 4px 0 14px; padding: 8px 0; background: linear-gradient(180deg, var(--bg, #120a06) 80%, transparent); }
+.tf-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 10px; }
+.tf-side { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px; border: 2px solid #000; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 30%, #1c110b), #1c110b); color: var(--dim); font: 600 14px var(--label); cursor: pointer; box-shadow: 0 4px 0 #000; transition: transform .12s, color .12s; }
+.tf-side.next { flex-direction: row-reverse; background: linear-gradient(270deg, color-mix(in srgb, var(--tc) 30%, #1c110b), #1c110b); }
+.tf-side span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tf-side:hover { color: var(--text); } .tf-side.prev:hover { transform: translateX(-3px); } .tf-side.next:hover { transform: translateX(3px); } .tf-side:active { transform: translateY(3px); }
+.tf-side i { flex: none; width: 13px; height: 13px; border: solid var(--gold); border-width: 0 0 4px 4px; transform: rotate(45deg); margin-left: 4px; } .tf-side.next i { transform: rotate(225deg); margin: 0 4px 0 0; }
+.tf-bar > b { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 250px; padding: 8px 18px; border: 2px solid var(--tc); border-radius: 14px; background: color-mix(in srgb, var(--tc) 25%, #1c110b); font: 800 17px var(--label); animation: in-pop .22s both; }
+.tf-all { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; } .tf-all button { display: grid; place-items: center; padding: 3px; border: 2px solid transparent; border-radius: 9px; background: #ffffff0d; opacity: .55; cursor: pointer; } .tf-all button:hover { opacity: 1; }
+.tf-all button.on { opacity: 1; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, transparent); }
+@media (max-width: 640px) { .tf-side span { display: none; } .tf-side { justify-content: center; } .tf-bar { gap: 6px; } .tf-bar > b { min-width: 0; padding: 8px 10px; font-size: 15px; } .tf-all { display: grid; grid-template-columns: repeat(8, 1fr); } }
+/* Coaches: the whole row opens his profile. */
+.hct tbody tr { cursor: pointer; } .hct button.hft-coach { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; } .hct tbody tr:hover .hft-coach b { color: var(--gold); text-decoration: underline; }
+.cc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .cc-tiles span { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border: 2px solid #000; border-radius: 12px; background: #0004; text-align: center; } .cc-tiles span.zero { opacity: .5; }
+.cc-tiles i { font-style: normal; font-size: 26px; line-height: 1.1; } .cc-tiles b { font: 800 22px/1 var(--score); } .cc-tiles small { color: var(--dim); font-size: 12px; }
+.cc-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .cc-teams small { color: var(--dim); } .cc-teams span { display: flex; align-items: center; gap: 6px; font-weight: 600; }

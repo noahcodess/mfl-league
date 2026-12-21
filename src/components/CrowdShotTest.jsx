@@ -15,7 +15,7 @@ const PROGRAMS = [['FOX', 'sun_day', 'Overworld'], ['CBS', 'sun_day', 'Nether'],
 // Commissioner's Desk → Test: play the stadium shot from the game intro for any team, on any program, with any crowd
 // animation and any fan colors, without starting a game.
 export default function CrowdShotTest() {
-  const teams = getTeams().slice().sort((a, b) => a.name.localeCompare(b.name));
+  const teams = getTeams();
   const [teamId, setTeamId] = useState('snm'), [prog, setProg] = useState(0), [act, setAct] = useState(''), [slot, setSlot] = useState(''), [run, setRun] = useState(0);
   const home = getTeam(teamId) || teams[0], stadium = useStadiums()[home.id], alts = useJerseys(home).filter((j) => j.slot >= 3), alt = alts.find((j) => String(j.slot) === slot);
   const [, win, conf] = PROGRAMS[prog], bc = broadcastFor({ window: win }, { ...home, conference: conf || home.conference });

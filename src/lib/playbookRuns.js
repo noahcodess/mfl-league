@@ -1,4 +1,4 @@
-// The run half of the playbook: every run concept in every formation it can come out of (about 100 runs), all drawn up
+// The run half of the playbook: every run concept in every formation it can come out of (about 130 runs), all drawn up
 // for a QB, RB, TE, 2 WRs and 5 linemen. A concept sets
 // the gap (inside/outside/sneak), its feel (yds: a small head start, var: boom-or-bust, fool: how much it freezes the
 // linebackers) and when coaches love it (tags). The formation adds its own small push. Ratings still decide the play.
@@ -28,6 +28,17 @@ const CONCEPTS = [
   ['Read Option', 'inside', 'red', { var: 1.3, fool: 0.5, option: true }, ['shotgun', 'pistol', 'gun_trips'], { zone_run: 1.4, vertical: 1.2, air_raid: 1.1 }],
   ['Speed Option', 'outside', '', { var: 1.5, option: true }, ['shotgun', 'pistol'], { zone_run: 1.3 }],
   ['Wham', 'inside', '', { yds: 0.15, var: 1, fool: 0.3 }, ['singleback', 'twins', 'hback'], { ground_pound: 1.3, zone_run: 1.2 }],
+  ['Buck Sweep', 'outside', 'red', { yds: 0.1, var: 1.25 }, ['pistol', 'shotgun', 'singleback', 'gun_wing'], { ground_pound: 1.4, zone_run: 1.2 }],
+  ['Pin and Pull', 'outside', 'clock', { yds: 0.1, var: 1.2 }, ['singleback', 'tight', 'pistol', 'shotgun'], { zone_run: 1.6 }],
+  ['Zone Counter', 'inside', '', { yds: -0.05, var: 1.25, fool: 0.5 }, ['pistol', 'shotgun', 'gun_trips'], { zone_run: 1.4 }],
+  ['Belly', 'inside', 'short', { yds: 0.15, var: 0.85 }, ['singleback', 'hback', 'pistol', 'tight'], { ground_pound: 1.4, balanced: 1.1 }],
+  ['Sprint Draw', 'outside', 'long', { yds: -0.1, var: 1.35, vsRush: 0.7 }, ['singleback', 'pistol', 'twins'], { west_coast: 1.2, vertical: 1.2 }],
+  // the quarterback carries it (qb) or a receiver does, coming across in motion before the snap (carrier): a change-up, not a staple
+  ['QB Draw', 'inside', 'long', { yds: -0.1, var: 1.35, vsRush: 0.9, qb: true }, ['shotgun', 'gun_trips', 'gun_bunch'], { air_raid: 1.3 }],
+  ['QB Power', 'inside', 'short red goal', { yds: 0.15, var: 0.95, qb: true }, ['shotgun', 'gun_wing', 'pistol'], { ground_pound: 1.2 }],
+  ['QB Sweep', 'outside', 'red', { var: 1.4, qb: true }, ['shotgun', 'gun_wing', 'gun_trips'], { zone_run: 1.2 }],
+  ['Jet Sweep', 'outside', '', { yds: 0.1, var: 1.5, fool: 0.4, carrier: 'WR2' }, ['shotgun', 'pistol', 'gun_wing', 'singleback'], { zone_run: 1.4, air_raid: 1.2 }],
+  ['End Around', 'outside', '', { yds: -0.2, var: 1.7, fool: 0.7, carrier: 'WR1' }, ['shotgun', 'singleback', 'pistol'], { balanced: 1.1, vertical: 1.2 }],
   ['Crack Toss', 'outside', '', { var: 1.45 }, ['gun_trips', 'gun_bunch', 'twins', 'shotgun'], { air_raid: 1.2, vertical: 1.2 }],
 ];
 

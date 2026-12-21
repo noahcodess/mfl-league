@@ -36,7 +36,6 @@ def eye(g): g.P([(1, 9), (5, 4), (12, 4), (16, 9), (12, 13), (5, 13)], 'white').
 
 def word(rows, c): return lambda g: g.R(1, 2, 16, 15, c).A(2, 6, rows, w='#ffffff')
 def digits(g): g.R(1, 2, 16, 15, 'blue').A(3, 6, ['.w..ww..ww..', 'ww....w...w.', '.w...w...w..', '.w..w.....w.', '.w..www.ww..'], w='#ffffff')
-def inf(g): g.E(5, 8.5, 4.2, 4, 'purple').E(12, 8.5, 4.2, 4, 'purple').R(7, 7, 10, 10, 'purple', o=False, f=True).E(5, 8.5, 1.6, 1.5, K, o=False).E(12, 8.5, 1.6, 1.5, K, o=False)
 def clock(g): g.E(8.5, 8.5, 7.9, 7.9, 'gold').E(8.5, 8.5, 6, 6, 'white', f=True).L(8, 4, 8, 8, K, o=False).L(8, 9, 12, 9, K, o=False)
 def light(g): g.R(5, 1, 12, 16, 'dark').E(8.5, 4, 1.9, 1.9, 'red', o=False).E(8.5, 8.5, 1.9, 1.9, 'yellow', o=False).E(8.5, 13, 1.9, 1.9, 'green', o=False)
 
@@ -87,7 +86,6 @@ def camera(g): g.R(1, 7, 11, 15, 'dark').P([(12, 10), (16, 7), (16, 15), (12, 12
 def pants(g): g.P([(3, 1), (14, 1), (15, 16), (10, 16), (8.5, 6), (7, 16), (2, 16)], 'blue').R(3, 1, 14, 2, 'wood', o=False)
 def shades(g): g.L(1, 6, 16, 6, 'dark').R(1, 6, 7, 10, 'dark').R(10, 6, 16, 10, 'dark').X('#ffffff', (3, 7), (2, 8), (12, 7), (11, 8))
 def candle(g): g.R(6, 7, 11, 16, 'cream').P([(8.5, 1), (10, 4), (8.5, 6), (7, 4)], 'orange')
-def pin(g): g.L(8, 9, 8, 16, 'silver', 2, f=True).E(8.5, 5.8, 4.9, 4.9, 'red').X('#ffffff', (6, 3), (7, 3), (6, 4))
 def news(g): g.R(1, 2, 16, 15, 'white').R(3, 4, 14, 5, 'dark', o=False, f=True).R(3, 8, 8, 13, 'blue', o=False); [g.L(10, y, 14, y, 'gray', o=False) for y in (8, 10, 12)]
 def temple(g): g.P([(8.5, 1), (16, 6), (1, 6)], 'white'); [g.R(x, 7, x + 1, 13, 'white') for x in (3, 8, 13)]; g.R(1, 14, 16, 16, 'white')
 def idcard(g): g.R(1, 3, 16, 14, 'white').R(3, 5, 7, 11, 'sky', f=True).E(5, 7.4, 1.5, 1.5, 'skin', o=False).R(4, 10, 6, 11, 'red', o=False, f=True); [g.L(10, y, 14, y, 'gray', o=False) for y in (6, 8, 10)]
@@ -117,8 +115,8 @@ def hide(g): eye(g); g.L(3, 14, 13, 4, 'red', 2, f=True)
 ICONS = {'⏱': stopwatch, '⏰': alarm, '⏳': hourglass, '⏸': pause, '⏩': skip, '⏪': lambda g: skip(g, True), '⏭': lambda g: skip(g, False, True), '⏮': lambda g: skip(g, True, True), '🙈': hide,
          '✅': tick, '❌': cross, '➕': plus, '❓': ask, '⚠': warn, '⛔': noentry, '🚫': ban, '🛑': stop, '🔁': swap, '🔄': redo, '🔴': dot('red'), '🟢': dot('green'), '✋': palm, '👋': wave, '👍': thumb,
          '👀': eyes, '👁': eye, '🆕': word(['w..w.ww.w.w.w', 'ww.w.w..w.w.w', 'w.ww.ww.w.w.w', 'w..w.w..www.w', 'w..w.ww..w.w.'], 'blue'), '🆓': word(['ww.ww..ww.ww.', 'w..w.w.w..w..', 'ww.ww..ww.ww.', 'w..w.w.w..w..', 'w..w.w.ww.ww.'], 'green'),
-         '🔢': digits, '♾': inf, '🕒': clock, '🚦': light, '🙂': face(SMILE), '😊': face(SMILE, extra=(('#ee8429', (3, 10), (14, 10)),)), '😕': face([(6, 12), (7, 12), (8, 12), (9, 11), (10, 11), (11, 11)]),
+         '🔢': digits, '🕒': clock, '🚦': light, '🙂': face(SMILE), '😊': face(SMILE, extra=(('#ee8429', (3, 10), (14, 10)),)), '😕': face([(6, 12), (7, 12), (8, 12), (9, 11), (10, 11), (11, 11)]),
          '😠': face(FROWN, 'red', ANGRY), '😤': face([(6, 12), (7, 12), (8, 12), (9, 12), (10, 12), (11, 12)], 'orange', ANGRY, (('white', (2, 13), (1, 14), (15, 13), (16, 14)),)), '😴': sleep,
          '☀': sun, '🌙': moon, '❄': snow, '🌧': rain, '🌫': fog, '🌱': sprout, '🌿': leaf, '💥': boom, '✨': sparkle, '💎': gem, '💾': disk, '💸': bill, '📞': phone, '📼': tape, '🧮': abacus, '⚖': scales,
-         '🖼': picture, '🎥': camera, '👖': pants, '🕶': shades, '🕯': candle, '📍': pin, '📰': news, '🏛': temple, '🪪': idcard, '💍': ring, '✂': scissors, '📐': ruler, '💨': wind, '🚨': siren, '🎉': party,
+         '🖼': picture, '🎥': camera, '👖': pants, '🕶': shades, '🕯': candle, '📰': news, '🏛': temple, '🪪': idcard, '💍': ring, '✂': scissors, '📐': ruler, '💨': wind, '🚨': siren, '🎉': party,
          '💅': nails, '⬆': arrow(True), '⬇': arrow(False)}

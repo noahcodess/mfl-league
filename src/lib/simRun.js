@@ -4,6 +4,7 @@ import { addEvent } from './simReport.js';
 import { mix, val, stat } from './simCore.js';
 import { carry } from './simCarry.js';
 import { outOfBounds } from './simClock.js';
+import { FORMATIONS } from './playbookFormations.js';
 
 const R0 = (G) => G.R.r();
 
@@ -15,11 +16,12 @@ const GAPS = {
 };
 
 // call: 'inside' | 'outside' | 'sneak'. plan: the playbook call (its mods: yds head start, var boom-or-bust, fool freezes the
-// linebackers, vsRush beats a blitz, option lets a fast QB keep it, short helps in short yardage). def: the defensive call
+// linebackers, vsRush beats a blitz, option lets a fast QB keep it, qb: he always does, carrier: a receiver takes it, short helps in short yardage). def: the defensive call
 // (box: men in the box take yards away). Fills the play report and returns { gain, td, fumble, time }.
 export function runPlay(G, play, call, plan = {}, def = {}) {
-  const m = plan.mods || {}, keep = m.option && R0(G) < 0.3 + (val(G, G.O.QB, 'speed', 50) - 70) / 60;
-  const { R, O, D } = G, sneak = call === 'sneak', rb = sneak || keep ? O.QB : O.RB, side = R.chance(0.5) ? 'left' : 'right';
+  const m = plan.mods || {}, keep = m.qb || m.option && R0(G) < 0.3 + (val(G, G.O.QB, 'speed', 50) - 70) / 60;
+  const { R, O, D } = G, sneak = call === 'sneak', rb = sneak || keep ? O.QB : O[m.carrier] || O.RB, coin = R.chance(0.5) ? 'left' : 'right', from = m.carrier && FORMATIONS[plan.form]?.spots[m.carrier]?.[1],
+    side = !from ? coin : from > 0 ? 'left' : 'right';   // a receiver coming across keeps going the way he's running
   const pairs = GAPS[sneak ? 'inside' : call][side], toGoal = 100 - G.s.ballOn;
   let hole = 0, winner = null, best = 10;
   pairs.forEach(([o, d]) => {

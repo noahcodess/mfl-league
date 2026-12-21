@@ -1,7 +1,8 @@
 // League History → Teams → Record books: pick a team and see its trophies and all-time record, then its own record book:
 // the top 5 in every category counting only what players did for that team ("most touchdowns ever by a Creeper").
-// start: the team to open on. spot: a search result ({ scope, cat }).
+// Flip through the teams A to Z with the arrows (TeamFlip). start: the team to open on. spot: a search result ({ scope, cat }).
 import React, { useState } from 'react';
+import TeamFlip from './TeamFlip.jsx';
 import HistoryGrid from './HistoryGrid.jsx';
 import TeamBadge from './TeamBadge.jsx';
 import { SCOPES, catsFor } from '../lib/historyFormat.js';
@@ -21,9 +22,7 @@ export default function HistoryFranchise({ board, tc, start, spot }) {
   const people = { ...(board.people || {}), ...(book?.people || {}) };
   return (
     <div style={{ '--team': t?.color }}>
-      <div className="hfr-teams" role="tablist">
-        {teams.map((x) => <button key={x.id} className={`hfr-team${x.id === team ? ' on' : ''}`} style={{ '--tc': x.color }} title={x.name} onClick={() => setTeam(x.id)}><TeamBadge team={x} size="sm" /></button>)}
-      </div>
+      <TeamFlip teams={teams} team={team} onTeam={setTeam} />
       <section className="hfr-head">
         {t && <a href={links.team(t.id)} title="Open the team page"><TeamBadge team={t} size="lg" /></a>}
         <div><h2>{t?.name}</h2><Facts r={tc?.teams?.find((x) => x.t === team)} f={board.teams?.franchise?.find((x) => x.t === team)} /></div>

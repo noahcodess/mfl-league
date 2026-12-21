@@ -22,7 +22,7 @@ function demoCase() {
   });
   const latest_teams = Object.keys(BASE).map((t, i) => ({ t, w: gain[t]?.w ?? 6, l: gain[t]?.l ?? 6, pf: 260 + ((i * 37) % 120), pa: 240 + ((i * 53) % 110) }));
   return { latest: 8, base_thru: 7, teams, latest_teams,
-    coaches: [{ coach: 'Coach Frost', w: 14, l: 2, seasons: 1, titles: 1, cups: 0, playoffs: 1, teams: ['snm'] }, { coach: 'Coach Vex', w: 13, l: 2, seasons: 1, titles: 0, cups: 1, playoffs: 1, teams: ['void'] }],
+    coaches: [{ coach: 'Noah', w: 14, l: 2, seasons: 1, titles: 1, cups: 0, playoffs: 1, teams: ['snm'] }, { coach: 'Dana Vex', w: 13, l: 2, seasons: 1, titles: 0, cups: 1, playoffs: 1, teams: ['void'] }],
     seasons: [{ season: 8, champion: 'snm', runner_up: 'void', score: '27-20', cup: 'void', conf: { Overworld: 'snm', Nether: 'void' }, playoffs: ['snm', 'void'] }] };
 }
 

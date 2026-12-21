@@ -25,7 +25,7 @@ function useMyGame(id, teamId) {
 
 // The coaching room for a coach's game. Before it opens: a countdown (it opens 5 minutes before kickoff, once the commissioner
 // has set a time). Then: the built-in scoreboard, the coach, key plays and the timeout button. No game video, ever.
-export default function CoachingRoomPage({ id, teamId, canControl }) {
+export default function CoachingRoomPage({ id, teamId, canControl, keyState }) {
   const found = useMyGame(id, teamId), coaches = useCoaches();
   const [now, setNow] = useState(Date.now()), [version, setVersion] = useState(0), [local, setLocal] = useState(null);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -60,7 +60,7 @@ export default function CoachingRoomPage({ id, teamId, canControl }) {
     <>
       {!real && <p className="ls-sample">🧪 Sample game preview: the timeout works here, but the live clock only runs on real games.</p>}
       <CoachRoom bc={bc} game={game} home={home} away={away} me={me} coach={coaches?.[me] || { team_id: me, name: 'Head coach' }}
-        st={!real && !local ? SAMPLE_LIVE(game) : st} rec={rec} onTimeout={onTimeout} canTest={canControl || !real} />
+        st={!real && !local ? SAMPLE_LIVE(game) : st} rec={rec} onTimeout={onTimeout} canTest={canControl || !real} keyState={keyState} />
     </>
   );
 }

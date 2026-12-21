@@ -30,7 +30,7 @@ export default function HistoryPage() {
           <div key={spot.n} className="hist-body">
             {spot.tab === 'players' && <HistoryPlayers board={board} spot={spot} />}
             {spot.tab === 'teams' && <HistoryTeams board={board} tc={tc} spot={spot} />}
-            {spot.tab === 'coaches' && <HistoryCoaches tc={tc} />}
+            {spot.tab === 'coaches' && <HistoryCoaches tc={tc} start={spot.coach} />}
             {spot.tab === 'seasons' && <HistorySeasons board={board} tc={tc} spot={spot} />}
           </div>
         </HistorySearch>

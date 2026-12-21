@@ -6,22 +6,22 @@ from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from draw import Grid, N
-import set_league, set_things, set_signs
+import set_league, set_things, set_signs, set_drawn
 
 ROOT = Path(__file__).parents[2]
 UPM, PX = 1800, 122   # an icon is about 1.22em tall, like a normal emoji
-ICONS = {**set_league.ICONS, **set_things.ICONS, **set_signs.ICONS}
+ICONS = {**set_league.ICONS, **set_things.ICONS, **set_signs.ICONS, **set_drawn.ICONS}
 
 
-def outline(cells):
-    """The outer edges of a set of pixels as closed loops (font units)."""
+def outline(cells, dx=0, dy=0):
+    """The outer edges of a set of pixels as closed loops (font units), moved by dx, dy pixels."""
     edges = {}
     for x, y in cells:
         for side, a, b in (((x, y - 1), (x, y), (x + 1, y)), ((x + 1, y), (x + 1, y), (x + 1, y + 1)), ((x, y + 1), (x + 1, y + 1), (x, y + 1)), ((x - 1, y), (x, y + 1), (x, y))):
             if side not in cells:
                 edges.setdefault(a, []).append(b)
     pen = TTGlyphPen(None)
-    at = lambda p: (p[0] * PX, (N - p[1]) * PX - 400)
+    at = lambda p: (round((p[0] + dx) * PX), round((N - p[1] - dy) * PX) - 400)
     while edges:
         start = next(iter(edges))
         loop, p = [], start
@@ -49,15 +49,17 @@ def main():
         cp, name = ord(ch), f'u{ord(ch):X}'
         art[ch] = g.g
         px = {(x, y): g.g[y][x] for x in range(N) for y in range(N) if g.g[y][x]}
+        xs, ys = [x for x, _ in px], [y for _, y in px]
+        mv = ((N - 1 - min(xs) - max(xs)) / 2, (N - 1 - min(ys) - max(ys)) / 2)   # every icon sits dead center in its box
         used = sorted(set(px.values()), key=lambda c: -sum(v == c for v in px.values()))
         order.append(name)
-        glyphs[name], cmap[cp], layers[name] = outline(set(px)), name, []
+        glyphs[name], cmap[cp], layers[name] = outline(set(px), *mv), name, []
         for i, c in enumerate(used):   # each layer also fills what's painted later on top of it, so no hairline gaps show
             if c not in colors:
                 colors.append(c)
             ln = f'{name}.{i}'
             order.append(ln)
-            glyphs[ln] = outline({p for p, v in px.items() if used.index(v) >= i})
+            glyphs[ln] = outline({p for p, v in px.items() if used.index(v) >= i}, *mv)
             layers[name].append((ln, colors.index(c)))
     fb = FontBuilder(UPM, isTTF=True)
     fb.setupGlyphOrder(order)

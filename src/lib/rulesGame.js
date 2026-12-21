@@ -29,7 +29,7 @@ export const GAME_RULES = [
     'On 4th down the coach decides: go for it, kick a field goal, or punt.',
   ] },
   { icon: '⏱️', title: 'Game Clock', rules: [
-    `The play clock is ${PLAY_CLOCK + 1} seconds and starts at the whistle. If it hits 0 before the snap, it's delay of game.`,
+    `The play clock is ${PLAY_CLOCK} seconds and starts at the whistle. If it hits 0 before the snap, it's delay of game.`,
     'The clock keeps running after a run, a completed catch, a sack and a kneel-down.',
     'The clock stops after an incomplete pass, a score, a turnover, a change of possession, a penalty and a timeout.',
     'Out of bounds stops the clock only in the last 2 minutes of the 2nd and 4th quarters. Before that the clock keeps running.',
@@ -77,7 +77,7 @@ export const GAME_RULES = [
   { icon: '🥅', title: 'Field Goals and Extra Points', rules: [
     'Field goal distance is the yard line plus 17 (10 for the end zone, 7 for the snap and hold).',
     'A missed field goal: the other team gets the ball at the spot of the kick or its own 20, whichever is better for it.',
-    'Kick Power sets a kicker\'s range: a perfect leg makes about 3 in 4 from 60, about 1 in 10 from 65, and nothing past 68.',
+    'Kick Power sets a kicker\'s range: a perfect leg makes about 3 in 4 from 60, about 1 in 10 from 65, a prayer from 69, and nothing past that.',
     'Kick Accuracy barely matters up close and matters more with every yard past 35.',
     'A visiting kicker in a loud stadium is a little shakier.',
   ] },
@@ -93,6 +93,15 @@ export const GAME_RULES = [
     'OT3 and on: each overtime is one two-point try per team. Keep going (OT4, OT5...) until someone leads. There is no limit.',
     'If the team going second takes the lead with a touchdown, the game ends right there with no try.',
     'If the defense scores on the first possession, the game is over.',
+  ] },
+  { icon: '🔑', title: 'Key Plays', rules: [
+    'On a key play, the coach of the team with the ball calls the play himself. The bot calls everything else. Defense never gets key plays.',
+    'They come on 3rd and 4th downs in close games (mostly past midfield), on most plays late in a close 4th quarter, and on most plays in overtime. Never in garbage time.',
+    'Only player coaches get them, and only if the coach was on the MFL site during the game or the 10 minutes before it. The commissioner can switch them on or off for a team.',
+    `The coach gets 10 options and the whole play clock (${PLAY_CLOCK} seconds). There are always at least 2 runs and 2 passes.`,
+    'If the play clock hits 0, it\'s a delay of game: 5 yards, and the bot calls the next play. Miss two in a row and the bot takes over until the coach turns key plays back on.',
+    'Punts are an option on 4th down only. A field goal is an option from 69 yards or closer, on 4th down or the last seconds of a half.',
+    'A coach can turn key plays off for a game, or let the bot call just one.',
   ] },
   { icon: '👥', title: 'Who Plays', rules: [
     'Starters come from the depth chart. The best backup at that spot fills in when a starter can\'t play.',

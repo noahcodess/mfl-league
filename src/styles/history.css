@@ -82,10 +82,8 @@
 .mail-logo i { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 14px; }
 @media (max-width: 520px) { .hg-grid { grid-template-columns: 1fr; } .hc-top .hc-val b { font-size: 22px; } }
 /* Team record books: the team picker (every logo, the picked one lit in its color) and the team's trophies */
-.hfr-teams { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-.hfr-team { padding: 4px; border-radius: 10px; border: 2px solid transparent; background: #ffffff0d; cursor: pointer; opacity: .6; }
-.hfr-team:hover { opacity: 1; } .hfr-team.on { opacity: 1; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, transparent); }
 /* The trophy case: what the season that just ended added */
 .htr td { white-space: nowrap; }
+.htr th:not(:first-child), .htr td:not(:first-child) { text-align: center; }
 .htr-new { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--gold); color: #1a1205; font: 700 11px var(--label); font-style: normal; }
 .htr-new.soft { background: #ffd23f33; color: var(--gold); }

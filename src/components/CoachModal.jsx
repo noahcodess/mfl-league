@@ -8,13 +8,14 @@ import AttributeBars from './AttributeBars.jsx';
 import StarRating from './StarRating.jsx';
 import WhoTag from './WhoTag.jsx';
 import CoachBrain from './CoachBrain.jsx';
+import CoachCareer from './CoachCareer.jsx';
 import { useCoachedTeams } from '../data/coached.js';
 import { COACH_RATINGS, coachStars } from '../data/coaches.js';
 import { schemeName, OFFENSES, DEFENSES } from '../lib/schemes.js';
 
 // A coach's profile: sprite, Player/Bot tag, stars and potential, then tabs: his 5 ratings (same bars as players, the outline
-// is how high he can grow), his front office brain, his scheme, and (your own coach) the outfit picker.
-export default function CoachModal({ coach, team, mine, onClose, onSaved }) {
+// is how high he can grow), his front office brain, his scheme, his career record, and (your own coach) the outfit picker. start: the tab to open on.
+export default function CoachModal({ coach, team, mine, start, onClose, onSaved }) {
   const [preview, setPreview] = useState(null);
   const human = useCoachedTeams().includes(team.id);
   const pot = Number(coach.potential);
@@ -36,7 +37,7 @@ export default function CoachModal({ coach, team, mine, onClose, onSaved }) {
           <div className="coach-scheme-line">🏈 {schemeName(OFFENSES, s.offense)} · 🛡️ {schemeName(DEFENSES, s.defense)}{s.auto !== false ? ' · Auto' : ''}</div>
         </div>
       </div>
-      <Tabs tabs={[
+      <Tabs initial={start} tabs={[
         { key: 'ratings', label: 'Ratings', render: () => (
           <div className="coach-ratings">
             <AttributeBars defs={COACH_RATINGS.map(([k, label]) => [k, label])} ratings={coach.ratings} ceilings={ceilings} tips={tips} title={null} />
@@ -45,6 +46,7 @@ export default function CoachModal({ coach, team, mine, onClose, onSaved }) {
         ) },
         { key: 'brain', label: 'Front Office', render: () => <CoachBrain teamId={team.id} /> },
         { key: 'scheme', label: 'Scheme', render: () => <CoachScheme coach={coach} team={team} mine={mine} onSaved={onSaved} /> },
+        { key: 'career', label: 'Career', render: () => <CoachCareer name={coach.name} /> },
         ...(mine ? [{ key: 'outfit', label: 'Outfit', render: () => <CoachOutfit coach={coach} team={team} onPreview={setPreview} onSaved={onSaved} /> }] : []),
       ]} />
     </Modal>

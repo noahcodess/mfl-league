@@ -9,7 +9,8 @@ export function dice(seed) {
   let a = seed >>> 0;
   const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const gauss = (mean = 0, sd = 1) => mean + sd * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
-  return { r, gauss, chance: (p) => r() < p, int: (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)), pick: (list) => list[Math.floor(r() * list.length)] };
+  const shuffle = (list) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };   // never sort() with a random compare: browsers don't promise the same order twice
+  return { r, gauss, shuffle, chance: (p) => r() < p, int: (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)), pick: (list) => list[Math.floor(r() * list.length)] };
 }
 
 // Unhappy players don't play as hard; angry ones a bit less. Nobody gets a bonus for being happy.

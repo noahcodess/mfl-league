@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PlayArt from './PlayArt.jsx';
-import { keyPlayOptions, momentText, KEY_PLAY_SLOTS } from '../lib/keyPlays.js';
+import { keyPlayOptions, downLine, momentText, leadText } from '../lib/keyPlays.js';
 
 const KEY = ['..####..........', '.######.........', '###..############', '###..############', '.######.....##.##', '..####......##.##'];
-const PICK_SECONDS = 24;   // the play clock
-const ORD = ['1st', '2nd', '3rd', '4th'];
+const PLAY_CLOCK = 24;
 
 export function PixelKey({ className = 'kp-key' }) {
   return (
@@ -16,46 +15,48 @@ export function PixelKey({ className = 'kp-key' }) {
   );
 }
 
-// A key play: a pixel key flies in with KEY PLAY (under 3 seconds) and out, then the coach has 25 seconds to pick from up to
-// eight plays (best first), each with play art. The pick shows for about 2 seconds, then it all goes away.
-// moment: { down, togo, ballOn, quarter, clock }.
-export default function KeyPlayOverlay({ moment, team, onPick, onClose }) {
-  const [phase, setPhase] = useState('intro'), [left, setLeft] = useState(PICK_SECONDS), [called, setCalled] = useState(null);
-  const close = useRef(onClose); close.current = onClose; // the room re-renders every second; keep the timers steady
-  const options = keyPlayOptions(moment), blanks = Math.max(0, KEY_PLAY_SLOTS - options.length);
-  useEffect(() => { const t = setTimeout(() => setPhase('pick'), 2700); return () => clearTimeout(t); }, []);
-  useEffect(() => {
-    if (phase !== 'pick') return undefined;
-    if (left <= 0) { setCalled({ name: 'No call', auto: true }); setPhase('called'); return undefined; }
-    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
-    return () => clearTimeout(t);
-  }, [phase, left]);
-  useEffect(() => { if (phase !== 'called') return undefined; const t = setTimeout(() => close.current(), 2000); return () => clearTimeout(t); }, [phase]);
-  const pick = (p) => { setCalled(p); setPhase('called'); onPick?.(p); };
-  const toGoal = 100 - moment.ballOn;
+// Seconds left on a deadline (ms), counting down on this device; never more than a full play clock.
+export function useLeft(ends) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
+  return Math.max(0, Math.min(PLAY_CLOCK, Math.ceil((ends - now) / 1000)));
+}
+
+// The coach's 10 plays for a key play, best first, each with its play art. He has the whole play clock; at 0 it's a delay of
+// game. moment, keys: from the broadcast. ends: the deadline (ms). quick: skip the key flying in (he came from the banner).
+// onPick(option, or null for the bot): sends the call. onOff: no more key plays this game.
+export default function KeyPlayOverlay({ moment, keys, team, ends, quick = false, onPick, onOff, onClose }) {
+  const [phase, setPhase] = useState(quick ? 'pick' : 'intro'), [called, setCalled] = useState(null), [err, setErr] = useState(''), left = useLeft(ends);
+  const close = useRef(onClose); close.current = onClose;   // the page re-renders every second; keep the timers steady
+  const options = keyPlayOptions(moment, keys);
+  useEffect(() => { if (phase !== 'intro') return undefined; const t = setTimeout(() => setPhase('pick'), 2700); return () => clearTimeout(t); }, [phase]);
+  useEffect(() => { if (phase === 'pick' && left <= 0) { setCalled({ late: true }); setPhase('called'); } }, [phase, left]);
+  useEffect(() => { if (phase !== 'called') return undefined; const t = setTimeout(() => close.current(), called?.late ? 3200 : 2000); return () => clearTimeout(t); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = async (o) => { setPhase('sending'); try { await onPick(o); setCalled(o || { bot: true }); setPhase('called'); } catch (e) { setErr(e.message); setPhase('pick'); } };
   return createPortal(
     <div className={`kp-overlay kp-phase-${phase}`} style={{ '--tc': team.color }}>
       {phase === 'intro' && <div className="kp-intro"><PixelKey /><b className="kp-word">Key play</b></div>}
-      {phase === 'pick' && (
-        <div className="kp-pick">
+      {(phase === 'pick' || phase === 'sending') && (
+        <div className={`kp-pick${phase === 'sending' ? ' sending' : ''}`}>
           <header className="kp-head">
             <div className="kp-title"><PixelKey className="kp-mini-key" /><b>Key play</b></div>
-            <div className="kp-moment"><b>{ORD[moment.down - 1]} &amp; {toGoal <= moment.togo ? 'Goal' : moment.togo}</b><span>{momentText(moment).split(' · ').slice(1).join(' · ')}</span></div>
-            <div className={`kp-ring${left <= 5 ? ' low' : ''}`} style={{ '--k': left / PICK_SECONDS }}><b>{left}</b><small>sec</small></div>
+            <div className="kp-moment"><b>{downLine(moment)}</b><span>{momentText(moment).split(' · ').slice(1).join(' · ')} · {leadText(moment)}</span></div>
+            <div className={`kp-ring${left <= 5 ? ' low' : ''}`} style={{ '--k': left / PLAY_CLOCK }}><b>{left}</b><small>sec</small></div>
           </header>
+          {err && <p className="notice bad">{err}</p>}
           <div className="kp-options">
             {options.map((p, i) => (
-              <button key={p.key} className={`kp-card g-${p.group.toLowerCase()}`} style={{ '--i': i }} onClick={() => pick(p)}>
+              <button key={p.key} className={`kp-card g-${p.group.toLowerCase()}`} style={{ '--i': i }} disabled={phase === 'sending'} onClick={() => pick(p)}>
                 <span className="kp-chip">{p.group}</span>
-                <PlayArt play={p} color={team.color} id={p.key} />
-                <b>{p.name}</b><small>{p.tag}</small>
+                <PlayArt play={p} color={team.color} />
+                <b>{p.name}</b><small>{p.tag}{p.note && <em>{p.note}</em>}</small>{p.form && <i>{p.form}</i>}
               </button>
             ))}
-            {Array.from({ length: blanks }, (_, i) => <div key={`b${i}`} className="kp-card kp-blank" style={{ '--i': options.length + i }}><span>More plays coming</span></div>)}
           </div>
+          <footer className="kp-foot"><button className="link-btn" disabled={phase === 'sending'} onClick={() => pick(null)}>Let the bot call this one</button>{onOff && <button className="link-btn" disabled={phase === 'sending'} onClick={onOff}>No key plays this game</button>}</footer>
         </div>
       )}
-      {phase === 'called' && <div className="kp-called">{called?.auto ? '⏱ Time ran out. The default play runs.' : <>✅ Play called: <b>{called?.name}</b></>}</div>}
+      {phase === 'called' && <div className="kp-called">{called?.late ? '🚩 The play clock hit 0. Delay of game, and the bot calls the next play.' : called?.bot ? '🤖 The bot calls this one' : <>✅ Play called: <b>{called?.name}</b></>}</div>}
     </div>,
     document.body,
   );

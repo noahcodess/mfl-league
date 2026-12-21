@@ -23,6 +23,7 @@
 .kpp-wait { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 18px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; min-height: 190px; }
 .kpp-wait p { margin: 0; color: var(--dim); max-width: 380px; }
 .kpp-wait p b { color: var(--text); }
+.kpp-wait.off .kpp-key { filter: grayscale(1); animation: none; }
 .kpp-key { width: 110px; opacity: .6; animation: kpp-float 2.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd23f55); }
 @keyframes kpp-float { 50% { transform: translateY(-6px) rotate(-4deg); opacity: .8; } }
 .kpp-last { margin: 0; font-size: 14px; }

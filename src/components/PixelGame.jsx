@@ -5,10 +5,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GameField from './GameField.jsx';
 import Scorebug from './Scorebug.jsx';
 import { broadcastFor } from '../data/broadcast.js';
+import { isRealGame } from '../data/gameState.js';
 import { useGameKits } from '../data/gameKits.js';
-import { useDrips, helmetDesign } from '../data/drip.js';
-import { looksFor } from '../lib/portraitLooks.js';
-import { buildOf } from '../lib/fieldSprite.js';
+import { useDrips } from '../data/drip.js';
+import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawScene } from '../lib/sceneDraw.js';
 import { yardX, MID_Y } from '../lib/fieldLayout.js';
@@ -33,6 +33,8 @@ import OvertimeRules from './OvertimeRules.jsx';
 import QuarterRecap from './QuarterRecap.jsx';
 import useBoothRemote from './useBoothRemote.js';
 import useCrowdSound from './useCrowdSound.js';
+import useKeyPlay from './useKeyPlay.js';
+import KeyPlayTag from './KeyPlayTag.jsx';
 import GameControls from './GameControls.jsx';
 import LineupShowcase from './LineupShowcase.jsx';
 import { introPlan, introCountdown, introSlides, INTRO_AT, INTRO_LEN, INTRO_T0 } from '../lib/introPlan.js';
@@ -42,20 +44,6 @@ import { cutPlan, firstWhiteout, CUT, HUDDLE_CUTS } from '../lib/cutPlan.js';
 import InjuryTakeover from './InjuryTakeover.jsx';
 import InjuryReport from './InjuryReport.jsx';
 import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN, REPORT_LEN } from '../lib/injuryShow.js';
-
-const everyone = (lineups, side) => [...lineups[side].all, ...Object.values(lineups[side].kickTeams).flatMap((u) => u.players)].filter(Boolean);
-// One look per player: his Drip tab sprite in this game's uniform, with his face, number, helmet, gear and body size.
-function makeLooks(lineups, kits, teams, drips) {
-  const out = {};
-  for (const side of ['home', 'away']) {
-    const kit = kits[side];
-    everyone(lineups, side).forEach((p) => {
-      if (out[p.id]) return;
-      out[p.id] = { key: `${p.id}|${kit.name}|${side}|${drips ? 1 : 0}`, colors: kit.colors, face: looksFor(p), number: p.number ?? 1, drip: drips?.[p.id], design: helmetDesign(teams[side]), ...buildOf(p) };
-    });
-  }
-  return out;
-}
 
 // game: a result from playGame. teams: { home, away }. lineups: from useGameLineups. match: the scheduled game (its network and
 // uniforms), if it's a real one. full: fills the broadcast screen with the controls on top. onDone: called once the last play is shown.
@@ -89,18 +77,19 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { const kind = i === marks.half ? 'half' : i === marks.ot ? 'ot' : i === marks.q1 ? 'q1' : i === marks.q3 ? 'q3' : null; if (kind && i > 0 && !shownBrk.current.has(i)) { shownBrk.current.add(i); setBrk({ kind, live: true }); } }, [i, marks]);
   const fresh = i === 0 || i === marks.half || i === marks.ot;   // the scorebug builds in again for these kickoffs
   const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'ot' ? marks.ot : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; setI(at > i ? at : game.plays.length); };
-  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, act: { setPaused, setSpeed, setI, jumpTo, onInput, preview: (kind) => setBrk({ kind, live: true, at: i }) },
-    read: () => ({ i, total: game.plays.length, paused, speed, phase: beat.phase, post: beat.post, t: beat.t ?? 0, T0: S?.T0, tEnd: S?.tEnd, dead: pace?.dead, clock: beat.clock, playClock: beat.playClock, brk: brk?.kind || null,
+  const key = useKeyPlay({ gameId: boothId && isRealGame(boothId) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
+  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, act: { setPaused, setSpeed, setI, jumpTo, onInput, keyPick: key.pick, keyRefresh: key.refresh, preview: (kind) => setBrk({ kind, live: true, at: i }) },
+    read: () => ({ i, total: game.plays.length, paused, speed, phase: beat.phase, post: beat.post, t: beat.t ?? 0, T0: S?.T0, tEnd: S?.tEnd, dead: pace?.dead, clock: faces.clock, playClock: faces.playClock, brk: brk?.kind || null, key: key.info, who: key.who,
       play: play && { n: play.n, kind: play.kind, off: play.off, keyPlay: !!play.keyPlay, call: play.call?.name || null, pulse: play.pulse || null, before: play.before, text: beat.post ? play.text : null },
       pre: g.pre ? { id: `pre-${i}`, type: g.pre.type, label: g.pre.type === 'card' ? `${playerOf(g.pre.id)?.name} stat card` : g.pre.type === 'drive' ? 'Drive summary' : g.pre.type === 'fg' ? `Field goal bar (${g.pre.dist} yds)` : 'Ball on tag', window: slotWindow(g.pre, pace) } : null,
       intro: introNow, marks, timeouts: game.timeouts || [], score: (beat.post ? play?.after?.score : play?.before.score) || game.score }) });
-  const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, pz: play?.pulse, tout: !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
+  const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kr: key.rate, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
   useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
     if (cuts[i] && !shownCut.current.has(i)) { shownCut.current.add(i); cutRun.current = { i, kind: cuts[i] }; clock.current.phase = 'cut'; setSting((n) => n + 1); }   // cut away
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
   useEffect(() => { // the play clock, scorebug flip and which shot we're in, a few times a second
-    const id = setInterval(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(game, n, c.t, s, c.phase, pc.dead) }); }, 100);
+    const id = setInterval(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(ctl.current.game, n, c.t, s, c.phase, pc.dead) }); }, 100);
     return () => clearInterval(id);
   }, []);
   const live = useMemo(() => ({
@@ -121,10 +110,10 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       const c = clock.current, now = performance.now(), { S: s, speed: sp, paused: p, shots: sh, pace: pc, sc } = ctl.current, dt = c.last ? Math.min(0.1, (now - c.last) / 1000) * sp : 0;
       c.last = now; if (!s || !sh) { if (live0.current) drawScene(ctx, live0.current, cam, looks); return; }   // game over: everyone stays where the last play ended
       const next = (stung) => { if (ctl.current.inj && !c.injDone) { c.injDone = true; c.phase = 'toinj'; c.hold = 0; if (!stung) setSting((n) => n + 1); return; } c.t = 0; c.phase = 'live'; c.hold = 0; setI((n) => (n === ctl.current.i ? n + 1 : n)); };   // someone's hurt: the INJURY takeover first
-      if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0)) {   // the booth can hold the snap (the play clock stops)
+      if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0) && !(ctl.current.kh && c.phase === 'live' && c.t >= 0.45 && c.t < s.T0 - 0.3)) {   // the booth can hold the snap (the play clock stops); a key play holds the huddle
         if ((c.phase === 'sting' || c.phase === 'replay') && !sh.replay) c.phase = 'live';   // jumped to a new play mid-replay (booth skip): pick the new one up live
         const toReplay = () => { c.phase = 'sting'; c.hold = 0; setSting((n) => n + 1); };   // the network transition covers the cut to the replay
-        if (c.phase === 'live') { c.t += dt * slowAt(sh, c.t); if (c.t > s.tEnd + pc.dead && (c.tdAt == null || (c.tdReal && now - c.tdReal > (sc?.type === 'fg' ? 3300 : 3700)))) {   // the scoring takeover runs its full length at any speed
+        if (c.phase === 'live') { c.t += dt * slowAt(sh, c.t) * (c.t < s.T0 ? ctl.current.kr : 1); if (c.t > s.tEnd + pc.dead && (c.tdAt == null || (c.tdReal && now - c.tdReal > (sc?.type === 'fg' ? 3300 : 3700)))) {   // the scoring takeover runs its full length at any speed
           if (sh.flag && ctl.current.call) { c.phase = 'tocall'; c.hold = 0; setSting((n) => n + 1); } else if (sh.replay) toReplay(); else next(); } }   // a flag: transition to the referee's call
         else if (c.phase === 'cut') { const K = CUT[cutRun.current?.kind] || CUT.tmw, h0 = c.hold; c.hold += dt / sp; if (h0 < K.back && c.hold >= K.back) setSting((n) => n + 1); if (c.hold > K.len) { c.phase = 'live'; c.hold = 0; } }   // stadium shot, back to the huddle
         else if (c.phase === 'toinj' || c.phase === 'inj') { c.hold += dt / sp; c.t += dt; if (c.phase === 'toinj' && c.hold > STING_MID / 1000) { c.phase = 'inj'; c.hold = 0; } else if (c.phase === 'inj' && c.hold > INJ_LEN) { setSting((n) => n + 1); next(true); } }   // on him while he's down
@@ -145,12 +134,12 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       drawScene(ctx, live0.current, cam, looks);
     },
   }), [looks]);
-  const introNow = introCountdown(intros, i, clock.current, S, teams, done);
+  const faces = key.faces(beat, play?.before.clock ?? 0, S?.T0 ?? 0), introNow = introCountdown(intros, i, clock.current, S, teams, done);
   const gpre = booth.denied.has(`pre-${i}`) ? null : g.pre, man = booth.manual && playerOf(booth.manual.id);   // the commissioner can deny a graphic, or put up a stat card
   const pre = !beat.post && beat.phase === 'live' && !!play, bt = beat.t ?? 0, busy = slotBusy(gpre, pace, bt, pre);
   const card = (man && { side: booth.manual.side, player: man, team: teams[booth.manual.side], lines: booth.manual.lines, out: booth.manual.until - Date.now() < 450 }) || slotCard(gpre, pace, bt, pre, teams, playerOf);   // his card beats the planned one
-  const tout = (game.timeouts || []).find((x) => x.n === i + 1), toutUp = tout && pre && bt < 3.7, toutBar = toutUp && bt >= 1.4;   // a timeout as they break the huddle: the bug grows, his light blinks out, then the TIMEOUT bar
-  const tos = (side) => { const v = (beat.post ? game.plays[i + 1]?.before.to : play?.before.to)?.[side] ?? 3; return toutUp && tout.side === side && bt < 1.3 ? v + 1 : v; };
+  const tout = (game.timeouts || []).find((x) => x.n === i + 1), tt = bt + key.held, toutUp = tout && pre && tt < 3.7, toutBar = toutUp && tt >= 1.4;   // a timeout as they break the huddle: the bug grows, his light blinks out, then the TIMEOUT bar
+  const tos = (side) => { const v = (beat.post ? game.plays[i + 1]?.before.to : play?.before.to)?.[side] ?? 3; return toutUp && tout.side === side && tt < 1.3 ? v + 1 : v; };
   const ck = cutRun.current?.i === i && cutRun.current.kind, pz = HUDDLE_CUTS.has(ck) ? woPulse(play?.pulse, sound, ck === 'bb' || firstWhiteout(cuts, i)) : play?.pulse, t0 = S?.T0 ?? 0, pzHit = pz?.hit && beat.post && bt < (S?.tEnd ?? 0) + 3.2;   // Stadium Pulse: up before the snap (and after, when the noise caused it)
   const te = S?.tEnd ?? 0, pzAfter = pz?.after != null && !pzHit && beat.post && bt > te + 0.5 && bt < te + 3.6;   // and right after a big stop by the home defense
   const pzUp = beat.phase === 'live' && ((!!pz?.show && ((bt >= 0.6 && bt < t0 + 1.1) || pzHit)) || pzAfter), pzOut = pzAfter ? bt > te + 3.2 : !pzHit && bt > t0 + 0.75;
@@ -161,10 +150,10 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const aft = (p) => ({ quarter: p.before.quarter, clock: p.before.clock, ...p.after });   // a try's after holds only the score: keep its quarter and clock
   const a = done ? aft(game.plays[game.plays.length - 1]) : beat.post ? aft(play) : b4;
   const dn = !done && beat.post && bt < (S?.tEnd ?? 0) + 1 ? b4 : a;   // down and distance turn over about a second after the whistle
-  const ticking = !done && beat.clock != null, clk = ticking ? beat.clock : a.clock;
+  const ticking = !done && beat.clock != null, clk = ticking ? faces.clock : a.clock;
   const flagUp = !!callOf && !!S?.flag && (beat.phase === 'live' || beat.phase === 'tocall') && bt >= S.flag.t + 1 + ((play.n * 37) % 50) / 100;   // FLAG on the scorebug 1-1.5 s after it's thrown
   const st = { flag: flagUp, status: done && !ending ? 'final' : 'live', quarter: a.quarter, clock_left: ending ? 0 : Math.max(0, Math.ceil(clk)), clock_running: ticking && beat.running, home_score: a.score.home, away_score: a.score.away, home_timeouts: tos('home'), away_timeouts: tos('away'),
-    possession: done ? null : teams[dn.poss]?.id, try: !done && dn === b4 && play?.kind === 'xp' ? 'PAT' : !done && dn === b4 && play?.kind === 'two' ? '2-PT Try' : null, down: dn.down, togo: dn.toGo, ball_on: dn.ballOn, play_clock: ending ? '' : booth.hold && booth.pc != null ? booth.pc : beat.playClock ?? 24 };
+    possession: done ? null : teams[dn.poss]?.id, try: !done && dn === b4 && play?.kind === 'xp' ? 'PAT' : !done && dn === b4 && play?.kind === 'two' ? '2-PT Try' : null, down: dn.down, togo: dn.toGo, ball_on: dn.ballOn, play_clock: ending ? '' : booth.hold && booth.pc != null ? booth.pc : faces.playClock ?? 24 };
   return (
     <div className={`pg-wrap${full ? ' pg-full' : ''}`}>
       <div className="pg" data-kind={play?.kind}>
@@ -175,7 +164,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}
         {rep && beat.phase === 'live' && bt >= REPORT_IN && bt < REPORT_IN + REPORT_LEN && <InjuryReport key={`ir${i}`} x={rep} n={i + 1} player={playerOf(rep.id)} sub={playerOf(rep.sub)} team={teams[rep.side]} bug={bc.bug} week={match?.week ?? null} out={bt > REPORT_IN + REPORT_LEN - 0.5} />}
         {beat.phase === 'cut' && <CutShow kind={ck} hold={beat.hold} teams={teams} play={play} bc={bc} v={pz?.v ?? 90} crowd={sound} kits={kits} />}
-        {!beat.post && beat.phase !== 'cut' && pace?.keyPlay && !busy && <div className="pg-key">KEY PLAY</div>}
+        {key.on ? !beat.post && beat.phase === 'live' && bt < t0 && <KeyPlayTag info={key.info} team={teams[key.info.side]} /> : !beat.post && beat.phase !== 'cut' && pace?.keyPlay && !busy && <div className="pg-key">KEY PLAY</div>}
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}
         <BroadcastSlot pre={ix ? null : gpre} pace={pace} bt={bt} live={pre} play={play} teams={teams} bug={bc.bug} playerOf={playerOf} n={i} />
         <StorySide x={story?.plan[i]?.side} pace={pace} bt={bt} live={pre && !brk?.live} bc={bc} teams={teams} playerOf={playerOf} people={story?.people} n={i} />

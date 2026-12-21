@@ -19,9 +19,12 @@ export function buildRun(S, lineups, gainOverride) {
   }
   const side = /left/.test(hand?.gap || '') ? -1 : 1, outside = /outside/.test(hand?.gap || ''), under = Math.abs(S.along(qb)) < 3;
   const mesh = S.at(under ? -3.6 : -4.2, side * 0.8), tMesh = T0 + (under ? 0.6 : 0.5);
+  const jet = c === A.WR1 || c === A.WR2;   // a jet sweep or end around: he comes across in motion before the snap and takes it at full speed
+  if (jet) S.when(T0 - 1.35, () => { const [x, y] = S.at(under ? -3.8 : -3.2, -side * 4.6); c.pre = { x, y, at: 0, speed: dist(c.x, c.y, x, y) / 1.3 }; c.idle = 'stand'; });
   const keeper = c === qb, rb = A.RB;   // keeper: an option read where the quarterback pulls it and runs
   qb.brain = B.path([S.at(under ? -3.1 : -4.4, side * 0.3)], T0, tMesh, qb.max);
   if (!keeper) c.brain = B.path([mesh], T0 + 0.05, tMesh, c.max); else if (rb) rb.brain = B.path([mesh], T0 + 0.05, tMesh, rb.max);
+  if (jet && rb) rb.brain = B.path([S.at(-2, side * 4), S.at(2.5, side * 8)], T0, T0 + 1.6, rb.max * 0.9);   // the back leads him around the edge
   S.when(tMesh, (s) => {
     if (!keeper) { s.give(c); qb.brain = B.to(qb.x - S.dir * 1.5, qb.y - side * 4, 4.5); }   // the fake
     else if (rb) rb.brain = B.to(rb.x + S.dir * 4, rb.y - side * 2, rb.max * 0.8);             // the back carries out the fake
@@ -33,7 +36,7 @@ export function buildRun(S, lineups, gainOverride) {
   const t1 = tMesh + dist(mesh[0], mesh[1], from[0], from[1]) / (c.max * 0.85);
   S.tEnd = carryPath(S, c, from, t1, gain, endLat, play);
   if (A.TE) A.TE.brain = (a, dt, s) => { if (s.t > T0 && D.LB2) { s.setPose(a, 'drive'); stepToward(a, D.LB2, dt, s); } };
-  for (const [w, cb] of [[A.WR1, D.CB1], [A.WR2, D.CB2]]) if (w && cb) w.brain = (a, dt, s) => { if (s.t > T0 + getGoing(a.p)) { if (dist(a.x, a.y, cb.x, cb.y) < 1.5) s.setPose(a, 'block'); stepToward(a, cb, dt, s); } };
+  for (const [w, cb] of [[A.WR1, D.CB1], [A.WR2, D.CB2]]) if (w && cb && w !== c) w.brain = (a, dt, s) => { if (s.t > T0 + getGoing(a.p)) { if (dist(a.x, a.y, cb.x, cb.y) < 1.5) s.setPose(a, 'block'); stepToward(a, cb, dt, s); } };
   pursueAll(S, c, tMesh + 0.35, [A.WR1, A.WR2, A.TE].map((w) => w && D[{ WR1: 'CB1', WR2: 'CB2' }[w.key]]).filter(Boolean));
   S.when(tMesh + 0.35, (s) => { for (const k of ['CB1', 'CB2']) if (D[k]) { D[k].pose = null; D[k].brain = B.pursue(c, D[k].max * 0.75, 1.5); } });
 }

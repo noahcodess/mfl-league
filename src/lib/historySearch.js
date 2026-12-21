@@ -40,7 +40,7 @@ export function historyIndex(board, tc, teams) {
     add({ kind: 'Teams', icon: '🏆', title: t.name, tag: 'Team', note: r ? `${r.w}-${r.l} · ${r.titles} title${r.titles === 1 ? '' : 's'}` : 'Record book', team: t.id, go: { tab: 'teams', view: 'books', team: t.id }, hay: `${name} team champion win`, need, rank: 4 });
     SCOPES.forEach((s) => catsFor(board.cats, s.key).forEach((c) => add({ kind: 'Team record books', icon: '📕', title: c.label, tag: `${t.code} ${s.label.toLowerCase()}`, note: `${t.name} record book`, team: t.id, go: { tab: 'teams', view: 'books', team: t.id, scope: s.key, cat: c.key }, hay: `${name} ${c.label} ${c.grp} ${EXTRA[s.key]}`, need, both: true, rank: 1 })));
   });
-  (tc?.coaches || []).forEach((c) => add({ kind: 'Coaches', icon: '🧢', title: c.coach, tag: 'Coach', note: `${c.w}-${c.l}`, team: c.teams?.[0], go: { tab: 'coaches' }, hay: `${c.coach} coach`, rank: 3 }));
+  (tc?.coaches || []).forEach((c) => add({ kind: 'Coaches', icon: '🧢', title: c.coach, tag: 'Coach', note: `${c.w}-${c.l}`, team: c.teams?.[0], go: { tab: 'coaches', coach: c.coach }, hay: `${c.coach} coach`, rank: 3 }));
   const seasons = new Set([...(board.teams?.champions || []).map((c) => c.s), ...Object.keys(P.leaders || {}).map(Number)]);
   seasons.forEach((s) => { const c = board.teams?.champions?.find((x) => x.s === s && x.r === 'champion'); add({ kind: 'Seasons', icon: '📅', title: `Season ${s}`, tag: 'Season', note: c ? `${team(c.t)?.name} won it all` : 'In progress', team: c?.t, go: { tab: 'seasons', season: s }, hay: `season ${s} s${s} champion ${team(c?.t)?.name || ''}`, rank: 3 }); });
   return out;

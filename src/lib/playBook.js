@@ -1,34 +1,63 @@
-// The plays a coach can pick on a key play, drawn like Madden play art on a 100 x 64 field (offense at the bottom, moving up,
-// line of scrimmage at y 40). Each play: name, short tag, formation (player spots) and paths. A path's color says its job:
-// gold = the main read or ball carrier, red = everyone else's route, dashed gold = where the ball goes on kicks.
-const OL = [[38, 42], [44, 42], [50, 42], [56, 42], [62, 42]];
-const GUN = { qb: [50, 52], rb: [57, 52] }, UNDER = { qb: [50, 45.5], rb: [50, 54] };
-const X = [8, 42], Z = [92, 42], SLOT = [22, 43.5], TE = [68, 42.5];
-const block = (p) => ({ pts: [p, [p[0], p[1] - 3]], kind: 'block' });
-const blocks = OL.map(block);
+// Play art for any play in the book, on a 100 x 64 field (offense at the bottom, moving up, line of scrimmage at y 40). Passes
+// draw the exact routes the receivers run on the broadcast (sceneRoutes) from the play's real formation, so what the coach
+// picks is what he sees. Gold = the main read or ball carrier, red = everyone else, dashed gold = where a kick goes.
+import { FORMATIONS } from './playbookFormations.js';
+import { playByKey } from './simPlaybook.js';
+import { routeFor } from './sceneRoutes.js';
 
-export const PLAYS = {
-  'slant-flat': { name: 'Slant Flat', tag: 'Short pass', spots: [...OL, GUN.qb, GUN.rb, X, Z, SLOT, TE],
-    paths: [{ pts: [X, [8, 36], [22, 27]], main: true }, { pts: [SLOT, [22, 40], [9, 37]] }, { pts: [Z, [92, 8]] }, { pts: [TE, [70, 30], [80, 22]] }, { pts: [GUN.rb, [66, 47], [74, 40]] }] },
-  'four-verts': { name: 'Four Verticals', tag: 'Deep pass', spots: [...OL, GUN.qb, GUN.rb, X, Z, SLOT, TE],
-    paths: [{ pts: [X, [8, 6]] }, { pts: [SLOT, [26, 30], [28, 6]], main: true }, { pts: [TE, [70, 30], [72, 6]] }, { pts: [Z, [92, 6]] }, { pts: [GUN.rb, [44, 47], [40, 40]] }] },
-  mesh: { name: 'Mesh', tag: 'Crossing routes', spots: [...OL, GUN.qb, GUN.rb, X, Z, SLOT, TE],
-    paths: [{ pts: [SLOT, [26, 35], [70, 34]], main: true }, { pts: [TE, [66, 37], [28, 36]] }, { pts: [X, [8, 24], [30, 22]] }, { pts: [Z, [92, 22], [82, 10]] }, { pts: [GUN.rb, [64, 47], [70, 41]] }] },
-  'curl-flat': { name: 'Curl Flat', tag: 'Medium pass', spots: [...OL, GUN.qb, GUN.rb, X, Z, SLOT, TE],
-    paths: [{ pts: [X, [8, 26], [11, 29]], main: true }, { pts: [SLOT, [20, 40], [6, 38]] }, { pts: [Z, [92, 26], [89, 29]] }, { pts: [TE, [70, 38], [88, 37]] }, { pts: [GUN.rb, [48, 46], [50, 34]] }] },
-  'pa-boot': { name: 'PA Boot', tag: 'Play action', spots: [...OL, UNDER.qb, UNDER.rb, X, Z, TE],
-    paths: [{ pts: [UNDER.qb, [56, 50], [70, 50]], kind: 'qb' }, { pts: [UNDER.rb, [44, 46]], kind: 'fake' }, { pts: [TE, [66, 37], [36, 30]], main: true },
-      { pts: [Z, [92, 20], [84, 26]] }, { pts: [X, [8, 18], [40, 12]] }] },
-  'hb-dive': { name: 'HB Dive', tag: 'Run inside', spots: [...OL, UNDER.qb, UNDER.rb, X, Z, TE],
-    paths: [{ pts: [UNDER.rb, [52, 44], [52, 26]], main: true, kind: 'run' }, ...blocks, block(TE)] },
-  'outside-zone': { name: 'Outside Zone', tag: 'Run outside', spots: [...OL, UNDER.qb, UNDER.rb, X, Z, TE],
-    paths: [{ pts: [UNDER.rb, [60, 50], [74, 44], [78, 28]], main: true, kind: 'run' }, ...OL.map((p) => ({ pts: [p, [p[0] + 4, p[1] - 3]], kind: 'block' })), { pts: [TE, [74, 38]], kind: 'block' }] },
-  'qb-sneak': { name: 'QB Sneak', tag: 'Push the pile', spots: [...OL, UNDER.qb, UNDER.rb, TE, [32, 42.5]],
-    paths: [{ pts: [UNDER.qb, [50, 33]], main: true, kind: 'run' }, ...blocks] },
-  fade: { name: 'Fade', tag: 'Goal line pass', spots: [...OL, GUN.qb, GUN.rb, X, Z, TE],
-    paths: [{ pts: [X, [8, 22], [13, 6]], main: true }, { pts: [Z, [92, 36], [78, 28]] }, { pts: [TE, [70, 38], [86, 36]] }, { pts: [GUN.rb, [44, 46]], kind: 'block' }] },
-  punt: { name: 'Punt', tag: 'Flip the field', spots: [[50, 58], [50, 42], [44, 42], [38, 42], [56, 42], [62, 42], [6, 42], [94, 42], [46, 50], [54, 50], [50, 51]],
-    paths: [{ pts: [[50, 58], [50, 4]], kind: 'kick' }, { pts: [[6, 42], [10, 10]] }, { pts: [[94, 42], [90, 10]] }, ...[[44, 42], [56, 42]].map((p) => ({ pts: [p, [p[0], 22]] }))] },
-  'field-goal': { name: 'Field Goal', tag: 'Take the points', spots: [...OL, [32, 42.5], [68, 42.5], [28, 44], [72, 44], [50, 49], [46, 55]],
-    paths: [{ pts: [[46, 55], [50, 6]], kind: 'kick' }, ...blocks], posts: true },
+const OL = [[38, 42], [44, 42], [50, 42], [56, 42], [62, 42]];
+const DEPTH = { quick: { WR1: 5, WR2: 4, TE: 4, RB: 1 }, short: { WR1: 8, WR2: 7, TE: 6, RB: 2 }, medium: { WR1: 15, WR2: 12, TE: 9, RB: 3 }, deep: { WR1: 30, WR2: 26, TE: 15, RB: 3 } };
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+// Yards on the field to spots on the card: the line is drawn a bit wider than life, deep routes are squeezed to fit.
+const X = (lat) => cl(50 + Math.sign(lat) * (Math.abs(lat) <= 6.2 ? Math.abs(lat) * 2.9 : 18 + (Math.abs(lat) - 6.2) * 2.75), 4, 96);
+const Y = (al) => (al < 0 ? cl(40 - al * 2.5, 40, 60) : cl(40 - (al <= 10 ? al * 1.7 : 17 + (al - 10) * 0.85), 5, 40));
+const block = (p, dx = 0) => ({ pts: [p, [p[0] + dx, p[1] - 3]], kind: 'block' });
+
+function kick(key) {
+  if (key === 'fg') return { spots: [...OL, [32, 42.5], [68, 42.5], [28, 44], [72, 44], [50, 49], [46, 55]], paths: [{ pts: [[46, 55], [50, 6]], kind: 'kick' }, ...OL.map((p) => block(p))], posts: true };
+  return { spots: [[50, 58], [50, 42], [44, 42], [38, 42], [56, 42], [62, 42], [6, 42], [94, 42], [46, 50], [54, 50]],
+    paths: [{ pts: [[50, 58], [50, 4]], kind: 'kick' }, { pts: [[6, 42], [10, 10]] }, { pts: [[94, 42], [90, 10]] }, ...[[44, 42], [56, 42]].map((p) => ({ pts: [p, [p[0], 22]] }))] };
+}
+// Where a run goes, by play: the points after the handoff (a straight-ahead run or one around the edge if it isn't listed).
+const RUN_PATH = {
+  Counter: [[44, 49], [56, 44], [59, 26]], 'Zone Counter': [[44, 49], [56, 44], [59, 26]], Trap: [[50, 44], [46, 26]], Wham: [[52, 44], [54, 26]], 'Power O': [[55, 46], [59, 26]], Iso: [[53, 44], [53, 24]], Duo: [[50, 45], [47, 26]],
+  'Inside Zone': [[53, 45], [56, 26]], 'Split Zone': [[47, 45], [42, 26]], Dive: [[52, 44], [52, 24]], Belly: [[57, 46], [62, 27]], Draw: [[50, 50], [50, 26]], Delay: [[52, 51], [47, 26]], 'QB Draw': [[50, 55], [50, 26]], 'QB Power': [[57, 47], [60, 26]],
+  'Toss Sweep': [[68, 53], [84, 44], [87, 24]], 'Crack Toss': [[68, 53], [84, 44], [87, 24]], 'Lead Toss': [[66, 53], [80, 43], [82, 24]], Pitch: [[70, 53], [86, 43], [88, 25]], 'Sprint Draw': [[62, 52], [72, 43], [74, 26]],
 };
+const OUTSIDE = [[62, 49], [76, 43], [80, 26]], INSIDE = [[53, 44], [54, 26]];
+
+function run(p, at) {
+  const name = p.concept || p.name, md = p.mods || {}, who = p.sub === 'sneak' || md.qb ? 'QB' : md.carrier || 'RB', out = p.sub === 'outside', paths = [];
+  const flip = md.carrier && at[who][0] > 50 ? -1 : 1, mir = ([x, y]) => [50 + (x - 50) * flip, y];   // a receiver keeps going the way he came
+  const pts = p.sub === 'sneak' ? [[50, 30]] : md.carrier ? [[50 - 12, 49], [50 + 10, 49], [78, 42], [82, 25]].map(mir) : RUN_PATH[name] || (out ? OUTSIDE : INSIDE);
+  paths.push({ pts: [at[who], ...pts], main: true, kind: 'run' });
+  if (md.option) paths.push({ pts: [at.QB, ...(out ? [[66, 49]] : [[40, 50], [30, 42], [28, 30]])], kind: 'qb' });   // he can keep it himself
+  if (who !== 'RB' && p.sub !== 'sneak') paths.push({ pts: [at.RB, md.carrier ? mir([66, 45]) : [44, 45]], kind: 'fake' });
+  const lean = out ? 4 * flip : /Counter|Power|Trap/.test(name) ? 2 : 0;
+  OL.forEach((o) => paths.push(block(o, lean))); paths.push(block(at.TE, lean));
+  return paths;
+}
+function pass(p, at, spots) {
+  const md = p.mods || {}, d = DEPTH[p.sub] || DEPTH.short, first = p.read[0], paths = [];
+  ['WR1', 'WR2', 'TE', 'RB'].forEach((k) => {
+    if (k === 'RB' && ((md.protect || 0) >= 0.3 || (md.pa && !p.read.includes('RB')))) { paths.push({ pts: [at.RB, [46, 45]], kind: md.pa ? 'fake' : 'block' }); return; }
+    const pts = routeFor(p.concept, k, spots[k][1], p.depths?.[k] ?? d[k], k.length).map(([al, lat]) => [X(lat), Y(al)]);
+    paths.push({ pts: [at[k], ...pts], main: k === first });
+  });
+  if (md.rollout) { const sd = spots[first][1] >= 0 ? 1 : -1; paths.push({ pts: [at.QB, [50 + 9 * sd, 52], [50 + 19 * sd, 50]], kind: 'qb' }); }
+  if (md.flea) paths.push({ pts: [[46, 45], at.QB], kind: 'qb' });   // the pitch back
+  return paths;
+}
+
+const cache = new Map();
+// Everything PlayArt needs for a play key: { spots, paths, posts }.
+export function artOf(key) {
+  if (cache.has(key)) return cache.get(key);
+  const p = playByKey(key); let art;
+  if (!p) art = key === 'fg' || key === 'punt' ? kick(key) : { spots: [...OL, [50, 45.5], [44, 50], [56, 50], [32, 42.5], [68, 42.5]], paths: [{ pts: [[50, 45.5], key === 'spike' ? [50, 39] : [50, 49]], main: true, kind: 'run' }, ...OL.map((o) => block(o))] };
+  else {
+    const spots = { ...FORMATIONS[p.form].spots, ...(p.sub === 'sneak' ? { QB: [-2.2, 0], RB: [-6.5, 0] } : {}) }, at = Object.fromEntries(Object.entries(spots).map(([k, [al, lat]]) => [k, [X(lat), Y(al)]]));
+    art = { spots: [...OL, ...Object.values(at)], paths: p.type === 'run' ? run(p, at) : pass(p, at, spots) };
+  }
+  cache.set(key, art); return art;
+}

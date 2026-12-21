@@ -8,9 +8,9 @@ import { kickoff, punt, fieldGoal, extraPoint } from './simKicks.js';
 import { onsideKick } from './simOnside.js';
 import { offenseCall, goForTwo } from './simCalls.js';
 import { defenseCall } from './defenseBrain.js';
-import { remember, pickPlay } from './simPlaybook.js';
+import { remember, pickPlay, callByKey } from './simPlaybook.js';
 import { scout } from './coachPlan.js';
-import { preSnapFlag, postPlayFlag } from './simFlags.js';
+import { preSnapFlag, postPlayFlag, delayOfGame } from './simFlags.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { pulseNow, stampPulse } from './stadiumPulse.js';
 import { settle } from './momentum.js';
@@ -82,11 +82,12 @@ export function scrimmage(G) {
   sides(G);
   const s = G.s, o = s.poss, d = G.defSide, play = start(G), R = G.R;
   play.keyPlay = isKeyPlay(G);
-  // a coach in the coaching room can make the call on a key play; otherwise the AI coach does
-  // a human coach calls key plays (never in test mode: bots coach everyone); the defense sees the formation first
-  const call = (play.keyPlay && !G.opts.testMode && G.opts.coachCall?.(G, o)) || offenseCall(G), def = defenseCall(G, call);
+  // on a key play the coach's own call runs (a live input, simInputs); otherwise the AI coach calls it. The defense sees the formation first
+  const mine = G.opts.inputs?.findLast((x) => (x.kind === 'call' || x.kind === 'delay') && x.n === play.n && x.side === o), called = mine?.play && callByKey(G, mine.play);
+  const call = called || offenseCall(G), def = defenseCall(G, call); if (called) play.coachCall = true;
   const pul = G.pul = pulseNow(G, call);   // how loud the house is for this snap (Stadium Pulse): the crowd sees the punt team coming on
-  const pre = preSnapFlag(G, play);
+  if (mine?.kind === 'delay') play.coachDelay = true;   // the play clock ran out on the coach's key play: 5 yards, and the bot calls the next snap
+  const pre = play.coachDelay ? delayOfGame(G, play, false) : preSnapFlag(G, play);
   if (pre) { // five yards and replay the down
     if (pre.off) { s.ballOn -= pre.yards; s.toGo += pre.yards; } else { s.ballOn += pre.yards; s.toGo -= pre.yards; if (s.toGo <= 0) { s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); play.result.firstDown = true; } }
     s.running = false; play.result.endOn = s.ballOn; stampPulse(G, play, pul); return log(G, play, 0);

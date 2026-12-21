@@ -11,7 +11,7 @@ export default function DripRules({ canControl }) {
   const val = draft === '' ? cur : Number(draft);
   return (
     <section className="card">
-      <h3>🧢 Drip &amp; numbers</h3>
+      <h3>🧤 Drip &amp; numbers</h3>
       <ul className="rules-list">
         <li>Coaches change a player's helmet, gear or number from his Drip tab. Each request is <b>one change</b>, and you accept or decline it in your inbox with a before and after.</li>
         <li>After you accept, that player waits before his next change. The wait counts game weeks in the season and steps in the offseason.</li>

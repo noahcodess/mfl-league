@@ -8,7 +8,7 @@ import { playGame } from '../lib/simGame.js';
 // Commissioner's Desk → Test: the Sim Lab. Pick two teams and watch the engine play a game, or run hundreds at once to see
 // how often each team wins and what the stats average out to. Nothing here is saved or counts; it's for testing the engine.
 export default function SimLab() {
-  const teams = getTeams().slice().sort((a, b) => a.name.localeCompare(b.name));
+  const teams = getTeams();
   const [away, setAway] = useState('edc'), [home, setHome] = useState('snm'), [game, setGame] = useState(null), [batch, setBatch] = useState(null), [pixels, setPixels] = useState(false);
   const lineups = useGameLineups(home, away), T = { home: getTeam(home), away: getTeam(away) };
   const names = useMemo(() => {

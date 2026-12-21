@@ -1,4 +1,5 @@
-/* Key plays: the pixel key flying in with KEY PLAY, the four play cards with Madden-style play art, and the "play called" note. */
+/* Key plays: the pixel key flying in with KEY PLAY, the 10 play cards with Madden-style play art, the
+   "play called" note, the bar on every page (kpb) and the tag on the broadcast (pg-key-coach). */
 .kp-overlay { position: fixed; inset: 0; z-index: 350; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle, #0b0d12e6, #000f 75%); }
 .kp-intro { display: grid; justify-items: center; gap: 10px; }
 .kp-key { width: min(46vw, 520px); filter: drop-shadow(0 0 30px #ffd23f88); animation: kp-fly 2.6s cubic-bezier(.3, .9, .4, 1) both; }
@@ -21,22 +22,39 @@
   background: conic-gradient(#ffd23f calc(var(--k) * 1turn), #ffffff1a 0); transition: background .3s; }
 .kp-ring::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #0f121a; }
 .kp-ring b, .kp-ring small { position: relative; line-height: 1; }
-.kp-ring b { font: 700 22px var(--pixel); }
+.kp-ring b { font: 800 26px var(--score); }
 .kp-ring small { font: 700 9px var(--label); text-transform: uppercase; color: var(--dim); }
 .kp-ring.low { background: conic-gradient(#ff5a4f calc(var(--k) * 1turn), #ffffff1a 0); animation: kp-pulse .5s steps(2) infinite; }
 @keyframes kp-pulse { 50% { transform: scale(1.06); } }
-.kp-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kp-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 760px) { .kp-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kp-head { grid-template-columns: 1fr auto; } .kp-moment { grid-column: 1 / -1; order: 3; } }
 .kp-card { position: relative; display: grid; gap: 5px; padding: 10px; border: 3px solid #000; border-radius: 14px; background: linear-gradient(180deg, #1d2230, #151923); color: var(--text);
-  cursor: pointer; text-align: left; box-shadow: 4px 4px 0 #000; transition: transform .12s, box-shadow .12s; animation: in-up .35s calc(var(--i) * .05s) both; }
+  cursor: pointer; text-align: left; align-content: start; font: inherit; box-shadow: 4px 4px 0 #000; transition: transform .12s, box-shadow .12s; animation: in-up .35s calc(var(--i) * .05s) both; }
 .kp-card:hover { transform: translateY(-4px); box-shadow: 4px 8px 0 #000, 0 0 0 3px var(--gc, #ffd23f), 0 0 22px color-mix(in srgb, var(--gc, #ffd23f) 45%, transparent); }
-.kp-card b { font: 700 16px var(--pixel); }
+.kp-card b { font: 800 16px/1.15 var(--label); }
 .kp-card small { color: var(--dim); font: 700 12px var(--label); text-transform: uppercase; letter-spacing: .05em; }
 .kp-card.g-pass { --gc: #ffd23f; } .kp-card.g-run { --gc: #4be08a; } .kp-card.g-kick { --gc: #7fd0ff; }
-.kp-chip { position: absolute; top: 14px; right: 14px; z-index: 1; padding: 1px 8px; border-radius: 999px; background: var(--gc); color: #111; font: 800 10px var(--label);
+.kp-chip { position: absolute; bottom: 10px; right: 10px; z-index: 1; padding: 1px 8px; border-radius: 999px; background: var(--gc); color: #111; font: 800 10px var(--label);
   text-transform: uppercase; letter-spacing: .06em; border: 2px solid #000; }
-.kp-blank { display: grid; place-items: center; min-height: 150px; cursor: default; border-style: dashed; border-color: #ffffff30; background: #ffffff06; box-shadow: none; }
-.kp-blank span { color: var(--dim); font: 700 12px var(--label); text-transform: uppercase; letter-spacing: .08em; }
+.kp-card small em { font-style: normal; color: var(--gc); } .kp-card small { display: flex; flex-wrap: wrap; gap: 0 8px; } .kp-card i { font: 600 11px var(--label); color: var(--dim); }
+.kp-pick.sending { opacity: .7; pointer-events: none; } .kp-card.g-clock { --gc: #c9a6ff; }
+.kp-foot { display: flex; justify-content: center; gap: 22px; }
 .play-art { width: 100%; aspect-ratio: 100 / 64; border-radius: 8px; border: 2px solid #000; display: block; }
 .kp-called { padding: 18px 28px; border: 3px solid #000; border-radius: 16px; background: #12151c; font: 700 22px var(--pixel); box-shadow: 6px 6px 0 #000; animation: in-pop .35s both; }
 .kp-called b { color: #ffd23f; }
+
+/* The bar on every page: the key flies in from the left, then the moment, the clock and two choices. The line under it runs down with the clock. */
+.kpb { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 14px; padding: 8px 18px; overflow: hidden; border-bottom: 2px solid #000;
+  background: linear-gradient(90deg, #3a2a06, #14110c 45%, #14110c); box-shadow: 0 4px 0 #000, 0 0 26px #ffd23f33; animation: kpb-in .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes kpb-in { from { transform: translateY(-100%); } }
+.kpb-key { width: 62px; flex: none; filter: drop-shadow(0 0 8px #ffd23f88); animation: kpb-key .8s .15s cubic-bezier(.3, .9, .4, 1) both, kpb-turn 2.2s 1s ease-in-out infinite; }
+@keyframes kpb-key { 0% { transform: translateX(-160px) rotate(-35deg); } 70% { transform: translateX(6px) rotate(6deg); } 100% { transform: none; } }
+@keyframes kpb-turn { 50% { transform: rotate(-6deg); } }
+.kpb p { margin: 0; display: grid; flex: 1; min-width: 0; } .kpb p b { font: 800 16px/1.2 var(--label); color: #ffd23f; } .kpb p span { font: 600 13px var(--label); color: var(--dim); }
+.kpb-clock { min-width: 44px; font: 800 28px/1 var(--score); text-align: center; color: #fff; font-variant-numeric: tabular-nums; } .kpb.low .kpb-clock { color: #ff5a4f; animation: kp-pulse .5s steps(2) infinite; }
+.kpb-off { background: none; border: 0; padding: 8px; color: var(--dim); font: 600 13px var(--label); cursor: pointer; text-decoration: underline; }
+.kpb > i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--k) * 100%); background: #ffd23f; transition: width .25s linear; } .kpb.low > i { background: #ff5a4f; }
+@media (max-width: 640px) { .kpb { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px 10px; } .kpb-key { width: 44px; } .kpb p { flex: 1 0 calc(100% - 130px); } .kpb p b { font-size: 14px; } .kpb .btn { flex: 1; } }
+/* On the broadcast: the tag up top while a coach is picking. */
+.pg-key.pg-key-coach { left: 27%; display: flex; align-items: center; gap: .9cqw; padding: .5cqw 1.4cqw; background: #14110cf0; border: .16cqw solid #000; border-bottom: .3cqw solid var(--tc); animation: in-pop .35s both; letter-spacing: 0; }
+.pg-key-icon { width: 4.2cqw; animation: kpb-turn 2.2s ease-in-out infinite; } .pg-key-coach span { display: grid; } .pg-key-coach b { color: #ffd23f; font: 900 1.25cqw/1.1 var(--label); letter-spacing: .08em; } .pg-key-coach small { font: 700 .95cqw/1.2 var(--label); color: #fff; }

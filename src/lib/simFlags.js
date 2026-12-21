@@ -8,7 +8,7 @@ import { bigHouse } from './stadiumPulse.js';
 
 const LINE = ['OT1', 'OG1', 'C', 'OG2', 'OT2'];
 // The lineman most likely to get flagged: low Discipline draws more.
-const sloppy = (G, R) => LINE.map((k) => G.O[k]).sort((a, b) => (val(G, a, 'discipline', 60) + R.int(0, 40)) - (val(G, b, 'discipline', 60) + R.int(0, 40)))[0];
+const sloppy = (G, R) => LINE.map((k) => ({ p: G.O[k], v: val(G, G.O[k], 'discipline', 60) + R.int(0, 40) })).sort((a, b) => a.v - b.v)[0].p;
 
 // Before the snap. Returns null, or { name, on (player), side, yards } after writing it into the report.
 export function preSnapFlag(G, play) {
@@ -24,7 +24,7 @@ export function preSnapFlag(G, play) {
 }
 
 // A loud house rattles the visitors (Stadium Pulse): false starts and delay of game climb fast as it gets louder.
-function delayOfGame(G, play, crowd) {   // on the offense, 5 yards; the play clock hits 0 on the broadcast
+export function delayOfGame(G, play, crowd) {   // on the offense, 5 yards; the play clock hits 0 on the broadcast
   const s = G.s, qb = G.O.QB, yards = Math.min(5, Math.floor(s.ballOn / 2));
   addEvent(play, 'flag', 0, { name: 'Delay of game', on: qb.id, team: s.poss, yards, accepted: true, crowd }); stat(play, qb, 'pen'); stat(play, qb, 'penyds', yards);
   play.kind = 'penalty'; play.headline = 'FLAG'; play.clock.playClockAtSnap = 0;

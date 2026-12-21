@@ -7,6 +7,7 @@ import BoothKeyPlay from '../components/BoothKeyPlay.jsx';
 import BoothGraphics from '../components/BoothGraphics.jsx';
 import BoothStats from '../components/BoothStats.jsx';
 import BoothTest from '../components/BoothTest.jsx';
+import BoothKeyTest from '../components/BoothKeyTest.jsx';
 import BoothLastPlay from '../components/BoothLastPlay.jsx';
 import useBoothFeed from '../components/useBoothFeed.js';
 import { useGame } from '../data/liveSeason.js';
@@ -17,15 +18,15 @@ import { getTeam, isTestMode } from '../data/teams.js';
 import { isRealGame } from '../data/gameState.js';
 
 // Commissioner Window: Broadcast Booth. Its own browser window for his second monitor while the broadcast is screen-shared.
-// Everything only he sees: playback controls and jumps, both coaches (online, last seen, or Bot) and their timeouts, the key
-// play with the coach's options and the play clock, graphics before they go on air (deny them), any player's stats with a
+// Everything only he sees: playback controls and jumps, both coaches (online, last seen, or Bot) and their timeouts, who gets key
+// plays, the one happening now and a tester, graphics before they go on air (deny them), any player's stats with a
 // button to put his card up, either team's roster (tap a team), the stat sheet, test tools, and the play call and result (no longer shown on the broadcast). Spoilers stay hidden until he unhides them. It drives the broadcast in the main window.
 export default function GameBoothPage({ id, viewer }) {
   const [roster, setRoster] = useState(null);
   const found = useGame(id), feed = useBoothFeed(id), presence = useCoachPresence(true), coaches = useCoaches(), coached = useCoachedTeams();
   useEffect(() => { document.title = 'Commissioner Window: Broadcast Booth'; }, []);
   if (!found) return <div className="desk-page"><p className="dim">Looking for that game...</p></div>;
-  const { game } = found, ids = { home: game.home, away: game.away }, s = feed.state, sc = s?.score;
+  const { game } = found, ids = { home: game.home, away: game.away }, s = feed.state, sc = s?.score, testing = isTestMode() || !isRealGame(id);
   return (
     <div className="desk-page booth">
       <header className="desk-top">
@@ -40,8 +41,8 @@ export default function GameBoothPage({ id, viewer }) {
       {s && (
         <div className="booth-cols">
           <div><BoothControls s={s} send={feed.send} /><BoothCoaches s={s} ids={ids} coaches={coaches} presence={presence} coached={coached} send={feed.send} onRoster={setRoster} /></div>
-          <div><BoothKeyPlay s={s} ids={ids} /><BoothGraphics s={s} send={feed.send} />{s.play && <BoothLastPlay s={s} ids={ids} />}</div>
-          <div><BoothStats roster={feed.roster} stats={feed.stats} ids={ids} send={feed.send} />{(isTestMode() || !isRealGame(id)) && <BoothTest s={s} ids={ids} send={feed.send} />}</div>
+          <div><BoothKeyPlay s={s} ids={ids} send={feed.send} gameId={id} real={isRealGame(id)} />{testing && <BoothKeyTest s={s} ids={ids} send={feed.send} real={isRealGame(id)} />}<BoothGraphics s={s} send={feed.send} />{s.play && <BoothLastPlay s={s} ids={ids} />}</div>
+          <div><BoothStats roster={feed.roster} stats={feed.stats} ids={ids} send={feed.send} />{testing && <BoothTest s={s} ids={ids} send={feed.send} />}</div>
         </div>
       )}
       {roster && <Modal className="booth-roster" onClose={() => setRoster(null)}><button className="btn ghost small booth-roster-x" onClick={() => setRoster(null)}>✕ Close</button><TeamPage teamId={roster} viewer={viewer} rosterOnly /></Modal>}

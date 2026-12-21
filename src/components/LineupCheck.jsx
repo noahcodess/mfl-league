@@ -31,7 +31,7 @@ function Side({ team, lineup }) {
 // Commissioner's Desk → Test: the game engine's view of any matchup before a snap is played. Both teams' 10 starters on each
 // side of the ball with their size and injury rating, the kick teams the engine picked, and anything wrong with a lineup.
 export default function LineupCheck() {
-  const teams = getTeams().slice().sort((a, b) => a.name.localeCompare(b.name));
+  const teams = getTeams();
   const [away, setAway] = useState('edc'), [home, setHome] = useState('snm'), lineups = useGameLineups(home, away);
   const pick = (value, set) => <select value={value} onChange={(e) => set(e.target.value)}>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
   return (

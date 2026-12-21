@@ -16,7 +16,7 @@ export default function AccountsPanel({ readOnly, testMode }) {
   const [shown, setShown] = useState(null);
   const [invites, setInvites] = useState([]);
   const [invite, setInvite] = useState(null);
-  const teams = getTeams().slice().sort((a, b) => a.name.localeCompare(b.name));
+  const teams = getTeams();
   const takenTeams = new Set([...(accounts || []).filter((a) => a.role === 'coach' && a.team_id).map((a) => a.team_id), ...invites.map((i) => i.team_id)]);
 
   const reload = useCallback(async () => {

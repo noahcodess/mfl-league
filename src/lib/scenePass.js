@@ -28,6 +28,7 @@ export function buildPass(S, lineups) {
     S.when(T0 + 0.4, (s) => s.setPose(qb, 'reach', 0.4));
     if (thr?.target !== A.RB.id) A.RB.brain = B.path([mesh, S.at(1.2, side * 2)], T0, T0 + 1.2, A.RB.max * 0.9);
   }
+  if (play.call?.flea && A.RB && thr && !sackEv && !hurry && thr.t >= 1.9) fleaFlicker(S, qb, A.RB, drop, T0);
   const tgtKey = Object.keys(COVER).find((k) => A[k]?.id === thr?.target) || 'WR1', tgt = thr && !thr.away ? A[tgtKey] : null;   // a sub who isn't drawn: his spot's starter stands in
   let tThrow = T0 + clamp(thr?.t ?? 2.4, 0.9, 6.2), catchAt = null, tCatch = null;
   for (const [rk, ck] of Object.entries(COVER)) { // routes: everyone runs his own; the target's last point is where the ball goes
@@ -75,6 +76,14 @@ export function buildPass(S, lineups) {
   const wob = { wobble: !!(thr.pressured && hurry) };
   if (thr.away) { S.when(tThrow, (s) => { const sd = qb.y >= 0 ? 1 : -1; s.throwBall(qb.x + dir * 9, sd * 28.5, 0.15, 1.1, 3, (ss) => ss.loose(dir * 4, sd * 2, 2), wob); }); S.tEnd = tThrow + 1.2; return; }
   outcome(S, play, tgt, cat, catchAt, tThrow, tCatch, wob);
+}
+
+// The flea flicker: a real handoff, the back stops short of the line and pitches it back to the quarterback, who lets it fly.
+function fleaFlicker(S, qb, rb, drop, T0) {
+  const mesh = S.at(-3.4, 0.8), stop = S.at(-1.9, 1.2);
+  rb.brain = B.path([mesh, stop], T0, T0 + 1.0, rb.max);
+  S.when(T0 + 0.6, (s) => s.give(rb));
+  S.when(T0 + 1.05, (s) => { s.setPose(rb, 'throw', 0.4); s.throwBall(drop[0], drop[1], 0.7, 0.5, 0.4, (ss) => ss.give(qb), { to: qb }); });
 }
 
 function outcome(S, play, tgt, cat, at, tThrow, tCatch, wob) {
