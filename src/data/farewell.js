@@ -5,6 +5,7 @@ import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 import { toPlayer } from './loadLeague.js';
 import { getAllPlayers } from './players.js';
+import { careerGrades, topCareers } from '../lib/farewellRank.js';
 
 const demo = () => ({
   at: new Date().toISOString(), auto: true,
@@ -36,4 +37,24 @@ export function useFarewell(season, version = 0) {
     return () => { live = false; };
   }, [season, version]);
   return data;
+}
+
+// dev only: made-up season lines, so the show can be seen offline
+const demoRows = (retired) => retired.map((p, i) => ({ id: p.id, season: 8, pos: p.position, games: 12, s: { QB: { pyds: 3100 + i * 9, ptd: 24, int: 8, att: 400, cmp: 260 }, RB: { ryds: 1040 - i * 7, rtd: 11, recyds: 260, rec: 30, tgt: 36 }, WR: { rec: 88, recyds: 1240 - i * 11, rectd: 9, tgt: 120 }, TE: { rec: 60, recyds: 700, rectd: 6, tgt: 80 } }[p.position] || { tkl: 70 + (i % 20), sacks: i % 9, dint: i % 4, pd: i % 12, pres: i % 40 } }));
+
+// The five retiring players with the best careers by their stats, best first, each with career: { line, from, to } (null while
+// loading). If the stats can't be read it's the five highest rated.
+export function useTributes(retired, season) {
+  const [top, setTop] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      let rows = [];
+      if (DEMO) rows = demoRows(retired);
+      else if (retired.length) rows = (await db.rpc('farewell_stats', { p_season: season })).data || [];
+      if (live) setTop(topCareers(retired, rows.length ? careerGrades(rows, retired) : {}));
+    })().catch(() => { if (live) setTop(topCareers(retired)); });
+    return () => { live = false; };
+  }, [season, retired.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  return top;
 }

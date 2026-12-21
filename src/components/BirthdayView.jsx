@@ -3,6 +3,8 @@ import PlayerTile from './PlayerTile.jsx';
 import PlayerModal from './PlayerModal.jsx';
 import TeamBadge from './TeamBadge.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
+import PixelCake from './PixelCake.jsx';
+import StarRating from './StarRating.jsx';
 import { getAllPlayers } from '../data/players.js';
 import { getTeam, currentSeason } from '../data/teams.js';
 import { useFarewell } from '../data/farewell.js';
@@ -31,11 +33,7 @@ export default function BirthdayView({ done, canControl, reload }) {
   const watch = getAllPlayers().filter((p) => p.teamId && p.age >= 26).sort((a, b) => b.age - a.age || b.stars - a.stars);
   return (
     <div className="bday">
-      <div className="cake" aria-hidden>
-        <div className="candles">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ '--i': i }} />)}</div>
-        <div className="tier top" /><div className="tier mid" /><div className="tier base" />
-        <div className="plate" />
-      </div>
+      <PixelCake className="home" />
       <p className="bday-line">{done
         ? `Every player is a year older. ${retired.length} player${retired.length === 1 ? '' : 's'} said farewell.`
         : 'When the commissioner runs Birthday & Farewell, every player turns a year older. Players 25 and under go up 1 star (up to their potential), 25 year olds can slip instead, 26 and 27 don\'t grow. Every 27 year old retires, and a few 26 year olds retire early.'}</p>
@@ -55,7 +53,7 @@ export default function BirthdayView({ done, canControl, reload }) {
           {retired.length ? (
             <ul className="farewell">{retired.map((r) => {
               const t = getTeam(r.lastTeamId);
-              return <li key={r.id}>{t && <TeamBadge team={t} size="sm" />}<span>{r.position} {r.name} retired at {r.retiredAge}</span><b>{r.stars}★</b></li>;
+              return <li key={r.id}>{t && <TeamBadge team={t} size="sm" />}<span>{r.position} {r.name} retired at {r.retiredAge}</span><b><StarRating value={r.stars} peak={r.peakStars} /></b></li>;
             })}</ul>
           ) : <p className="dim">{farewell ? 'Nobody retired this year.' : 'Loading...'}</p>}
         </section>
