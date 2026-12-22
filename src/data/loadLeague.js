@@ -3,6 +3,7 @@ import { db } from './supabase.js';
 import { store } from './store.js';
 import { selectAll } from './selectAll.js';
 import { applyDemoOverrides } from './demo.js';
+import { readFarewell, undoBirthday } from './farewellCeremony.js';
 
 const rating = (stars, rank) => (stars == null ? null : { stars: Number(stars), rank });
 
@@ -30,17 +31,19 @@ const toPick = (p) => ({ id: p.id, ownerId: p.owner_id, originalCode: p.original
 // Returns true if the live data loaded. If the database can't be reached, the bundled import stays in place.
 export async function loadLeague() {
   try {
-    const [teams, players, picks, settings, contracts, events] = await Promise.all([
+    const [teams, players, picks, settings, contracts, events, farewell] = await Promise.all([
       db.from('teams').select('*'),
       selectAll(() => db.from('players').select('*').in('status', ['active', 'free_agent']).order('id')),
       db.from('picks').select('*'),
       db.from('league_settings').select('*'),
       selectAll(() => db.from('contracts').select('*').eq('status', 'active').order('id')),
       db.from('league_events').select('*').order('id', { ascending: false }).limit(80),
+      readFarewell(true).catch(() => null),
     ]);
     const failed = [teams, players, picks, settings, contracts].find((r) => r.error);
     if (failed) throw failed.error;
     const meta = Object.fromEntries(settings.data.map((s) => [s.key, s.value]));
+    undoBirthday(players.data, contracts.data, farewell?.before);   // before the ceremony is over, nobody but the commissioner sees who retired
     const byPlayer = Object.fromEntries(contracts.data.map((c) => [c.player_id, toContract(c)]));
     store.league = {
       meta: { capLimit: meta.cap_limit, currentSeason: meta.current_season, phase: meta.phase, maxAge: meta.max_age ?? 27, agedForSeason: meta.aged_for_season ?? 0, testMode: meta.sandbox === true, offseasonStep: meta.offseason_step ?? 0,
@@ -51,6 +54,7 @@ export async function loadLeague() {
       vacancies: store.league.vacancies, // still from the import until roster editing exists
     };
     store.events = events.error ? [] : events.data.map(toEvent);
+    store.farewell = farewell ? { ...farewell, before: undefined } : null;
     store.source = 'live';
     applyDemoOverrides();
     return true;

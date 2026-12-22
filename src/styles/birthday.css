@@ -1,21 +1,20 @@
-/* Birthday & Farewell on the Live tab: the cake at sunrise with the countdown, three numbers, the five best careers, and the
-   lists. Rounded, quiet and roomy, like a phone app. The full-screen show is birthdayShow.css, the sky birthdaySky.css. */
+/* Birthday & Farewell on the Live tab: the cake at sunset with the countdown to the ceremony, then the page it leaves behind
+   (birthdayWrap.css), the five best careers, and the lists. Rounded, quiet and roomy, like a phone app. The full-screen show is birthdayShow.css, the sky birthdaySky.css. */
 .bday { display: grid; gap: 22px; max-width: 860px; margin: 0 auto; --ink: #fff4ea; --soft: #ffffff0d; --hair: #ffffff17; color: var(--ink); }
 .bday button { font-family: var(--label); }
 .cake-px { display: block; image-rendering: pixelated; } .cake-px.home { width: 216px; height: 207px; }
 
 .bfw-hero { position: relative; display: grid; justify-items: center; gap: 14px; padding: 16px 16px 30px; border-radius: 28px; overflow: hidden; text-align: center; isolation: isolate; box-shadow: 0 18px 50px #0008; }
-.bfw-hero > .bsky { z-index: -1; } .bfw-hero .bsky-sun { bottom: auto; top: 58px; width: 262px; } .bfw-hero .bsky.dawn .bsky-sun { transform: translate(-50%, 0); opacity: .92; } .bfw-hero .bsky-stadium { height: min(40%, 34vw); } .bfw-hero .cake-px { margin-top: 12px; filter: drop-shadow(0 10px 18px #2a0f3a88); }
+.bfw-hero > .bsky { z-index: -1; } .bfw-hero .bsky-stadium { height: min(40%, 34vw); } .bfw-hero .cake-px { margin-top: 12px; filter: drop-shadow(0 10px 18px #2a0f3a88); }
 .bfw-top { display: flex; justify-content: space-between; width: 100%; gap: 8px; flex-wrap: wrap; }
 .bfw-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; background: #1b0e2e8c; backdrop-filter: blur(10px); font: 600 13px/1 var(--label); } .bfw-pill b { color: #ffe08a; font-weight: 800; } .bfw-pill .live-pulse { margin: 0; }
 .bfw-title { display: grid; justify-items: center; gap: 8px; padding: 18px 22px 4px; }
 .bfw-title h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; color: #fff; text-shadow: 0 2px 0 #43204f, 0 6px 24px #2b134880; }
 .bfw-title p { margin: 0; font-size: 16px; font-weight: 600; text-shadow: 0 1px 8px #2b1348b0; }
-.bfw-cta { margin-top: 10px; padding: 15px 28px; border: 0; border-radius: 99px; background: #fff; color: #43204f; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px #2b134866; transition: transform .15s; } .bfw-cta:hover { transform: translateY(-2px); } .bfw-cta:active { transform: scale(.97); }
+.bfw-cta { font-family: var(--label); margin-top: 10px; padding: 15px 28px; border: 0; border-radius: 99px; background: #fff; color: #43204f; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px #2b134866; transition: transform .15s; } .bfw-cta:hover { transform: translateY(-2px); } .bfw-cta:active { transform: scale(.97); }
 .bfw-title .bfw-tip { font-size: 13px; padding: 7px 14px; border-radius: 99px; background: #1b0e2e8c; text-shadow: none; }
 
-.bfw-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px 0; } .bfw-stats span { display: grid; gap: 3px; text-align: center; padding: 4px 8px; border-left: 1px solid var(--hair); } .bfw-stats span:first-child { border: 0; }
-.bfw-stats b { font: 800 clamp(24px, 6vw, 34px)/1 var(--label); } .bfw-stats small, .bfw-note, .bfw-what small { color: #cdb9c6; font-size: 13px; }
+.bfw-note, .bfw-what small { color: #cdb9c6; font-size: 13px; }
 .bfw-what { list-style: none; margin: 0; padding: 6px 20px; border-radius: 22px; background: var(--soft); } .bfw-what li { display: flex; gap: 16px; align-items: center; padding: 15px 0; border-top: 1px solid var(--hair); } .bfw-what li:first-child { border: 0; }
 .bfw-what i { font-style: normal; font-size: 24px; } .bfw-what span { display: grid; gap: 3px; } .bfw-what b { font-size: 15px; } .bfw-what small { line-height: 1.45; }
 
@@ -35,8 +34,16 @@
 .bfw-list .logo { width: 28px; height: 28px; object-fit: contain; } .bfw-list .stars { justify-self: end; }
 .bfw-more { justify-self: center; padding: 11px 22px; border: 0; border-radius: 99px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; } .bfw-more small { opacity: .6; margin-left: 4px; }
 .bday + .ls-preview-bar { justify-content: center; margin-top: 26px; }
+.bfw-cta:disabled { background: #fff4ea2e; color: #fff4ea; box-shadow: none; cursor: default; transform: none; }
+.bfw-count { display: grid; justify-items: center; gap: 8px; margin-top: 10px; } .bfw-count div { display: flex; gap: 8px; } .bfw-count span { display: grid; justify-items: center; gap: 4px; min-width: 74px; padding: 12px 10px 10px; border-radius: 20px; background: #1b0e2e99; backdrop-filter: blur(10px); }
+.bfw-count b { font: 800 34px/1 var(--label); font-variant-numeric: tabular-nums; color: #fff; } .bfw-count small { font: 600 12px/1 var(--label); opacity: .75; } .bfw-title .bfw-count p { font-size: 14px; }
+.bfw-call { display: grid; gap: 3px; margin-top: 8px !important; padding: 13px 24px; border-radius: 22px; background: #fff4ea; color: #43204f; text-shadow: none !important; } .bfw-call b { font-size: 16px; font-weight: 800; } .bfw-call span { font-size: 13.5px; font-weight: 600; opacity: .8; }
+.bfw-when { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; } .bfw-when input { padding: 12px 16px; border: 0; border-radius: 99px; background: #fff4ea; color: #43204f; font: 600 15px/1 var(--label); color-scheme: light; } .bfw-save { padding: 12px 22px; border: 0; border-radius: 99px; background: #ffe08a; color: #43204f; font-size: 15px; font-weight: 800; cursor: pointer; } .bfw-save:disabled { opacity: .5; cursor: default; }
+.bfw-links button { padding: 8px 12px; border: 0; background: none; color: #fff4ea; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bfw-pill.air { background: #fff4ea; color: #a01f3c; }
 
 @media (max-width: 640px) {
+  .bfw-count span { min-width: 62px; padding: 10px 6px 9px; border-radius: 17px; } .bfw-count b { font-size: 27px; }
   .bfw-hero { border-radius: 24px; } .bfw-pill { font-size: 12px; padding: 7px 12px; }
   .bfw-five { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 158px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; } .bfw-card { scroll-snap-align: center; }
   .bfw-tabs button { font-size: 12.5px; padding: 10px 4px; white-space: normal; line-height: 1.2; } .bfw-tabs small { display: block; margin: 0; }

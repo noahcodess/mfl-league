@@ -1,7 +1,7 @@
 // Decides how each player looks this frame: which way he faces (front, back or side, left or right) and which pose and
 // frame he's in. It reads the live player (where he's moving and how fast, what he's doing), so the picture always matches
 // the motion. Linemen and anyone squared up to an opponent keep facing their man however they get shoved.
-import { moveAt } from './celebMoves.js';
+import { MOVES, moveAt } from './celebMoves.js';
 
 const SIDE_ONLY = ['rocked', 'olset', 'dlset', 'qbset', 'rbset', 'wrset', 'cbset', 'lbset', 'qbready', 'qbdrop', 'throw', 'block', 'anchor', 'driven', 'drive', 'swim', 'rush',
   'reach', 'drop', 'cut', 'juke', 'stiff', 'kick', 'kneel', 'backpedal', 'tackle', 'wrap', 'layout', 'stumble', 'pump',
@@ -12,9 +12,11 @@ const SPIN = [['side', 1], ['front', 1], ['side', -1], ['back', 1]];
 const beat = (a) => { if (a.beat) return a.beat; let h = 7; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (a.beat = { per: 0.22 + (h % 7) * 0.035, off: (h % 97) / 97 }); };
 
 // A celebrating player: the exact pose his celebration is in right now (celebMoves), drawn by actSprite.
+const SWAP = { rU: 'lU', rF: 'lF', rT: 'lT', rS: 'lS', rK: 'lK', lU: 'rU', lF: 'rF', lT: 'rT', lS: 'rS', lK: 'rK' };
+const mirror = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [SWAP[k] || k, k === 'lean' || k === 'head' || k === 'x' ? -v : v]));   // the same pose, pointing the other way
 function acting(a, t) {
-  const m = moveAt(a.cel.name, t - a.cel.t0), view = m.pose.v === 's' ? 'side' : m.pose.v === 'b' ? 'back' : 'front';
-  a.vis = { view, face: a.cel.face }; return { ...a.vis, act: m.pose, lift: m.lift, x: m.x };
+  const m = moveAt(a.cel.name, t - a.cel.t0), flip = !!MOVES[a.cel.name].aim && a.cel.face < 0 && m.pose.v !== 's', view = m.pose.v === 's' ? 'side' : m.pose.v === 'b' ? 'back' : 'front';
+  a.vis = { view, face: a.cel.face }; return { ...a.vis, act: flip ? mirror(m.pose) : m.pose, lift: m.lift, x: flip ? -m.x : m.x, flip };
 }
 
 // a: a live actor (sceneCore). holder: the actor with the ball, or null. Returns { view, face, pose, frame }.

@@ -22,7 +22,7 @@ export function easeTo(x, y, top, then) {
 // Puts a player into a celebration (a name in celebMoves). face: which way side-on moves look. He travels with the moves.
 export function act(S, a, name, face = 1) {
   a.pose = null; a.hop = null; a.cel = { name, t0: S.t, face };
-  a.brain = (me, dt, s) => { const m = moveAt(name, s.t - me.cel.t0); if (m.go || m.gy) { me.x += m.go * face * dt; me.y = clamp(me.y + m.gy * dt, -24.5, 24.5); } };
+  a.brain = (me, dt, s) => { const m = moveAt(name, s.t - me.cel.t0); if (m.go || m.gy) { me.x += m.go * face * dt; if (m.gy) me.y = Math.min(24.5, me.y + m.gy * dt); } };
 }
 
 // What happens to the ball during a solo: tossed aside, spiked into the ground, or spun like a top.

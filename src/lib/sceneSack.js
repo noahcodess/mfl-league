@@ -49,8 +49,7 @@ export function stageSack(S, play, qb, e) {
     const f = a.fallFace ?? qb.vis?.face ?? 1; if (dist(a.x, a.y, qb.x, qb.y) < 1.6) { a.x = qb.x - f * 0.7; a.y = qb.y + 0.35; }
     s.knock(a, t, { face: f, ...o });
   };
-  const cheer = (s) => s.when(s.t + 2, () => s.setPose(by, 'cheer', 1.1));   // the sack dance
-  const hit = (s, back = false, dur = 0.36) => { s.star = { a: by, at: s.t + 0.2 }; up(s, qb, 1.9, { back, dur }); pile(s, qb, [by]); cheer(s); };
+  const hit = (s, back = false, dur = 0.36) => { s.star = { a: by, at: s.t + 0.2 }; up(s, qb, 1.9, { back, dur }); pile(s, qb, [by]); };
   qbAt(F[0], F[1], tS - 1);
   if (kind === 'blind' || kind === 'headon') {   // wrapped up from behind (pitches forward) or head-on (driven onto his back)
     arrive(S, by, at, tS, kind === 'blind' ? norm(-d * 0.7, side * 0.7) : norm(d, side * 0.4));
@@ -64,7 +63,7 @@ export function stageSack(S, play, qb, e) {
       s.hit = { t: s.t, amp: 2.4 }; s.star = { a: by, at: s.t + 0.25 }; s.setPose(qb, 'rocked', 0.5); qb.hop = { t0: s.t, dur: 0.48, h: 0.5 };
       qb.brain = (a, dt) => stepTo(a, F[0], F[1], 4.8, dt); by.brain = (a, dt) => stepTo(a, qb.x + d * 0.9, qb.y, 4.8, dt);
     });
-    S.when(tS + 0.48, (s) => { up(s, qb, 1.9, { back: true, dur: 0.14 }); up(s, by, 1.6, { dur: 0.16 }); pile(s, qb, [by]); cheer(s); });
+    S.when(tS + 0.48, (s) => { up(s, qb, 1.9, { back: true, dur: 0.14 }); up(s, by, 1.6, { dur: 0.16 }); pile(s, qb, [by]); });
     S.tEnd = tS + 0.65;
   } else if (kind === 'ankles') {   // he dives at his feet; the quarterback stumbles forward and goes down
     qbAt(F[0] - d * 1.1, F[1], tS - 1, 3, tS - 0.3);
@@ -118,7 +117,7 @@ export function stageSack(S, play, qb, e) {
     S.when(tS, (s) => {
       hit(s); up(s, by, 1.5, { dur: 0.35 }); s.loose(d * 2.2, side * 2.4, 4);
       const rec = s.by[fum.recoveredBy];
-      if (rec) s.when(s.t + 0.35, (ss) => { rec.down = false; rec.pose = null; rec.brain = B.meet(ss.ball.x, ss.ball.y, ss.t + 0.7, rec.max, (r, s3) => { s3.knock(r); s3.give(r); }); });
+      if (rec) s.when(s.t + 0.35, (ss) => { rec.down = false; rec.pose = null; rec.brain = B.meet(ss.ball.x, ss.ball.y, ss.t + 0.7, rec.max, (r, s3) => { s3.knock(r, s3.upIn?.[r.id]); s3.give(r); }); });
     });
     S.tEnd = tS + 1.2;
   }

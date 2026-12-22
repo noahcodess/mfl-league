@@ -125,7 +125,7 @@ export default function App() {
       {!route.stage && <ScheduleNotice />}
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
-      {step === 'ready' || session.status === 'out' ? <BirthdayShowGate page={route.page} viewer={step === 'ready' ? session.profile : null} version={version} /> : null}
+      {step === 'ready' || session.status === 'out' ? <BirthdayShowGate version={version} reload={reload} /> : null}
       <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );

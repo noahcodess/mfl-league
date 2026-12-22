@@ -26,6 +26,7 @@ import './styles/draftStage.css';
 import './styles/draftReveal.css';
 import './styles/live.css';
 import './styles/birthday.css';
+import './styles/birthdayWrap.css';
 import './styles/birthdayShow.css';
 import './styles/birthdaySky.css';
 import './styles/feed.css';

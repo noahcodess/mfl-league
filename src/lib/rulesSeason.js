@@ -60,6 +60,7 @@ export const seasonRules = (S) => [
   ] },
   { icon: '🔄', title: 'The Offseason', rules: [
     'Birthday & Farewell: every player turns a year older, players grow or slow down, and some retire.',
+    'The commissioner sets a time for the Birthday & Farewell ceremony and shows it live in the Discord call. He can start it from 5 minutes before. Nobody else can see who retired until his show reaches the last slide.',
     'Re-signing: coaches can re-sign their own players whose contracts ran out.',
     `Free agency: ${S('fa_rounds', 4)} rounds of offers for everyone left unsigned.`,
     'The Draft: 3 rounds, after free agency is finished.',

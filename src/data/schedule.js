@@ -40,8 +40,8 @@ export async function setScheduleItem(season, kind, label, atIso) {
   return data;
 }
 
-// Which dates can run themselves when the countdown hits 0 (never the draft or games: the commissioner starts those).
-export const AUTO_KINDS = ['birthday', 'resign', 'fa_open', 'fa_round_1', 'fa_round_2', 'fa_round_3', 'fa_round_4', 'camp'];
+// Which dates can run themselves when the countdown hits 0 (never Birthday & Farewell, the draft or games: the commissioner starts those).
+export const AUTO_KINDS = ['resign', 'fa_open', 'fa_round_1', 'fa_round_2', 'fa_round_3', 'fa_round_4', 'camp'];
 
 // Commissioner: turn auto-run on or off for one date.
 export async function setScheduleAuto(season, kind, auto) {
@@ -81,3 +81,6 @@ export function untilText(ms) {
 }
 
 export const whenText = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// An ISO time as a date-and-time box wants it (local time).
+export const toInput = (iso) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };

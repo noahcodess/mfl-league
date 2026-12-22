@@ -5,20 +5,24 @@ import BirthdaySky from './BirthdaySky.jsx';
 import BirthdayTribute from './BirthdayTribute.jsx';
 import BirthdayCredits from './BirthdayCredits.jsx';
 import BirthdayFinale from './BirthdayFinale.jsx';
+import BirthdayReady from './BirthdayReady.jsx';
+import useFullScreen from './useFullScreen.js';
 import { useTributes } from '../data/farewell.js';
 import { getTeam } from '../data/teams.js';
 import { getAllPlayers } from '../data/players.js';
 import { links } from '../lib/router.js';
 
-const CAKE_MS = 5200, TITLE_MS = 3200, TRIBUTE_MS = 8000, FINALE_MS = 21000, OVERLAP = 5;   // OVERLAP: the cake starts rising while the last names are still rolling (seconds)
+const CAKE_MS = 5200, TITLE_MS = 3200, TRIBUTE_MS = 6200, FINALE_MS = 21000, OVERLAP = 5;   // OVERLAP: the cake starts rising while the last names are still rolling (seconds)
 const own = () => /^#(draft-desk|draft-stage|game-booth)/.test(window.location.hash);   // the commissioner's own windows stay where they are
 
-// The Birthday & Farewell show, full screen, as the sun sets on one season and comes up on the next: the cake (everyone is a
+// The Birthday & Farewell show, on the commissioner's screen only: it waits for him to go full screen (BirthdayReady), then plays as the sun sets on one season and comes up on the next: the cake (everyone is a
 // year older), a tribute to each of the five best careers in the class (counting down to the best one), end credits with every player
 // who retired, then the finale. The bars along the top show how far in we are, like stories on a phone, and tapping either side
-// of a tribute goes back or ahead. When it's over the cake flies back to its place on the Live tab. Skippable; onClose when it's done.
-export default function BirthdayShow({ retired, season, onClose }) {
-  const best = useTributes(retired, season), top = useMemo(() => best && [...best].reverse(), [best]), [phase, setPhase] = useState('cake'), [i, setI] = useState(0);   // cake → title → tribute → credits → finale
+// of a tribute goes back or ahead. onLast: the finale is up, so everyone else can find out now. When it's over the cake flies back to its
+// place on the Live tab. Skippable; onClose when it's done.
+export default function BirthdayShow({ retired, season, onLast, onClose: closed }) {
+  const [full, goFull, leaveFull] = useFullScreen(), onClose = () => { leaveFull(); closed(); };
+  const best = useTributes(retired, season), top = useMemo(() => best && [...best].reverse(), [best]), [phase, setPhase] = useState(full ? 'cake' : 'ready'), [i, setI] = useState(0);   // ready → cake → title → tribute → credits → finale
   const [rolling, setRolling] = useState(false), [secs, setSecs] = useState(null), [dawn, setDawn] = useState(false), [leaving, setLeaving] = useState(null), root = useRef(null);
   useEffect(() => {
     let t;
@@ -27,7 +31,7 @@ export default function BirthdayShow({ retired, season, onClose }) {
     else if (phase === 'title' && top) t = setTimeout(() => setPhase(top.length ? 'tribute' : 'credits'), TITLE_MS);
     else if (phase === 'tribute') t = setTimeout(() => go(1), TRIBUTE_MS);
     else if (phase === 'credits') { setRolling(true); if (secs) t = setTimeout(() => setPhase('finale'), (secs - OVERLAP) * 1000); }
-    else if (phase === 'finale') { if (!/^#live/.test(window.location.hash) && !own()) window.location.hash = links.live; t = setTimeout(() => setRolling(false), OVERLAP * 1000 + 300); }   // the Live tab waits behind the show
+    else if (phase === 'finale') { onLast?.(); if (!/^#live/.test(window.location.hash) && !own()) window.location.hash = links.live; t = setTimeout(() => setRolling(false), OVERLAP * 1000 + 300); }   // the Live tab waits behind the show
     return () => clearTimeout(t);
   }, [phase, i, secs, !!top, leaving]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (d) => (i + d >= top.length ? setPhase('credits') : setI(Math.max(0, i + d)));   // the next (or last) tribute
@@ -51,8 +55,9 @@ export default function BirthdayShow({ retired, season, onClose }) {
   return createPortal(
     <div ref={root} className={`bshow phase-${phase}${leaving ? ` leaving ${leaving}` : ''}`}>
       <BirthdaySky mood={dawn ? 'dawn' : phase === 'finale' ? 'night candle' : phase === 'credits' ? 'night' : 'dusk'} tint={p ? getTeam(p.lastTeamId)?.color : null} />
-      {!leaving && <div className="bsh-bars" aria-hidden="true">{bars.map(([k, ms], n) => <i key={k} className={n < at ? 'full' : n === at ? 'now' : ''} style={{ '--ms': `${ms}ms` }} />)}</div>}
-      {!leaving && <button className="bsh-skip" onClick={skip}>{phase === 'finale' ? 'Close' : 'Skip'}</button>}
+      {phase === 'ready' && <BirthdayReady season={season} onGo={() => { goFull(); setPhase('cake'); }} onLeave={onClose} />}
+      {!leaving && phase !== 'ready' && <div className="bsh-bars" aria-hidden="true">{bars.map(([k, ms], n) => <i key={k} className={n < at ? 'full' : n === at ? 'now' : ''} style={{ '--ms': `${ms}ms` }} />)}</div>}
+      {!leaving && phase !== 'ready' && <div className="bsh-top">{!full && <button className="bsh-skip" onClick={goFull}>⛶ Full screen</button>}<button className="bsh-skip" onClick={skip}>{phase === 'finale' ? 'Close' : 'Skip'}</button></div>}
       {phase === 'cake' && (
         <div className="bsh-cake">
           <div className="bsh-confetti" aria-hidden="true">{Array.from({ length: 34 }, (_, k) => <i key={k} style={{ '--k': k }} />)}</div>

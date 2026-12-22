@@ -1,0 +1,16 @@
+/* Birthday & Farewell once the ceremony is over (BirthdayWrap): a quiet daytime banner with the cake off to the side, what's next,
+   and the retirement class in two columns. */
+.bday.wrap { gap: 26px; animation: tab-in .5s ease-out both; }
+.bwr-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 30px; padding: 30px 36px 34px; border-radius: 28px; overflow: hidden; isolation: isolate; box-shadow: 0 14px 40px #0007; }
+.bwr-hero > .bsky { z-index: -1; } .bwr-hero .cake-px.home { width: 150px; height: 144px; filter: drop-shadow(0 8px 12px #0d254666); } .bwr-hero .bsky-stadium { height: 26%; } .bwr-hero .bsky-stadium > g { opacity: 0; }
+.bwr-hero .bsky-sun { left: 86%; bottom: auto; top: 26px; width: 104px; } .bwr-hero .bsky.day .bsky-sun { transform: translate(-50%, 0); }
+.bwr-text { display: grid; justify-items: start; gap: 10px; } .bwr-text h1 { margin: 0; font-size: clamp(26px, 4.6vw, 42px); line-height: 1.05; color: #fff; text-shadow: 0 2px 0 #173a6b; } .bwr-text p { margin: 0; max-width: 46ch; font-size: 16px; font-weight: 600; line-height: 1.45; text-shadow: 0 1px 6px #0d2546b0; }
+.bwr-hero .bfw-pill { background: #0d254699; } .bwr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.bwr-replay { padding: 9px 16px; border: 0; border-radius: 99px; background: #fff; color: #173a6b; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.bwr-list { display: grid; gap: 12px; min-width: 0; } .bwr-list h2 { margin: 0; font-size: 19px; }
+.bfw-list.wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; background: none; } .bfw-list.wide li { border-radius: 18px; background: var(--soft); overflow: hidden; } .bfw-list.wide li + li button { border: 0; } .bfw-list.wide button { grid-template-columns: 44px minmax(0, 1fr) 26px 84px; gap: 12px; padding: 10px 14px; } .bfw-list.wide .stars { transform: scale(.85); transform-origin: right; }
+
+@media (max-width: 640px) {
+  .bwr-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 24px 18px 28px; border-radius: 24px; text-align: center; } .bwr-text { justify-items: center; } .bwr-row { justify-content: center; } .bwr-hero .cake-px.home { width: 118px; height: 113px; } .bwr-hero .bsky-sun { width: 70px; top: 20px; }
+  .bfw-list.wide { grid-template-columns: minmax(0, 1fr); }
+}

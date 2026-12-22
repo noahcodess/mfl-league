@@ -5,12 +5,13 @@
 .bsky-layer.dusk { background: linear-gradient(180deg, #1c1036 0%, #4a1f58 42%, #a63f6c 74%, #f08a6a 100%); }
 .bsky-layer.night { background: linear-gradient(180deg, #07061a 0%, #120d30 50%, #2a1748 100%); }
 .bsky-layer.dawn { background: linear-gradient(180deg, #2b2360 0%, #7d3f86 38%, #e2708a 66%, #ffab72 86%, #ffd59a 100%); }
-.bsky.dusk .dusk, .bsky.night .night, .bsky.dawn .dawn { opacity: 1; }
+.bsky-layer.day { background: linear-gradient(180deg, #24508f 0%, #3f79b8 46%, #7fb1dc 78%, #c9e2f1 100%); }
+.bsky.dusk .dusk, .bsky.night .night, .bsky.dawn .dawn, .bsky.day .day { opacity: 1; }
 .bsky-tint { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--tint, #000) 70%, transparent), transparent 68%); transition: opacity 1s; } .bsky-tint.on { opacity: .75; }
 .bsky-stars { position: absolute; inset: 0; opacity: .55; transition: opacity 3s; } .bsky.night .bsky-stars { opacity: 1; } .bsky.dawn .bsky-stars { opacity: .22; }
 .bsky-stars i { position: absolute; background: #fff4e2; animation: bsky-twinkle 3.6s ease-in-out infinite; } @keyframes bsky-twinkle { 50% { opacity: .25; } }
 .bsky-sun { position: absolute; left: 50%; bottom: 0; width: min(38%, 260px); transform: translate(-50%, 110%); filter: drop-shadow(0 0 60px #ffcf7a); transition: transform 4s cubic-bezier(.2, .7, .3, 1); }
 .bsky.dawn .bsky-sun { transform: translate(-50%, -4%); }
-.bsky-stadium { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(110px, min(34%, 34vw), 340px); fill: #170b22; transition: fill 3s, transform 1.6s ease-in-out; } .bsky.dawn .bsky-stadium { fill: #43204f; }
+.bsky-stadium { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(110px, min(34%, 34vw), 340px); fill: #170b22; transition: fill 3s, transform 1.6s ease-in-out; } .bsky.dawn .bsky-stadium { fill: #43204f; } .bsky.day .bsky-stadium { fill: #1c4170; } .bsky.day .bsky-stars { opacity: 0; }
 .bsky-stadium > g { transition: opacity 1.4s; } .bfw-hero .bsky-stadium > g:nth-of-type(2), .bfw-hero .bsky-stadium > g:nth-of-type(3), .bshow:not(.phase-finale) .bsky-stadium > g:nth-of-type(2), .bshow:not(.phase-finale) .bsky-stadium > g:nth-of-type(3) { opacity: 0; }   /* the middle light towers would stand behind the words */
 .bsky-rim { fill: #ffffff1c; } .bsky-lamp { fill: #fff3c4; filter: drop-shadow(0 0 6px #ffe9a0); transition: opacity 1.4s; } .bsky.candle .bsky-lamp, .bsky.dawn .bsky-lamp { opacity: .12; }

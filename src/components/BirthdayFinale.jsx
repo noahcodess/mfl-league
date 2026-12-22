@@ -20,7 +20,7 @@ export default function BirthdayFinale({ top, count, season, leaving, onDawn, on
     const wait = step === 0 ? RISE : step < THANKS ? LIGHT : step === THANKS ? HOLD : step === OUT ? BLOW : NEXT;
     const t = setTimeout(() => setStep((s) => s + 1), wait); return () => clearTimeout(t);
   }, [step, leaving]); // eslint-disable-line react-hooks/exhaustive-deps
-  const up = (rank) => step >= n - rank, lit = [0, 0, 0, 0, 0].map((_, s) => { const rank = SLOT.indexOf(s); return leaving || (step < OUT && step > 0 && (n ? (rank < n ? up(rank) : step >= n) : true)) ? 1 : 0; });
+  const up = (rank) => step >= n - rank, lit = [0, 0, 0, 0, 0].map((_, s) => { const rank = SLOT.indexOf(s); return (step < OUT && step > 0 && (n ? (rank < n ? up(rank) : step >= n) : true)) && !leaving ? 1 : 0; });
   const blown = step >= OUT && !leaving;
   return (
     <div className={`bfin${step >= THANKS ? ' thanks' : ''}${step >= OUT ? ' out' : ''}${leaving ? ' leaving' : ''}`}>

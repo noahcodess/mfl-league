@@ -10,7 +10,7 @@ import { POSITION_NAMES } from '../data/positions.js';
 // A number that counts up from 0 once its tile is on screen.
 function Count({ to, dp = 0, end = '', wait = 0 }) {
   const [k, setK] = useState(0);
-  useEffect(() => { let raf; const t0 = performance.now() + wait; const tick = (now) => { const u = Math.min(1, Math.max(0, (now - t0) / 1100)); setK(1 - (1 - u) ** 3); if (u < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [to, wait]);
+  useEffect(() => { let raf; const t0 = performance.now() + wait; const tick = (now) => { const u = Math.min(1, Math.max(0, (now - t0) / 850)); setK(1 - (1 - u) ** 3); if (u < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [to, wait]);
   return <>{(to * k).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })}{end}</>;
 }
 
@@ -25,7 +25,7 @@ export default function BirthdayTribute({ player: p, rank }) {
         <small className="bsh-eye">{rank === 1 ? 'No. 1 · The best career in the class' : `No. ${rank}`}</small>
         <h1>{p.name}</h1>
         <p className="bsh-role">{POSITION_NAMES[p.position] || p.position}{t ? ` · ${t.name}` : ''}<StarRating value={p.stars} peak={p.peakStars} /></p>
-        {c?.tiles?.length > 0 && <div className="bsh-tiles">{c.tiles.map((x, i) => <span key={x.label} style={{ '--i': i }}><b><Count to={x.value} dp={x.dp} end={x.end} wait={1100 + i * 280} /></b><small>{x.label}</small></span>)}</div>}
+        {c?.tiles?.length > 0 && <div className="bsh-tiles">{c.tiles.map((x, i) => <span key={x.label} style={{ '--i': i }}><b><Count to={x.value} dp={x.dp} end={x.end} wait={750 + i * 200} /></b><small>{x.label}</small></span>)}</div>}
         <ul className="bsh-facts">
           {c && <li><b>{years > 1 ? `Seasons ${c.from} to ${c.to}` : `Season ${c.to}`}</b>{c.games} game{c.games === 1 ? '' : 's'}, retired at {p.retiredAge}</li>}
           {!c && <li><b>Retired at {p.retiredAge}</b>{p.college || ''}</li>}

@@ -21,6 +21,7 @@ export const GAME_RULES = [
     'Field goal: 3 points.',
     'Safety: 2 points for the defense, and the team that gave it up free kicks from its own 20.',
     'Touchdown celebrations are just for show: 10 solo and 4 with teammates (chest bump, bowling, row the boat, team photo), and a game rarely shows the same one twice.',
+    'After a first down, players usually make a quick signal (a point, a high five, two taps on the helmet). Bigger moments get bigger ones, and a first down that wins the game can get a touchdown celebration. Unhappy players never celebrate a first down. Sacks, takeaways, big stops and big kicks have their own.',
     'Touchdowns can come on runs, catches, kickoff returns, punt returns, interception returns and fumble returns.',
   ] },
   { icon: '⬇️', title: 'Downs', rules: [

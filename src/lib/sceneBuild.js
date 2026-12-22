@@ -9,6 +9,7 @@ import { buildKickoff, buildPunt, buildKick } from './sceneKicks.js';
 import { addRefs } from './sceneRefs.js';
 import { stageInjury } from './sceneInjury.js';
 import { addNet } from './kickNet.js';
+import { celebratePlay } from './celebPlay.js';
 
 // A flag before the snap: the offender jumps early, the flag flies, everyone stands up.
 function buildPenalty(S, lineups) {   // before the snap: a lineman jumps (false start, offside), the flag flies half a second later
@@ -62,6 +63,7 @@ export function buildScene(play, lineups, pace = {}, seed = 1, slack = null) {
   else buildRun(S, lineups);
   if (S.huddle) huddleUp(S);   // now that everything is set from the real spots, start them in the huddle
   if (play.flagged && !S.flag) S.flag = { t: S.tEnd - 0.4, x: S.los, y: 2 };
+  celebratePlay(S, seed, pace);   // whoever made the play may celebrate it (touchdowns have their own: sceneScore)
   addRefs(S, seed);   // the officials (and who throws the flag, where and when)
   stageInjury(S);   // anyone hurt goes down and stays down
   addNet(S);    // the kicking net behind the posts (field goals and extra points; it needs S.tKick)

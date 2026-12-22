@@ -34,13 +34,14 @@ export function drawScene(ctx, S, cam, looks) {
   for (const a of list) ctx.fillRect(sx(a.x) - (a.down ? 13 : 7) * px, sy(a.y) - 1.5 * px, (a.down ? 26 : 14) * px, 3 * px);
   const tag = drawRing(ctx, S, { sx, sy, px, yd: YD }, looks);   // the ring around whoever has the ball (its name goes on top, below)
   for (const a of list) {
-    let img, up = 0, over = 0;
+    let img, up = 0, over = 0, flip = false;
     if (a.code) img = refSprite(a, t, cp?.code === a.code ? cp : null);   // an official
-    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.view, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; }
+    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.view, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; flip = !!L.flip; }
     const X = Math.round(sx(a.x) - (img.footX - over) * sp), Y = Math.round(sy(a.y) - img.footY * sp - hopAt(a, t) * YD * px - up * sp);   // off the ground when he jumps
     ctx.drawImage(img, X, Y, Math.round(img.width * sp), Math.round(img.height * sp));
     a.handAt = [X + img.hand[0] * sp, Y + img.hand[1] * sp];   // where his hands are on screen, so a carried (or caught) ball sits in them
     a.hand2At = [X + img.hand2[0] * sp, Y + img.hand2[1] * sp];
+    if (flip) [a.handAt, a.hand2At] = [a.hand2At, a.handAt];   // a mirrored pose: the ball stays in the same hand
   }
   drawBall(ctx, S, { sx, sy, px, sp, yd: YD });
   tag?.();

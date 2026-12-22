@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
-import { SCHEDULE_EVENTS, AUTO_KINDS, useSchedule, setScheduleItem, setScheduleAuto, whenText } from '../data/schedule.js';
+import { SCHEDULE_EVENTS, AUTO_KINDS, useSchedule, toInput, setScheduleItem, setScheduleAuto, whenText } from '../data/schedule.js';
 import { currentSeason } from '../data/teams.js';
 
 // Local "YYYY-MM-DDTHH:MM" for a date input, from an ISO time.
-const toInput = (iso) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
 // Commissioner: put a real date and time on any offseason event. Saving tells every coach and starts a countdown on their hub.
 export default function ScheduleEditor({ canControl }) {
@@ -23,7 +22,7 @@ export default function ScheduleEditor({ canControl }) {
       </div>
       <p className="dim">Season {season}: offseason events lead into that season, then kickoff and the Craft Bowl. Dates must go in order, and next season's dates can't come before this season's games are over. Times are in your time zone ({zone}); every coach sees them in theirs. Saving a date notifies everyone and starts a countdown on their team hub.</p>
       {autoError && <p className="form-error">{autoError}</p>}
-      <p className="dim">✅ Checked dates run by themselves at 0, as long as the step before them is done. The draft and games always wait for you to press play.</p>
+      <p className="dim">✅ Checked dates run by themselves at 0, as long as the step before them is done. Birthday & Farewell, the draft and games always wait for you to press play.</p>
       <ul className="sched-list">
         {SCHEDULE_EVENTS.map(([kind, label]) => {
           const set = byKind[kind];
@@ -45,7 +44,7 @@ export default function ScheduleEditor({ canControl }) {
                   Run automatically when the countdown hits 0
                   {set?.ranAt && <em>✅ ran</em>}{set?.autoError && <em className="bad">⚠️ {set.autoError}</em>}
                 </label>
-              ) : <span className="sched-auto manual">{kind === 'draft' || kind === 'craft_bowl' || kind === 'season_start' ? '▶ You press play for this one' : 'Date only'}</span>}
+              ) : <span className="sched-auto manual">{kind === 'birthday' || kind === 'draft' || kind === 'craft_bowl' || kind === 'season_start' ? '▶ You press play for this one' : 'Date only'}</span>}
             </li>
           );
         })}
