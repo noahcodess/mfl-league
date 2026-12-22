@@ -1,6 +1,8 @@
 // Decides how each player looks this frame: which way he faces (front, back or side, left or right) and which pose and
 // frame he's in. It reads the live player (where he's moving and how fast, what he's doing), so the picture always matches
 // the motion. Linemen and anyone squared up to an opponent keep facing their man however they get shoved.
+import { moveAt } from './celebMoves.js';
+
 const SIDE_ONLY = ['rocked', 'olset', 'dlset', 'qbset', 'rbset', 'wrset', 'cbset', 'lbset', 'qbready', 'qbdrop', 'throw', 'block', 'anchor', 'driven', 'drive', 'swim', 'rush',
   'reach', 'drop', 'cut', 'juke', 'stiff', 'kick', 'kneel', 'backpedal', 'tackle', 'wrap', 'layout', 'stumble', 'pump',
   'catch', 'hands', 'shoulder', 'highpoint', 'onehand', 'scoop', 'contest', 'swat', 'stretch', 'plant', 'plantc', 'breakdown', 'stutter', 'truck'];
@@ -8,6 +10,12 @@ const PREFER = { cheer: 'front', ...Object.fromEntries(SIDE_ONLY.map((k) => [k, 
 const SQUARE = new Set(['rocked', 'breakdown', 'olset', 'dlset', 'qbset', 'rbset', 'wrset', 'cbset', 'lbset', 'block', 'anchor', 'driven', 'drive', 'swim', 'rush', 'throw', 'pump', 'kick', 'stiff', 'qbready', 'qbdrop', 'backpedal']);
 const SPIN = [['side', 1], ['front', 1], ['side', -1], ['back', 1]];
 const beat = (a) => { if (a.beat) return a.beat; let h = 7; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (a.beat = { per: 0.22 + (h % 7) * 0.035, off: (h % 97) / 97 }); };
+
+// A celebrating player: the exact pose his celebration is in right now (celebMoves), drawn by actSprite.
+function acting(a, t) {
+  const m = moveAt(a.cel.name, t - a.cel.t0), view = m.pose.v === 's' ? 'side' : m.pose.v === 'b' ? 'back' : 'front';
+  a.vis = { view, face: a.cel.face }; return { ...a.vis, act: m.pose, lift: m.lift, x: m.x };
+}
 
 // a: a live actor (sceneCore). holder: the actor with the ball, or null. Returns { view, face, pose, frame }.
 export function lookAt(a, t, S, holder) {
@@ -18,13 +26,13 @@ export function lookAt(a, t, S, holder) {
     const el = t - a.hurt.at; a.vis = { view: 'side', face: a.hurt.face };
     return { view: 'side', face: a.hurt.face, pose: a.hurt.pose, frame: Math.floor(el * Math.max(1.8, 3.2 - el * 0.12)) & 1 };
   }
+  if (a.cel && !a.down) return acting(a, t);
   if (a.down) {   // going down: the fall frames, then lying there (face down, or on his back)
     const f = a.fall || {}; if (f.face == null) f.face = a.vis?.face || a.face || 1;
     fallK = f.t0 != null && t - f.t0 < f.dur ? Math.min(3, Math.floor(((t - f.t0) / f.dur) * 4)) : 4;
     pose = fallK < 4 ? (f.back ? 'fallB' : 'fallF') : f.back ? 'downB' : 'down'; face = f.face;
   }
   else if (a.pose === 'tackle') pose = 'dive';
-  else if (a.celebrate || a.pose === 'cheer') pose = 'cheer';
   else if (a.pose === 'spin') pose = 'spin';
   else if (a.pose) pose = a.pose;
   else if (a.qb && mine && t > S.T0 + 0.15) pose = moving ? 'qbdrop' : 'qbready';   // ball up by his ear in the pocket

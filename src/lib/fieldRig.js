@@ -79,11 +79,12 @@ export function paint(piece, a, at, out, tag) {
   }
 }
 
-// Builds one side-view frame. Returns a canvas with footX/footY (where his feet meet the ground) and hand/hand2 (canvas
+// Builds one side-view frame (poseName: a name in POSES, or the numbers themselves; sit: he's sitting or lying, so the lowest
+// part of him is on the ground, not just his feet). Returns a canvas with footX/footY (where his feet meet the ground) and hand/hand2 (canvas
 // spots of his near and far hand, for carrying the ball).
-export function rigFrame(look, poseName, frame, face) {
+export function rigFrame(look, poseName, frame, face, sit = false) {
   const rigs = (look.rig ||= {}), art = rigs[face] || (rigs[face] = sideArt(look, face));
-  const list = POSES[poseName] || POSES.stand, f = list[frame % list.length], [tilt, nu, nf, fu, ff, nt, ns, ft, fs, lift = 0] = f;
+  const list = Array.isArray(poseName) ? [poseName] : POSES[poseName] || POSES.stand, f = list[frame % list.length], [tilt, nu, nf, fu, ff, nt, ns, ft, fs, lift = 0] = f;
   const hip = art.body.pivot, pts = [], ab = rad(tilt);
   const shoulder = add2(hip, rot(sub2(art.nu.pivot, hip), ab)), limb = (deg) => rad(-deg);
   const armAt = (U, F, du, df, at) => { paint(U, limb(du), at, pts, 'arm'); const el = add2(at, rot(sub2(U.end, U.pivot), limb(du))); paint(F, limb(df), el, pts, 'hand'); return add2(el, rot(sub2(F.end, F.pivot), limb(df))); };
@@ -94,7 +95,7 @@ export function rigFrame(look, poseName, frame, face) {
   legAt(art.nt, art.ns, nt, ns, art.nt.pivot);
   const n0 = pts.length, hand = armAt(art.nu, art.nf, nu, nf, shoulder);
   let ground = -1e9, xmin = 1e9, xmax = -1e9, ymin = 1e9;
-  pts.forEach(([x, y, , tag]) => { if (tag === 'foot' || (tag === 'hand' && GROUND_HANDS.has(poseName))) ground = Math.max(ground, y); xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); ymin = Math.min(ymin, y); });
+  pts.forEach(([x, y, , tag]) => { if (tag === 'foot' || (sit && tag !== 'hand' && tag !== 'arm') || (tag === 'hand' && GROUND_HANDS.has(poseName))) ground = Math.max(ground, y); xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); ymin = Math.min(ymin, y); });
   const cw = 72, ch = 84, ox = Math.round(cw / 2 - hip[0]), oy = ch - 3 - ground - lift * 2;
   const px = new Array(cw * ch).fill(null);
   pts.forEach(([x, y, c]) => { const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < cw && Y < ch) px[Y * cw + (face < 0 ? cw - 1 - X : X)] = c; });

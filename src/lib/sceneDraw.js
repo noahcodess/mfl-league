@@ -3,6 +3,7 @@
 // (sceneBall), the officials (refSprite) and the flag they throw (flagDraw), and the kicking net (kickNet).
 import { FY0, FY1, YD, MID_Y, yardX } from './fieldLayout.js';
 import { sprite } from './fieldSprite.js';
+import { actSprite } from './actSprite.js';
 import { lookAt } from './scenePose.js';
 import { drawBall } from './sceneBall.js';
 import { drawRing } from './sceneRing.js';
@@ -33,10 +34,10 @@ export function drawScene(ctx, S, cam, looks) {
   for (const a of list) ctx.fillRect(sx(a.x) - (a.down ? 13 : 7) * px, sy(a.y) - 1.5 * px, (a.down ? 26 : 14) * px, 3 * px);
   const tag = drawRing(ctx, S, { sx, sy, px, yd: YD }, looks);   // the ring around whoever has the ball (its name goes on top, below)
   for (const a of list) {
-    let img;
+    let img, up = 0, over = 0;
     if (a.code) img = refSprite(a, t, cp?.code === a.code ? cp : null);   // an official
-    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = sprite(look, L.view, L.pose, L.frame, L.face); }
-    const X = Math.round(sx(a.x) - img.footX * sp), Y = Math.round(sy(a.y) - img.footY * sp - hopAt(a, t) * YD * px);   // off the ground when he jumps
+    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.view, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; }
+    const X = Math.round(sx(a.x) - (img.footX - over) * sp), Y = Math.round(sy(a.y) - img.footY * sp - hopAt(a, t) * YD * px - up * sp);   // off the ground when he jumps
     ctx.drawImage(img, X, Y, Math.round(img.width * sp), Math.round(img.height * sp));
     a.handAt = [X + img.hand[0] * sp, Y + img.hand[1] * sp];   // where his hands are on screen, so a carried (or caught) ball sits in them
     a.hand2At = [X + img.hand2[0] * sp, Y + img.hand2[1] * sp];
@@ -45,4 +46,6 @@ export function drawScene(ctx, S, cam, looks) {
   tag?.();
   const fl = flagAt(S);
   if (fl) { if (!fl.landed) drawFlagShadow(ctx, sx(fl.x), sy(fl.y), sp, fl.h); drawFlag(ctx, sx(fl.x), sy(fl.y) - fl.h * YD * px, sp, fl); }   // thrown by the official, floating down to the spot
+  const fa = S.flash == null ? 1 : (t - S.flash) / 0.28;   // the team photo's camera flash
+  if (fa >= 0 && fa < 1) { ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - fa)})`; ctx.fillRect(0, 0, cw, ch); }
 }

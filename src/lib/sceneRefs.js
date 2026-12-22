@@ -55,6 +55,7 @@ function stepRefs(S, dt) {
       else if (r.code === 'BJ') { tx = r.x0 + d * Math.max(0, ahead - 12); ty = clamp(b.y * 0.6, -18, 18); }
       else tx = r.x0 + d * Math.max(0, ahead - 10);                                // side and field judges keep the play in front of them
     } else if (over) { tx = r.code === 'R' || r.code === 'U' ? b.x - d * (r.code === 'R' ? 3 : 1.5) : r.code === 'DJ' || r.code === 'LJ' ? b.x : r.x; ty = r.code === 'R' ? b.y + 2 : r.code === 'U' ? b.y - 1.5 : r.y; speed = 3; }
+    if (S.party) { const { plane, dir: q } = S.party; speed = 4; if (r.code === 'R' || r.code === 'U') { tx = plane - q * (r.code === 'R' ? 7 : 5); ty = r.code === 'R' ? 6 : -6; } else if (r.code === 'DJ' || r.code === 'LJ') tx = plane; else { tx = r.x; ty = r.y; } }   // a touchdown: they stay clear of the celebration
     const busy = r.sig && r.sig !== 'flagArm' && t - r.sigAt < 2.4;
     if (r.sig === 'throw') speed *= 0.25; else if (busy) speed = 0.2;              // he pulls up to make the call
     const ox = r.x, oy = r.y; stepTo(r, tx, clamp(ty, -EDGE, EDGE), speed, dt); r.y = clamp(r.y, -EDGE, EDGE);

@@ -4,6 +4,7 @@
 import { B, clamp, dist, getGoing } from './sceneCore.js';
 import { lineup, lineFight, pursueAll, finishCarry, ev } from './sceneLineup.js';
 import { carryPath } from './sceneCarry.js';
+import { scoreTD } from './sceneScore.js';
 
 
 export function buildRun(S, lineups, gainOverride) {
@@ -15,7 +16,7 @@ export function buildRun(S, lineups, gainOverride) {
   if (c === qb && (sneak || play.kind === 'two' || !A.RB)) { // QB sneak: he takes it and drives straight into the pile behind his center
     S.when(T0 + 0.15, (s) => s.setPose(qb, 'drive'));
     qb.brain = B.path([S.at(-1.2, 0), S.at(Math.max(gain, -0.5) + 0.2, 0.2)], T0 + 0.1, T0 + 1.4, qb.max * 0.6);
-    S.when(T0 + 1.45, (s) => { s.knock(qb, 1.6); }); S.tEnd = T0 + 1.5; return;
+    S.when(T0 + 1.45, (s) => { if (play.result.td) scoreTD(s, qb, S.dir > 0 ? 100 : 0, S.dir, true); else s.knock(qb, 1.6); }); S.tEnd = T0 + 1.5; return;
   }
   const side = /left/.test(hand?.gap || '') ? -1 : 1, outside = /outside/.test(hand?.gap || ''), under = Math.abs(S.along(qb)) < 3;
   const mesh = S.at(under ? -3.6 : -4.2, side * 0.8), tMesh = T0 + (under ? 0.6 : 0.5);
