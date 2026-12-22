@@ -19,7 +19,7 @@ function RosterTab({ team, viewer }) {
   const [open, setOpen] = useState(null), key = `${viewer.user_id}-${viewer.team_id}`, potentials = usePotentials(key), traits = usePlayerTraits(key, team.id);
   return (
     <>
-      <Roster players={getPlayers(team.id)} vacancies={getVacancies(team.id)} team={team} onOpen={setOpen} insider={potentials.map} canPick={!isTestMode()} />
+      <Roster players={getPlayers(team.id)} vacancies={getVacancies(team.id)} team={team} onOpen={setOpen} insider={potentials.map} canPick />
       <PlayerModal player={open} team={team} myTeamId={team.id} canSeePotential traits={open ? traits[open.id] : null} potential={open && potentials.loaded ? (potentials.map[open.id] ?? null) : undefined} onClose={() => setOpen(null)} />
     </>
   );
@@ -32,7 +32,7 @@ export default function MyTeamPage({ viewer, reload, initialTab }) {
   const tab = (key, label, render, count) => ({ key, label, count, render: () => <>{key !== 'overview' && <TeamHead team={team} slim />}{render()}</> });
   return (
     <div className="mt" style={{ '--tc': team.color, '--ta': team.accent, '--team': team.color, '--team-accent': team.accent }}>
-      {isTestMode() && <p className="mt-test"><b>Test mode is on.</b> A bot is running your team, so your moves are locked until the commissioner turns it off.</p>}
+      {isTestMode() && <p className="mt-test"><b>Test mode is on.</b> You and a bot both run this team. It only handles what you leave undone, and nothing you do here is real.</p>}
       <Tabs look="line" initial={initialTab} tabs={[
         tab('overview', 'Home', () => <TeamOverview viewer={viewer} reload={reload} />),
         tab('roster', 'Roster', () => <RosterTab team={team} viewer={viewer} />),

@@ -33,10 +33,10 @@ export async function getFaQuote(playerId) {
   return data;
 }
 
-// p_role is not used for anything anymore, the server just still expects it. Returns { read: strong | close | low }: how he feels about it heading into the next round.
+// Returns { read: strong | close | low }: how he feels about it heading into the next round.
 export async function makeFaOffer(playerId, years, perYear) {
   if (DEMO) return { read: perYear >= 85000 ? 'strong' : perYear >= 72000 ? 'close' : 'low' };
-  const { data, error } = await db.rpc('make_fa_offer', { p_player: playerId, p_years: years, p_per_year: perYear, p_role: 'starter' });
+  const { data, error } = await db.rpc('make_fa_offer', { p_player: playerId, p_years: years, p_per_year: perYear });
   if (error) throw new Error(clean(error.message));
   return data;
 }
