@@ -6,6 +6,7 @@ import { currentSeason } from '../data/teams.js';
 // The notes that used to be badges, shown inside the player card: rookie, declining (regressed from his peak), retirement
 // risk (only 26 and 27 year olds retire), and (when contract=true) whether his deal is ending.
 export default function PlayerFlags({ player, contract }) {
+  if (player.status === 'retired') return contract ? null : <div className="pflags"><div className="pflag amber"><i /><b>Retired</b><span>{player.retiredAge ? `He hung up the cleats at ${player.retiredAge}.` : 'He hung up the cleats.'}</span></div></div>;
   const flags = [];
   if (contract) {
     const left = yearsLeft(player);

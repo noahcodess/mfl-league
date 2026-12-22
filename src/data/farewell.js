@@ -9,8 +9,8 @@ import { careerGrades, topCareers } from '../lib/farewellRank.js';
 
 const demo = () => ({
   at: new Date().toISOString(), auto: true,
-  retired: getAllPlayers().filter((p) => p.teamId && p.age >= 27).sort((a, b) => b.stars - a.stars).slice(0, 40)
-    .map((p) => ({ ...p, lastTeamId: p.teamId, retiredAge: p.age })),
+  retired: getAllPlayers().filter((p) => p.teamId && p.age >= (/bday=1\d\d/.test(window.location.search) ? 26 : 27)).sort((a, b) => b.stars - a.stars).slice(0, Number(new URLSearchParams(window.location.search).get('bday')) > 1 ? Number(new URLSearchParams(window.location.search).get('bday')) : 40)
+    .map((p) => ({ ...p, status: 'retired', teamId: null, lastTeamId: p.teamId, retiredAge: p.age })),
 });
 
 // Null while loading; { at: null } if it hasn't run this season.
@@ -40,7 +40,7 @@ export function useFarewell(season, version = 0) {
 }
 
 // dev only: made-up season lines, so the show can be seen offline
-const demoRows = (retired) => retired.map((p, i) => ({ id: p.id, season: 8, pos: p.position, games: 12, s: { QB: { pyds: 3100 + i * 9, ptd: 24, int: 8, att: 400, cmp: 260 }, RB: { ryds: 1040 - i * 7, rtd: 11, recyds: 260, rec: 30, tgt: 36 }, WR: { rec: 88, recyds: 1240 - i * 11, rectd: 9, tgt: 120 }, TE: { rec: 60, recyds: 700, rectd: 6, tgt: 80 } }[p.position] || { tkl: 70 + (i % 20), sacks: i % 9, dint: i % 4, pd: i % 12, pres: i % 40 } }));
+const demoRows = (retired) => retired.flatMap((p, i) => [6, 7, 8].slice(i % 3 ? 0 : 1).map((season) => { const k = season === 7 ? 1.15 : 0.9, v = (x) => Math.max(0, Math.round((x - i) * k)); return { id: p.id, season, pos: p.position, games: 12, s: { QB: { pyds: v(3100), ptd: v(28), int: 8, att: 400, cmp: 264, ryds: v(210) }, RB: { ryds: v(1040), car: 212, rtd: v(14), recyds: v(260), rec: 30, tgt: 36, brk: v(40) }, WR: { rec: v(88), recyds: v(1240), rectd: v(12), tgt: 130 }, TE: { rec: v(60), recyds: v(700), rectd: v(8), tgt: 80 }, OT: { sa: i % 4, pa: 9 + (i % 8) }, OG: { sa: i % 5, pa: 12 }, C: { sa: 1, pa: 8 } }[p.position] || { tkl: 70 + (i % 20), tfl: 6 + (i % 5), sacks: i % 9, dint: i % 4, pd: i % 12, pres: i % 40, ff: i % 3 } }; }));
 
 // The five retiring players with the best careers by their stats, best first, each with career: { line, from, to } (null while
 // loading). If the stats can't be read it's the five highest rated.

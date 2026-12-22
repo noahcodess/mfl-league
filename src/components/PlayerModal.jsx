@@ -27,7 +27,7 @@ import { potentialLeft } from '../lib/potentialLeft.js';
 // only to his own team and the commissioner. extra: buttons for this screen (free agency: scout, make an offer).
 export default function PlayerModal({ player, team, canSeePotential, potential, traits, onClose, myTeamId, extra }) {
   if (!player) return null;
-  const c = contractOf(player), drip = viewerIsBoss() || (player.teamId && viewerTeam() === player.teamId);
+  const c = contractOf(player), gone = player.status === 'retired', drip = viewerIsBoss() || (player.teamId && viewerTeam() === player.teamId);
   return (
     <Modal onClose={onClose} className="pcard" style={{ '--team': team.color, '--team-accent': team.accent }}>
         <button className="modal-x" onClick={onClose} aria-label="Close">×</button>
@@ -36,14 +36,13 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
           <div>
             <div className="pcard-num">#{player.number ?? '-'} · {POSITION_NAMES[player.position] || player.position}</div>
             <h2>{player.name}</h2>
-            <div className="pcard-team">{team.name} · {player.depth === 'starter' ? 'Starter' : 'Backup'}</div>
+            <div className="pcard-team">{team.name} · {gone ? 'Retired' : player.depth === 'starter' ? 'Starter' : 'Backup'}</div>
             <PlayerStatusTags player={player} />
             <AwardTags playerId={player.id} />
             <StarRating value={player.stars} elite={player.elite} peak={player.peakStars} showNumber />
           </div>
         </div>
-        <TradeActions player={player} myTeamId={myTeamId} onDone={onClose} />
-        <WatchButton player={player} myTeamId={myTeamId} />
+        {!gone && <><TradeActions player={player} myTeamId={myTeamId} onDone={onClose} /><WatchButton player={player} myTeamId={myTeamId} /></>}
         {extra}
         <div className="pcard-grid">
           <div><span>Age</span><b>{player.age ?? '-'}</b></div>
@@ -58,7 +57,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
         <Tabs tabs={[
           { key: 'skills', label: 'Skills', render: () => <PlayerSkills player={player} potential={canSeePotential ? potential : null} /> },
           ...(player.teamId ? [{ key: 'morale', label: 'Morale & Stats', render: () => <><PlayerStats player={player} /><MoraleBox player={player} /></> }, ...(drip ? [{ key: 'drip', label: 'Drip', render: () => <DripTab player={player} /> }] : [])] : []),
-          { key: 'contract', label: 'Contract & money', render: () => (
+          ...(gone ? [] : [{ key: 'contract', label: 'Contract & money', render: () => (
             <>
         <PlayerFlags player={player} contract />
         {c ? (
@@ -73,7 +72,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
         {!canSeePotential && <p className="pcard-note">Potential is only visible to this player's team. Scouting will reveal it.</p>}
         {player.notes.length > 0 && <ul className="pcard-flags">{player.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
             </>
-          ) },
+          ) }]),
           { key: 'past', label: 'History', render: () => <PastTeams player={player} /> },
         ]} />
     </Modal>

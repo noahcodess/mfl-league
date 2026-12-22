@@ -10,7 +10,7 @@ const shuffled = (list, r) => { const a = [...list]; for (let i = a.length - 1; 
 
 // etas: seconds until each teammate could be there, soonest first. down: he scored going to the ground (nothing at full speed then).
 export function pickCelebration(S, c, etas, down) {
-  if (S.forceCeleb) return S.forceCeleb;   // the Sim Test's preview, and tests
+  if (S.forceCeleb) return S.forceCeleb;   // tests ask for one by name (pace.celeb)
   const n = S.tdNo ?? S.play.n, order = shuffled(ALL, rng((S.gameSeed || 1) * 31 + 5)), big = (c.p?.weight || 215) >= 265;
   const can = (k) => (TEAM_ACTS[k] ? !(down && k === 'bowling') && (etas[TEAM_ACTS[k].min - 1] ?? 99) < 2.7 : k === 'backflip' || k === 'kneeSlide' ? !down && !(big && k === 'backflip') : true);
   if (can(order[n % ALL.length])) return order[n % ALL.length];

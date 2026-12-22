@@ -1,4 +1,4 @@
-/* Live tab: the banner + countdown, Birthday & Farewell (pixel cake, farewell list, retirement watch), free agency rounds,
+/* Live tab: the banner + countdown, free agency rounds (Birthday & Farewell has its own files),
    and the quiet stages. Also the pulsing Live dot in the nav. */
 .live-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); margin-right: 6px; box-shadow: 0 0 0 0 #ff4d4d99; animation: live-ping 1.6s infinite; vertical-align: middle; }
 @keyframes live-ping { 0% { box-shadow: 0 0 0 0 #ff4d4d99; } 70% { box-shadow: 0 0 0 8px #ff4d4d00; } 100% { box-shadow: 0 0 0 0 #ff4d4d00; } }
@@ -9,15 +9,8 @@
 .live-head small { display: block; color: var(--dim); font-family: var(--label); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 700; }
 .live-head h1 { margin: 4px 0 0; } .live-title small { display: inline; }
 .live-clock { text-align: right; } .live-clock b { display: block; font-size: 30px; font-family: var(--label); color: var(--gold); font-variant-numeric: tabular-nums; }
-.live-birthday_soon, .live-birthday { border-left-color: #ff7fbf; } .live-fa { border-left-color: var(--good); } .live-season { border-left-color: var(--bad); }
+.live-fa { border-left-color: var(--good); } .live-season { border-left-color: var(--bad); }
 
-/* Birthday & Farewell */
-.bday-line { text-align: center; font-size: 18px; margin: 6px 0 18px; }
-.cake-px { display: block; image-rendering: pixelated; } .cake-px.home { width: 240px; height: 230px; margin: 4px auto 0; }
-.bday .card { margin-top: 14px; }
-.farewell { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.farewell li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--panel2); border-left: 4px solid #ff7fbf; animation: tab-in .3s ease-out both; }
-.farewell li b { margin-left: auto; color: var(--gold); }
 .ptile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 8px 0; }
 
 /* Free agency rounds */

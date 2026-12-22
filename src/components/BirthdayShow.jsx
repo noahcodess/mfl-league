@@ -1,35 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Headshot from './Headshot.jsx';
-import TeamBadge from './TeamBadge.jsx';
-import StarRating from './StarRating.jsx';
 import PixelCake from './PixelCake.jsx';
+import BirthdaySky from './BirthdaySky.jsx';
+import BirthdayTribute from './BirthdayTribute.jsx';
 import BirthdayCredits from './BirthdayCredits.jsx';
 import BirthdayFinale from './BirthdayFinale.jsx';
 import { useTributes } from '../data/farewell.js';
 import { getTeam } from '../data/teams.js';
-import { POSITION_NAMES } from '../data/positions.js';
+import { getAllPlayers } from '../data/players.js';
 import { links } from '../lib/router.js';
 
-const CAKE_MS = 4800, TITLE_MS = 2400, TRIBUTE_MS = 4200, OVERLAP = 5;   // OVERLAP: the cake starts rising while the last names are still rolling (seconds)
+const CAKE_MS = 5200, TITLE_MS = 3200, TRIBUTE_MS = 8000, FINALE_MS = 21000, OVERLAP = 5;   // OVERLAP: the cake starts rising while the last names are still rolling (seconds)
 const own = () => /^#(draft-desk|draft-stage|game-booth)/.test(window.location.hash);   // the commissioner's own windows stay where they are
 
-// The Birthday & Farewell show, full screen: the cake (everyone is a year older), a tribute to each of the five best careers in
-// the class (by their stats), end credits with every player who retired, then the finale. When it's over the cake flies back to
-// its place on the Live tab as the lights come up. Skippable; onClose when it's done.
+// The Birthday & Farewell show, full screen, as the sun sets on one season and comes up on the next: the cake (everyone is a
+// year older), a tribute to each of the five best careers in the class (counting down to the best one), end credits with every player
+// who retired, then the finale. The bars along the top show how far in we are, like stories on a phone, and tapping either side
+// of a tribute goes back or ahead. When it's over the cake flies back to its place on the Live tab. Skippable; onClose when it's done.
 export default function BirthdayShow({ retired, season, onClose }) {
-  const top = useTributes(retired, season), [phase, setPhase] = useState('cake'), [i, setI] = useState(0);   // cake → title → tribute → credits → finale
-  const [rolling, setRolling] = useState(false), [leaving, setLeaving] = useState(null), root = useRef(null), secs = Math.max(14, 6 + retired.length * 0.55);
+  const best = useTributes(retired, season), top = useMemo(() => best && [...best].reverse(), [best]), [phase, setPhase] = useState('cake'), [i, setI] = useState(0);   // cake → title → tribute → credits → finale
+  const [rolling, setRolling] = useState(false), [secs, setSecs] = useState(null), [dawn, setDawn] = useState(false), [leaving, setLeaving] = useState(null), root = useRef(null);
   useEffect(() => {
     let t;
     if (leaving) return undefined;
     if (phase === 'cake') t = setTimeout(() => setPhase(retired.length ? 'title' : 'finale'), CAKE_MS);
     else if (phase === 'title' && top) t = setTimeout(() => setPhase(top.length ? 'tribute' : 'credits'), TITLE_MS);
-    else if (phase === 'tribute') t = setTimeout(() => (i + 1 < top.length ? setI(i + 1) : setPhase('credits')), TRIBUTE_MS);
-    else if (phase === 'credits') { setRolling(true); t = setTimeout(() => setPhase('finale'), (secs - OVERLAP) * 1000); }
+    else if (phase === 'tribute') t = setTimeout(() => go(1), TRIBUTE_MS);
+    else if (phase === 'credits') { setRolling(true); if (secs) t = setTimeout(() => setPhase('finale'), (secs - OVERLAP) * 1000); }
     else if (phase === 'finale') { if (!/^#live/.test(window.location.hash) && !own()) window.location.hash = links.live; t = setTimeout(() => setRolling(false), OVERLAP * 1000 + 300); }   // the Live tab waits behind the show
     return () => clearTimeout(t);
-  }, [phase, i, !!top, leaving]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, i, secs, !!top, leaving]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (d) => (i + d >= top.length ? setPhase('credits') : setI(Math.max(0, i + d)));   // the next (or last) tribute
 
   // Home: the cake shrinks and flies to the cake on the Live tab while the show fades away around it. No cake there: just the fade.
   const home = (cake) => {
@@ -46,40 +47,24 @@ export default function BirthdayShow({ retired, season, onClose }) {
   const still = () => { const c = root.current?.querySelector('.bfin-cake'); return c && /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(getComputedStyle(c).transform) ? c : null; };   // only a cake that's done rising flies home
   const skip = () => (phase === 'finale' ? home(still()) : phase === 'credits' ? (setRolling(false), setPhase('finale')) : setPhase(retired.length ? 'credits' : 'finale'));
 
-  const p = top?.[i], team = p ? getTeam(p.lastTeamId) : null;
+  const p = phase === 'tribute' ? top?.[i] : null, bars = [['cake', CAKE_MS], ['title', TITLE_MS], ...(top || []).map((_, k) => [`tribute${k}`, TRIBUTE_MS]), ['credits', ((secs || 20) - OVERLAP) * 1000], ['finale', FINALE_MS]].filter(([k]) => retired.length || k === 'cake' || k === 'finale'), at = bars.findIndex(([k]) => k === (phase === 'tribute' ? `tribute${i}` : phase));
   return createPortal(
     <div ref={root} className={`bshow phase-${phase}${leaving ? ` leaving ${leaving}` : ''}`}>
-      {!leaving && <button className="bshow-skip btn small ghost" onClick={skip}>{phase === 'finale' ? 'Close ✕' : 'Skip ⏭'}</button>}
+      <BirthdaySky mood={dawn ? 'dawn' : phase === 'finale' ? 'night candle' : phase === 'credits' ? 'night' : 'dusk'} tint={p ? getTeam(p.lastTeamId)?.color : null} />
+      {!leaving && <div className="bsh-bars" aria-hidden="true">{bars.map(([k, ms], n) => <i key={k} className={n < at ? 'full' : n === at ? 'now' : ''} style={{ '--ms': `${ms}ms` }} />)}</div>}
+      {!leaving && <button className="bsh-skip" onClick={skip}>{phase === 'finale' ? 'Close' : 'Skip'}</button>}
       {phase === 'cake' && (
-        <div className="bshow-cake">
-          <div className="confetti" aria-hidden>{Array.from({ length: 28 }, (_, k) => <i key={k} style={{ '--k': k }} />)}</div>
+        <div className="bsh-cake">
+          <div className="bsh-confetti" aria-hidden="true">{Array.from({ length: 34 }, (_, k) => <i key={k} style={{ '--k': k }} />)}</div>
           <PixelCake className="big" />
-          <h1 className="bshow-pop">Happy Birthday, MFL!</h1>
-          <p className="bshow-sub">Every player just turned a year older. Season {season} is on the way.</p>
+          <h1>Happy birthday, MFL</h1>
+          <p>All {getAllPlayers().filter((x) => x.teamId).length.toLocaleString('en-US')} players just turned a year older.</p>
         </div>
       )}
-      {phase === 'title' && (
-        <div className="bshow-title">
-          <small>Birthday & Farewell</small>
-          <h1>Farewell, legends</h1>
-          <p>{retired.length} player{retired.length === 1 ? '' : 's'} hung up the cleats.</p>
-        </div>
-      )}
-      {phase === 'tribute' && p && (
-        <div className="bshow-tribute" key={p.id} style={{ '--team': team?.color || '#666', animationDuration: `${TRIBUTE_MS}ms` }}>
-          <div className="bshow-portrait"><Headshot player={p} team={team} size={200} /></div>
-          <div className="bshow-info">
-            <small>Tribute {i + 1} of {top.length}</small>
-            <h1>{p.name}</h1>
-            <div className="bshow-team">{team && <TeamBadge team={team} size="md" />}<span>{team?.name || 'Free agent'}</span></div>
-            <StarRating value={p.stars} peak={p.peakStars} showNumber />
-            {p.career?.line && <p className="bshow-stats"><small>{p.career.from === p.career.to ? `Season ${p.career.to}` : `Seasons ${p.career.from}-${p.career.to}`}</small><b>{p.career.line}</b></p>}
-            <p>{POSITION_NAMES[p.position] || p.position} · Retired at {p.retiredAge}{p.college ? ` · ${p.college}` : ''}</p>
-          </div>
-        </div>
-      )}
-      {rolling && <BirthdayCredits retired={retired} season={season} secs={secs} />}
-      {phase === 'finale' && <BirthdayFinale top={top || []} count={retired.length} season={season} leaving={!!leaving} onDone={home} />}
+      {phase === 'title' && <div className="bsh-title"><small className="bsh-eye">Farewell</small><h1>{retired.length === 1 ? '1 career ends' : `${retired.length} careers end`} here</h1><p>{top?.length === 1 ? 'Starting with the best one.' : `Starting with the ${['', '', 'two', 'three', 'four', 'five'][top?.length] || 'five'} best.`}</p></div>}
+      {p && <><BirthdayTribute key={p.id} player={p} rank={top.length - i} /><button className="bsh-tap back" aria-label="Back" onClick={() => go(-1)} /><button className="bsh-tap next" aria-label="Next" onClick={() => go(1)} /></>}
+      {rolling && <BirthdayCredits retired={retired} season={season} onTimed={setSecs} />}
+      {phase === 'finale' && <BirthdayFinale top={best || []} count={retired.length} season={season} leaving={!!leaving} onDawn={() => setDawn(true)} onDone={home} />}
     </div>,
     document.body,
   );

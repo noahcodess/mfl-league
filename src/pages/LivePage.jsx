@@ -37,12 +37,13 @@ export default function LivePage({ viewer, canControl, reload }) {
       </div>
     );
   }
+  const bday = stage === 'birthday_soon' || stage === 'birthday', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
   return (
     <div className="live">
-      {stage !== 'season' && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header */}
-      {canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>}
+      {stage !== 'season' && !bday && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header; Birthday & Farewell has its own */}
+      {!bday && peek}
       {stage === 'history' && <LiveHistoryView />}
-      {(stage === 'birthday_soon' || stage === 'birthday') && <BirthdayView done={stage === 'birthday'} canControl={canControl} reload={reload} />}
+      {bday && <><BirthdayView done={stage === 'birthday'} canControl={canControl} reload={reload} />{peek}</>}
       {stage === 'fa' && <FaLiveView viewer={viewer} />}
       {stage === 'resign' && <LiveSimpleView stage={stage} />}
       {stage === 'camp' && <LiveGames kind="preseason" />}
