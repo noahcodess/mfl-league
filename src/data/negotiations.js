@@ -17,16 +17,16 @@ export function useNegotiations(viewerKey, version) {
 }
 
 export async function getQuote(playerId) {
-  if (DEMO) return demoQuote;
+  if (DEMO) return demoQuote();
   const { data, error } = await db.rpc('resign_quote', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data;
 }
 
-// Returns { result: accepted | countered | rejected | walked, line, patience, counter }.
-export async function sendOffer(playerId, years, perYear, role) {
+// Returns { result: accepted | countered | rejected | walked, line, patience, team (his interest in the team now), counter }.
+export async function sendOffer(playerId, years, perYear) {
   if (DEMO) return demoReply(perYear);
-  const { data, error } = await db.rpc('negotiate_resign', { p_player: playerId, p_years: years, p_per_year: perYear, p_role: role });
+  const { data, error } = await db.rpc('negotiate_resign', { p_player: playerId, p_years: years, p_per_year: perYear });
   if (error) throw new Error(clean(error.message));
   return data;
 }

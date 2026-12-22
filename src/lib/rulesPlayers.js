@@ -27,7 +27,8 @@ export const playerRules = (S) => [
   { icon: '😊', title: 'Morale', rules: [
     'Every player has a mood: Angry, Unhappy, Normal, Happy or Excited.',
     'Moods move one step at a time, once a week, toward what the player feels.',
-    'What moves it: winning (veterans and ring chasers care most), his role, his contract, playing for his favorite team, and his personality. Young players on a rebuilding team are more patient.',
+    'What moves it: winning (veterans and ring chasers care most), how much he plays, his contract, playing for his favorite team, and his personality. Young players on a rebuilding team are more patient.',
+    'A good backup (3★ or better) gets unhappier the longer he sits. How much depends on how much he cares about playing time. One who mostly wants to win minds it half as much on a winning team.',
     `Unhappy players may ask for a trade (about ${S('trade_request_unhappy_pct', 15)}% a week) and angry players almost always do (about ${S('trade_request_angry_pct', 90)}%), but only while trading is open before the deadline.`,
     'A player with an open trade request can\'t be happier than Unhappy.',
   ] },

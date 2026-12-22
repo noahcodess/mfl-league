@@ -2,8 +2,8 @@ import React from 'react';
 import { money } from '../lib/format.js';
 
 // Salary cap ring: a red circle that fills as the cap fills (almost closed = almost capped out). Cap hit = contract total spread evenly over its years.
-// deal: a yearly salary being offered. It shows as the gold part of the ring, with what's left after it.
-export default function CapBar({ used, limit, small, deal = 0 }) {
+// deal: a yearly salary being offered. It shows as the gold part of the ring, with what's left after it. note: one small line instead of the default.
+export default function CapBar({ used, limit, small, deal = 0, note }) {
   const share = (n) => (limit ? Math.max(0, Math.min(1, n / limit)) : 0), all = used + deal, over = all > limit, pct = limit ? (all / limit) * 100 : 0;
   const r = 42, len = 2 * Math.PI * r, left = limit - all;
   return (
@@ -17,7 +17,7 @@ export default function CapBar({ used, limit, small, deal = 0 }) {
       <div className="cap-ring-side">
         <span>{deal ? 'Cap room after this deal' : 'Cap room'}</span>
         <strong className={over ? 'warn' : ''}>{left < 0 ? `-${money(-left)}` : money(left)}</strong>
-        <em>{deal ? `${money(limit - used)} now` : `${money(used)} of ${money(limit)} used`}</em>
+        <em>{note || deal ? note || `${money(limit - used)} now` : `${money(used)} of ${money(limit)} used`}</em>
       </div>
     </div>
   );

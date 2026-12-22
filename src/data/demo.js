@@ -40,12 +40,16 @@ export function demoPotentials() {
 }
 
 // Test-only negotiation stand-ins (the real answers come from the server).
-export const demoQuote = { angle: 'rival_call', winner: 9, crowd: 4, rookies: 120000, ask: 155000, years: 3, max_years: 3, market: 140000, cap_room: 1480000, stay: 71, asks: { starter: [168000, 161000, 155000], backup: [205000, 197000, 190000] },
-  why: [{ good: true, text: 'Team is built to win' }, { good: true, text: 'Happy here' }, { good: false, text: 'Playing for less than he\'s worth' }] };
+const talk = { left: 3 };
+export const demoQuote = () => ({ angle: 'run_it_back', rookies: 120000, ask: 155000 + (3 - talk.left) * 5000, years: 3, max_years: 3, market: 140000, cap_room: 1480000, asks: [168000, 161000, 155000].map((x) => x + (3 - talk.left) * 5000), team: Math.round((82 * talk.left) / 3), patience: talk.left, patience_max: 3,
+  why: [{ good: true, text: 'Team is built to win' }, { good: true, text: 'Loves it here' }, { good: false, text: 'Sat on the bench all last season' }, { good: true, text: 'Wants to keep playing with Kovacic' }, { good: false, text: 'Feels underpaid' }],
+  prices: [{ text: 'You already pay a lot of stars', pct: 18 }, { text: 'Players take less to win', pct: -14 }, { text: 'Good ends are hard to find right now', pct: 9 }, { text: 'He drives a hard bargain', pct: 8 }], open_line: 'We were good. Why break it up?' });
 // Demo: each expiring player's odds of staying and what he wants, so the list has something to show.
 export const demoBoardRow = (p, i) => ({ id: p.id, stay: [86, 71, 58, 44, 27, 63][i % 6], holdout: i === 4, ask: 40000 + Math.round((p.stars || 2) * 21) * 1000, years: 3 });
 export function demoReply(perYear) {
-  if (perYear >= 125000) return { result: 'accepted', line: "Deal. Let's get to work.", patience: 2, counter: null };
-  if (perYear >= 106000) return { result: 'countered', line: "We're close. Get me to $125K a year for 3 years and it's done.", patience: 2, counter: { years: 3, per_year: 125000, role: 'starter' } };
-  return { result: 'rejected', line: "That's a long way off.", patience: 1, counter: null };
+  if (perYear >= 150000) return { result: 'accepted', line: 'Same jersey, same goal.', patience: talk.left, team: 82, counter: null };
+  talk.left -= 1; const team = Math.round((82 * talk.left) / 3);
+  if (talk.left <= 0) return { result: 'walked', line: 'We\'re going in circles. I\'m going to test the market.', patience: 0, team: 0, counter: null };
+  if (perYear >= 125000) return { result: 'countered', line: 'I want to win here again. $150K for 3 years and I\'m back.', patience: talk.left, team, counter: { years: 3, per_year: 150000 } };
+  return { result: 'rejected', line: 'We win because of guys like me. Pay us.', patience: talk.left, team, counter: null };
 }

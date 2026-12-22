@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import TeamTrophies from './TeamTrophies.jsx';
+import StarRating from './StarRating.jsx';
 import CapBar from './CapBar.jsx';
 import CoachSprite from './CoachSprite.jsx';
 import CoachModal from './CoachModal.jsx';
@@ -11,7 +12,7 @@ import { useCoaches } from '../data/coaches.js';
 import { useCoachedTeams } from '../data/coached.js';
 import { ordinal } from '../lib/format.js';
 
-// The top of a team: logo, name, where it ranks, its fans, the cap and its coach (tap him for his profile). slim: one line, for
+// The top of a team: logo, name, its ranks and star ratings, its fans, the cap and its coach (tap him for his profile). slim: one line, for
 // every My Team tab after Home.
 export default function TeamHead({ team, mine, slim }) {
   const [version, setVersion] = useState(0), [open, setOpen] = useState(false);
@@ -25,8 +26,8 @@ export default function TeamHead({ team, mine, slim }) {
         <h1>{team.name}</h1>
         <TeamTrophies teamId={team.id} />
         <dl>
-          {ranks.map(([label, r]) => <div key={label}><dd>{ordinal(r.rank)}</dd><dt>{label}</dt></div>)}
-          {fans && <div title={`Fan support: ${fans.mood}`}><dd>{fans.value}%</dd><dt>Fan support</dt></div>}
+          {ranks.map(([label, r]) => <div key={label}><dt>{label}</dt><dd>{ordinal(r.rank)}</dd><StarRating value={r.stars} /></div>)}
+          {fans && <div><dt>Fan support</dt><dd>{fans.value}%</dd><small>{fans.mood}</small></div>}
         </dl>
       </div>
       {cap}

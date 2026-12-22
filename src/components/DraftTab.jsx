@@ -29,7 +29,7 @@ export default function DraftTab({ viewer }) {
   const { flags, toggle } = useDraftFlags(myTeam);
   const nums = useLeagueNumbers(['prospect_reveal_week', 'draft_scouts_r1', 'draft_scouts_later']);
   const scouted = new Set(scouts?.scouted || []);
-  const watched = [...getAllPlayers().filter((p) => p.teamId !== myTeam), ...(prospects || [])].filter((p) => flags.has(p.id));
+  const picks = getPicks(myTeam), watched = [...getAllPlayers().filter((p) => p.teamId !== myTeam), ...(prospects || [])].filter((p) => flags.has(p.id));
   const tags = (p) => (
     <>
       {scouted.has(p.id) && <span className="offer-tag">Scouted</span>}
@@ -40,9 +40,12 @@ export default function DraftTab({ viewer }) {
   return (
     <div className="draft-tab">
       <section className="mt-sec">
-        <header><h2>Season {season} draft</h2><p><b title={`You get ${nums?.draft_scouts_r1 ?? 2} scouts for every 1st-round pick and ${nums?.draft_scouts_later ?? 1} for every later one. A scout shows a prospect's real potential, only to you.`}>{scouts?.draft ?? 0} scout{scouts?.draft === 1 ? '' : 's'} left</b></p></header>
-        <Switch label="Draft" value={view} onChange={setView} options={[['class', 'Prospects', prospects?.length || null], ['picks', 'Your picks', getPicks(myTeam).length], ['watch', 'Watch list', watched.length]]} />
-        {view === 'picks' && <PickList picks={getPicks(myTeam)} currentSeason={season} />}
+        <header><h2>Your picks</h2><p>{picks.filter((p) => p.season === season).length} in the Season {season} draft</p></header>
+        <PickList picks={picks} currentSeason={season} />
+      </section>
+      <section className="mt-sec">
+        <header><h2>Scouting</h2><p><b title={`You get ${nums?.draft_scouts_r1 ?? 2} scouts for every 1st-round pick and ${nums?.draft_scouts_later ?? 1} for every later one. A scout shows a prospect's real potential, only to you.`}>{scouts?.draft ?? 0} scout{scouts?.draft === 1 ? '' : 's'} left</b></p></header>
+        <Switch label="Scouting" value={view} onChange={setView} options={[['class', 'Prospects', prospects?.length || null], ['watch', 'Watch list', watched.length]]} />
         {view === 'class' && (prospects === null ? <p className="mt-none">Loading prospects...</p> : prospects.length ? (
           <DraftBoard prospects={prospects} potentials={potentials.map} flags={flags} scouted={scouted} canFlag onFlag={toggle} onOpen={setOpen} />
         ) : <p className="mt-none">The Season {season} class comes out in Week {nums?.prospect_reveal_week ?? 2} of the regular season. You'll get a message when it does.</p>)}

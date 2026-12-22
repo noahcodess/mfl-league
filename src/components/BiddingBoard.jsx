@@ -12,7 +12,7 @@ export default function BiddingBoard({ board }) {
       <h3>Who he likes most</h3>
       <ol>{board.map((b) => {
         const team = getTeam(b.team_id);
-        return <li key={b.team_id} className={b.mine ? 'mine' : ''}>{team && <TeamBadge team={team} size="sm" />}<span><b>{b.mine ? 'You' : team?.name}</b><small>{plural(b.years, 'year')}, {money(b.per_year)} a year, {b.role}</small></span><InterestMeter value={b.interest} mine={b.mine} /></li>;
+        return <li key={b.team_id} className={b.mine ? 'mine' : ''}>{team && <TeamBadge team={team} size="sm" />}<span><b>{b.mine ? 'You' : team?.name}</b><small>{plural(b.years, 'year')}, {money(b.per_year)} a year</small></span><InterestMeter value={b.interest} mine={b.mine} /></li>;
       })}</ol>
     </section>
   );

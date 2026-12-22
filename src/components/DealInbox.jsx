@@ -29,7 +29,7 @@ export default function DealInbox({ negotiations, canControl, onDone }) {
         return (
           <div key={n.id} className="deal-row">
             {team && <TeamBadge team={team} size="sm" />}
-            <span className="deal-text"><b>{nameOf(n.player_id)}</b> <span className={`deal-kind ${n.kind}`}>{n.kind === 'free_agency' ? 'Signing' : 'Re-sign'}</span><small>{n.offer.years} yr · {money(n.offer.per_year)}/yr · {n.offer.role} · asked {money(n.ask_per_year)}</small></span>
+            <span className="deal-text"><b>{nameOf(n.player_id)}</b> <span className={`deal-kind ${n.kind}`}>{n.kind === 'free_agency' ? 'Signing' : 'Re-sign'}</span><small>{n.offer.years} yr · {money(n.offer.per_year)}/yr · asked {money(n.ask_per_year)}</small></span>
             <button className="btn small" disabled={!canControl || busy === n.id} onClick={() => act(n, true)}>Approve</button>
             <button className="btn small danger" disabled={!canControl || busy === n.id} onClick={() => act(n, false)}>Deny</button>
           </div>

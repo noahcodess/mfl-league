@@ -14,7 +14,7 @@ export default function MyOffers({ offers, jersey, onOpen }) {
       <header><h2>Your offers</h2></header>
       <ul className="mt-list">{mine.map((o) => {
         const p = who(o.player_id);
-        return <li key={o.id}><button type="button" onClick={() => onOpen(o.player_id)}>{p ? <Headshot player={p} team={jersey} size={64} /> : <i />}<span><b>{p?.name || 'Unknown player'}</b><small>{plural(o.years, 'year')}, {money(o.per_year)} a year, {o.role}</small></span><em className={{ won: 'good', lost: 'bad' }[o.status] || ''}>{STATUS[o.status]}</em></button></li>;
+        return <li key={o.id}><button type="button" onClick={() => onOpen(o.player_id)}>{p ? <Headshot player={p} team={jersey} size={64} /> : <i />}<span><b>{p?.name || 'Unknown player'}</b><small>{plural(o.years, 'year')}, {money(o.per_year)} a year</small></span><em className={{ won: 'good', lost: 'bad' }[o.status] || ''}>{STATUS[o.status]}</em></button></li>;
       })}</ul>
     </section>
   );
