@@ -40,8 +40,8 @@ export default function ContractWatch({ players, team, potentials, traits = {}, 
             sub={ANGLES[board[p.id]?.angle]?.label} right={<>
               {talkOf(p.id) && <span className={`nego-chip ${talkOf(p.id).status}`}>{CHIP[talkOf(p.id).status]}</span>}
               <span className="dim">{capHit(p) ? <>{money(capHit(p))} → </> : null}<b className="ask">{money(board[p.id]?.ask ?? askingPrice(p, potentials[p.id], traits[p.id]))}</b>/yr</span>
-              <button className="btn small" disabled={!windowOpen} title={windowOpen ? 'Open talks' : 'The re-signing window is closed'}
-                onClick={(e) => { e.stopPropagation(); onNegotiate?.(p); }}>{talkOf(p.id) ? 'Talks' : 'Re-sign'}</button>
+              {board[p.id]?.testing && !talkOf(p.id) ? <span className="nego-chip walked" title="He won't re-sign now. You can bid on him in free agency.">Testing the market</span> : <button className="btn small" disabled={!windowOpen} title={windowOpen ? 'Open talks' : 'The re-signing window is closed'}
+                onClick={(e) => { e.stopPropagation(); onNegotiate?.(p); }}>{talkOf(p.id) ? 'Talks' : 'Re-sign'}</button>}
             </>} />
         )} /> : <p className="dim">Nobody. Everyone is signed through next season.</p>}
       </section>
