@@ -6,7 +6,7 @@ import { QUARTER_SECONDS } from './simGame.js';
 
 const QMIN = QUARTER_SECONDS / 60;
 
-export const GAME_RULES = [
+export const gameRules = (S) => [
   { icon: '🏟️', title: 'The Game', rules: [
     `Four quarters of ${QMIN} minutes each on the game clock.`,
     'Each side plays 10 players at a time: 10 on offense, 10 on defense, 10 on every kicking unit.',
@@ -110,7 +110,8 @@ export const GAME_RULES = [
     'Injured players sit until they heal. Players holding out over a trade request never play, not even if someone gets hurt.',
     'A team with nobody healthy at a spot uses an emergency sub.',
     'No kicker on the roster means an emergency kicker: a backup who has never kicked, and he\'s bad at it.',
-    'Kicking units are picked by ratings: fast, sure tacklers cover kicks, good blockers block on returns, the most dangerous backup returns them.',
+    'Kicking units are picked by ratings: fast, sure tacklers cover kicks, good blockers block on returns, the fastest, shiftiest player returns them (never a lineman).',
+    'A coach can pick his own returner on the Roster page, under Special teams. That player returns both kickoffs and punts. If he\'s hurt or holding out, the best one left takes over.',
     'A quarterback never plays on special teams.',
     'There is no fatigue between plays: every snap starts fresh.',
   ] },
@@ -122,6 +123,7 @@ export const GAME_RULES = [
     'Momentum is hidden. It swings on big plays and nudges every player\'s ratings a little (about 1.5 points either way).',
   ] },
   { icon: '🩹', title: 'Injuries in a Game', rules: [
+    S('special_teams_injuries', 0) ? 'Players can get hurt on special teams plays too.' : 'Nobody can get hurt on a special teams play: kickoffs, punts, returns, field goals and extra points.',
     'After every play a few players who took a hit (and sometimes one who didn\'t) have a tiny chance of getting hurt. About 1 injury every 3 games across both teams.',
     'Toughness matters most, then age (21-year-olds bounce back, 26 and 27 break down), then Durability.',
     'Some injuries (cramps, a stinger, a bruise) can heal during the game, and the player may come back in.',

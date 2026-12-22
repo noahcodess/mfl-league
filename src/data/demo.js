@@ -40,7 +40,10 @@ export function demoPotentials() {
 }
 
 // Test-only negotiation stand-ins (the real answers come from the server).
-export const demoQuote = { angle: 'rival_call', winner: 9, crowd: 4, rookies: 120000, ask: 155000, years: 3, max_years: 3, market: 140000, cap_room: 1480000 };
+export const demoQuote = { angle: 'rival_call', winner: 9, crowd: 4, rookies: 120000, ask: 155000, years: 3, max_years: 3, market: 140000, cap_room: 1480000, stay: 71, asks: { starter: [168000, 161000, 155000], backup: [205000, 197000, 190000] },
+  why: [{ good: true, text: 'Team is built to win' }, { good: true, text: 'Happy here' }, { good: false, text: 'Playing for less than he\'s worth' }] };
+// Demo: each expiring player's odds of staying and what he wants, so the list has something to show.
+export const demoBoardRow = (p, i) => ({ id: p.id, stay: [86, 71, 58, 44, 27, 63][i % 6], holdout: i === 4, ask: 40000 + Math.round((p.stars || 2) * 21) * 1000, years: 3 });
 export function demoReply(perYear) {
   if (perYear >= 125000) return { result: 'accepted', line: "Deal. Let's get to work.", patience: 2, counter: null };
   if (perYear >= 106000) return { result: 'countered', line: "We're close. Get me to $125K a year for 3 years and it's done.", patience: 2, counter: { years: 3, per_year: 125000, role: 'starter' } };

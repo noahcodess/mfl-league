@@ -3,29 +3,16 @@ import TeamBadge from './TeamBadge.jsx';
 import { getTeamByCode } from '../data/teams.js';
 import { ordinal } from '../lib/format.js';
 
-// Draft picks a team owns, by season: whose pick it is (team logo) and the round.
-export default function PickList({ picks, currentSeason, title = 'Draft picks' }) {
-  const seasons = [...new Set(picks.map((p) => p.season))];
+// Draft picks a team owns, one line a season: the round, with the logo of the team the pick came from.
+export default function PickList({ picks, currentSeason }) {
+  const seasons = [...new Set(picks.map((p) => p.season))].sort((a, b) => a - b);
+  if (!picks.length) return <p className="mt-none">No draft picks.</p>;
   return (
-    <section className="card">
-      <h3>{title} <span className="count">{picks.length}</span></h3>
-      {!picks.length && <p className="dim">No picks.</p>}
-      <div className="picks">
-        {seasons.map((s) => (
-          <div className="pick-season" key={s}>
-            <span className={`pick-s${s === currentSeason ? ' now' : ''}`}>S{s}{s === currentSeason && <small> next draft</small>}</span>
-            {picks.filter((p) => p.season === s).map((p, i) => {
-              const from = getTeamByCode(p.originalCode);
-              return (
-                <span key={i} className="pick" title={`${from?.name || p.originalCode} ${ordinal(p.round)} round pick`}>
-                  {from ? <TeamBadge team={from} size="xs" /> : <span className="pick-code">{p.originalCode}</span>}
-                  {ordinal(p.round)}
-                </span>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </section>
+    <ul className="pklist">{seasons.map((s) => (
+      <li key={s} className={s === currentSeason ? 'now' : ''}><b>Season {s}</b><span>{picks.filter((p) => p.season === s).sort((a, b) => a.round - b.round).map((p, i) => {
+        const from = getTeamByCode(p.originalCode);
+        return <span key={i} title={`${from?.name || p.originalCode}'s pick`}>{from ? <TeamBadge team={from} size="xs" /> : p.originalCode}{ordinal(p.round)}</span>;
+      })}</span></li>
+    ))}</ul>
   );
 }

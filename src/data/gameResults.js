@@ -7,6 +7,7 @@ import { startGame } from './gameState.js';
 import { loadLineups } from './gameLineups.js';
 import { rivalPairs } from './games.js';
 import { playGame } from '../lib/simGame.js';
+import { leagueSetting } from './teams.js';
 import { isTestInput } from '../lib/simInputs.js';
 import { recordInjuries } from './injuries.js';
 import { withSnaps } from '../lib/gameSnaps.js';
@@ -28,7 +29,7 @@ export async function isRivalGame(homeId, awayId) {
 // The one way a game is played. kick: { receiving, seed } from game_start. inputs: what people did live (timeouts, test tools).
 export function playOfficial(lineups, homeId, awayId, kick, rivalry, inputs = [], crowd = null) {
   const receiver = kick?.receiving === homeId ? 'home' : kick?.receiving === awayId ? 'away' : undefined;
-  const out = playGame(lineups.home, lineups.away, Number(kick?.seed) || 1, { receiver, rivalry: !!rivalry, inputs, crowd });
+  const out = playGame(lineups.home, lineups.away, Number(kick?.seed) || 1, { receiver, rivalry: !!rivalry, inputs, crowd, kickInjuries: Number(leagueSetting('special_teams_injuries', 0)) === 1 });
   return inputs.some(isTestInput) ? { ...out, testForced: true } : out;   // a test tool was used: this game is never saved as final
 }
 // Saves one live input with the game (commissioner). { n, kind, side?, ... }: see simInputs.

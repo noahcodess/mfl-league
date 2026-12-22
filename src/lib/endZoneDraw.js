@@ -32,7 +32,7 @@ function trim(cv) {
 }
 
 // The word picture for a team in a font with its shadow, trimmed. look: { font, shadow, shadowColor }.
-// Used by the end zones and the Customize previews.
+// Used by the end zones and the Desk previews.
 export function endZoneWord(team, word, look = {}) {
   const ink = pick(team.color, team.accent), edge = shade(team.color, 0.45);
   const cv = renderWord(look.font || 'block', word.toUpperCase(), { ink, edge, base: team.color }, team);

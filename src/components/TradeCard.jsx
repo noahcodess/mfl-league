@@ -30,7 +30,7 @@ export default function TradeCard({ trade, myTeamId, commish, coached = [], onCh
         <div><div className="tside-head"><TeamBadge team={from} size="sm" /><small>{from.name} send</small></div>{items(trade.give).map((x) => <TradeAsset key={x.id} item={x} />)}</div>
         <div><div className="tside-head"><TeamBadge team={to} size="sm" /><small>{to.name} send</small></div>{items(trade.get).map((x) => <TradeAsset key={x.id} item={x} />)}</div>
       </div>
-      {trade.note && <p className="tcard-note">💬 {trade.note}</p>}
+      {trade.note && <p className="tcard-note">{trade.note}</p>}
       {pending && toBot && !interim && <p className="tcard-bot think">🤖 Their coach is thinking it over<i>.</i><i>.</i><i>.</i> Bots answer in a few minutes.{commish ? ' You can still accept or veto first.' : ''}</p>}
       {pending && interim && <p className="dim tcard-bot">🪑 Reserved team with no head coach yet: the commissioner answers this one.</p>}
       {!pending && verdict && trade.decidedBy === 'bot' && (
@@ -43,9 +43,9 @@ export default function TradeCard({ trade, myTeamId, commish, coached = [], onCh
         <div className="tcard-btns">
           {trade.to === myTeamId && (
             <>
-              <ConfirmButton className="btn good" label="✅ Accept" title="Accept this trade?" yes="Accept the trade"
+              <ConfirmButton className="btn good" label="Accept" title="Accept this trade?" yes="Accept the trade"
                 text="It goes through right away if both teams stay under the cap and the 45-man roster limit." onConfirm={() => done(() => respondTrade(trade.id, true))} />
-              <ConfirmButton className="btn ghost" label="✋ Decline" title="Decline this trade?" yes="Decline" onConfirm={() => done(() => respondTrade(trade.id, false))} />
+              <ConfirmButton className="btn ghost" label="Decline" title="Decline this trade?" yes="Decline" onConfirm={() => done(() => respondTrade(trade.id, false))} />
             </>
           )}
           {trade.from === myTeamId && <ConfirmButton className="btn ghost" label="Cancel offer" title="Cancel your trade offer?" yes="Cancel it" onConfirm={() => done(() => cancelTrade(trade.id))} />}

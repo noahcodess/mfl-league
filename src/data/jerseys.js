@@ -1,4 +1,4 @@
-// Team jerseys: each team's 4 uniforms (Home, Away, two named alternates), coach change requests, commissioner approvals and edits,
+// Team jerseys: each team's 4 uniforms (Home, Away, two named alternates), the commissioner's edits,
 // specialty games (2 home games a season, unlimited in the playoffs) and the game-day rule (the home team wears the darker uniform).
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
@@ -60,19 +60,6 @@ export function useJerseys(team, version = 0) {
   return base.map((d) => saved?.find((s) => s.slot === d.slot) || d);
 }
 
-// Pending requests for a team (one per slot at most).
-export function usePendingJerseys(teamId, version = 0) {
-  const [list, setList] = useState([]);
-  useEffect(() => {
-    let live = true;
-    if (DEMO || !teamId) { setList([]); return undefined; }
-    db.from('jersey_requests').select('*').eq('team_id', teamId).eq('status', 'pending')
-      .then(({ data }) => { if (live) setList((data || []).map((r) => ({ id: r.id, slot: r.slot, name: r.name, colors: r.colors, at: r.created_at }))); });
-    return () => { live = false; };
-  }, [teamId, version]);
-  return list;
-}
-
 // Specialty picks for a season: Map(gameId -> slot) for the home team's pick, plus the games where the home team dressed its
 // fans in that jersey's color. Shared, reloads when someone picks.
 const picks = { season: null, map: new Map(), fans: new Set(), subs: new Set() };
@@ -125,6 +112,4 @@ async function rpc(fn, args, teamId) {
   if (teamId) await loadTeam(teamId);
   return data;
 }
-export const requestJersey = (slot, name, colors) => rpc('request_jersey_change', { p_slot: slot, p_name: name, p_colors: colors });
 export const setJersey = (teamId, slot, name, colors) => rpc('commish_set_jersey', { p_team: teamId, p_slot: slot, p_name: name, p_colors: colors }, teamId);
-export const decideJersey = (id, approve, teamId) => rpc('decide_jersey_change', { p_request: id, p_approve: approve }, teamId);

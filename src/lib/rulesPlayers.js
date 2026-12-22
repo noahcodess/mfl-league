@@ -35,7 +35,7 @@ export const playerRules = (S) => [
     'A coach can request one gear change at a time for a player, and the commissioner approves it.',
     `After a change, that player has to wait ${S('drip_cooldown', 2)} weeks or offseason steps before the next one.`,
     'Only quarterbacks wear a play sheet.',
-    'Jersey, end zone and number changes are requests too, and the commissioner decides them.',
+    'Number changes are requests too. Jerseys and end zones are changed only by the commissioner, so just ask him.',
   ] },
   { icon: '🩹', title: 'Every Injury', rules: INJURIES.map((x) => `${x.name}: ${weeks(x)}.`) },
 ];

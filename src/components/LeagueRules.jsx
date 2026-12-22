@@ -6,10 +6,10 @@ import { GROWTH_RULES } from '../lib/growthRules.js';
 import { useLeagueNumbers, setLeagueNumber } from '../data/schedule.js';
 import { currentSeason } from '../data/teams.js';
 
-// Commissioner's Desk → Offseason → League rules: growth, when regression starts, the aging rules in plain words, morale, and drip.
+// Commissioner's Desk → Offseason → League rules: growth, when regression starts, the aging rules in plain words, special teams injuries, morale, and drip.
 export default function LeagueRules({ canControl }) {
   const [version, setVersion] = useState(0);
-  const nums = useLeagueNumbers(['regression_from_season'], version);
+  const nums = useLeagueNumbers(['regression_from_season', 'special_teams_injuries'], version), kicks = Number(nums?.special_teams_injuries ?? 0) === 1;
   const [draft, setDraft] = useState('');
   const from = nums?.regression_from_season ?? 8;
   const value = draft === '' ? from : Number(draft);
@@ -34,6 +34,11 @@ export default function LeagueRules({ canControl }) {
             onConfirm={async () => { await setLeagueNumber('regression_from_season', value); setDraft(''); setVersion((v) => v + 1); }} />
         </div>
         <p className="dim">Heads up: the league has a big group of 26 year olds right now, so the first regression birthday hits hard (most current 5★ players slip). Starting a season later spreads it out.</p>
+      </section>
+      <section className="card">
+        <h3>Injuries on special teams</h3>
+        <p>{kicks ? 'Players can get hurt on kickoffs, punts, returns and field goals.' : 'Nobody can get hurt on kickoffs, punts, returns, field goals or extra points.'}</p>
+        <div className="rules-row"><button type="button" className="btn small" role="switch" aria-checked={kicks} disabled={!canControl || !nums} onClick={async () => { await setLeagueNumber('special_teams_injuries', kicks ? 0 : 1); setVersion((v) => v + 1); }}>{kicks ? 'Turn injuries off' : 'Turn injuries on'}</button></div>
       </section>
       <MoraleRules canControl={canControl} />
       <DripRules canControl={canControl} />

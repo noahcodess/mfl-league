@@ -1,6 +1,6 @@
 // Loads what the game engine needs to line two teams up: every player's ratings and archetype plus his injury ratings,
 // and each team's coach (scheme, personality, coach ratings) for the play callers, then builds both lineups and kick
-// teams (the injured and holdouts sit). Works offline in demo mode with stand-in ratings and default coaches.
+// teams with the returner each coach picked (the injured and holdouts sit). Works offline in demo mode with stand-in ratings and default coaches.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
@@ -24,19 +24,19 @@ export function loadLineups(teamIds) {
 
 async function fetchLineups(teamIds) {
   const [hurt, held] = await Promise.all([activeInjuries().catch(() => ({})), activeHoldouts().catch(() => ({}))]);   // injured players sit (their backups start); holdouts never play
-  const rosters = teamIds.map((id) => getPlayers(id).filter((p) => !hurt[p.id] && !held[p.id])), ids = rosters.flat().map((p) => p.id), attrs = {}, inj = {}, coaches = {};
+  const rosters = teamIds.map((id) => getPlayers(id).filter((p) => !hurt[p.id] && !held[p.id])), ids = rosters.flat().map((p) => p.id), attrs = {}, inj = {}, coaches = {}, returners = {};
   if (!DEMO) {
     await Promise.all(chunks(ids, 150).flatMap((part) => [
       db.from('player_attributes').select('player_id, ratings, style').in('player_id', part).then(({ data }) => (data || []).forEach((r) => { attrs[r.player_id] = r; })),
       db.from('player_injury_ratings').select('player_id, durability, recovery').in('player_id', part).then(({ data }) => (data || []).forEach((r) => { inj[r.player_id] = r; })),
-    ]).concat(db.from('coaches').select('team_id, scheme, ratings, brain').in('team_id', teamIds)
+    ]).concat(db.from('team_specialists').select('team_id, returner').in('team_id', teamIds).then(({ data }) => (data || []).forEach((r) => { returners[r.team_id] = r.returner; })), db.from('coaches').select('team_id, scheme, ratings, brain').in('team_id', teamIds)
       .then(({ data }) => (data || []).forEach((c) => { coaches[c.team_id] = { scheme: c.scheme, ratings: c.ratings, archetype: c.brain?.archetype }; }))));
   }
   return teamIds.map((id, i) => {
     const lineup = buildLineup(getTeam(id), rosters[i], attrs, inj), out = getPlayers(id).filter((p) => hurt[p.id]);
     if (out.length) lineup.problems.unshift(...out.map((p) => `🩹 ${p.name} is out (${hurt[p.id].label}), so his backup plays`));
     lineup.problems.unshift(...getPlayers(id).filter((p) => held[p.id]).map((p) => `🛑 ${p.name} is holding out (trade request), so he won't play`));
-    return { ...lineup, injured: out.map((p) => ({ id: p.id, name: p.name, position: p.position, ...hurt[p.id] })), kickTeams: buildKickTeams(lineup), coach: coaches[id] || {} };
+    return { ...lineup, injured: out.map((p) => ({ id: p.id, name: p.name, position: p.position, ...hurt[p.id] })), kickTeams: buildKickTeams(lineup, returners[id]), coach: coaches[id] || {} };
   });
 }
 

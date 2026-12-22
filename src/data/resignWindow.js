@@ -2,7 +2,9 @@
 // Dev demo: ?step=2 (&closed=1 after it closes).
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
-import { DEMO } from './demo.js';
+import { DEMO, demoBoardRow } from './demo.js';
+import { getPlayers } from './players.js';
+import { isExpiring } from './contracts.js';
 import { resignOpen } from './teams.js';
 
 const h = 3600e3, demo = () => ({ open: !/closed=1/.test(window.location.search), opened: new Date(Date.now() - 20 * h).toISOString(), closes: new Date(Date.now() + (/closed=1/.test(window.location.search) ? -1 : 51) * h).toISOString(), market: new Date(Date.now() + 74 * h).toISOString(), signed: 0, waiting: 3 });
@@ -26,12 +28,13 @@ export function useResignWindow(onSigned) {
   return win;
 }
 
-// { playerId: { ask, years, angle } } for the coach's own expiring players, while the window is open.
+// { playerId: { ask, years, angle, stay, holdout } } for the coach's own expiring players, while the window is open.
 export function useResignBoard(viewerKey, version) {
   const [board, setBoard] = useState({}), on = resignOpen();
   useEffect(() => {
     let live = true;
-    if (!on || !viewerKey || DEMO) { setBoard({}); return undefined; }
+    if (!on || !viewerKey) { setBoard({}); return undefined; }
+    if (DEMO) { const t = String(viewerKey).split('-').pop(); setBoard(Object.fromEntries(getPlayers(t).filter(isExpiring).map((p, i) => [p.id, demoBoardRow(p, i)]))); return undefined; }
     db.rpc('resign_board').then(({ data }) => { if (live) setBoard(Object.fromEntries((data || []).map((r) => [r.id, r]))); });
     return () => { live = false; };
   }, [on, viewerKey, version]);

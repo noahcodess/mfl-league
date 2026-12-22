@@ -5,7 +5,7 @@ import EndZonePreview from './EndZonePreview.jsx';
 import { SHADOWS, SHADOW_COLORS } from '../lib/fontShadow.js';
 
 // Commissioner's Desk → Teams → a team → Stadium: name, how many fans it holds, the end zone font, background and shadow, and the stands style.
-// He changes the end zones directly (coaches send requests from My Team → Customize). The team page shows the result.
+// He changes the end zones directly (a coach who wants a change asks him). The team page shows the result.
 export default function StadiumEdit({ team, canControl }) {
   const st = useStadiums()[team.id];
   const [f, setF] = useState(st || {});

@@ -37,6 +37,5 @@
 @media (max-width: 560px) {
   .feed-card { border-radius: 16px; padding: 12px; margin-bottom: 12px; }
   .feed-players button, .feed-trades button { padding: 8px 4px; }
-  .myteam > .tabs > .tab-bar { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-  .myteam > .tabs > .tab-bar button { flex: none; }
+
 }

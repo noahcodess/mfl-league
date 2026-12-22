@@ -22,7 +22,7 @@ export function parseHash(hash) {
   if (h === 'free-agents') return { page: 'freeAgents' };
   if (h === 'draft') return { page: 'draft' };
   if (h === 'trades') return { page: 'trades' };
-  if (h === 'my-contracts') return { page: 'home', tab: 'overview' };   // My Team, at the contracts
+  if (h === 'my-contracts' || h === 'my-locker') return { page: 'home', tab: 'overview' };   // My Team, at the contracts
   if (h.startsWith('my-')) return { page: 'home', tab: h.slice(3) };
   if (h === 'inbox') return { page: 'inbox' };
   if (h === 'draft-stage') return { page: 'draft', stage: true };

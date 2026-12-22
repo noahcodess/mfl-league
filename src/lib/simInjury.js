@@ -3,12 +3,14 @@
 // chance of getting hurt. Toughness decides most of it, then age (21-year-olds bounce back, 26 and 27 break down), then his
 // Durability rating. It's never likely for anyone: about one injury every three games across both teams. He goes down,
 // the best backup at his spot takes over, and the kind that can heal in a game (cramps, a stinger) may let him back in.
-// There is no fatigue between plays: every snap starts fresh.
+// There is no fatigue between plays: every snap starts fresh. Nobody gets hurt on special teams (kickoffs, punts, field goals, extra points
+// and their returns) unless the commissioner turned that on (opts.kickInjuries).
 import { addEvent } from './simReport.js';
 import { clamp, val } from './simCore.js';
 import { overall } from './simLineup.js';
 import { pickInjury, severity, SEASON } from './injuryTypes.js';
 
+const KICKS = ['kickoff', 'onside', 'punt', 'fg', 'xp'];
 const BASE = 0.0026;   // tuned for about 0.3 injuries a game
 const AGE = { 21: 0.75, 22: 0.8, 23: 0.88, 24: 0.97, 25: 1.08, 26: 1.3, 27: 1.5 };
 const LINE_O = ['OT1', 'OG1', 'C', 'OG2', 'OT2'], LINE_D = ['DE1', 'DT1', 'DT2', 'DE2', 'DL'], SKILL = ['RB', 'WR1', 'WR2', 'WR3', 'TE', 'CB1', 'CB2', 'SS', 'FS', 'LB1', 'LB2'];
@@ -69,11 +71,12 @@ function hurt(G, play, p, contact, t) {
 export function injuryCheck(G, play) {
   G.out ||= new Set();
   if (G.backNow?.length) { G.backNow.forEach((id) => addEvent(play, 'injuryReturn', 0, { id })); G.backNow = []; }
-  if (G.opts?.noInjuries || ['xp', 'kneel', 'spike'].includes(play.kind)) return null;
+  if (G.opts?.noInjuries || ['xp', 'kneel', 'spike'].includes(play.kind) || (!G.opts?.kickInjuries && KICKS.includes(play.kind))) return null;
   const R = G.R, list = [], ev = play.events || [], dur = Math.max(1.5, ...ev.map((e) => e.t || 0));
   for (const e of ev) {
     if (e.type === 'tackle' && e.result === 'made') { list.push([e.carrier, 1, true, e.t]); list.push([e.def, 0.55, true, e.t]); }
     if (e.type === 'pressure' && e.kind === 'sack') { list.push([G.O?.QB?.id, 1.1, true, e.t]); list.push([e.by, 0.35, true, e.t]); }
+    if (e.type === 'ret' && !e.fair && KICKS.includes(play.kind)) { list.push([e.by, 1.2, true, e.t]); list.push([e.tackler, 0.7, true, e.t]); }   // a kick return, only when the league allows it
   }
   if (['run', 'pass', 'sack'].includes(play.kind) && G.O && G.D) {
     list.push([(R.chance(0.5) ? G.O[R.pick(LINE_O)] : G.D[R.pick(LINE_D)])?.id, 0.18, true, 0.4 + R.r() * (dur - 0.4)]);   // the trenches

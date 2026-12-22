@@ -53,7 +53,6 @@
 .ptile-hurt .med-cross { width: .95em; height: .95em; }
 /* holdouts: asked for a trade, not traded in 2 weeks, won't play */
 .ptile-hold { display: inline-flex; align-items: center; gap: .3em; padding: .1em .45em; border-radius: .3em; background: #f5a62322; color: #ffc46b; font-size: .75rem; font-weight: 700; }
-.depth-row.holdout { opacity: .8; border-top: 1px dashed #f5a62355; }
-.depth-row.holdout .depth-slot { color: #ffc46b; font-size: .7rem; }
+
 .pcard-status { display: flex; flex-wrap: wrap; gap: .4em; margin: .35em 0; }
 .pcard-status .ptile-hurt, .pcard-status .ptile-hold { font-size: .82rem; padding: .2em .55em; }

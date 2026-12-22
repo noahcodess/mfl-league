@@ -77,7 +77,6 @@ import './styles/craftBowl.css';
 import './styles/breaks.css';
 import './styles/breakNets.css';
 import './styles/overtime.css';
-import './styles/fanSupport.css';
 import './styles/recap.css';
 import './styles/stadiumPulse.css';
 import './styles/refCall.css';
@@ -86,5 +85,8 @@ import './styles/history.css';
 import './styles/historyPage.css';
 import './styles/rulebook.css';
 import './styles/storyGfx.css';
+import './styles/myTeam.css';
+import './styles/lineup.css';
+import './styles/sign.css';
 
 createRoot(document.getElementById('root')).render(<App />);

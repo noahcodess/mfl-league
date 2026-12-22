@@ -17,20 +17,7 @@
 .pcard-locked { font-size: 13px; color: #ff8a6b; background: #2a0f0b; border: 1px solid #7a2418; padding: 8px 10px; }
 .wants-out { color: #ff8a6b; font-size: 11px; font-weight: 600; }
 
-.locker-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.locker-counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
-.lc { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; background: var(--panel2); border: 2px solid var(--line); }
-.lc b { font-size: 20px; line-height: 1; } .lc small { font-size: 10px; color: var(--dim); text-transform: uppercase; }
-.lc.zero { opacity: 0.4; }
-.lc-angry:not(.zero) { border-color: #7a2418; } .lc-unhappy:not(.zero) { border-color: #7a4a18; } .lc-excited:not(.zero) { border-color: #2f6b2a; }
-.locker-req { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #2a0f0b; border: 2px solid #7a2418; color: var(--text); padding: 8px 12px; margin-bottom: 10px; cursor: pointer; }
-.locker-req > span:nth-child(2) { flex: 1; } .locker-req b { display: block; color: #ff8a6b; } .locker-req small { color: var(--dim); }
-.locker-clock { text-align: right; color: var(--gold); font-weight: 700; } .locker-clock small { display: block; font-weight: 400; }
 .locker h4 { font-size: 12px; color: var(--dim); text-transform: uppercase; margin: 6px 0 8px; }
-.locker-watch { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.locker-watch button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 7px 10px; cursor: pointer; }
-.locker-watch button > span:nth-child(2) { flex: 1; } .locker-watch b { display: block; font-size: 13px; } .locker-watch small { color: var(--dim); font-size: 12px; }
-.locker-trend { color: var(--warn); font-size: 12px; white-space: nowrap; }
 
 .trophies { display: inline-flex; align-items: flex-end; gap: 2px; margin: 4px 0 6px; }
 .trophies img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
@@ -52,7 +39,7 @@
 .creqs { margin-bottom: 18px; }
 .creq { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--panel2); border-left: 4px solid var(--team, var(--line)); margin-bottom: 6px; }
 .creq > span { flex: 1; } .creq b { display: block; } .creq small { color: var(--dim); }
-@media (max-width: 560px) { .locker-counts { gap: 4px; } .lc small { font-size: 9px; } .cb-legacy { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {   .cb-legacy { grid-template-columns: 1fr; } }
 
 .pstats { margin-bottom: 12px; padding: 10px; background: #0006; border: 2px solid #000; }
 .pstats h4 { margin: 0 0 8px; font-family: var(--label); color: var(--gold); }

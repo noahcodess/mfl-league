@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import Tabs from '../components/Tabs.jsx';
 import RuleSections from '../components/RuleSections.jsx';
 import PenaltyTable from '../components/PenaltyTable.jsx';
-import { GAME_RULES } from '../lib/rulesGame.js';
+import { gameRules } from '../lib/rulesGame.js';
 import { seasonRules } from '../lib/rulesSeason.js';
 import { teamRules } from '../lib/rulesTeams.js';
 import { playerRules } from '../lib/rulesPlayers.js';
@@ -24,7 +24,7 @@ export default function RulebookPage() {
       </div>
       <input className="rb-search" type="search" placeholder="🔍 Search the rules (timeout, overtime, cap...)" value={query} onChange={(e) => setQuery(e.target.value)} />
       <Tabs tabs={[
-        tab('game', '🏈 Game Rules', GAME_RULES),
+        tab('game', '🏈 Game Rules', gameRules(S)),
         { key: 'pen', label: '🚩 Penalties', render: () => <PenaltyTable query={query} /> },
         tab('season', '📅 Season', seasonRules(S)),
         tab('teams', '💰 Contracts & Trades', teamRules(S)),

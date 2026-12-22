@@ -2,25 +2,18 @@ import React from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import InterestMeter from './InterestMeter.jsx';
 import { getTeam } from '../data/teams.js';
-import { money } from '../lib/format.js';
+import { money, plural } from '../lib/format.js';
 
-// Every team bidding on a free agent: logo, offer, and his interest meter. Best fit on top.
+// Every team bidding on a free agent: logo, offer, and his interest in it. The one he likes most is on top, and that's who gets him.
 export default function BiddingBoard({ board }) {
-  if (!board) return null;
+  if (!board?.length) return board ? <p className="sn-dim">Nobody else has made an offer yet.</p> : null;
   return (
-    <div className="board">
-      <div className="board-head"><b>Bidding board</b><span className="dim">{board.length ? `${board.length} team${board.length > 1 ? 's' : ''} bidding` : 'No bids yet'}</span></div>
-      {board.map((b) => {
+    <section className="bids">
+      <h3>Who he likes most</h3>
+      <ol>{board.map((b) => {
         const team = getTeam(b.team_id);
-        return (
-          <div key={b.team_id} className={`board-row${b.mine ? ' mine' : ''}`}>
-            {team && <TeamBadge team={team} size="sm" />}
-            <span className="board-offer"><b>{b.mine ? 'You' : team?.name}</b><small>{b.years} yr · {money(b.per_year)}/yr · {b.role}</small></span>
-            <InterestMeter value={b.interest} mine={b.mine} />
-          </div>
-        );
-      })}
-      <p className="dim board-note">The top row is the team he likes most, not always the most money. If it's past the tick when the round runs, he signs there. He gets a little less picky every round.</p>
-    </div>
+        return <li key={b.team_id} className={b.mine ? 'mine' : ''}>{team && <TeamBadge team={team} size="sm" />}<span><b>{b.mine ? 'You' : team?.name}</b><small>{plural(b.years, 'year')}, {money(b.per_year)} a year, {b.role}</small></span><InterestMeter value={b.interest} mine={b.mine} /></li>;
+      })}</ol>
+    </section>
   );
 }

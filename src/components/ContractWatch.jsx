@@ -1,57 +1,46 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ShowMore from './ShowMore.jsx';
+import Switch from './Switch.jsx';
 import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
-import { capHit, isRetiring } from '../data/players.js';
+import useJumpHere from './useJumpHere.js';
+import { isRetiring } from '../data/players.js';
 import { isExpiring } from '../data/contracts.js';
 import { money } from '../lib/format.js';
-import { links } from '../lib/router.js';
-import useJumpHere from './useJumpHere.js';
-import { ANGLES } from '../lib/personalities.js';
 import { askingPrice } from '../lib/marketValue.js';
-import { potentialLeft } from '../lib/potentialLeft.js';
+import { links } from '../lib/router.js';
 
-// Coach-only lists: players whose contracts end this offseason (re-sign or lose them) and players aging out.
-function Row({ p, team, potential, onOpen, right, sub }) {
-  return (
-    <button className="watch-row" onClick={() => onOpen(p)}>
-      <Headshot player={p} team={team} size={32} />
-      <span className="watch-name"><b>{p.name}</b><small>{p.position} · Age {p.age ?? '-'}{sub && <> · {sub}</>}</small></span>
-      <span className="watch-stars"><StarRating value={p.stars} elite={p.elite} peak={p.peakStars} />{potentialLeft(p, potential) && <small>→ <StarRating value={potential} /></small>}</span>
-      <span className="watch-right">{right}</span>
-    </button>
-  );
-}
+const CHIP = { open: 'Talking', agreed: 'Waiting for approval', approved: 'Signed', walked: 'Walked away' };
+export const stayWord = (v) => (v >= 70 ? 'Wants to stay' : v >= 55 ? 'Open to staying' : v >= 42 ? 'On the fence' : 'Testing the market');
+const tone = (v) => (v >= 55 ? 'hot' : v >= 42 ? 'warm' : 'cold');
 
-const CHIP = { open: 'Talking', agreed: 'Agreed', approved: 'Signed', walked: 'Walked', denied: 'Denied' };
-
+// My Team → Home → Contracts: whose deal is up (how much he wants to stay, what he's asking, and the button to talk), and who retires
+// after this season. board: the server's numbers while the window is open.
 export default function ContractWatch({ players, team, potentials, traits = {}, negotiations = [], windowOpen = false, board = {}, onOpen, onNegotiate }) {
-  const talkOf = (id) => negotiations.find((n) => n.player_id === id && n.status !== 'denied');
-  const retiring = players.filter(isRetiring);
-  const expiring = players.filter((p) => isExpiring(p) && !isRetiring(p)).sort((a, b) => (b.stars || 0) - (a.stars || 0));
-  const here = useJumpHere(links.contracts);
+  const [view, setView] = useState('deals'), here = useJumpHere(links.contracts);
+  const talkOf = (id) => negotiations.find((n) => n.player_id === id && n.status in CHIP);
+  const last = players.filter(isRetiring), deals = players.filter((p) => isExpiring(p) && !isRetiring(p)).sort((a, b) => (b.stars || 0) - (a.stars || 0)), list = view === 'deals' ? deals : last;
+  if (!deals.length && !last.length) return null;
+  const row = (p) => {
+    const b = board[p.id], talk = talkOf(p.id);
+    return (
+      <div key={p.id} className="cdeal" role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === 'Enter' && onOpen(p)}>
+        <Headshot player={p} team={team} size={64} />
+        <span className="cdeal-who"><b>{p.name}</b><small>{p.position}, age {p.age ?? '-'}</small></span>
+        <StarRating value={p.stars} peak={p.peakStars} />
+        {view === 'deals' && <>
+          <span className={`cdeal-stay ${b ? tone(b.stay) : ''}`}>{b && <><small>{b.holdout ? 'Holding out' : stayWord(b.stay)}</small><i><u style={{ width: `${b.stay}%` }} /></i></>}</span>
+          <span className="cdeal-ask"><b>{money(b?.ask ?? askingPrice(p, potentials[p.id], traits[p.id]))}</b><small>a year</small></span>
+          {talk && talk.status !== 'open' ? <span className={`cdeal-done ${talk.status}`}>{CHIP[talk.status]}</span>
+            : windowOpen && !b?.holdout && <button type="button" onClick={(e) => { e.stopPropagation(); onNegotiate?.(p); }}>{talk ? 'Keep talking' : 'Re-sign'}</button>}
+        </>}
+      </div>
+    );
+  };
   return (
-    <div className="two-col">
-      <section className="card" ref={here} id="contracts">
-        <h3>Contracts ending <span className="count">{expiring.length}</span></h3>
-        <p className="dim help">{windowOpen ? 'The re-signing window is open. Anyone not re-signed hits free agency when it closes.' : 'Their deals end this offseason. Re-sign them when the re-signing window opens, or they hit free agency.'}</p>
-        {expiring.length ? <ShowMore items={expiring} first={4} render={(p) => (
-          <Row key={p.id} p={p} team={team} potential={potentials[p.id]} onOpen={onOpen}
-            sub={ANGLES[board[p.id]?.angle]?.label} right={<>
-              {talkOf(p.id) && <span className={`nego-chip ${talkOf(p.id).status}`}>{CHIP[talkOf(p.id).status]}</span>}
-              <span className="dim">{capHit(p) ? <>{money(capHit(p))} → </> : null}<b className="ask">{money(board[p.id]?.ask ?? askingPrice(p, potentials[p.id], traits[p.id]))}</b>/yr</span>
-              {board[p.id]?.testing && !talkOf(p.id) ? <span className="nego-chip walked" title="He won't re-sign now. You can bid on him in free agency.">Testing the market</span> : <button className="btn small" disabled={!windowOpen} title={windowOpen ? 'Open talks' : 'The re-signing window is closed'}
-                onClick={(e) => { e.stopPropagation(); onNegotiate?.(p); }}>{talkOf(p.id) ? 'Talks' : 'Re-sign'}</button>}
-            </>} />
-        )} /> : <p className="dim">Nobody. Everyone is signed through next season.</p>}
-      </section>
-      <section className="card">
-        <h3>Aging out <span className="count">{retiring.length}</span></h3>
-        <p className="dim help">They turn 28 at Birthday & Farewell and retire. Plan their replacements.</p>
-        {retiring.length ? retiring.map((p) => (
-          <Row key={p.id} p={p} team={team} onOpen={onOpen} right={<span className="dim">Final season</span>} />
-        )) : <p className="dim">No retirements this year.</p>}
-      </section>
-    </div>
+    <section className="mt-sec" ref={here}>
+      <header><h2>Contracts</h2>{last.length > 0 && <Switch label="Contracts" value={view} onChange={setView} options={[['deals', 'Ending', deals.length], ['last', 'Final season', last.length]]} />}</header>
+      <div className={`cdeals ${view}`}>{list.length ? <ShowMore items={list} first={6} render={row} /> : <p className="mt-none">Everyone is signed through next season.</p>}</div>
+    </section>
   );
 }

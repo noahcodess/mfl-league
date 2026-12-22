@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PlayerTable from './PlayerTable.jsx';
 import { FA_JERSEY } from './FaOfferModal.jsx';
-import { ALL_POSITIONS } from '../data/positions.js';
+import PosFilter from './PosFilter.jsx';
 
 // The big board: everyone still available. Filter by your watch list, the players you scouted, a position, or search.
 // Listed in draft board order (college grade). When you're on the clock, every row gets a Draft button.
@@ -12,7 +12,6 @@ export default function DraftBoard({ prospects, potentials, flags, scouted, canF
   const shown = prospects.filter((p) => (view === 'all' || (view === 'flags' ? flags.has(p.id) : scouted.has(p.id)))
     && (pos === 'ALL' || p.position === pos) && (!q || `${p.name} ${p.college}`.toLowerCase().includes(q.toLowerCase())));
   const ranks = Object.fromEntries(prospects.map((p) => [p.id, p.boardRank]));
-  const count = (x) => prospects.filter((p) => p.position === x).length;
   const tags = (p) => (
     <>
       {scouted.has(p.id) && <span className="offer-tag">Scouted</span>}
@@ -23,19 +22,14 @@ export default function DraftBoard({ prospects, potentials, flags, scouted, canF
   return (
     <div className="dboard">
       <div className="dboard-top">
-        {canFlag && <div className="seg">
+        {canFlag && onDraft && <div className="seg">
           <button className={view === 'all' ? 'on' : ''} onClick={() => setView('all')}>Everyone <small>{prospects.length}</small></button>
-          {canFlag && <button className={view === 'flags' ? 'on' : ''} onClick={() => setView('flags')}>👀 Watch list <small>{prospects.filter((p) => flags.has(p.id)).length}</small></button>}
-          {canFlag && <button className={view === 'scouted' ? 'on' : ''} onClick={() => setView('scouted')}>🔭 Scouted <small>{prospects.filter((p) => scouted.has(p.id)).length}</small></button>}
+          {canFlag && <button className={view === 'flags' ? 'on' : ''} onClick={() => setView('flags')}>Watch list <small>{prospects.filter((p) => flags.has(p.id)).length}</small></button>}
+          {canFlag && <button className={view === 'scouted' ? 'on' : ''} onClick={() => setView('scouted')}>Scouted <small>{prospects.filter((p) => scouted.has(p.id)).length}</small></button>}
         </div>}
         <input className="search" placeholder="Search name or college" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="pos-chips">
-        <button className={pos === 'ALL' ? 'on' : ''} onClick={() => setPos('ALL')}>All</button>
-        {ALL_POSITIONS.map((x) => (
-          <button key={x} className={pos === x ? 'on' : ''} disabled={!count(x)} onClick={() => setPos(x)}>{x} <small>{count(x)}</small></button>
-        ))}
-      </div>
+      <PosFilter players={prospects} value={pos} onChange={setPos} />
       {shown.length ? (
         <PlayerTable players={shown} jersey={FA_JERSEY} onOpen={onOpen} potentials={potentials} tags={tags} ranks={ranks}
           sub={(p) => `${p.college} · ${p.collegeStats?.class || 'Senior'}`} />

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Switch from './Switch.jsx';
 import PickList from './PickList.jsx';
 import DraftBoard from './DraftBoard.jsx';
 import PlayerTable from './PlayerTable.jsx';
@@ -19,7 +20,7 @@ import { useLeagueNumbers } from '../data/schedule.js';
 
 export default function DraftTab({ viewer }) {
   const season = nextDraftSeason(), myTeam = viewer.team_id;
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(null), [view, setView] = useState('class');
   const [version, setVersion] = useState(0);
   const viewerKey = `${viewer.user_id}-${myTeam}-${version}`;
   const prospects = useDraftClass(season);
@@ -38,30 +39,15 @@ export default function DraftTab({ viewer }) {
   );
   return (
     <div className="draft-tab">
-      <section className="card draft-tab-head">
-        <h3>🎓 The Season {season} draft</h3>
-        <div className="scout-counts">
-          <div><span>🔭 Draft scouts left</span><b>{scouts?.draft ?? '-'}</b></div>
-        </div>
-        <small className="dim">
-          Draft scouts: {nums?.draft_scouts_r1 ?? 2} per 1st-round pick, {nums?.draft_scouts_later ?? 1} per 2nd or 3rd. They're for this draft only and reset after it.
-          {' '}A scout shows a player's potential and bar outlines, to your team only.
-        </small>
-      </section>
-      <PickList picks={getPicks(myTeam)} currentSeason={season} title="Your draft picks" />
-      <section className="card">
-        <h3>Prospects {prospects?.length ? <span className="count">{prospects.length}</span> : null}</h3>
-        {prospects === null ? <p className="dim">Loading prospects...</p> : prospects.length ? (
-          <DraftBoard prospects={prospects} potentials={potentials.map} flags={flags} scouted={scouted} canFlag
-            onFlag={toggle} onClock={false} onDraft={() => {}} onOpen={setOpen} />
-        ) : (
-          <p className="dim">The Season {season} class comes out in Week {nums?.prospect_reveal_week ?? 2} of the regular season. Scouting opens the same day, and everyone gets a message when it does.</p>
-        )}
-      </section>
-      <section className="card">
-        <h3>👀 Watch list <span className="count">{watched.length}</span></h3>
-        {watched.length ? <PlayerTable players={watched} jersey={FA_JERSEY} onOpen={setOpen} potentials={potentials.map} tags={tags} />
-          : <p className="dim">Tap 👀 on any player (a prospect, a free agent, anyone on another team) to keep an eye on him here. Only you see this list.</p>}
+      <section className="mt-sec">
+        <header><h2>Season {season} draft</h2><p><b title={`You get ${nums?.draft_scouts_r1 ?? 2} scouts for every 1st-round pick and ${nums?.draft_scouts_later ?? 1} for every later one. A scout shows a prospect's real potential, only to you.`}>{scouts?.draft ?? 0} scout{scouts?.draft === 1 ? '' : 's'} left</b></p></header>
+        <Switch label="Draft" value={view} onChange={setView} options={[['class', 'Prospects', prospects?.length || null], ['picks', 'Your picks', getPicks(myTeam).length], ['watch', 'Watch list', watched.length]]} />
+        {view === 'picks' && <PickList picks={getPicks(myTeam)} currentSeason={season} />}
+        {view === 'class' && (prospects === null ? <p className="mt-none">Loading prospects...</p> : prospects.length ? (
+          <DraftBoard prospects={prospects} potentials={potentials.map} flags={flags} scouted={scouted} canFlag onFlag={toggle} onOpen={setOpen} />
+        ) : <p className="mt-none">The Season {season} class comes out in Week {nums?.prospect_reveal_week ?? 2} of the regular season. You'll get a message when it does.</p>)}
+        {view === 'watch' && (watched.length ? <PlayerTable players={watched} jersey={FA_JERSEY} onOpen={setOpen} potentials={potentials.map} tags={tags} />
+          : <p className="mt-none">Watch any player from his card and he shows up here. Only you see this list.</p>)}
       </section>
       {open && open.status === 'prospect' && (
         <ProspectModal player={open} potential={potentials.map[open.id] ?? null} scouts={scouts} scouted={scouted.has(open.id)}

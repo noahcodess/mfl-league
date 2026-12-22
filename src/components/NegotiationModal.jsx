@@ -1,98 +1,61 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Modal from './Modal.jsx';
-import Headshot from './Headshot.jsx';
-import StarRating from './StarRating.jsx';
-import { getQuote, sendOffer } from '../data/negotiations.js';
-import { topPriority } from '../lib/playerTraits.js';
-import { tierOf } from '../lib/tiers.js';
-import { money } from '../lib/format.js';
-import { ANGLES } from '../lib/personalities.js';
+import SignHead from './SignHead.jsx';
+import InterestMeter, { SIGN_LINE } from './InterestMeter.jsx';
 import OfferForm, { snapMoney as snap } from './OfferForm.jsx';
+import { stayWord } from './ContractWatch.jsx';
+import { getQuote, sendOffer } from '../data/negotiations.js';
+import { ANGLES } from '../lib/personalities.js';
+import { money, plural } from '../lib/format.js';
 
-// Re-signing talks with one player: his ask and personality, your offer (years, money, role), and his answers.
+// Re-signing talks with one player: does he want to stay and why, what he wants this year, your offer, and his answers.
 export default function NegotiationModal({ player, team, traits, negotiation, windowOpen, onClose, onChanged }) {
-  const [quote, setQuote] = useState(null);
-  const [years, setYears] = useState(1);
-  const [perYear, setPerYear] = useState(50000);
-  const [role, setRole] = useState(player.depth === 'backup' ? 'backup' : 'starter');
-  const [chat, setChat] = useState(negotiation?.history || []);
-  const [patience, setPatience] = useState(negotiation?.patience ?? traits?.patience ?? 3);
-  const [status, setStatus] = useState(negotiation?.status || 'open');
-  const [counter, setCounter] = useState(negotiation?.status === 'open' ? negotiation?.counter : null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const tier = tierOf(player);
-
-  useEffect(() => {
-    getQuote(player.id).then((q) => { setQuote(q); setYears(q.years); setPerYear(snap(q.ask * 0.85)); }).catch((e) => setError(e.message));
-  }, [player.id]);
+  const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000), [role, setRole] = useState(player.depth === 'backup' ? 'backup' : 'starter');
+  const [chat, setChat] = useState(negotiation?.history || []), [patience, setPatience] = useState(negotiation?.patience ?? null), [status, setStatus] = useState(negotiation?.status || 'open');
+  const [counter, setCounter] = useState(negotiation?.status === 'open' ? negotiation?.counter : null), [busy, setBusy] = useState(false), [error, setError] = useState(''), end = useRef(null);
+  useEffect(() => { getQuote(player.id).then((q) => { setQuote(q); setYears(q.years); setPerYear(snap(q.ask * 0.85)); }).catch((e) => setError(e.message)); }, [player.id]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [chat.length]);
 
   const offer = async (y = years, amount = perYear, r = role) => {
     setBusy(true); setError('');
     try {
       const res = await sendOffer(player.id, y, amount, r);
-      setChat((c) => [...c, { years: y, per_year: amount, role: r, result: res.result, line: res.line }]);
-      setPatience(res.patience);
-      setCounter(res.counter || null);
+      setChat((c) => [...c, { years: y, per_year: amount, role: r, result: res.result, line: res.line }]); setPatience(res.patience); setCounter(res.counter || null);
       setStatus(res.result === 'accepted' ? 'agreed' : res.result === 'walked' ? 'walked' : 'open');
+      getQuote(player.id).then(setQuote).catch(() => {});   // a lowball can raise his price
       onChanged?.();
     } catch (e) { setError(e.message); }
     setBusy(false);
   };
-
-  const done = status !== 'open';
-  const canSend = windowOpen && !done && quote && !busy;
+  const done = status !== 'open', angle = ANGLES[quote?.angle], ask = quote?.asks?.[role]?.[years - 1] ?? quote?.ask, max = traits?.patience ?? 3, left = patience ?? max;
+  const costs = quote ? [quote.winner > 0 && `your team keeps winning (+${quote.winner}%)`, quote.crowd > 0 && `you already pay a lot of stars (+${quote.crowd}%)`].filter(Boolean) : [];
   return (
-    <Modal onClose={onClose} className="nego" style={{ '--team': team.color, '--team-accent': team.accent }}>
-      <button className="modal-x" onClick={onClose} aria-label="Close">×</button>
-      <div className="nego-head">
-        <Headshot player={player} team={team} size={64} />
-        <div>
-          <h2>Re-sign {player.name}</h2>
-          <div className="nego-sub">{player.position} · Age {player.age} · <StarRating value={player.stars} elite={player.elite} peak={player.peakStars} /></div>
-          <div className={`tier tier-${tier.key}`} title={tier.note}>{tier.label}</div>
-        </div>
-      </div>
+    <Modal onClose={onClose} className="sn" style={{ '--tc': team.color, '--ta': team.accent }}>
+      <SignHead player={player} team={team} onClose={onClose} />
       {quote && (
-        <div className="pcard-grid">
-          <div className="hl"><span>He's asking</span><b>{money(quote.ask)}/yr</b></div>
-          <div><span>Wants</span><b>{quote.years} yr{quote.years > 1 ? 's' : ''}</b></div>
-          <div><span>Market value</span><b>{money(quote.market)}</b></div>
-          <div><span>Your cap room</span><b className={quote.cap_room < perYear ? 'warn' : ''}>{money(quote.cap_room)}</b></div>
+        <section className="sn-mind">
+          {quote.stay != null && <h3>{stayWord(quote.stay)}</h3>}
+          {quote.why?.length > 0 && <ul>{quote.why.map((w) => <li key={w.text} className={w.good ? 'good' : 'bad'}>{w.text}</li>)}</ul>}
+          {angle && <p><b>{angle.label}.</b> {angle.note}</p>}
+          {costs.length > 0 && <p className="sn-dim">He costs more because {costs.join(' and ')}.</p>}
+        </section>
+      )}
+      {chat.length > 0 && (
+        <div className="sn-chat">
+          {chat.map((m, i) => <React.Fragment key={i}><p className="me">{plural(m.years, 'year')}, {money(m.per_year)} a year, {m.role}</p><p className={`him ${m.result}`}>{m.line}</p></React.Fragment>)}
+          <span ref={end} />
         </div>
       )}
-      {ANGLES[quote?.angle] && <div className="nego-angle"><b>{ANGLES[quote.angle].label}</b><span>{ANGLES[quote.angle].note}</span></div>}
-      {quote?.winner + quote?.crowd > 0 && (
-        <p className="nego-why">Costs more here: {[quote.winner > 0 && `your team wins (+${quote.winner}%)`, quote.crowd > 0 && `you have a lot of stars (+${quote.crowd}%)`].filter(Boolean).join(', ')}</p>
-      )}
-      {quote?.rookies > 0 && <p className="nego-why">Save about {money(quote.rookies)} for your draft picks.</p>}
-      {traits && (
-        <p className="nego-traits">
-          Cares most about <b>{topPriority(traits).toLowerCase()}</b> · {traits.greed >= 1.1 ? 'greedy' : traits.greed <= 0.95 ? 'team-friendly' : 'fair'}
-          {traits.loyalty >= 0.7 ? ' · loyal to you' : traits.loyalty <= 0.3 ? ' · not attached' : ''} · patience {'❤'.repeat(Math.max(0, patience))}{'♡'.repeat(Math.max(0, (traits.patience ?? 3) - patience))}
-        </p>
-      )}
-      <div className="nego-chat">
-        {!chat.length && <p className="dim">{tier.note} Make your first offer.</p>}
-        {chat.map((m, i) => (
-          <div key={i} className="nego-round">
-            <div className="bubble coach">Offer: {m.years} yr · {money(m.per_year)}/yr · {m.role}</div>
-            <div className={`bubble player ${m.result}`}>{m.line}</div>
-          </div>
-        ))}
-      </div>
-      {status === 'agreed' && <div className="notice good">Deal agreed. It's in the commissioner's inbox for approval.</div>}
-      {status === 'walked' && <div className="notice bad">He walked away from talks. He'll hit free agency when the window closes.</div>}
-      {!windowOpen && !done && <div className="notice">You can only negotiate while the re-signing window is open.</div>}
-      {error && <div className="form-error">{error}</div>}
-      {counter && !done && (
-        <button className="btn wide counter-btn" disabled={!canSend} onClick={() => offer(counter.years, counter.per_year, counter.role)}>
-          Accept his number: {counter.years} yr · {money(counter.per_year)}/yr
-        </button>
-      )}
+      {status === 'agreed' && <p className="sn-note good">You have a deal. The commissioner has to approve it.</p>}
+      {status === 'walked' && <p className="sn-note bad">He's done talking. He'll be a free agent when the market opens.</p>}
+      {!windowOpen && !done && <p className="sn-note">You can only talk while the re-signing window is open.</p>}
+      {error && <p className="sn-note bad">{error}</p>}
+      {counter && !done && <button type="button" className="sn-counter" disabled={busy || !windowOpen} onClick={() => offer(counter.years, counter.per_year, counter.role)}><span>Take his number</span><b>{money(counter.per_year)} a year, {plural(counter.years, 'year')}</b></button>}
       {!done && quote && (
-        <OfferForm quote={quote} years={years} setYears={setYears} perYear={perYear} setPerYear={setPerYear} role={role} setRole={setRole}
-          canSend={canSend} busy={busy} onSend={() => offer()} busyLabel="Waiting for his answer..." />
+        <OfferForm quote={{ ...quote, ask }} years={years} setYears={setYears} perYear={perYear} setPerYear={setPerYear} role={role} setRole={setRole} canSend={windowOpen && !busy} busy={busy} onSend={() => offer()} busyLabel="He's thinking...">
+          <InterestMeter big value={Math.round((SIGN_LINE * perYear) / Math.max(1, ask))} line="His ask" word={perYear >= ask ? 'He\'d sign this' : perYear >= ask * 0.85 ? 'Close enough to talk' : perYear >= ask * 0.7 ? 'Too low' : 'Insulting'} />
+          <p className="sn-patience" title="Every offer he turns down costs patience. At zero he walks.">Patience <span>{Array.from({ length: Math.max(max, left) }, (_, i) => <i key={i} className={i < left ? 'on' : ''} />)}</span></p>
+        </OfferForm>
       )}
     </Modal>
   );

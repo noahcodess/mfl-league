@@ -1,38 +1,37 @@
 import React from 'react';
+import CapBar from './CapBar.jsx';
+import Switch from './Switch.jsx';
+import { capLimit } from '../data/teams.js';
 import { money } from '../lib/format.js';
 
-// The contract offer controls shared by re-signing and free agency: years, money per year, role, total, cap room left after the deal, send.
+// The contract offer controls shared by re-signing and free agency: years, role, salary (slide it or step it), what it does to the cap ring, and send.
 const STEP = 5000;
 export const snapMoney = (n) => Math.max(10000, Math.round(n / STEP) * STEP);
 
-export default function OfferForm({ maxPerYear = Infinity, quote, years, setYears, perYear, setPerYear, role, setRole, canSend, busy, onSend, sendLabel = 'Send offer', busyLabel = 'Sending...' }) {
-  const max = Math.min(maxPerYear, Math.floor(1000000 / years / STEP) * STEP); // cap room and the $1M total limit
-  const set = (n) => setPerYear(Math.min(max, snapMoney(n)));
-  const left = quote.cap_room != null ? quote.cap_room - perYear : null;
+export default function OfferForm({ quote, years, setYears, perYear, setPerYear, role, setRole, canSend, busy, onSend, sendLabel = 'Send offer', busyLabel = 'Sending...', askLabel = 'His ask', children }) {
+  const room = quote.cap_room, max = Math.floor(1000000 / years / STEP) * STEP, set = (n) => setPerYear(Math.min(max, snapMoney(n)));   // no deal is worth more than $1M in total
+  const top = Math.min(max, snapMoney(Math.max(quote.ask, quote.market, perYear) * 1.5)), over = room != null && perYear > room, limit = capLimit();
   return (
-    <div className="nego-form">
-      <div className="seg">{[1, 2, 3].map((y) => (
-        <button key={y} className={years === y ? 'on' : ''} disabled={y > quote.max_years} onClick={() => setYears(y)}>{y} yr</button>
-      ))}</div>
-      <div className="money-step">
-        <button onClick={() => set(perYear - STEP)} aria-label="Less">−</button>
-        <input value={money(perYear)} readOnly aria-label="Per year" />
-        <button onClick={() => set(perYear + STEP)} disabled={perYear + STEP > max} aria-label="More">+</button>
-        <button className="chip-btn" onClick={() => set(quote.ask)}>His ask</button>
-        <button className="chip-btn" onClick={() => set(quote.market)}>Market</button>
+    <div className="of">
+      <div className="of-row">
+        <Switch label="Years" value={years} onChange={(y) => y <= quote.max_years && (setYears(y), setPerYear(Math.min(perYear, Math.floor(1000000 / y / STEP) * STEP)))} options={[1, 2, 3].filter((y) => y <= quote.max_years).map((y) => [y, `${y} year${y > 1 ? 's' : ''}`])} />
+        <Switch label="Role" value={role} onChange={setRole} options={[['starter', 'Starter'], ['backup', 'Backup']]} />
       </div>
-      <div className="seg">{['starter', 'backup'].map((r) => (
-        <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)}>{r === 'starter' ? 'Starter' : 'Backup'}</button>
-      ))}</div>
-      <div className="nego-total">Total {money(perYear * years)}{perYear * years > 1000000 && <span className="warn"> · over the $1M max</span>}
-        {perYear > maxPerYear && <span className="warn"> · over your cap room</span>}</div>
-      {left != null && (
-        <div className={`cap-left${left < 0 ? ' over' : left < 150000 ? ' tight' : ''}`}>
-          <span>💰 Cap room left after this deal</span><b key={left}>{left < 0 ? `-${money(-left)}` : money(left)}</b>
-          <small>Estimated for the coming season, if he signs at this price.</small>
+      <div className="of-money">
+        <button type="button" onClick={() => set(perYear - STEP)} aria-label="Less">−</button>
+        <span><b>{money(perYear)}</b><small>a year</small></span>
+        <button type="button" onClick={() => set(perYear + STEP)} disabled={perYear + STEP > max} aria-label="More">+</button>
+      </div>
+      <input type="range" min={10000} max={top} step={STEP} value={Math.min(perYear, top)} style={{ '--v': `${((Math.min(perYear, top) - 10000) / Math.max(1, top - 10000)) * 100}%` }} onChange={(e) => set(Number(e.target.value))} aria-label="Salary a year" />
+      <div className="of-marks"><button type="button" onClick={() => set(quote.market)}>Fair price <b>{money(quote.market)}</b></button><button type="button" onClick={() => set(quote.ask)}>{askLabel} <b>{money(quote.ask)}</b></button></div>
+      {children}
+      {room != null && (
+        <div className="of-cap">
+          <CapBar used={limit - room} limit={limit} deal={perYear} />
+          <p>{money(perYear * years)} in total{quote.rookies > 0 && <><br />Your draft picks will need about {money(quote.rookies)}</>}</p>
         </div>
       )}
-      <button className="btn wide" disabled={!canSend || perYear > max} onClick={onSend}>{busy ? busyLabel : sendLabel}</button>
+      <button type="button" className="sn-send" disabled={!canSend || over || perYear > max} onClick={onSend}>{busy ? busyLabel : over ? 'Not enough cap room' : sendLabel}</button>
     </div>
   );
 }

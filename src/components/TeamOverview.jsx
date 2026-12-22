@@ -1,59 +1,31 @@
 import React, { useState } from 'react';
-import DashHero from './DashHero.jsx';
-import OffseasonSteps from './OffseasonSteps.jsx';
+import TeamHead from './TeamHead.jsx';
+import TeamTodo from './TeamTodo.jsx';
 import ContractWatch from './ContractWatch.jsx';
-import PickList from './PickList.jsx';
-import ConferenceTable from './ConferenceTable.jsx';
+import LockerRoom from './LockerRoom.jsx';
 import PlayerModal from './PlayerModal.jsx';
 import NegotiationModal from './NegotiationModal.jsx';
-import ComingUp from './ComingUp.jsx';
-import CoachCard from './CoachCard.jsx';
-import FanSupportCard from './FanSupportCard.jsx';
-import LockerRoom from './LockerRoom.jsx';
-import { getTeam, getTeams, capLimit, currentSeason, offseasonStep } from '../data/teams.js';
-import { getPlayers, teamCapUsed } from '../data/players.js';
-import { getPicks, nextDraftSeason } from '../data/picks.js';
+import { getTeam } from '../data/teams.js';
+import { getPlayers } from '../data/players.js';
 import { usePotentials } from '../data/potentials.js';
 import { usePlayerTraits } from '../data/traits.js';
 import { useNegotiations } from '../data/negotiations.js';
-import { currentPhase } from '../data/teams.js';
 import { useResignWindow, useResignBoard } from '../data/resignWindow.js';
 
-// My Team → Overview: his team in its colors, his coach, fan support, countdowns to the next league events, the offseason road map, the locker room, contracts to deal with,
-// next draft and his conference.
+// My Team → Home: the team, what needs him right now, contracts, and the locker room. Everything else has its own tab.
 export default function TeamOverview({ viewer, reload }) {
-  const [open, setOpen] = useState(null);
-  const [talk, setTalk] = useState(null);
-  const [version, setVersion] = useState(0);
-  const team = getTeam(viewer.team_id);
-  const key = `${viewer.user_id}-${viewer.team_id}`;
-  const potentials = usePotentials(key);
-  const traits = usePlayerTraits(key, viewer.team_id);
-  const negotiations = useNegotiations(key, version);
-  const board = useResignBoard(key, version);
-  const windowOpen = useResignWindow()?.open === true;
-  if (!team) return <div className="notice">You don't have a team yet. The commissioner will assign you one.</div>;
-  const players = getPlayers(team.id);
-  const draftPicks = getPicks(team.id).filter((p) => p.season === nextDraftSeason());
+  const [open, setOpen] = useState(null), [talk, setTalk] = useState(null), [version, setVersion] = useState(0);
+  const team = getTeam(viewer.team_id), key = `${viewer.user_id}-${viewer.team_id}`, potentials = usePotentials(key), traits = usePlayerTraits(key, viewer.team_id);
+  const negotiations = useNegotiations(key, version), board = useResignBoard(key, version), win = useResignWindow(), windowOpen = win?.open === true, players = getPlayers(team.id);
   return (
-    <div className="team-page dashboard" style={{ '--team': team.color, '--team-accent': team.accent }}>
-      <DashHero team={team} capUsed={teamCapUsed(team.id)} capLimit={capLimit()} coachName={viewer.display_name || viewer.username} />
-      <CoachCard team={team} mine />
-      <FanSupportCard team={team} />
-      <ComingUp />
-      <div className="two-col wide-left">
-        <OffseasonSteps current={offseasonStep()} compact />
-        <PickList picks={draftPicks} currentSeason={nextDraftSeason()} title={`Season ${nextDraftSeason()} draft`} />
-      </div>
-      <LockerRoom team={team} players={players} onOpen={setOpen} />
+    <>
+      <TeamHead team={team} mine />
+      <TeamTodo team={team} win={win} viewerKey={key} />
       <ContractWatch players={players} team={team} potentials={potentials.map} traits={traits} negotiations={negotiations} windowOpen={windowOpen} board={board} onOpen={setOpen} onNegotiate={setTalk} />
-      <ConferenceTable name={team.conference} teams={getTeams().filter((t) => t.conference === team.conference)} />
+      <LockerRoom team={team} players={players} onOpen={setOpen} />
       <PlayerModal player={open} team={team} myTeamId={viewer.team_id} canSeePotential traits={open ? traits[open.id] : null} potential={open && potentials.loaded ? (potentials.map[open.id] ?? null) : undefined} onClose={() => setOpen(null)} />
-      {talk && (
-        <NegotiationModal player={talk} team={team} traits={traits[talk.id]} windowOpen={windowOpen}
-          negotiation={negotiations.find((n) => n.player_id === talk.id && ['open', 'agreed', 'walked'].includes(n.status))}
-          onClose={() => setTalk(null)} onChanged={() => { setVersion((v) => v + 1); reload?.(); }} />
-      )}
-    </div>
+      {talk && <NegotiationModal player={talk} team={team} traits={traits[talk.id]} windowOpen={windowOpen} negotiation={negotiations.find((n) => n.player_id === talk.id && ['open', 'agreed', 'walked'].includes(n.status))}
+        onClose={() => setTalk(null)} onChanged={() => { setVersion((v) => v + 1); reload?.(); }} />}
+    </>
   );
 }
