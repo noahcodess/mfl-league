@@ -10,7 +10,7 @@ import { viewerIsBoss } from '../data/viewer.js';
 // else this keeps an eye on the ceremony, so their Live tab changes by itself when it starts and when it ends.
 export default function BirthdayShowGate({ version, reload }) {
   const data = useFarewell(currentSeason(), version), [playing, setPlaying] = useState(false);
-  useFarewellWatch(currentPhase() === 'offseason' && [0, 1].includes(offseasonStep()), reload);
+  useFarewellWatch(currentPhase() === 'offseason' && [0, 1, 2].includes(offseasonStep()), reload);
   useEffect(() => {
     const play = () => setPlaying(true);
     window.addEventListener('mfl-bday-replay', play); return () => window.removeEventListener('mfl-bday-replay', play);

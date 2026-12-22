@@ -7,8 +7,8 @@ const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissione
 
 // Every event the commissioner can put a date on, in calendar order.
 export const SCHEDULE_EVENTS = [
-  ['birthday', 'Birthday & Farewell'], ['resign', 'Re-signing opens'], ['trades_open', 'Trades open'], ['fa_open', 'Free agency opens'],
-  ['fa_round_1', 'Free agency round 1'], ['fa_round_2', 'Free agency round 2'], ['fa_round_3', 'Free agency round 3'], ['fa_round_4', 'Free agency round 4'],
+  ['birthday', 'Birthday & Farewell'], ['resign', 'Re-signing opens'], ['resign_close', 'Re-signing closes'], ['fa_open', 'Trades & free agency open'],
+  ['fa_round_1', 'Free agency round 1'], ['fa_round_2', 'Free agency round 2'], ['fa_round_3', 'Free agency round 3'],
   ['draft', 'Draft night'], ['camp', 'Training camp'], ['season_start', 'Season kickoff'], ['trade_deadline', 'Trade deadline (after Week 8)'], ['craft_bowl', 'Craft Bowl'],
 ];
 
@@ -41,7 +41,7 @@ export async function setScheduleItem(season, kind, label, atIso) {
 }
 
 // Which dates can run themselves when the countdown hits 0 (never Birthday & Farewell, the draft or games: the commissioner starts those).
-export const AUTO_KINDS = ['resign', 'fa_open', 'fa_round_1', 'fa_round_2', 'fa_round_3', 'fa_round_4', 'camp'];
+export const AUTO_KINDS = ['resign', 'fa_open', 'fa_round_1', 'fa_round_2', 'fa_round_3', 'camp'];
 
 // Commissioner: turn auto-run on or off for one date.
 export async function setScheduleAuto(season, kind, auto) {

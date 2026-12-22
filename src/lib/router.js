@@ -14,6 +14,7 @@ export function parseHash(hash) {
   if (h === 'console') return { page: 'console' };
   if (h === 'control') return { page: 'control' };
   if (h === 'control-accounts') return { page: 'control', tab: 'accounts' };
+  if (h === 'control-deals') return { page: 'control', tab: 'offseason' };   // the deals waiting for approval
   if (h === 'control-awards') return { page: 'control', tab: 'awards' };
   if (h === 'league') return { page: 'league' };
   if (h === 'history') return { page: 'history' };
@@ -21,6 +22,7 @@ export function parseHash(hash) {
   if (h === 'free-agents') return { page: 'freeAgents' };
   if (h === 'draft') return { page: 'draft' };
   if (h === 'trades') return { page: 'trades' };
+  if (h === 'my-contracts') return { page: 'home', tab: 'overview' };   // My Team, at the contracts
   if (h.startsWith('my-')) return { page: 'home', tab: h.slice(3) };
   if (h === 'inbox') return { page: 'inbox' };
   if (h === 'draft-stage') return { page: 'draft', stage: true };
@@ -52,6 +54,8 @@ export const links = {
   control: '#control',
   accounts: '#control-accounts',
   awards: '#control-awards',
+  deals: '#control-deals',
+  contracts: '#my-contracts',
   freeAgents: '#free-agents',
   draft: '#draft',
   trades: '#trades',

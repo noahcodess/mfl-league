@@ -1,0 +1,30 @@
+/* Re-signing on the Live tab: the window tile in team colors, the commissioner's reminder, and the notable players. Same rounded, roomy look as Birthday & Farewell. */
+.rs { display: grid; gap: 18px; max-width: 760px; margin: 0 auto; color: #f6f4fb; }
+.rs-hero { --tc: #3b4a8f; --ta: #9db4ff; position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: start; gap: 9px; padding: 24px 26px 26px; border-radius: 28px; box-shadow: 0 18px 50px #0008;
+  background: radial-gradient(120% 130% at 100% 0, color-mix(in srgb, var(--ta) 55%, transparent), transparent 55%), radial-gradient(90% 120% at 0 100%, color-mix(in srgb, var(--tc) 60%, #0b0d1a), transparent 70%), linear-gradient(140deg, color-mix(in srgb, var(--tc) 88%, #10131f), color-mix(in srgb, var(--tc) 38%, #0b0d1a)); }
+.rs-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0a0c18a6, #0a0c1840 55%, transparent); }   /* keeps white words readable on any team's colors */
+.rs-mark { position: absolute; right: -26px; top: -14px; z-index: -1; opacity: .3; } .rs-mark .logo, .rs-mark .badge { width: 230px; height: 230px; object-fit: contain; font-size: 70px; }
+.rs-pill { padding: 8px 14px; border-radius: 99px; background: #0a0c1880; font: 600 13px/1 var(--label); }
+.rs-hero h1 { margin: 8px 0 0; font-size: clamp(28px, 6vw, 42px); line-height: 1.05; color: #fff; text-shadow: 0 2px 14px #0008; } .rs-hero p { margin: 0; text-wrap: balance; font-size: 15.5px; font-weight: 600; text-shadow: 0 1px 8px #000a; }
+.rs-left { padding: 9px 15px; border-radius: 99px; background: #fff; color: #161a2c; font: 800 14px/1 var(--label); font-variant-numeric: tabular-nums; } .rs-left.soon { background: #ffd9d2; color: #9c1f12; }
+.rs-mine { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; width: 100%; margin-top: 14px; padding: 14px 16px; border-radius: 22px; background: #0a0c1899; backdrop-filter: blur(10px); }
+.rs-faces { display: flex; } .rs-faces .headshot { display: block; width: 46px; height: 46px; border-radius: 16px; background: var(--tc); box-shadow: 0 0 0 3px #12152a; image-rendering: pixelated; } .rs-faces .headshot + .headshot { margin-left: -12px; }
+.rs-need { display: flex; align-items: baseline; gap: 7px; font-size: 15px; font-weight: 600; } .rs-need b { font-size: 25px; font-weight: 800; }
+.rs-cta { margin-left: auto; padding: 14px 24px; border-radius: 99px; background: #fff; color: #161a2c; font: 800 15px/1 var(--label); text-decoration: none; transition: transform .15s; } .rs-cta:hover { transform: translateY(-2px); } .rs-cta:active { transform: scale(.97); }
+
+.rs-office { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 22px; background: #ffffff0d; color: inherit; text-decoration: none; transition: background .2s; } .rs-office:hover { background: #ffffff17; }
+.rs-office i { display: grid; place-items: center; flex: none; min-width: 44px; height: 44px; border-radius: 15px; background: #ffffff17; font: 800 19px/1 var(--label); } .rs-office.hot i { background: #ffd35c; color: #3b2a00; }
+.rs-office span { display: grid; gap: 3px; flex: 1; } .rs-office b { font-size: 16px; } .rs-office small { color: #bdbad0; font-size: 13px; line-height: 1.4; } .rs-office em { font: 700 14px/1 var(--label); padding: 12px 18px; border-radius: 99px; background: #ffffff1a; white-space: nowrap; } .rs-office.hot em { background: #fff; color: #161a2c; }
+
+.rs-sec { display: grid; gap: 12px; } .rs-sec h2 { margin: 6px 4px 0; font-size: 19px; }
+.rs-list { list-style: none; margin: 0; padding: 4px 0; border-radius: 22px; background: #ffffff0d; overflow: hidden; } .rs-list li { animation: tab-in .3s calc(var(--i) * 30ms) ease-out both; } .rs-list li + li button { border-top: 1px solid #ffffff14; }
+.rs-list button { display: grid; grid-template-columns: 48px minmax(0, 1fr) 30px 104px; align-items: center; gap: 14px; width: 100%; padding: 11px 18px; border: 0; background: none; color: inherit; font-family: var(--label); text-align: left; cursor: pointer; } .rs-list button:hover { background: #ffffff0a; }
+.rs-list .headshot { display: block; width: 48px; height: 48px; border-radius: 16px; background: var(--tc); image-rendering: pixelated; } .rs-list span:not(.stars):not(.badge) { min-width: 0; } .rs-list button > span:nth-child(2) { display: grid; gap: 3px; }
+.rs-list b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rs-list small { color: #bdbad0; font-size: 13px; } .rs-list .logo { width: 30px; height: 30px; object-fit: contain; } .rs-list .stars { justify-self: end; }
+.rs + .ls-preview-bar { justify-content: center; margin-top: 26px; }
+
+@media (max-width: 640px) {
+  .rs-hero { padding: 20px 18px 18px; border-radius: 24px; } .rs-mark .logo, .rs-mark .badge { width: 170px; height: 170px; } .rs-cta { width: 100%; margin: 0; text-align: center; box-sizing: border-box; }
+  .rs-office { padding: 14px; gap: 12px; } .rs-office em { padding: 11px 13px; font-size: 13px; }
+  .rs-list button { grid-template-columns: 44px minmax(0, 1fr) 26px 82px; gap: 10px; padding: 10px 12px; } .rs-list .headshot { width: 44px; height: 44px; } .rs-list .stars { transform: scale(.8); transform-origin: right; }
+}

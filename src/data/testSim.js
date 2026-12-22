@@ -33,7 +33,7 @@ export async function simToSeason(say) {
   for (let guard = 0; guard < 12 && s.phase === 'offseason'; guard += 1) {
     const step = s.offseason_step ?? 0;
     if (step === FA_WINDOW) {
-      while ((s.fa_round ?? 0) < (s.fa_rounds ?? 4)) { say(`Free agency round ${(s.fa_round ?? 0) + 1} of ${s.fa_rounds ?? 4}`); await runFaRound(); s = await settings(); }
+      while ((s.fa_round ?? 0) < (s.fa_rounds ?? 3)) { say(`Free agency round ${(s.fa_round ?? 0) + 1} of ${s.fa_rounds ?? 3}`); await runFaRound(); s = await settings(); }
       const room = (await db.from('draft_room').select('status').eq('season', s.current_season).maybeSingle()).data;
       if (room?.status !== 'done') {
         say('Simming the draft (every pick, no reveals)');

@@ -6,6 +6,7 @@ import { getQuote, sendOffer } from '../data/negotiations.js';
 import { topPriority } from '../lib/playerTraits.js';
 import { tierOf } from '../lib/tiers.js';
 import { money } from '../lib/format.js';
+import { ANGLES } from '../lib/personalities.js';
 import OfferForm, { snapMoney as snap } from './OfferForm.jsx';
 
 // Re-signing talks with one player: his ask and personality, your offer (years, money, role), and his answers.
@@ -23,7 +24,7 @@ export default function NegotiationModal({ player, team, traits, negotiation, wi
   const tier = tierOf(player);
 
   useEffect(() => {
-    getQuote(player.id).then((q) => { setQuote(q); setYears(q.years); setPerYear(snap(q.ask * 0.9)); }).catch((e) => setError(e.message));
+    getQuote(player.id).then((q) => { setQuote(q); setYears(q.years); setPerYear(snap(q.ask * 0.85)); }).catch((e) => setError(e.message));
   }, [player.id]);
 
   const offer = async (y = years, amount = perYear, r = role) => {
@@ -60,6 +61,11 @@ export default function NegotiationModal({ player, team, traits, negotiation, wi
           <div><span>Your cap room</span><b className={quote.cap_room < perYear ? 'warn' : ''}>{money(quote.cap_room)}</b></div>
         </div>
       )}
+      {ANGLES[quote?.angle] && <div className="nego-angle"><b>{ANGLES[quote.angle].label}</b><span>{ANGLES[quote.angle].note}</span></div>}
+      {quote?.winner + quote?.crowd > 0 && (
+        <p className="nego-why">Costs more here: {[quote.winner > 0 && `your team wins (+${quote.winner}%)`, quote.crowd > 0 && `you have a lot of stars (+${quote.crowd}%)`].filter(Boolean).join(', ')}</p>
+      )}
+      {quote?.rookies > 0 && <p className="nego-why">Save about {money(quote.rookies)} for your draft picks.</p>}
       {traits && (
         <p className="nego-traits">
           Cares most about <b>{topPriority(traits).toLowerCase()}</b> · {traits.greed >= 1.1 ? 'greedy' : traits.greed <= 0.95 ? 'team-friendly' : 'fair'}
@@ -77,7 +83,7 @@ export default function NegotiationModal({ player, team, traits, negotiation, wi
       </div>
       {status === 'agreed' && <div className="notice good">Deal agreed. It's in the commissioner's inbox for approval.</div>}
       {status === 'walked' && <div className="notice bad">He walked away from talks. He'll hit free agency when the window closes.</div>}
-      {!windowOpen && !done && <div className="notice">You can negotiate once the re-signing window opens (the Re-signing step).</div>}
+      {!windowOpen && !done && <div className="notice">You can only negotiate while the re-signing window is open.</div>}
       {error && <div className="form-error">{error}</div>}
       {counter && !done && (
         <button className="btn wide counter-btn" disabled={!canSend} onClick={() => offer(counter.years, counter.per_year, counter.role)}>

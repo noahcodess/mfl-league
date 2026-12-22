@@ -44,6 +44,9 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
     setConfirm(null);
   };
 
+  const dealsFirst = negotiations.some((n) => n.status === 'agreed');   // something to approve: it goes on top
+  const deals = <DealInbox negotiations={negotiations} canControl={canControl} onDone={async () => { setVersion((v) => v + 1); await reload(); }} />;
+
   return (
     <div>
       {note && <div className={`notice ${note.ok ? 'good' : 'bad'}`}>{note.text}</div>}
@@ -51,6 +54,7 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
         { key: 'steps', label: 'Steps', render: () => (
           <div className="two-col wide-left">
             <div>
+              {dealsFirst && deals}
               {inOffseason && step === FA_WINDOW && <FaRoundCard canControl={canControl} onDone={async () => { setVersion((v) => v + 1); await reload(); }} />}
               {inOffseason ? (
                 <section className="card next-step">
@@ -76,7 +80,7 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
                   {undoLabel && <button className="btn ghost" disabled={!canControl || busy} onClick={() => setConfirm('undo')}>Undo last step</button>}
                 </section>
               )}
-              <DealInbox negotiations={negotiations} canControl={canControl} onDone={async () => { setVersion((v) => v + 1); await reload(); }} />
+              {!dealsFirst && deals}
               <LeagueLog events={leagueEvents()} />
             </div>
             <OffseasonSteps current={inOffseason ? step : OFFSEASON_STEPS.length + 1} title="Offseason calendar" />

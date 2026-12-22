@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import LiveHeader from '../components/LiveHeader.jsx';
 import BirthdayView from '../components/BirthdayView.jsx';
 import FaLiveView from '../components/FaLiveView.jsx';
-import LiveSimpleView from '../components/LiveSimpleView.jsx';
+import ResignLive from '../components/ResignLive.jsx';
 import LiveGames from '../components/LiveGames.jsx';
 import LiveSeason from '../components/LiveSeason.jsx';
 import CeremonyLive from '../components/CeremonyLive.jsx';
@@ -37,15 +37,15 @@ export default function LivePage({ viewer, canControl, reload }) {
       </div>
     );
   }
-  const bday = stage === 'birthday_soon' || stage === 'birthday', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
+  const bday = stage === 'birthday_soon' || stage === 'birthday', own = bday || stage === 'resign', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
   return (
     <div className="live">
-      {stage !== 'season' && !bday && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header; Birthday & Farewell has its own */}
-      {!bday && peek}
+      {stage !== 'season' && !own && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header; Birthday & Farewell and re-signing have their own */}
+      {!own && peek}
       {stage === 'history' && <LiveHistoryView />}
       {bday && <><BirthdayView done={stage === 'birthday'} canControl={canControl} reload={reload} />{peek}</>}
       {stage === 'fa' && <FaLiveView viewer={viewer} />}
-      {stage === 'resign' && <LiveSimpleView stage={stage} />}
+      {stage === 'resign' && <><ResignLive canControl={canControl} reload={reload} />{peek}</>}
       {stage === 'camp' && <LiveGames kind="preseason" />}
       {stage === 'season' && <LiveSeason canControl={canControl} teamId={viewer?.team_id} />}
     </div>

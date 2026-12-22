@@ -7,6 +7,8 @@ const BASE = { 1: 28000, 1.5: 38000, 2: 47000, 2.5: 61000, 3: 80000, 3.5: 93000,
 // Kickers: the NFL's top kicker makes $7M against $42.15M for its top receiver (0.166x the WR scale), so 1.1 x 0.166 = 0.2.
 const POSITION = { QB: 1.25, WR: 1.1, DE: 1.1, OT: 1.1, TE: 0.9, OG: 0.9, C: 0.9, DT: 0.9, SS: 0.9, K: 0.2 };
 const AGE = { 21: 0.9, 22: 0.9, 26: 0.95, 27: 0.85 };
+let heat = {};   // this year's prices by position (the server works them out when re-signing opens)
+export const setMarketHeat = (map) => { heat = map || {}; };
 export const MIN_SALARY = 10000;
 export const MAX_CONTRACT_TOTAL = 1000000;
 
@@ -16,7 +18,7 @@ const round5k = (n) => Math.max(MIN_SALARY, Math.round(n / 5000) * 5000);
 export function marketValue(p) {
   if (p.stars == null) return null;
   const base = BASE[p.stars] ?? BASE[Math.round(p.stars * 2) / 2] ?? 47000;
-  return round5k(base * (p.elite ? 1.15 : 1) * (POSITION[p.position] ?? 1) * (AGE[p.age] ?? 1) * (p.depth === 'backup' ? 0.85 : 1));
+  return round5k(base * (heat[p.position] ?? 1) * (p.elite ? 1.15 : 1) * (POSITION[p.position] ?? 1) * (AGE[p.age] ?? 1) * (p.depth === 'backup' ? 0.85 : 1));
 }
 
 // What the player himself asks for: market value, plus a bump if he knows he's still growing, times his greed.

@@ -6,7 +6,7 @@ export const STAGES = {
   history: { icon: '📜', title: 'History updates', next: 'birthday' },
   birthday_soon: { icon: '🎂', title: 'Birthday & Farewell is coming', next: 'birthday' },
   birthday: { icon: '🎂', title: 'Birthday & Farewell', next: 'resign' },
-  resign: { icon: '✍️', title: 'Re-signing window', next: 'fa_open' },
+  resign: { icon: '✍️', title: 'Re-signing', next: 'resign_close' },
   fa: { icon: '💰', title: 'Free agency', next: 'draft' },
   draft: { icon: '🏈', title: 'Draft night', next: 'camp' },
   camp: { icon: '🏟️', title: 'Preseason', next: 'season_start' },

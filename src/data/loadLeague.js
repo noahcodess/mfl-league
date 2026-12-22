@@ -3,6 +3,7 @@ import { db } from './supabase.js';
 import { store } from './store.js';
 import { selectAll } from './selectAll.js';
 import { applyDemoOverrides } from './demo.js';
+import { setMarketHeat } from '../lib/marketValue.js';
 import { readFarewell, undoBirthday } from './farewellCeremony.js';
 
 const rating = (stars, rank) => (stars == null ? null : { stars: Number(stars), rank });
@@ -43,11 +44,12 @@ export async function loadLeague() {
     const failed = [teams, players, picks, settings, contracts].find((r) => r.error);
     if (failed) throw failed.error;
     const meta = Object.fromEntries(settings.data.map((s) => [s.key, s.value]));
+    setMarketHeat(meta.market_heat);
     undoBirthday(players.data, contracts.data, farewell?.before);   // before the ceremony is over, nobody but the commissioner sees who retired
     const byPlayer = Object.fromEntries(contracts.data.map((c) => [c.player_id, toContract(c)]));
     store.league = {
       meta: { capLimit: meta.cap_limit, currentSeason: meta.current_season, phase: meta.phase, maxAge: meta.max_age ?? 27, agedForSeason: meta.aged_for_season ?? 0, testMode: meta.sandbox === true, offseasonStep: meta.offseason_step ?? 0,
-        sandbox: meta.sandbox === true, faRound: meta.fa_round ?? 0, faRounds: meta.fa_rounds ?? 4, maxRoster: meta.max_roster ?? 45, currentWeek: meta.current_week ?? 0, leagueClock: meta.league_clock ?? 0, awardsUntil: meta.awards_display_until ?? 3, raw: meta },
+        sandbox: meta.sandbox === true, faRound: meta.fa_round ?? 0, faRounds: meta.fa_rounds ?? 3, maxRoster: meta.max_roster ?? 45, currentWeek: meta.current_week ?? 0, leagueClock: meta.league_clock ?? 0, awardsUntil: meta.awards_display_until ?? 3, raw: meta },
       teams: teams.data.map(toTeam),
       players: players.data.map((p) => ({ ...toPlayer(p), contract: byPlayer[p.id] || null })),
       picks: picks.data.map(toPick),

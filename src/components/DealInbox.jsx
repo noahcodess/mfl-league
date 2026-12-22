@@ -4,11 +4,13 @@ import { getTeam } from '../data/teams.js';
 import { store } from '../data/store.js';
 import { reviewDeal } from '../data/negotiations.js';
 import { money } from '../lib/format.js';
+import { links } from '../lib/router.js';
+import useJumpHere from './useJumpHere.js';
 
 // League office inbox: re-signings and free agency signings coaches agreed to, waiting for the commissioner to approve or deny.
 export default function DealInbox({ negotiations, canControl, onDone }) {
   const [busy, setBusy] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''), here = useJumpHere(links.deals);
   const waiting = negotiations.filter((n) => n.status === 'agreed');
   const nameOf = (id) => store.league.players.find((p) => p.id === id)?.name || id;
   const act = async (n, approve) => {
@@ -18,7 +20,7 @@ export default function DealInbox({ negotiations, canControl, onDone }) {
     setBusy(null);
   };
   return (
-    <section className="card">
+    <section className="card" ref={here}>
       <h3>Deals waiting for approval <span className="count">{waiting.length}</span></h3>
       {error && <div className="form-error">{error}</div>}
       {!waiting.length && <p className="dim">Nothing waiting. Agreed re-signings and free agency signings land here.</p>}

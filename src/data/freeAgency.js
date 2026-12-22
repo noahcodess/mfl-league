@@ -8,7 +8,7 @@ import { FA_WINDOW } from './teams.js';
 const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissioner can do this.' : msg.replace(/^.*?ERROR:\s*/, '') || 'Could not reach the league server.');
 
 export const faRound = () => Number(store.league.meta.faRound ?? 0);
-export const faRounds = () => Number(store.league.meta.faRounds ?? 4);
+export const faRounds = () => Number(store.league.meta.faRounds ?? 3);
 // Open offers allowed in the round coming up: 3, then 10, then as many as you have roster spots.
 export const offerLimit = () => (({ 1: 3, 2: 10 })[faRound() + 1] ?? null);
 export const faOpen = () => store.league.meta.phase === 'offseason' && Number(store.league.meta.offseasonStep) === FA_WINDOW;
@@ -27,7 +27,7 @@ export function useFaOffers(viewerKey, version) {
 }
 
 export async function getFaQuote(playerId) {
-  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 4, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: { starter: [80000, 75000, 80000], backup: [95000, 90000, 95000] }, type: 'ring_chaser', favorite_team: 'snm', grudge: 1 };
+  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: { starter: [80000, 75000, 80000], backup: [95000, 90000, 95000] }, type: 'ring_chaser', favorite_team: 'snm', grudge: 1 };
   const { data, error } = await db.rpc('fa_quote', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data;

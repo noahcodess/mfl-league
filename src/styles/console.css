@@ -42,6 +42,8 @@
 .tier-star { background: #5a3d0a; color: var(--gold); } .tier-starter { background: #12324a; color: #9fd0ff; } .tier-depth { background: var(--panel2); color: var(--dim); }
 .nego-traits { font-size: 13px; color: var(--dim); margin: 0 0 10px; }
 .nego-traits b { color: var(--text); }
+.nego-angle { display: grid; gap: 2px; margin: 0 0 10px; padding: 11px 15px; border-radius: 14px; background: color-mix(in srgb, var(--team) 45%, #ffffff12); } .nego-angle span { font-size: 13px; opacity: .85; }
+.nego-why { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
 .nego-chat { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding: 8px; background: #0007; border: 2px solid #000; margin-bottom: 10px; }
 .nego-round { display: flex; flex-direction: column; gap: 4px; }
 .bubble { padding: 6px 10px; border: 2px solid #000; max-width: 85%; font-size: 13px; line-height: 1.4; }
