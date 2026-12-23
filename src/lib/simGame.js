@@ -9,6 +9,7 @@ import { momentumStart, cool } from './momentum.js';
 import { tempo, gear, PLAY_CLOCK } from './simClock.js';
 import { clockStop, canKneel } from './clockStop.js';
 import { makePlan } from './coachPlan.js';
+import { starTruth } from './starTruth.js';
 import { overtime } from './simOvertime.js';
 import { tally } from './simStats.js';
 import { applyInputs } from './simInputs.js';
@@ -17,7 +18,7 @@ export const QUARTER_SECONDS = 360;
 const dummy = (side, key) => ({ id: `${side}-sub-${key}`, name: 'Emergency Sub', last: 'Sub', pos: key.replace(/\d/, ''), r: {}, mood: 'normal', side, stars: 1 });
 
 function team(lineup, side, R) {
-  const tag = (p) => ({ ...p, side, form: R.gauss(0, 3.2) + (R.chance(0.08) ? (R.chance(0.5) ? 1 : -1) * R.int(5, 9) : 0) }), seen = {}, one = (p) => (seen[p.id] ||= tag(p));   // every player has his own day
+  const tag = (p) => ({ ...p, side, tune: starTruth(p), form: R.gauss(0, 3.2) + (R.chance(0.08) ? (R.chance(0.5) ? 1 : -1) * R.int(5, 9) : 0) }), seen = {}, one = (p) => (seen[p.id] ||= tag(p));   // every player has his own day
   const slots = (list) => Object.fromEntries(list.map(({ key, player }) => [key, player ? one(player) : dummy(side, key)]));
   const O = slots(lineup.offense), D = slots(lineup.defense), G0 = { mom: 0 };
   const kick = Object.fromEntries(Object.entries(lineup.kickTeams).map(([k, u]) => [k, { ...u, players: u.players.map(one), kicker: u.kicker && one(u.kicker), punter: u.punter && one(u.punter), returner: u.returner && one(u.returner), holder: u.holder && one(u.holder) }]));
