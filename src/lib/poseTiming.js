@@ -6,15 +6,16 @@ import { isTurned, FALL_FRAMES } from './fieldSprite.js';
 
 const STEPS = 4, MELT = 0.11;
 // Seconds into the move that each picture is fully reached.
-const ONCE = { spikeOver: [0.1, 0.27, 0.4], spikeChop: [0.07, 0.2, 0.32], spikeTwo: [0.11, 0.28, 0.42], spikeSide: [0.09, 0.24, 0.36], spikeDrop: [0.06, 0.18, 0.4], throw: [0.05, 0.34, 0.5], pump: [0.12, 0.26], kick: [0.03, 0.09, 0.17, 0.34], swat: [0.08, 0.2], drop: [0.12, 0.55], jumpcut: [0.09, 0.2, 0.34], rockstep: [0.12, 0.3], hurdle: [0.12, 0.34], deadleg: [0.1, 0.24],
+const ONCE = { spikeOver: [0.1, 0.27, 0.4], spikeChop: [0.07, 0.2, 0.32], spikeTwo: [0.11, 0.28, 0.42], spikeSide: [0.09, 0.24, 0.36], spikeDrop: [0.06, 0.18, 0.4], throw: [0.13, 0.33, 0.5], qbpat: [0.06, 0.15, 0.27], qbhitch: [0.06, 0.17, 0.3], trip: [0.09, 0.27, 0.46], truck: [0.07, 0.17, 0.36], shed: [0.1, 0.26], square: [0.05, 0.15], chop: [0.07, 0.17, 0.3], armover: [0.1, 0.27], pump: [0.12, 0.26], kick: [0.03, 0.09, 0.17, 0.34], swat: [0.08, 0.2], drop: [0.12, 0.55], jumpcut: [0.09, 0.2, 0.34], rockstep: [0.12, 0.3], hurdle: [0.12, 0.34], deadleg: [0.1, 0.24],
   slide: [0.08, 0.2, 0.36], fireout: [0.05, 0.16, 0.32], punch: [0.07, 0.2], rip: [0.08, 0.2, 0.34], tossref: [0.12, 0.26, 0.4], escape: [0.1, 0.24], faircatch: [0.14, 0.3] };
-const SWAY = { wave: 6, block: 3.6, anchor: 2.6, driven: 3, drive: 5, swim: 3.4, rush: 3.6, jam: 5, shuffle: 6, breakdown: 9, stutter: 10, stumble: 6, seal: 3, bull: 5, kickstep: 5.5, cheer: 2.6, track: 2, pancake: 2, hands: 8, shoulder: 8, highstep: 7, refarmjog: 0 };   // trips a second... and back
+const SWAY = { wave: 6, block: 3.6, anchor: 2.6, driven: 3, drive: 5, swim: 3.4, rush: 3.6, jam: 5, jersey: 3.6, hug: 4.4, hugB: 3, hugLow: 4, heldB: 3.4, qbready: 1.7, shuffle: 6, breakdown: 9, stutter: 10, stumble: 6, seal: 3, bull: 5, kickstep: 5.5, cheer: 2.6, track: 2, pancake: 2, hands: 8, shoulder: 8, highstep: 7, refarmjog: 0 };   // trips a second... and back
 const FLIP = 0.36;
 
 // a: the live player. pose: what he's doing. t: now. off: his own little head start (0 to 1), so nobody moves in step.
 export function frameFor(a, pose, t, off) {
   const el = t - a.poseAt, n = POSES[pose]?.length || 1;
   if (STRIDES.has(pose)) return { frame: Math.floor((a.step || 0) * 2 + off * 16) & 15 };
+  if (pose === 'held') return { frame: Math.floor((a.step || 0) / 2) & 3 };
   if (pose === 'flip') return { frame: Math.min(FALL_FRAMES - 1, Math.max(0, Math.floor((el / FLIP) * FALL_FRAMES))) };
   if (pose === 'plant' || pose === 'plantc') return { frame: a.plantFoot > 0 ? 1 : 0 };   // cutting toward the camera plants the far foot
   if (pose === 'stiffrun') return { frame: Math.floor((a.step || 0) / 2) & 3 };

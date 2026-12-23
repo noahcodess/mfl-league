@@ -25,6 +25,7 @@ export function take(w, c, aim = null) {
 
 export function runner(c, w) {
   const t = w.t, sp = Math.hypot(c.vx, c.vy); c.dist += sp * DT; if (c.dist > 14) c.ran = clamp((c.dist - 14) * 0.0075 * (c.wind ||= 1.3 - w.r(c, 'toughness', 60) / 100), 0, 0.16);
+  if (t < c.tripped) { c.doing = 'trip'; steer(c, c.x + w.dir * 4, c.y, 0.5 + 0.35 * (1 - (c.tripped - t) / 0.55)); return; }   // catching himself
   if (c.aim) {   // a run play: hit the hole that was called, unless it closes, then find another
     const [hx, hy] = c.aim, past = (c.x - hx) * w.dir > -0.5, shut = c.sharp && (hx - c.x) < 3.4 && w.dee.some((d) => d.down <= t && !d.tie && Math.abs(d.y - hy) < 1.1 && d.x > c.x && d.x - c.x < 3.4);
     if (past || shut) c.aim = null; else { steer(c, hx, hy, c.patient ? 0.8 : 0.95); return; }

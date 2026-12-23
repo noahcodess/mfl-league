@@ -14,7 +14,7 @@ function pressure(w, play) {   // who got to him, and who was supposed to stop i
 }
 
 export function passPlay(G, play, sub, def, call) {
-  const w = livePass(G, play, call, def), qb = G.O.QB, r = w.ball.fly?.to || w.caught, { why } = w.out; pressure(w, play);
+  const w = livePass(G, play, call, def); if (w.foul) play.foul = { ...w.foul, by: w.foul.by.id, on: w.foul.on.id, t: Math.round(w.foul.t * 100) / 100, x: Math.round(w.foul.x) }; const qb = G.O.QB, r = w.ball.fly?.to || w.caught, { why } = w.out; pressure(w, play);
   if (why === 'sack' || (why === 'oob' && w.phase === 'pocket')) return sacked(G, play, w, qb);
   if (w.scramble === 'run' && w.phase === 'run' && !w.caught && !w.int) return scramble(play, w, qb);
   play.kind = 'pass'; stat(play, qb, 'att'); const thr = play.events.find((e) => e.type === 'throw'), deep = (thr?.air ?? 0) > 20;
@@ -26,10 +26,11 @@ export function passPlay(G, play, sub, def, call) {
     return { gain: Math.round(w.intAt), time: w.t + 1.5, turnover: 'int', by: d, retEnd: w.spot ?? w.intAt, retTd: why === 'td', oob: false };
   }
   if (!w.caught) {
+    const contact = play.foul?.kind === 'dpi' && !play.foul.seen ? ' There was contact, but no flag.' : '';
     const go = `${qb.last} ${deep ? 'goes deep' : 'throws'} for ${T.p.last}...`;
     if (why === 'breakup') { stat(play, c, 'pd'); play.text = `${go} broken up by ${c.last}.`; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
     else play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${play.events.find((e) => e.type === 'catch')?.why || 'incomplete'}.`;
-    return { gain: 0, incomplete: true, time: w.t + 1 };
+    play.text += contact; return { gain: 0, incomplete: true, time: w.t + 1 };
   }
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot), type = w.catchType;
   stat(play, qb, 'cmp'); stat(play, qb, 'pyds', gain); stat(play, qb, 'plong', gain); stat(play, T.p, 'rec'); stat(play, T.p, 'recyds', gain); stat(play, T.p, 'reclong', gain); stat(play, T.p, 'yac', gain - Math.min(w.air, gain)); if (c) stat(play, c, 'cmpd');

@@ -1,6 +1,7 @@
 // Penalties and injuries. A few flags a game, in about the NFL's mix (Pro Football Reference, 2024: false starts and offensive
 // holding the most, then defensive pass interference, defensive holding, delay of game, offside, offensive pass
-// interference): before the snap false start, offside and delay of game; after it holding, OPI, DPI and defensive holding.
+// interference): before the snap false start, offside and delay of game; after it offensive holding and OPI. Defensive holding and pass
+// interference aren't rolled for: they're called when a defender really grabbed somebody (liveJam) and an official saw it.
 // (Injuries live in simInjury.js.)
 import { addEvent } from './simReport.js';
 import { clamp, val, stat } from './simCore.js';
@@ -69,12 +70,14 @@ export function postPlayFlag(G, play, res, call) {
   };
   if (clean && res.gain > 2 && R.chance(0.02)) { const yards = Math.min(10, Math.floor(s.ballOn / 2)); return wipe('Holding', sloppy(G, R), s.poss, yards, { off: true }); }
   const thrown = play.events.find((e) => e.type === 'throw');
-  const tgt = play.events.find((e) => e.type === 'catch'), rec = Object.values(G.O).find((p) => p.id === tgt?.target), cov = Object.values(G.D).find((p) => p.id === tgt?.def);
+  const tgt = play.events.find((e) => e.type === 'catch'), rec = Object.values(G.O).find((p) => p.id === tgt?.target);
   if (clean && thrown && thrown.air >= 8 && rec && R.chance(0.006)) return wipe('Offensive pass interference', rec, s.poss, Math.min(10, Math.floor(s.ballOn / 2)), { off: true });   // pushed off
-  if (res.incomplete && thrown && thrown.air >= 8 && R.chance(0.048)) {
-    return wipe('Defensive pass interference', cov || G.D.CB1, G.defSide, Math.min(thrown.air, 99 - s.ballOn), { off: false, auto1st: true });
+  const f = play.foul;   // a defender's hands, exactly as it happened on the field (liveJam), if an official saw it
+  if (f?.seen) {
+    const by = Object.values(G.D).find((p) => p.id === f.by);
+    const pi = f.kind === 'dpi', yards = pi ? Math.min(Math.max(1, Math.round(f.x)), 99 - s.ballOn) : Math.min(5, 99 - s.ballOn), bad = res.incomplete || !!res.turnover || !!res.fumble?.lost;
+    if (yards > 0 && !res.td && (bad || res.gain < yards)) return wipe(pi ? 'Defensive pass interference' : 'Defensive holding', by, G.defSide, yards, { off: false, auto1st: true, at: f.t });   // declined when the play gained more
   }
-  if (thrown && (res.incomplete || res.gain < 5) && clean && R.chance(0.018)) return wipe('Defensive holding', cov || G.D.CB2 || G.D.CB1, G.defSide, Math.min(5, 99 - s.ballOn), { off: false, auto1st: true });   // declined when the play gained more
   return null;
 }
 

@@ -4,7 +4,7 @@
 // everyone near it goes and gets it. Nobody ever stands and watches.
 import { clamp } from './simCore.js';
 import { DT, steer, gap } from './liveWorld.js';
-import { jam } from './liveRoutes.js';
+import { jam, onHim, tempted } from './liveJam.js';
 
 export function setCover(w, press = {}) {
   const { G, R, O, D, jobs, def, call } = w, md = call.mods || {}, zone = def.cov === 'zone';
@@ -24,7 +24,7 @@ export function setCover(w, press = {}) {
     } else { d.brain = zoneMan; d.slow = feel * 0.06; }
   }
 }
-export const presses = (w, k, cb) => w.jobs?.[k]?.man && w.G.R.chance(clamp((w.r(cb, 'press', 50) - 52) / 34, 0.1, 0.7));
+export const presses = (w, k, cb) => w.jobs?.[k]?.man && w.G.R.chance(clamp((w.r(cb, 'press', 50) - 56) / 60, 0.04, 0.45));
 
 const past = (r, lag) => { const h = r.hist, n = h.length / 4; if (!n) return [r.x, r.y, r.vx, r.vy]; const i = Math.max(0, n - 1 - Math.round(lag / DT)) * 4; return [h[i], h[i + 1], h[i + 2], h[i + 3]]; };
 
@@ -32,7 +32,7 @@ const past = (r, lag) => { const h = r.hist, n = h.length / 4; if (!n) return [r
 function manUp(d, w) {
   const r = d.man, t = w.t;
   if (t < d.bite) { d.doing = 'shuffle'; steer(d, d.x - 0.6, d.y, 0.4); return; }
-  if (r.jam && t < r.jam.until) { d.doing = 'press'; steer(d, r.x + 0.9, r.y, 0.6); return; }
+  if (onHim(d, w) || tempted(w, d, r)) return;
   const lag = d.lag + (d.pressed === 'beat' && t < 1.6 ? 0.16 : 0), [x, y, vx, vy] = past(r, lag), cush = d.x - r.x, help = w.jobs.SS?.free && !w.D.SS.job?.man;
   const guess = 0.75, px = x + vx * lag * guess, py = y + vy * lag * guess;
   if (cush > 3.3 && vx > 1.5 && r.route?.i === 0 && !d.turned) {   // backing up in front of him, square, eating his cushion slowly

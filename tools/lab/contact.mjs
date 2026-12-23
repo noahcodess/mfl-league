@@ -1,0 +1,14 @@
+// Contact and the clock in the quarterback's head: time to throw, missed and broken tackles, flags. node tools/lab/contact.mjs 160 [another copy of the repo] [seed offset]
+import { league } from './engine.mjs';const R=process.argv[3]||new URL('../..', import.meta.url).pathname,L=league(),ids=Object.keys(L).sort();const {playGame}=await import(R+'/src/lib/simGame.js');
+const N=+process.argv[2],off=+(process.argv[4]||0);let tt=[],sk=[],t={tkl:0,miss:0,brk:0},car=0,rbk={},fl={},mv={},cel=0,ry=0,rec=0,recy=0,yac=0,trk=0,grab={};const byid={};
+for(let g=0;g<N;g++){const h=ids[(g+off)%16],a=ids[(g+off+1+(g>>4)%15)%16];for(const s of [h,a])for(const p of L[s].roster||L[s].players||[])byid[p.id]=p;const G=playGame(L[h],L[a],g*77+5+off,{noFilm:true});
+ for(const p of G.plays){const th=p.events.find(e=>e.type==='throw');if(th)tt.push(th.t);if(p.kind==='sack'){const e=p.events.find(e=>e.type==='pressure'&&e.kind==='sack');if(e)sk.push(e.t)}
+  if(p.kind==='kickoff'||p.kind==='punt')continue;
+  for(const e of p.events){if(e.type==='tackle'){if(e.result==='made')t.tkl++;else{t.miss++;mv[e.move]=(mv[e.move]||0)+1}}if(e.type==='flag')fl[e.name]=(fl[e.name]||0)+1;if(e.type==='hold')grab[e.how]=(grab[e.how]||0)+1}
+  if(p.kind==='run'&&!p.scramble){car++;ry+=p.result.gain;const n=p.events.filter(e=>e.type==='tackle'&&e.result!=='made').length;const id=p.carrier;const o=rbk[id]||=[0,0,0];o[0]++;o[1]+=n;o[2]+=p.result.gain}}}
+tt.sort((a,b)=>a-b);const q=(k)=>tt[Math.floor(tt.length*k)].toFixed(2),av=a=>a.reduce((x,y)=>x+y,0)/a.length,ov=x=>(100*tt.filter(v=>v>x).length/tt.length).toFixed(1);
+console.log('throw avg',av(tt).toFixed(2),'p10',q(.1),'p50',q(.5),'p90',q(.9),'p99',q(.99),'max',tt[tt.length-1].toFixed(1),'| <2.5',(100-ov(2.5)).toFixed(1),'>3.5',ov(3.5),'>4',ov(4),'>5',ov(5),'>6',ov(6),'| sack avg',av(sk).toFixed(2),'max',Math.max(...sk).toFixed(1));
+console.log('missed tackle %',(100*t.miss/(t.miss+t.tkl)).toFixed(1),'per game both',(t.miss/N).toFixed(1),'per carry',(Object.values(rbk).reduce((a,b)=>a+b[1],0)/car).toFixed(3),'ypc',(ry/car).toFixed(2),mv);
+console.log('flags/game',Object.entries(fl).map(([k,v])=>k+' '+(v/N).toFixed(2)).join(', '),grab);
+const bt=(id)=>{for(const T of Object.values(L))for(const u of [T.offense,T.defense]||[])for(const s of u||[])if(s.player?.id===id)return s.player.r.break_tackle};
+const rows=Object.entries(rbk).filter(([,o])=>o[0]>=N/4).map(([id,o])=>[bt(id),o]).filter(r=>r[0]!=null).sort((a,b)=>a[0]-b[0]);const third=Math.ceil(rows.length/3);for(let i=0;i<3;i++){const s=rows.slice(i*third,(i+1)*third);if(s.length)console.log('break tackle',s[0][0]+'-'+s[s.length-1][0],'broken per carry',(s.reduce((a,[,o])=>a+o[1],0)/s.reduce((a,[,o])=>a+o[0],0)).toFixed(3),'ypc',(s.reduce((a,[,o])=>a+o[2],0)/s.reduce((a,[,o])=>a+o[0],0)).toFixed(2))}

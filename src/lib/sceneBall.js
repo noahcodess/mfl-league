@@ -1,42 +1,36 @@
 // The football: pointed ends, laces and a highlight, turned to point the way it's flying. Passes spiral (the laces flash),
 // kicks tumble end over end, deflections and throws made while getting hit wobble like a duck, a loose ball tumbles as it
 // bounces, a shadow on the grass shows where it is over the field, and a short trail shows the path of a throw.
-const ART = ['...OOOOO...', '.OOHHBBBOO.', 'OBHHBWBWBBO', 'OBBWWWWWBBO', 'OBBBBWBWBDO', '.OODDDDDOO.', '...OOOOO...'];
-const BROWN = { O: '#1a0f08', B: '#8b4a1f', H: '#b8692f', W: '#f4f1e8', D: '#6b3614' };
-const GOLD = { O: '#3d2a00', B: '#d9a514', H: '#ffe773', W: '#fffbe6', D: '#9c7208' };   // the Craft Bowl's gold ball
-let COL = BROWN, style = 'brown';
+import { TWO_HANDS } from './fieldPoses.js';
+import { ART, ballColors, ballStyle } from './ballArt.js';
+
 const cache = new Map();
-// 'gold' for the Craft Bowl, 'brown' for every other game (the game sets it when it starts).
-export function setBallStyle(next) { if (next === style) return; style = next; COL = next === 'gold' ? GOLD : BROWN; cache.clear(); }
 
 function art(spin) {
   const c = document.createElement('canvas'); c.width = 11; c.height = 7; const x = c.getContext('2d');
-  ART.forEach((row, y) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = COL[spin && ch === 'W' ? 'B' : ch]; x.fillRect(i, y, 1, 1); }));
+  ART.forEach((row, y) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ballColors()[spin && ch === 'W' ? 'B' : ch]; x.fillRect(i, y, 1, 1); }));
   return c;
 }
 // The ball turned to one of 16 headings (and laces showing or not), drawn once and reused.
 function turned(step, spin) {
-  const k = `${step}|${spin}`; if (cache.has(k)) return cache.get(k);
+  const k = `${ballStyle()}|${step}|${spin}`; if (cache.has(k)) return cache.get(k);
   const c = document.createElement('canvas'); c.width = 15; c.height = 15; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.translate(7.5, 7.5); x.rotate((step * Math.PI) / 8); x.drawImage(art(spin), -5.5, -3.5);
   cache.set(k, c); return c;
 }
 const stepOf = (ang) => ((Math.round(ang / (Math.PI / 8)) % 16) + 16) % 16;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-// Where the ball sits in his hands: between both hands for a two-handed catch, in his near hand otherwise.
-const TWO = new Set(['hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold']);
-const handsOf = (a) => (TWO.has(a.shown) && a.hand2At ? [(a.handAt[0] + a.hand2At[0]) / 2, (a.handAt[1] + a.hand2At[1]) / 2] : a.handAt);
+// Where the ball meets his hands: between both of them for a two-handed catch, in his near hand otherwise.
+const handsOf = (a) => (TWO_HANDS.has(a.shown) && a.hand2At ? [(a.handAt[0] + a.hand2At[0]) / 2, (a.handAt[1] + a.hand2At[1]) / 2] : a.handAt);
 const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h0 + (f.h1 - f.h0) * u + f.apex * 4 * u * (1 - u)];
 
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
 export function drawBall(ctx, S, v) {
   const b = S.ball, t = S.t, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts
   const put = (img, cx, cy) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size), Math.round(15 * size), Math.round(15 * size));
-  if (b.holder) { // in his hand: points forward, cocked back by the ear for a quarterback
-    const a = b.holder; if (!a.handAt) return;
-    const face = a.vis?.face || a.face, qb = a.qb && !a.down && /^(qb|dropback|escape)/.test(a.shown || ''), [hx, hy] = handsOf(a);
-    put(turned(stepOf(face > 0 ? (qb ? -0.6 : 0) : Math.PI + (qb ? 0.6 : 0)), false), hx, hy);
-    return;
+  if (b.holder) {   // a player with the ball has it drawn right into his arms (fieldRig); this is for the moments he's showing it off or an official has it
+    const a = b.holder; if (!a.handAt || a.ballIn) return; const face = a.vis?.face || a.face, [hx, hy] = handsOf(a);
+    put(turned(stepOf(face > 0 ? 0 : Math.PI), false), hx, hy); return;
   }
   const gx = v.sx(b.x), gy = v.sy(b.y), lift = (h) => h * v.yd * v.px, hy = gy - lift(b.h), f = b.flight;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';                                                     // its shadow on the grass

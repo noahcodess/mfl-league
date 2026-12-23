@@ -7,6 +7,7 @@ import { clamp } from './simCore.js';
 import { steer, skill, gap } from './liveWorld.js';
 import { ahead } from './liveRoutes.js';
 import { throwBall } from './liveThrow.js';
+import { drawFlag } from './liveJam.js';
 import { takeOff, betterRun, runForIt, noWay } from './liveScramble.js';
 
 const DROP = { quick: [-6.2, 0.85], short: [-6.9, 1.15], medium: [-7.7, 1.45], deep: [-8.2, 1.7] };
@@ -40,6 +41,7 @@ export function room(w, r, wait = 0.18, blind = false) {   // wait: the time his
 
 function think(q, w) {
   const t = w.t; let threat = null; for (const d of w.dee) if (d.free && d.down <= t) { const eta = gap(d, q) / d.top; if (!threat || eta < threat.eta) threat = { d, eta }; }
+  if (q.shook) { q.shook = false; if (!w.scramble) flush(q, w, threat); }   // he just tore loose from a sack
   move(q, w, threat);
   if (q.release) { if (t >= q.release.at) { const x = q.release; q.release = null; throwBall(w, x.r, x); } return; }
   if (w.scramble === 'run') { if (q.x > -0.6) w.take(q); return; }
@@ -50,6 +52,7 @@ function think(q, w) {
   if (t < q.first && !(hot && t > 0.75)) return;
   // the rush is on him: a hot throw, his legs, the grass, or he eats it
   if (hot) { if (t < (q.nextTry || 0)) return; q.nextTry = t + 0.17; return underFire(q, w, threat); }
+  const held = drawFlag(w, q); if (held) { const x = room(w, held); if (!noWay(w, q, x)) return fire(q, w, held, x, true, true); }
   const r = q.order[q.k]; if (!r) { q.k = 0; q.at = null; q.lap = (q.lap || 0) + 1; return; }
   q.at ??= t;
   const wait = r.route.ripe || q.lap ? 0 : 0.7; if (wait && t - q.at < wait) return;
@@ -57,19 +60,19 @@ function think(q, w) {
   const look = (q.seen[r.id + (q.lap || 0)] ??= { off: w.R.gauss(0, q.noise), blind: w.R.chance((1 - q.eyes) ** 1.7) }), x = room(w, r, 0.18, look.blind), looks = x.sep + look.off;
   const bar = 1.1 - q.eyes * 0.034 * clamp(x.x - 4, 0, 22) - q.bold * 0.5 - (q.lap || 0) * 0.35 - Math.max(0, t - 2.2) * 0.95 + (x.d > 24 ? (w.call.shot ? 0.1 : 0.8) : 0) + (r.key === 'RB' ? 1.05 : r.key === 'TE' ? 0.3 : r.key === 'WR1' ? -0.8 : -0.45) + (w.G.s.toGo > 6 && w.G.s.down >= 3 && x.x < w.G.s.toGo - 3 ? 0.5 : 0);
   if (looks > bar && !noWay(w, q, x)) return fire(q, w, r, x);
-  if (t - q.at > q.look) { q.k++; q.at = t; }
+  if (t - q.at > q.look) { q.k++; q.at = t; const u = w.R.r(); if (u < 0.36 && Math.hypot(q.vx, q.vy) < 2.2) w.pose(q, u < 0.25 ? 'qbpat' : 'qbhitch', 0.3); }   // on to the next one: he pats the ball, or starts to bring it up and doesn't
   if (t > 2.8 && !w.scramble && w.R.chance(0.11)) flush(q, w, threat);   // it's been too long: he starts to move
-  if (t > 3.2 && (w.R.chance(Math.abs(q.y) > 4 ? 0.045 : 0.009) || t > 6)) toss(q, w);
+  if (t > 3.2 && (w.R.chance((Math.abs(q.y) > 4 ? 0.045 : 0.012) + Math.max(0, t - 3.7) * 0.06) || t > 5.4)) toss(q, w);   // the clock in his head: past four seconds it's time to get rid of it
 }
 
 // How many yards the best throw he's got looks like it's worth.
 function bestThrow(q, w) { let b = 0; for (const r of w.runners) { const x = room(w, r); if (x.x > w.toGoal + 8 || noWay(w, q, x)) continue; b = Math.max(b, clamp(0.3 + x.sep * 0.24, 0, 0.92) * Math.min(24, x.x + 1.5) - Math.max(0, x.d - 22) * 0.3); } return b; }
 
-function fire(q, w, r, x, hurried = false) {
-  if (betterRun(w, q, x)) return;
+function fire(q, w, r, x, hurried = false, bait = false) {   // bait: thrown up for a pass interference call
+  if (!bait && betterRun(w, q, x)) return;
   if (!w.readLogged) { w.readLogged = true; addEvent(w.play, 'read', w.t, { qb: q.id, target: r.id, open: w.runners.map((o) => ({ id: o.id, sep: Math.round(Math.max(0, room(w, o).sep) * 10) / 10, depth: Math.round(o.x) })) }); }
   if (x.d > 14 && w.t > 1.9 && !hurried && !q.pumped && w.R.chance(0.13)) { q.pumped = true; addEvent(w.play, 'pump', w.t, { qb: q.id }); w.act('pump', { id: q.id }); const c = w.dee.find((d) => d.man === r); if (c) c.bite = w.t + 0.12 + 0.2 * skill(q.noise, 2, 0.4); q.first = w.t + 0.4; q.at = null; return; }
-  q.release = { at: w.t + 0.17, r, hurried }; w.act('windup', { id: q.id });
+  q.release = { at: w.t + 0.17, r, hurried, bait }; w.act('windup', { id: q.id });
 }
 
 function underFire(q, w, threat) {

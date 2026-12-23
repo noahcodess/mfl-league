@@ -9,7 +9,7 @@ import { useGameLineups } from '../data/gameLineups.js';
 import { isRealGame } from '../data/gameState.js';
 import { loadCrowd } from '../data/gameCrowd.js';
 import { playOfficial, finalizeGame, isRivalGame, loadReplay, saveReplay, saveProgress, addGameInput } from '../data/gameResults.js';
-import { setBallStyle } from '../lib/sceneBall.js';
+import { setBallStyle } from '../lib/ballArt.js';
 
 const seedOf = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const DEV_INJ = import.meta.env.DEV && Number(new URLSearchParams(window.location.search).get('devinjury'));   // dev only: ?devinjury=N hurts someone on play N

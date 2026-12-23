@@ -21,7 +21,7 @@ export function addRefs(S, seed = 1) {
   const f = ev(S.play, 'flag')[0];
   if (f) {   // when the flag comes out: before the snap at the snap, holding mid-play, interference as the ball arrives
     const pre = S.play.kind === 'penalty', pi = /pass interference/i.test(f.name);
-    const t = S.flag?.at ?? (pre ? (S.flag?.t ?? S.T0 - 0.2) : null) ?? (pi ? (S.tCatch ?? S.tEnd - 0.5) + 0.15 : S.T0 + 1.3 + (S.play.n % 5) * 0.08);   // flag.at: a scene that knows exactly when (an onside touch)
+    const t = S.flag?.at ?? (f.at != null ? S.T0 + f.at + 0.12 : null) ?? (pre ? (S.flag?.t ?? S.T0 - 0.2) : null) ?? (pi ? (S.tCatch ?? S.tEnd - 0.5) + 0.15 : S.T0 + 1.3 + (S.play.n % 5) * 0.08);   // flag.at: a scene that knows exactly when (an onside touch)
     const rel = t + 0.22, air = 1.35 + (S.play.n % 7) * 0.04;   // the windup, then about a second and a half in the air
     S.flag = { t, rel, land: rel + air, x: S.flag?.x ?? S.los, y: S.flag?.y ?? 0, by: null, name: f.name };
     S.when(t, (s) => {   // the foul spot is wherever the offender is right now; the nearest official throws it

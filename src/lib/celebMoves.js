@@ -5,6 +5,7 @@ import { FRONT0 as REST } from './frontRig.js';
 import { SIDE0 as SREST } from './actSprite.js';
 import { F, S, BK, both, UP, FLEX, PUMP } from './celebPose.js';
 import { QUICK } from './celebQuick.js';
+import { DEFENSE } from './celebDefense.js';
 
 const swing = (s) => (s > 0 ? { rU: -18, rF: -44, lU: 52, lF: 30 } : { rU: 52, rF: 30, lU: -18, lF: -44 });   // both arms thrown to one side
 const heel = (s, more = {}) => F({ ...swing(s), lean: s * 5, head: s * -5, x: s * 3, ...(s > 0 ? { rK: 6, rT: 16, rS: 24 } : { lK: 6, lT: 16, lS: 24 }), ...more });
@@ -12,7 +13,7 @@ const glide = (a) => S(a ? { tilt: 9, nu: 34, nf: 58, fu: -30, ff: 6, nt: 38, ns
 const KNEES = { nt: 16, ns: -88, ft: 6, fs: -88 };   // down on both knees
 
 export const MOVES = {
-  ...QUICK,   // the short ones after a first down, a sack, a takeaway...
+  ...QUICK, ...DEFENSE,   // the short ones after a first down, a sack, a takeaway, a stop...
   handsUp: { label: 'Hands up', loop: 1, keys: [[0.22, F(UP)], ...PUMP] },
   spike: { label: 'The spike', loop: 5, cues: [[0.5, 'spike']], keys: [[0.24, F({ rU: 158, rF: 192, lU: 60, lF: 40, lean: -12, lK: 5, long: 1.6 })], [0.18, F({ rU: 164, rF: 200, lU: 66, lF: 44, lean: -15, lK: 7, long: 1.6 })],
     [0.09, F({ rU: 20, rF: -26, lU: 34, lF: 40, lean: 15, rK: 3, lK: 3, long: 1.5 })], [0.3, F({ rU: 18, rF: -20, lU: 36, lF: 44, lean: 14, rK: 3, lK: 3, long: 1.4 })],

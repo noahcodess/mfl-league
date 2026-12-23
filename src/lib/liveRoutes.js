@@ -4,6 +4,7 @@
 import { clamp } from './simCore.js';
 import { routeFor } from './sceneRoutes.js';
 import { steer, skill } from './liveWorld.js';
+import { handFight } from './liveJam.js';
 
 const DEPTH = { quick: { WR1: 5, WR2: 4, TE: 4, RB: 1 }, short: { WR1: 8, WR2: 7, TE: 6, RB: 2 }, medium: { WR1: 15, WR2: 12, TE: 9, RB: 3 }, deep: { WR1: 26, WR2: 24, TE: 16, RB: 3 } };
 
@@ -19,15 +20,10 @@ export function setRoutes(w) {
   }
 }
 
-// The press at the line: his Release against the corner's hands decides how long he's held up.
-export function jam(w, r, c) {
-  const e = w.r(r, 'release', 55) - w.r(c, 'press', 55) + w.R.gauss(0, 14); r.jam = { until: 0.28 + clamp(0.32 - e / 60, 0, 0.75), by: c }; r.beatPress = e > 12; c.pressed = e > 12 ? 'beat' : e < -10 ? 'won' : 'even';
-}
-
 function runRoute(r, w) {
   const q = r.route, t = w.t; r.hist.push(r.x, r.y, r.vx, r.vy);
   if (t < q.late + 0.04) return;
-  if (r.jam && t < r.jam.until) { r.doing = 'press'; steer(r, r.x + 2, r.y0 + Math.sin(t * 9) * 0.8, 0.26); return; }   // hand fighting at the line
+  if (r.jam && handFight(r, w)) return;   // hand fighting at the line (liveJam)
   if (q.done) { after(r, w, q); return; }
   const [px, py] = q.pts[q.i], d = Math.hypot(px - r.x, py - r.y), nx = q.pts[q.i + 1];
   let eff = 1;

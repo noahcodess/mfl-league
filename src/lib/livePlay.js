@@ -30,6 +30,7 @@ function go(w) {
 function pocket(w) {
   const q = w.O.QB; if (w.t < 0.6) return;
   if (w.running) { if (w.carrier) contact(w); return; }
+  if (q.hold) { w.carrier = q; contact(w); if (w.phase === 'pocket') w.carrier = null; return; }   // somebody has him
   w.carrier = q; q.ran = 0; for (const d of w.dee) if (d.free && !w.over) { d.tie = null; const g = Math.hypot(d.x - q.x, d.y - q.y); if (g < 1.75) { contact(w); break; } } if (w.phase === 'pocket') w.carrier = null;
 }
 

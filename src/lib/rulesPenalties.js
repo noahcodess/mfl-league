@@ -14,7 +14,7 @@ export const PENALTIES = [
   { name: 'Delay of Game', on: 'Offense', yards: '5', rule: 'The play clock hits 0 before the snap. Back 5 yards, replay the down. Can happen when the offense can\'t hear the call over the crowd.' },
   { name: 'Holding', on: 'Offense', yards: '10', rule: 'A blocker grabs a defender on a play that gained yards. Back 10 yards from the previous spot, replay the down.' },
   { name: 'Offensive Pass Interference', on: 'Offense', yards: '10', rule: 'A receiver pushes off on a pass of 8 or more air yards. Back 10 yards from the previous spot, replay the down.' },
-  { name: 'Defensive Pass Interference', on: 'Defense', yards: 'Spot', rule: 'A defender blocks a catch on an incomplete pass of 8 or more air yards. A spot foul: the ball moves the length of the pass, and it\'s an automatic 1st down.' },
-  { name: 'Defensive Holding', on: 'Defense', yards: '5', rule: 'A defender holds a receiver on a pass play. Forward 5 yards and an automatic 1st down. Only enforced when the play gained less (otherwise it\'s declined).' },
+  { name: 'Defensive Pass Interference', on: 'Defense', yards: 'Spot', rule: 'A defender grabs or hits a receiver while the ball is on its way, downfield. A spot foul: the ball moves to where it happened, and it\'s an automatic 1st down. It wipes out an interception, and it\'s declined if the play gained more. Officials don\'t see all of them.' },
+  { name: 'Defensive Holding', on: 'Defense', yards: '5', rule: 'A defender hangs on to a receiver past the line, before the ball is thrown to him. Forward 5 yards and an automatic 1st down. Only enforced when the play gained less (otherwise it\'s declined).' },
   { name: 'Illegal Touching (Onside Kick)', on: 'Kicking team', yards: 'Spot', rule: 'The kicking team touches an onside kick before it goes 10 yards. The receiving team gets the ball at that spot.' },
 ];

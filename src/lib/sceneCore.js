@@ -116,8 +116,8 @@ export class Scene {
   when(t, fn) { this.timers.push({ t, fn, fired: false }); }   // do fn at time t
   setPose(a, name, hold) { if (!a) return; a.pose = name; a.poseAt = this.t; if (hold) this.when(this.t + hold, () => { if (a.pose === name) a.pose = null; }); }
   // Down he goes: he falls over through a few frames (forward, or onto his back), lies there, and gets up through a knee.
-  knock(a, upAfter = null, { back = false, dur = 0.3, face = null, slide = false } = {}) {   // face: which way he falls (1 right, -1 left), if not the way he's facing. slide: feet first
-    if (!a) return; a.down = true; a.pose = null; a.downAt = this.t; a.poseAt = this.t; a.fall = { t0: this.t, dur, back, face, slide };
+  knock(a, upAfter = null, { back = false, dur = 0.3, face = null, slide = false, hug = false, over = false, low = false } = {}) {   // hug: with his arms around somebody. over: run over. low: hanging on to a leg. face: which way he falls (1 right, -1 left), if not the way he's facing. slide: feet first
+    if (!a) return; a.down = true; a.pose = null; a.downAt = this.t; a.poseAt = this.t; a.fall = { t0: this.t, dur, back, face, slide, hug, over, low };
     if (upAfter) this.when(this.t + upAfter, () => { if (a.hurt) return; a.down = false; a.brain = B.idle(); this.setPose(a, 'kneel', 0.35); });
   }
   update(dt) {

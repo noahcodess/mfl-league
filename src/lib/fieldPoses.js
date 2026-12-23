@@ -3,6 +3,8 @@
 // [tilt, near upper arm, near forearm, far upper arm, far forearm, near thigh, near shin, far thigh, far shin, lift]
 // Running is made from a real stride (footstrike, push, toe off, heel to the hip, knee drive), 16 pictures to a cycle, and
 // different men run differently: a back stays low and churns, a big man lumbers, a quarterback runs tall, receivers stride out.
+import { CONTACT } from './contactPoses.js';
+
 const P = (...a) => a;
 const LEG = [[38, 12], [25, -12], [4, -16], [-22, -36], [-38, -68], [-14, -100], [30, -72], [55, -14]];   // one leg through a whole stride
 const TAU = Math.PI * 2, mixAt = (i) => { const n = LEG.length, k = Math.floor(i), u = i - k, q = (j, c) => LEG[((k + j) % n + n) % n][c]; return [0, 1].map((c) => 0.5 * (2 * q(0, c) + (q(1, c) - q(-1, c)) * u + (2 * q(-1, c) - 5 * q(0, c) + 4 * q(1, c) - q(2, c)) * u * u + (3 * q(0, c) - q(-1, c) - 3 * q(1, c) + q(2, c)) * u ** 3)); };
@@ -18,12 +20,12 @@ function stride({ tilt = 12, amp = 1, knee = 1, arm = 1, bend = 58, hop = 0, bob
 }
 const RUN8 = [P(12, -46, -8, 48, 104, 52, 4, -36, -84), P(14, -18, 22, 20, 74, 20, -48, 4, -14), P(12, 8, 34, -34, 20, -36, -84, 52, 4), P(14, -14, 20, 12, 70, 4, -14, 20, -48)];   // the officials' stride (refSprite)
 const tuck = (f) => [f[0], f[1], f[2], 22, 122, ...f.slice(5)];                  // ball tucked high in the front arm, his number clear
-const ear = (f) => [f[0] - 4, -100, 175, 50, 140, ...f.slice(5)];                  // ball up by his ear
+const hold = (f, k = 0) => [f[0], 56 + k, 112 + k, 18 + k, 192 - k, ...f.slice(5)];   // the quarterback: two hands on it, up by his front shoulder
 const GAITS = { jog: { tilt: 5, amp: 0.62, knee: 0.8, arm: 0.6 }, run: { tilt: 12, hop: 1 }, sprint: { tilt: 19, amp: 1.14, knee: 1.12, arm: 1.2, hop: 2 },
   low: { tilt: 25, amp: 0.94, knee: 1.1, hop: 0.6 }, big: { tilt: 9, amp: 0.7, knee: 0.7, arm: 0.62, bend: 76, bob: 4 }, bigfast: { tilt: 17, amp: 0.84, knee: 0.8, arm: 0.8, bend: 70, bob: 4 }, tall: { tilt: 7, amp: 1.02, arm: 1.1, hop: 1 } };
 const cycles = {}; for (const [k, g] of Object.entries(GAITS)) { cycles[k] = stride(g); cycles[`${k}c`] = stride({ ...g, ball: 'tuck' }); }
 cycles.rollout = stride({ tilt: 6, amp: 0.8, knee: 0.85, ball: 'both' });   // a quarterback on the move: both hands on it, eyes downfield
-cycles.dropback = stride({ tilt: 3, amp: 0.6, knee: 0.7 }).map(ear).reverse();   // dropping back with it up by his ear
+cycles.dropback = stride({ tilt: 3, amp: 0.6, knee: 0.7 }).map((f, i) => hold(f, 3 * Math.sin((i / CYCLE) * TAU))).reverse();   // dropping back, two hands on it
 cycles.back = stride({ tilt: 20, amp: 0.55, knee: 0.75, arm: 0.45 }).reverse();   // a corner's backpedal
 export const STRIDES = new Set(Object.keys(cycles));   // the running cycles
 // ---- everything else he does ----
@@ -37,7 +39,9 @@ export const POSES = {
   wrset: [P(20, -34, 16, 24, 80, 42, -14, -30, -44)],       // staggered, ready to release
   cbset: [P(18, -34, 16, 26, 70, 40, -28, 16, -36)],
   lbset: [P(24, -34, 16, 30, 50, 46, -28, 26, -34)],
-  qbready: [ear(P(8, 0, 0, 0, 0, 15, -5, -15, -15))],
+  qbready: [hold(P(5, 0, 0, 0, 0, 18, -10, -16, -20)), hold(P(8, 0, 0, 0, 0, 24, -18, -12, -24), 5)],       // on his toes, the ball never quite still
+  qbpat: [hold(P(5, 0, 0, 0, 0, 20, -10, -16, -20), 2), P(3, 48, 128, 34, 150, 22, -12, -16, -22), hold(P(6, 0, 0, 0, 0, 18, -10, -16, -20))],   // patting it, looking somebody else up
+  qbhitch: [hold(P(4, 0, 0, 0, 0, 26, -20, -14, -22)), P(-3, -70, 168, 40, 128, 28, -8, -22, -26), hold(P(8, 0, 0, 0, 0, 20, -12, -18, -24), 4)],   // starts to bring it up, pulls it back down
   throw: [P(-8, -120, 190, 70, 80, 30, 0, -30, -30), P(20, 150, 120, 20, 30, 20, -10, -40, -60), P(28, 76, 40, -10, 30, 15, -15, -45, -70)],
   block: [P(28, 75, 80, 70, 85, 40, -20, -10, -40), P(32, 85, 88, 80, 85, 35, -25, -15, -35)],
   anchor: [P(8, 76, 84, 60, 80, 25, -5, -30, -35), P(10, 70, 80, 64, 78, 28, -8, -26, -38)],
@@ -73,15 +77,13 @@ export const POSES = {
 };
 POSES.breakdown = [P(28, -46, 10, 56, 92, 62, -40, 24, -55), P(30, -40, 14, 60, 94, 48, -45, 40, -50)];   // a tackler's ready stance: hips sunk, arms out, choppy feet
 POSES.stutter = [P(14, 0, 0, 30, 60, 40, -30, 20, -40), P(16, 0, 0, 30, 60, 20, -40, 40, -30)].map(tuck);   // the runner's stutter steps, ball tucked
-POSES.truck = [tuck(P(42, -62, -20, 78, 62, 55, 5, -30, -75))];                                              // lowering the shoulder into him
-POSES.jam = [P(20, 95, 80, 50, 92, 40, -20, -15, -40), P(24, 55, 95, 98, 82, 30, -25, -10, -45)];                       // hand fighting at the line
 POSES.shuffle = [P(20, -40, 14, 34, 76, 48, -30, 22, -38), P(20, -34, 18, 38, 80, 22, -38, 50, -28)];                    // low, feet moving, reading it
 POSES.deadleg = [tuck(P(4, 0, 0, 55, 80, 70, -20, -20, -70)), tuck(P(10, 0, 0, 60, 85, 20, -80, 10, -10))];             // shows him a leg and takes it away
 POSES.hurdle = [tuck(P(14, -40, 10, 60, 60, 84, 20, -30, -100)), tuck(P(22, -54, 0, 70, 50, 62, -10, -10, -96))];                 // up and over him
-Object.assign(POSES, cycles, {
+Object.assign(POSES, cycles, CONTACT, {
   // the quarterback: getting down feet first, and picking his way out
   slide: [tuck(P(-14, -50, 10, 0, 0, 62, 20, 20, -70)), tuck(P(-42, -76, -34, 0, 0, 82, 62, 58, -62)), tuck(P(-56, -86, -52, 0, 0, 88, 78, 64, -58))],
-  escape: [ear(P(16, 0, 0, 0, 0, 56, 0, -34, -70)), ear(P(10, 0, 0, 0, 0, 10, -60, 24, -10))],
+  escape: [hold(P(16, 0, 0, 0, 0, 56, 0, -34, -70)), hold(P(10, 0, 0, 0, 0, 10, -60, 24, -10))],
   // the back: a jump cut (both feet, sunk low, then out the other way), high knees through trash, and leaving a leg behind
   jumpcut: [tuck(P(30, -44, 6, 0, 0, 62, -52, 44, -58)), tuck(P(-12, -64, -30, 0, 0, 50, 26, 34, 4, 2)), tuck(P(18, -30, 24, 0, 0, 58, 8, -40, -76))],
   highstep: [tuck(P(14, -42, 14, 0, 0, 92, -14, -8, -20)), tuck(P(14, -16, 40, 0, 0, -8, -20, 92, -14))],
@@ -114,5 +116,9 @@ Object.assign(POSES, cycles, {
   tossref: [P(10, -30, 10, 14, 40, 14, -6, -16, -22), P(-2, 6, 14, 62, 88, 16, -4, -18, -24), P(-2, 6, 14, 84, 104, 12, -4, -14, -18)],
 });
 for (const k of ['plant']) POSES[`${k}c`] = POSES[k].map(tuck);   // the same cut with the ball tucked
-export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'juke', 'slide', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun']));   // the ball is in his front arm
+export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'juke', 'slide', 'held', 'heldB', 'trip', 'shed', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun']));   // the ball is in his front arm
 export const GROUND_HANDS = new Set(['olset', 'dlset']), SEATED = new Set(['slide']);   // hands down, or his seat on the grass
+// How he carries the ball in each pose: both hands on it, in his near hand (throwing), or tucked in his near arm because the far one is busy. Everything else: tucked in his front arm.
+export const TWO_HANDS = new Set(['hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch']);
+const NEAR_HAND = new Set(['throw', 'pump', 'qbhitch', 'onehand', 'spikeOver', 'spikeChop', 'spikeTwo', 'spikeSide', 'spikeDrop']), NEAR_ARM = new Set(['stiff', 'stiffrun']);
+export const carryOf = (pose) => (TWO_HANDS.has(pose) ? 'two' : NEAR_HAND.has(pose) ? 'hand' : NEAR_ARM.has(pose) ? 'near' : 'tuck');

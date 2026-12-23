@@ -14,6 +14,8 @@ Checks on a throwaway copy (`create database tk template newbase`): `test_open_w
 
 The game engine on its own: `node tools/lab/engine.mjs 480` plays that many games between the real teams and prints completion %, yards a carry, sacks and so on. Run it after any change to `live*.js` or `sim*.js`. Needs `/tmp/lab/league.json` (players with ratings, coaches, teams; read-only query, never commit it). NFL targets: about 62% completions, 7.2 yards a pass, 4.4 a carry, 2.3% picks, 4 to 6% sacks, the better team winning about 69%.
 
+Tackling and time to throw: `node tools/lab/contact.mjs 160`. Targets: 2.5 to 2.9 seconds to throw and nothing past 6, 11 to 16% of tackles missed or broken, about 0.8 pass interference and 0.7 defensive holding a game (NFL rates for our shorter games).
+
 The coaches on their own: `node tools/lab/brain.mjs` puts a coach in dozens of situations and prints what he does and why.
 
 Screenshots: `npx vite --port 5199 --strictPort`, then `NODE_PATH=$(npm root -g) node tools/lab/shots_my_team.cjs '?demo=coach&step=2' 1200 o` or `shots_talks.cjs`.
