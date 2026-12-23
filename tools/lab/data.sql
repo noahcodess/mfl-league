@@ -1,0 +1,20 @@
+-- Step 2: the league itself (players, contracts, teams). Never accounts, passcodes, emails, inboxes or trade offers. Same way: execute_sql with _save_result_to_file: true.
+select jsonb_build_object(
+ 'attribute_defs', (select jsonb_agg(to_jsonb(x)) from public.attribute_defs x),
+ 'bot_coaches', (select jsonb_agg(to_jsonb(x)) from public.bot_coaches x),
+ 'coaches', (select jsonb_agg(to_jsonb(x)) from public.coaches x),
+ 'contracts', (select jsonb_agg(to_jsonb(x)) from public.contracts x),
+ 'craft_bowls', (select jsonb_agg(to_jsonb(x)) from public.craft_bowls x),
+ 'draft_order', (select jsonb_agg(to_jsonb(x)) from public.draft_order x),
+ 'league_settings', (select jsonb_agg(to_jsonb(x)) from public.league_settings x),
+ 'picks', (select jsonb_agg(to_jsonb(x)) from public.picks x),
+ 'player_attributes', (select jsonb_agg(to_jsonb(x)) from public.player_attributes x),
+ 'player_morale', (select jsonb_agg(to_jsonb(x)) from public.player_morale x),
+ 'player_potential', (select jsonb_agg(to_jsonb(x)) from public.player_potential x),
+ 'player_traits', (select jsonb_agg(to_jsonb(x)) from public.player_traits x),
+ 'players', (select jsonb_agg(to_jsonb(x)) from public.players x),
+ 'rivalries', (select jsonb_agg(to_jsonb(x)) from public.rivalries x),
+ 'roster_template', (select jsonb_agg(to_jsonb(x)) from public.roster_template x),
+ 'style_defs', (select jsonb_agg(to_jsonb(x)) from public.style_defs x),
+ 'team_seasons', (select jsonb_agg(to_jsonb(x)) from public.team_seasons x),
+ 'teams', (select jsonb_agg(to_jsonb(x)) from public.teams x)) j;
