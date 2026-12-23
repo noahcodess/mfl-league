@@ -16,6 +16,6 @@ Noah's rules. Follow them on every change.
 - This repo is public. Never commit potentials, exports, emails, passcodes or keys.
 - Anything rulebook-worthy goes in `src/lib/rules*.js` in the same round.
 - Teams are listed A to Z unless it's a ranking.
-- Try the site without logging in: `?demo=coach`, `?demo=commish`, `?demo=owner` or `?demo=visitor`, plus `&step=2` or `&step=3` for the offseason.
+- Try the site without logging in (dev server only, `npx vite --port 5199 --strictPort`): `?demo=coach`, `?demo=commish`, `?demo=owner` or `?demo=visitor`, plus `&step=2` or `&step=3` for the offseason.
 - Deploy: check, build, commit, push main, then copy `dist/` onto the `gh-pages` branch.
 - Noah wants progress updates with screenshots during long builds, short plain summaries, and no time estimates.
