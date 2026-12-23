@@ -77,8 +77,8 @@ export function planGraphics(plays) {
     if (kick?.good) out[n].score = { type: 'fg', side: p.off, ids: [kick.by], how: 'FIELD GOAL', yards: kick.dist, from: p.before.score[p.off], to: p.before.score[p.off] + 3 };
     if (p.kind === 'fg' && !out[n].pre) out[n].pre = { type: 'fg', dist: p.events.find((e) => e.type === 'kick')?.dist, by: p.events.find((e) => e.type === 'kick')?.by };
     if (owed && n - owed.at > 3) owed = null;   // too stale to bother
-    if (!out[n].pre && owed && !KICKS.has(p.kind)) { out[n].pre = owed; owed = null; lastCard = n; }   // a card that was waiting on a free slot
-    if (!out[n].pre && !KICKS.has(p.kind) && n - lastTag >= 10) { out[n].pre = { type: 'ballOn' }; lastTag = n; }
+    if (!out[n].pre && owed && !KICKS.has(p.kind) && !p.rush) { out[n].pre = owed; owed = null; lastCard = n; }   // a card that was waiting on a free slot
+    if (!out[n].pre && !KICKS.has(p.kind) && !p.rush && n - lastTag >= 10) { out[n].pre = { type: 'ballOn' }; lastTag = n; }
     addStats(tot, p);
     if (p.result.td || KICKS.has(p.kind)) return;
     if (p.result.gain >= 15) lastTag = Math.min(lastTag, n - 10);   // a big gain earns the "ball on" tag next snap
@@ -86,7 +86,7 @@ export function planGraphics(plays) {
     if (!pick || !next) return;
     const card = { type: 'card', side: sideOf(p, pick.id), id: pick.id, kind: pick.kind, lines: cardLines(pick.kind, tot[pick.id]) };
     seen[pick.id] = n; lastKind = pick.kind;
-    if (!KICKS.has(next.kind) && !out[n + 1].pre) { out[n + 1].pre = card; lastCard = n + 1; } else owed = { ...card, at: n };
+    if (!KICKS.has(next.kind) && !next.rush && !out[n + 1].pre) { out[n + 1].pre = card; lastCard = n + 1; } else owed = { ...card, at: n };
   });
   return out;
 }

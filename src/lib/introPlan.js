@@ -13,7 +13,7 @@ export function introPlan(plays, cuts = {}) {
   const free = (i) => !out[i] && !cuts[i] && used.every((u) => Math.abs(u - i) >= 2);
   const put = (i, side, unit) => { out[i] = { side, unit }; used.push(i); pend[side] = pend[side].filter((u) => u !== unit); if (unit === 'O') oAt[side] = i; };
   const pass = (maxQ, strict) => plays.forEach((p, i) => {
-    if (i < 1 || !SNAP.has(p.kind) || p.before.quarter > maxQ || !free(i)) return;
+    if (i < 1 || !SNAP.has(p.kind) || p.rush || p.before.quarter > maxQ || !free(i)) return;
     if (pend[p.off].includes('O')) return put(i, p.off, 'O');
     const d = p.def;
     if (pend[d].includes('D') && (!strict || (!pend[d].includes('O') && i - oAt[d] >= 3))) put(i, d, 'D');

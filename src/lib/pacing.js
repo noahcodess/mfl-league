@@ -4,6 +4,8 @@
 // Tuned so a full game runs about 30 minutes.
 // Flags get a close-up with the call. It only changes how the game is shown, never what happens.
 import { replayAngle } from './replayAngle.js';
+import { PLAY_CLOCK } from './simClock.js';
+import { RUSH_DEAD } from './sceneRush.js';
 
 const MODES = {
   fast: { T0: 3.8, dead: 2.2, replayFor: () => false, slow: false, gap: 11 },
@@ -33,8 +35,9 @@ export function modeOf(play) {
 
 // Before the scene is built: { mode, T0 (seconds before the snap), dead (seconds after the whistle), keyPlay }.
 export function paceFor(play) {
-  const mode = modeOf(play), m = MODES[mode], key = !!play.keyPlay;
-  return { mode, T0: play.coachDelay ? 3 : m.T0 + (key ? 1.2 : 0), dead: m.dead + (play.result.td ? 1 : 0), keyPlay: key };
+  const mode = modeOf(play), m = MODES[mode], key = !!play.keyPlay && !play.rush;
+  const run = PLAY_CLOCK - (play.clock?.playClockAtSnap ?? 17), T0 = play.coachDelay ? 3 : play.rush === 2 ? Math.max(4.4, Math.min(7, run - RUSH_DEAD)) : play.rush === 1 ? 4.2 : m.T0 + (key ? 1.2 : 0);   // no huddle: whistle to snap in the real 6 to 8 seconds
+  return { mode, T0, dead: play.hurry === 2 ? RUSH_DEAD : play.hurry === 1 ? Math.min(2.6, m.dead) : m.dead + (play.result.td ? 1 : 0), keyPlay: key };
 }
 
 // After the scene is built: { slow: [[t0, t1, speed]], replay: { from, to, speed } | null, flag: { x, y, text } | null, dur }.
@@ -51,7 +54,7 @@ export function shotsFor(S, pace, names = {}) {
     out.flag = { x: S.flag?.x ?? S.los, y: S.flag?.y ?? 0, text: `FLAG: ${flag.name}${who ? `, #${who.number ?? ''} ${who.last || who.name || ''}` : ''} · ${flag.yards} yards` };
   }
   let live = S.tEnd + pace.dead;
-  if (m.replayFor(play)) { // the instant replay: the moment that mattered, slowed down, following whatever made the play (replayAngle)
+  if (!play.hurry && m.replayFor(play)) { // the instant replay: the moment that mattered, slowed down, following whatever made the play (replayAngle)
     const speed = replaySpeed(play, pace.mode), to = Math.min(S.tEnd + 0.5, key + 1.4);
     const slowExtra = out.slow.reduce((x, [a, b, k]) => x + (b - a) * (1 / k - 1), 0);
     let ang = replayAngle(S, play, key);

@@ -39,7 +39,7 @@ function crowdFlag(G, play) {
   const v = G.pul?.v || 0, full = (G.opts.crowd?.fill ?? 0.7) ** 6, r = R.r();   // a packed house rattles them far more than a half-empty one
   const fs = FS_RATE * p ** 0.4 * full * (v >= 88 ? 1.35 : v >= 72 ? 1.18 : 1), dog = 0.036 * p * p;   // DEAFENING and ELECTRIC: false starts come a bit easier
   if (r < fs) return crowdFalseStart(G, play);
-  if (r < fs + dog) return delayOfGame(G, play, true);
+  if (r < fs + dog && !G.s.rush) return delayOfGame(G, play, true);
   return null;
 }
 function crowdFalseStart(G, play) {

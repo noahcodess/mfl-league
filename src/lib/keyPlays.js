@@ -12,21 +12,19 @@ const lastSecs = (m) => m.quarter === 2 || m.quarter === 4;
 // The moment before a snap, from the play report: what the options are picked from (and what the coach sees).
 export function momentOf(play) {
   const b = play.before, opp = play.off === 'home' ? 'away' : 'home';
-  return { down: b.down, togo: b.toGo, ballOn: b.ballOn, quarter: b.quarter, secs: Math.round(b.clock ?? 0), lead: b.score[play.off] - b.score[opp] };
+  return { down: b.down, togo: b.toGo, ballOn: b.ballOn, quarter: b.quarter, secs: Math.round(b.clock ?? 0), lead: b.score[play.off] - b.score[opp], to: b.to?.[play.off], advice: play.advice || null };   // to: his timeouts left. advice: what his staff would do
 }
 
-// Does this snap go to the coach? Most plays in overtime and in a close 4th quarter; before that, 3rd and 4th downs in a game
-// that's still close, mostly past midfield; and the last seconds of a half with points in reach. Never in garbage time.
+// Does this snap go to the coach? The engine measures what's riding on every snap (stakes, keyMoment): how much his chance to win
+// swings if it works or doesn't. The bigger it is the surer he gets asked, so it's the snaps that decide games: every real 4th down
+// choice, the 3rd downs that matter, most of a close finish and overtime. Never a no-huddle snap (there's no time to ask), an
+// obvious punt, or garbage time.
 export function isCoachMoment(play) {
-  if (!play || (!['run', 'pass', 'sack', 'punt', 'fg', 'penalty'].includes(play.kind) && !play.scramble)) return false;   // kickoffs, tries, kneels and spikes aren't his to call
-  const m = momentOf(play), gap = Math.abs(m.lead), ot = m.quarter >= 5, q4 = m.quarter === 4, luck = ((play.n * 7919 + m.quarter * 104729) >>> 0) % 100;   // the same play always gets the same answer
-  if (ot) return m.down >= 3 || luck < 80;
-  if (gap >= 17 || (q4 && gap > 8 && m.secs < 75)) return false;                       // garbage time
-  if (m.down === 4 && (m.togo <= 3 || m.ballOn >= 55 || (q4 && m.secs < 180 && m.lead < 0))) return true;   // every 4th down that isn't an obvious punt
-  if (m.down === 4) return false;
-  if (q4 && gap <= 8) return m.down === 3 || luck < (m.secs <= 180 ? 85 : 45);          // a close 4th quarter: almost every play by the end
-  if (m.down === 3) return luck < (m.ballOn >= 42 ? (gap <= 11 ? 90 : 60) : gap <= 11 ? 40 : 15);
-  return m.quarter === 2 && m.secs <= 15 && m.ballOn >= 40;
+  if (!play || play.rush || (!['run', 'pass', 'sack', 'punt', 'fg', 'penalty'].includes(play.kind) && !play.scramble)) return false;   // kickoffs, tries, kneels and spikes aren't his to call
+  const m = momentOf(play), big = play.stakes || 0, luck = (((play.n * 7919 + m.quarter * 104729) >>> 0) % 100) / 100;   // the same play always gets the same answer
+  if (m.quarter >= 5) return m.down >= 3 || luck < 0.8;
+  if (m.down === 4) return big >= 0.03;
+  return big >= (m.down === 3 ? 0.048 : 0.07) * (0.8 + 0.5 * luck);
 }
 
 // How much sense each play makes right now. need: the yards he has to have.
@@ -74,7 +72,7 @@ export function keyPlayKeys(m) {
   const lastSnap = lastSecs(m) && m.secs <= 8 && (m.quarter === 2 || m.lead <= 0);
   if ((m.down === 4 || lastSnap) && kickDistance(m.ballOn) <= MAX_KICK) out.push('fg');
   if (m.down === 4) out.push('punt');
-  if (kickDistance(m.ballOn) > 60 && out.length === 2) out.reverse();   // a very long try: the punt is the sensible one
+  if (out.length === 2 && (m.advice ? m.advice === 'punt' : kickDistance(m.ballOn) > 60)) out.reverse();   // the sensible kick first
   if (m.down < 4 && m.quarter === 4 && m.lead > 0 && m.secs <= 130) out.push('kneel');
   if (m.down < 3 && lastSecs(m) && m.secs <= 25 && m.secs > 3 && (m.quarter === 2 || m.lead <= 0)) out.push('spike');
   const w = weigh(m), byName = new Map();   // one card per play, in the formation that fits best
@@ -90,7 +88,8 @@ export function keyPlayKeys(m) {
     pool.splice(pool.indexOf(best), 1); picked.push(best); n[best.type] += 1;
     pool.forEach((p) => { if (p.type === best.type && p.sub === best.sub) p.score *= 0.72; });   // a mix, not ten of the same
   }
-  return [...out, ...picked.sort((a, b) => b.score - a.score).map((p) => p.key)];
+  const plays = picked.sort((a, b) => b.score - a.score).map((p) => p.key);
+  return m.advice === 'go' ? [...plays, ...out] : [...out.sort((a, b) => (b === m.advice) - (a === m.advice)), ...plays];   // best first
 }
 
 const SPECIAL = { fg: ['Field Goal', 'Kick'], punt: ['Punt', 'Kick'], kneel: ['Take a Knee', 'Clock'], spike: ['Spike It', 'Clock'] };
@@ -106,7 +105,8 @@ export function optionOf(key, m) {
   const b = beats(md);
   return { key, name, form: formation, group: p.type === 'run' ? 'Run' : 'Pass', tag, note: b ? `Beats ${b}` : null };
 }
-export const keyPlayOptions = (m, keys = keyPlayKeys(m)) => keys.map((k) => optionOf(k, m)).filter(Boolean);
+// Best first; the first one is marked as the staff's pick when they're sure (advice).
+export const keyPlayOptions = (m, keys = keyPlayKeys(m)) => keys.map((k) => optionOf(k, m)).filter(Boolean).map((o, i) => (i === 0 && m.advice ? { ...o, note: 'Staff pick' } : o));
 
 export const TEST_MOMENTS = [
   { down: 4, togo: 4, ballOn: 66, quarter: 4, secs: 161, lead: -4 }, { down: 4, togo: 1, ballOn: 45, quarter: 3, secs: 310, lead: 3 }, { down: 3, togo: 9, ballOn: 58, quarter: 2, secs: 38, lead: 0 },
@@ -120,4 +120,4 @@ export function momentText(m) {
   const spot = m.ballOn === 50 ? '50' : m.ballOn < 50 ? `Own ${m.ballOn}` : `Opp ${100 - m.ballOn}`, q = m.quarter >= 5 ? `OT${m.quarter > 5 ? m.quarter - 4 : ''}` : `${ORD[m.quarter - 1]} ${Math.floor(m.secs / 60)}:${String(m.secs % 60).padStart(2, '0')}`;
   return `${downLine(m)} · ${spot} · ${q}`;
 }
-export const leadText = (m) => (m.lead > 0 ? `Up ${m.lead}` : m.lead < 0 ? `Down ${-m.lead}` : 'Tied');
+export const leadText = (m) => (m.lead > 0 ? `Up ${m.lead}` : m.lead < 0 ? `Down ${-m.lead}` : 'Tied') + (m.to != null && m.quarter < 5 ? ` · ${m.to} timeout${m.to === 1 ? '' : 's'}` : '');

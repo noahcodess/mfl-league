@@ -6,7 +6,7 @@ import { FALL_FRAMES } from './fieldSprite.js';
 import { frameFor, melt } from './poseTiming.js';
 
 const SQUARE = new Set(['jam', 'shuffle', 'rocked', 'breakdown', 'olset', 'dlset', 'qbset', 'rbset', 'wrset', 'cbset', 'lbset', 'block', 'anchor', 'driven', 'drive', 'swim', 'rush', 'throw', 'pump', 'kick', 'qbready', 'dropback', 'back',
-  'fireout', 'kickstep', 'punch', 'seal', 'bull', 'rip', 'pancake', 'escape', 'track', 'basket', 'faircatch', 'punthold']);
+  'spikeOver', 'spikeChop', 'spikeTwo', 'spikeSide', 'spikeDrop', 'wave', 'fireout', 'kickstep', 'punch', 'seal', 'bull', 'rip', 'pancake', 'escape', 'track', 'basket', 'faircatch', 'punthold']);
 const start = (a) => { if (a.off01 != null) return a.off01; let h = 7; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (a.off01 = (h % 97) / 97); };
 
 // A celebrating player: the exact pose his celebration is in right now (celebMoves), drawn by actSprite.

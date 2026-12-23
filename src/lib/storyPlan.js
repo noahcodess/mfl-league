@@ -36,7 +36,7 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
   const roll = seeded(`story${seed}`), inGame = new Set(Object.keys(sideOf)), sideTaken = [];
   // a side graphic needs a normal or cinematic pace (time to read it), and nothing else on the side near it. A record or
   // big milestone in a blowout still gets its banner on the quick pace (it stays up through the play: about 6.5 seconds)
-  const free = (m, must) => m < plays.length && !blocked(m) && !out[m].side && (paceFor(plays[m]).T0 >= 5 || (must && paceFor(plays[m]).mode === 'fast')) && sideTaken.every((t) => Math.abs(t - m) >= 4);
+  const free = (m, must) => m < plays.length && !blocked(m) && !plays[m].rush && !out[m].side && (paceFor(plays[m]).T0 >= 5 || (must && paceFor(plays[m]).mode === 'fast')) && sideTaken.every((t) => Math.abs(t - m) >= 4);
   const put = (from, test) => { for (let m = from; m < Math.min(plays.length, from + 5); m++) if (test(m)) return m; return -1; };
   // 1) records and milestones, as they happen
   let bigs = 0, teams = 0, smalls = 0; const shown = new Set();
@@ -53,7 +53,7 @@ export function storyPlan(plays, ctx, sideOf, posOf, blocked = () => false, seed
       const m = put(e.n + 1, (k) => free(k, true)); if (m < 0) return;
       out[m].side = { type: 'banner', ...e, club: e.type === 'career' ? club(e) : 0, side: sideOf[e.id] }; sideTaken.push(m); if (fr) teams += 1; else bigs += 1; shown.add(who);
     } else if (!e.big && smalls < STORY_ODDS.smallMax) {
-      const m = put(e.n + 1, (k) => !blocked(k) && !KICKS.has(plays[k].kind) && !out[k].card); if (m < 0) return;
+      const m = put(e.n + 1, (k) => !blocked(k) && !plays[k].rush && !KICKS.has(plays[k].kind) && !out[k].card); if (m < 0) return;
       out[m].card = { type: 'card', milestone: true, side: sideOf[e.id], id: e.id, lines: [`${e.rung.toLocaleString()} ${e.noun.replace(/ THIS SEASON$/, '')}`, e.type === 'season' ? 'SEASON MILESTONE' : 'CAREER MILESTONE'] };
       smalls += 1; shown.add(who);
     }

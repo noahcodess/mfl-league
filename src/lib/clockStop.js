@@ -30,10 +30,10 @@ export function clockStop(G) {
   if (g.goal === 'stop' && !wins) {
     const slow = (last?.result?.gain || 0) >= 18 || (last?.result?.gain || 0) <= -5, saving = v.to === 1 && pk > 0.4;   // a long way to run back to the ball; the last one is for the kick
     if (v.half === 1 && s.down === 4 && s.ballOn < 55) return null;                         // about to punt before the half: let it run
-    const now = s.clock <= 9 || (!saving && s.clock <= 24) || (v.to >= 2 && s.clock <= 48) || (v.to === 3 && s.clock <= 68) || (slow && v.to >= 2 && s.clock <= 85) || (s.down === 4 && s.clock <= 60);
+    const now = s.clock <= 9 || (!saving && s.clock <= (v.to === 1 ? 18 : 24)) || (v.to >= 2 && s.clock <= 48) || (v.to === 3 && s.clock <= 68) || (slow && v.to >= 2 && s.clock <= 85) || (s.down === 4 && s.clock <= 60);
     if (v.to > 0 && now) return { side: o, kind: 'timeout' };
     // no timeout to use: spike it to get the kicker on, or once to catch their breath (never on 4th down: it costs one)
-    if (s.clock >= 9 && (!v.to || s.clock <= 16) && ((pk > 0.4 && s.down < 4 && s.clock <= 26) || (s.down < 3 && s.clock <= 32 && s.clock >= 14 && R.chance(0.55)))) return { kind: 'spike' };
+    if (s.clock >= 9 && v.to < 2 && (!v.to || s.clock <= 16 || R.chance(0.5)) && ((pk > 0.4 && s.down < 4 && s.clock <= 28) || (s.down < 3 && s.clock <= 42 && s.clock >= 14 && R.chance(0.6)))) return { kind: 'spike' };
     return null;
   }
   // the defense wants the ball back with time on it: a timeout now saves the whole play clock

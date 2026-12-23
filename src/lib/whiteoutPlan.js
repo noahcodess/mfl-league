@@ -35,7 +35,7 @@ export function whiteoutPlays(plays, seed = 1) {
   const cands = [];
   plays.forEach((p, i) => {
     const b = p.before, pz = p.pulse, diff = Math.abs(b.score.home - b.score.away);
-    if (i <= first + 3 || p.off !== 'away' || !SNAP.has(p.kind) || p.kind === 'kneel' || b.down < 3 || !pz?.show || pz.v < 55 || diff > 17) return;
+    if (i <= first + 3 || p.off !== 'away' || p.rush || !SNAP.has(p.kind) || p.kind === 'kneel' || b.down < 3 || !pz?.show || pz.v < 55 || diff > 17) return;
     const q = QW[b.quarter] ?? 1.8;
     if (!q) return;
     const w = q * ((pz.v - 45) / 55) ** 1.5 * (b.ballOn >= 90 ? 1.6 : 1) * (b.down === 4 ? 1.3 : 1);

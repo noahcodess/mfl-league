@@ -15,6 +15,7 @@ import { preSnapFlag, postPlayFlag, delayOfGame } from './simFlags.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { pulseNow, stampPulse } from './stadiumPulse.js';
 import { feel } from './momentum.js';
+import { keyMoment } from './keyMoment.js';
 import { injuryCheck } from './simInjury.js';
 
 export function sides(G) { const s = G.s; G.defSide = other(s.poss); G.O = G.teams[s.poss].O; G.D = G.teams[G.defSide].D; }
@@ -25,16 +26,12 @@ function log(G, play, secs) {
   if (!s.ot && (s.quarter === 2 || s.quarter === 4) && was > 120 && s.clock <= 120) { s.running = false; play.twoMinute = true; }   // two-minute warning
   feel(G, play);   // momentum: judged once, now that the play has settled
   play.after = { score: { ...s.score }, poss: s.poss, ballOn: s.ballOn, down: s.down, toGo: s.toGo, quarter: s.quarter, clock: s.clock, mom: Math.round(G.mom * 100) / 100 };
-  injuryCheck(G, play); G.plays.push(play);   // anyone hurt on it
+  injuryCheck(G, play); G.plays.push(play);   // anyone hurt on it (and the clock stops for him)
+  if (play.events.some((e) => e.type === 'injury')) s.running = false;
   return play;
 }
 export function score(G, play, side, pts, how) {
   G.s.score[side] += pts; play.result.points = { side, pts, how }; G.scoring.push({ n: G.plays.length + 1, side, pts, how, quarter: G.s.quarter, clock: G.s.clock });
-}
-// A key play: a fourth down that isn't an obvious punt, or a big down late in a close game.
-export function isKeyPlay(G) {
-  const s = G.s, close = Math.abs(s.score.home - s.score.away) <= 8, late = s.ot > 0 || (s.quarter === 4 && s.clock < 180);
-  return (s.down === 4 && (s.toGo <= 3 || s.ballOn >= 55)) || (close && late && s.down >= 3) || (close && s.ballOn >= 95 && s.down >= 3);
 }
 const give = (G, side, ballOn) => { const s = G.s; s.poss = side; s.ballOn = clamp(Math.round(ballOn), 1, 99); s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); s.running = false; s.phase = 'play'; };
 
@@ -79,7 +76,7 @@ export function doPat(G) {
 export function scrimmage(G) {
   sides(G);
   const s = G.s, o = s.poss, d = G.defSide, play = start(G), R = G.R;
-  play.keyPlay = isKeyPlay(G);
+  const big = keyMoment(G); play.keyPlay = big.key; play.stakes = Math.round(big.stakes * 1000) / 1000; if (big.advice) play.advice = big.advice;   // how much rides on it, and what his staff would do
   // on a key play the coach's own call runs (a live input, simInputs); otherwise the AI coach calls it. The defense sees the formation first
   const mine = G.opts.inputs?.findLast((x) => (x.kind === 'call' || x.kind === 'delay') && x.n === play.n && x.side === o), called = mine?.play && callByKey(G, mine.play);
   const call = called || offenseCall(G), def = defenseCall(G, call); if (called) play.coachCall = true;

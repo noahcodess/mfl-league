@@ -3,7 +3,9 @@
 // broadcast steps forward frame by frame, plus rebuild() so a replay or the Back button can rewind it.
 import { Scene, B } from './sceneCore.js';
 import { frame, lineup, ev, huddleUp } from './sceneLineup.js';
-import { buildKneel, buildSpike } from './sceneStill.js';
+import { buildKneel } from './sceneStill.js';
+import { buildSpike } from './sceneSpike.js';
+import { hustle, rushUp } from './sceneRush.js';
 import { buildFilm } from './sceneFilm.js';
 import { buildKickoff, buildPunt, buildKick } from './sceneKicks.js';
 import { addRefs } from './sceneRefs.js';
@@ -37,11 +39,13 @@ export function buildScene(play, lineups, pace = {}, seed = 1) {
   else if (play.kind === 'penalty') buildPenalty(S, lineups);
   else if (play.kind === 'kneel') buildKneel(S, lineups);
   else if (play.kind === 'spike') buildSpike(S, lineups);
-  if (S.huddle) huddleUp(S);   // now that everything is set from the real spots, start them in the huddle
+  const rush = play.rush === 2 && !S.huddleD; if (S.huddle && !rush) huddleUp(S);   // now that everything is set from the real spots, start them in the huddle
   if (play.flagged && !S.flag) S.flag = { t: S.tEnd - 0.4, x: S.los, y: 2 };
-  celebratePlay(S, seed, pace);   // whoever made the play may celebrate it (touchdowns have their own: sceneScore)
+  if (!play.hurry) celebratePlay(S, seed, pace);   // whoever made the play may celebrate it (touchdowns have their own: sceneScore)
   addRefs(S, seed);   // the officials (and who throws the flag, where and when)
+  if (rush) rushUp(S, pace.from);   // no huddle: they run up from wherever the last play left them
   handBack(S);   // and the ball goes back to one of them (sceneToss)
+  hustle(S);   // no huddle next: everybody's already running to his spot
   stageInjury(S);   // anyone hurt goes down and stays down
   addNet(S);    // the kicking net behind the posts (field goals and extra points; it needs S.tKick)
   S.dur = S.tEnd + 2.4;

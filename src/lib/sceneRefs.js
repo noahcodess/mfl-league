@@ -47,6 +47,8 @@ function stepRefs(S, dt) {
   const b = S.ball, d = S.dir || 1, t = S.t, live = t >= S.T0, over = t > S.tEnd + 0.3;
   for (const r of S.refs) {
     let tx = r.x0, ty = r.y0, speed = 5 + r.gait * 0.45;
+    if (r.spot && t < S.T0) { if (t < r.spot.until) { tx = r.spot.x; ty = r.spot.y; speed = r.spot.speed; } else speed = 7; }   // no huddle: he runs the ball in, sets it down and gets out of there
+    else if (S.rushed && !live) speed = 8;
     if (live && !over) {
       const ahead = (b.x - S.los) * d;   // how far the ball has gone
       if (r.code === 'R') { tx = b.x - d * 9; ty = clamp(b.y * 0.4 + 4, -20, 20); }

@@ -14,6 +14,7 @@ import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawScene } from '../lib/sceneDraw.js';
 import { yardX, MID_Y } from '../lib/fieldLayout.js';
 import { paceFor, shotsFor, slowAt } from '../lib/pacing.js';
+import { whereTheyWere, rushTime } from '../lib/sceneRush.js';
 import { clockFace } from '../lib/broadcastClock.js';
 import { camTarget } from '../lib/broadcastCam.js';
 import NetStinger from './NetStinger.jsx';
@@ -64,12 +65,14 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const cuts = useMemo(() => cutPlan(game.plays, teams.home, kits, game.seed || 1), [teams.home, kits?.special, kits?.home?.name, game.plays]), shownCut = useRef(new Set()), cutRun = useRef(null);   // a cutscene, once per play it's planned for
   const intros = useMemo(() => (bc.bug === 'snf' ? introPlan(game.plays, cuts) : {}), [bc.bug, game.plays, cuts]);   // SNF's starting lineup showcases
   const play = game.plays[i], done = i >= game.plays.length, ending = done && !!finale, hud = HUDDLE_CUTS.has(cuts[i]), ix = intros[i];
-  const pace = useMemo(() => { const pc = play && { ...paceFor(play), tdNo: game.plays.slice(0, i).filter((p) => p.result.td).length }; return pc && (hud || ix) ? { ...pc, T0: Math.max(pc.T0, ix ? INTRO_T0 : 5.4), huddleD: hud } : pc; }, [play, hud, ix]); // eslint-disable-line react-hooks/exhaustive-deps
+  const live0 = useRef(null);   // the play as it's being acted out right now (after the last one: frozen where it ended)
+  const pace = useMemo(() => { const pc = play && { ...paceFor(play), tdNo: game.plays.slice(0, i).filter((p) => p.result.td).length }; if (pc && play.rush === 2 && !hud && !ix) { const from = whereTheyWere(live0.current, game.plays[i - 1]); return { ...pc, from, T0: Math.max(pc.T0, rushTime(play, from, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))))) }; }   // no huddle: they run up from where the last play left them
+    return pc && (hud || ix) ? { ...pc, T0: Math.max(pc.T0, ix ? INTRO_T0 : 5.4), huddleD: hud } : pc; }, [play, hud, ix]); // eslint-disable-line react-hooks/exhaustive-deps
    // a stadium cutscene: both teams in a real huddle; a showcase: room before the snap
   const S = useMemo(() => (play ? buildScene(play, lineupsAt(lineups, game.injuries, play.n), pace, game.seed || 1) : null), [play, lineups, pace, game.seed, game.injuries]), shots = useMemo(() => S && shotsFor(S, pace), [S, pace]);
   useEffect(() => { if (done) onDone?.(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onPlay?.(i); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live0 = useRef(null); useEffect(() => { if (S) live0.current = S; }, [S]);   // the play as it's being acted out right now (after the last one: frozen where it ended)
+  useEffect(() => { if (S) live0.current = S; }, [S]);
   const callOf = useMemo(() => play && penaltyCall(play, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))), teams), [play, lineups, teams]);   // the referee's announcement for a flagged play
   const people = useMemo(() => Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))), [lineups]), playerOf = (id) => people[id];
   const inj = play && game.injuries?.find((x) => x.n === play.n), reps = useMemo(() => reportPlays(game.plays, game.injuries), [game.plays, game.injuries]), rep = reps[i];   // someone hurt on this play; the injury report due on this one

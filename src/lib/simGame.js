@@ -53,7 +53,7 @@ export function stepGame(G) {
       if (hurried && run >= s.clock && s.clock >= 6) run = s.clock - 1;                 // out of time: everybody sprints and it's snapped with a second left
       if ((s.quarter === 2 || s.quarter === 4) && s.clock > 120 && s.clock - run <= 120) { run = s.clock - 120; warn = true; }   // the clock stops at 2:00: the two-minute warning (the snap starts it again)
       s.snapClock = warn ? G.R.int(8, 13) : Math.max(1, PLAY_CLOCK - run); if (warn) G.tmw = true; if (run >= s.clock) { s.clock = 0; return endQuarter(G); } s.clock -= run;
-      if (!warn) { s.rush = stop ? (run < 10 ? 2 : 0) : g.rush; G.spikeNow = !!stop; }
+      if (!warn) { s.rush = stop ? (run < 10 ? 2 : 0) : g.rush; G.spikeNow = !!stop; const last = G.plays[G.plays.length - 1]; if (s.rush && last) last.hurry = s.rush; }   // hurry: the play before a no-huddle snap ends in a hurry too
     }
   } else s.snapClock = G.R.int(8, 13);   // after a stoppage the 24 starts fresh and most snaps come with about 10 left
   return scrimmage(G);
