@@ -55,15 +55,23 @@ function bring(w, d, c, sp, dive) {
   const ran = w.dir > 0 ? c.dist : 0; if (ran >= 8) addEvent(play, 'speed', w.t, { id: c.id, mph: mph(val(G, c.p, 'speed', 50), c.ran), yards: Math.round(ran) });
   const help = (c.off ? w.dee : w.off).find((b) => b !== d && b.down <= w.t && !b.tie && gap(b, c) < 1.9);
   w.act('tackle', { id: c.id, d: d.id, dive: !!dive, fwd: Math.round(fwd * 100) / 100, hard: sp > 6.5 && !dive && w.r(d, 'hit_power', 55) > 70, front: (c.x - d.x) * w.dir < 0, help: help?.id || null, sack });
-  const pf = sack ? 0.07 : clamp(0.0115 * (w.reach ? 1.6 : 1) * (1 + (w.r(d, 'hit_power', 55) - 60) / 70) * (1 - (w.r(c, 'carrying', 62) - 60) / 80), 0.002, 0.04);
+  const pf = grip(w, c) * (sack ? 0.074 : clamp(0.0122 * (w.reach ? 1.6 : 1) * (1 + (w.r(d, 'hit_power', 55) - 60) / 70) * (1 - (w.r(c, 'carrying', 62) - 60) / 80), 0.002, 0.034));
   if (w.dir > 0 && !td && R.chance(pf)) return fumble(w, d, c);
   w.finish(td ? 'td' : sack ? 'sack' : 'down', { by: d });
+}
+
+// After a fumble everybody wraps two hands around it: that team is about half as likely to put it on the ground again for each one
+// it's had today, and for the next few plays nobody on either side is loose with it.
+function grip(w, c) {
+  const f = w.G.loose, side = c.off ? w.play.off : w.play.def; if (!f) return 1;
+  return 0.5 ** (f[side] || 0) * (w.play.n - f.n <= 6 ? 0.25 : 1);
 }
 
 // The ball's out: whoever gets there first has the best shot at it.
 function fumble(w, d, c) {
   const { R, play } = w, bx = w.spot + R.gauss(0.4 * w.dir, 1.3), by = clamp(c.y + R.gauss(0, 1.4), -26, 26), near = w.list.filter((b) => b.down <= w.t || b === c).map((b) => ({ b, s: Math.hypot(b.x - bx, b.y - by) / b.top + (b === c ? 0.35 : b.tie ? 0.3 : 0) + R.r() * 0.75 })).sort((m, n) => m.s - n.s)[0].b, lost = near.off !== c.off;
   addEvent(play, 'fumble', w.t, { by: c.id, forcedBy: d.id, recoveredBy: near.id, lost }); w.act('fumble', { id: c.id, x: bx, y: by, by: near.id });
+  w.G.loose = { ...w.G.loose, n: play.n, [c.off ? play.off : play.def]: (w.G.loose?.[c.off ? play.off : play.def] || 0) + 1 };
   stat(play, c.p, 'fum'); stat(play, d.p, 'ff'); if (lost) { stat(play, c.p, 'fuml'); stat(play, near.p, 'fr'); }
   w.fum = { lost, at: bx, forcedBy: d.p, recoveredBy: near.p }; w.finish(w.phase === 'pocket' ? 'sack' : 'down', { by: d });
 }

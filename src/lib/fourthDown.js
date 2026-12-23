@@ -40,7 +40,7 @@ export function fourthDown(G) {
   const { s, R } = G, plan = G.teams[s.poss].plan || {}, w = fourthOptions(G), v = view(G), kick = Math.max(w.fg, w.punt);
   const nerves = R.gauss(0, 0.005) * (1.5 - (plan.clutch ?? 0.6)), taste = Math.max(-0.014, Math.min(0.014, (plan.aggression || 0) * 0.05)) - 0.009;   // most coaches lean a hair safe
   if (!s.ot && v.half === 2 && v.lead < 0 && Math.max(w.go, kick) < 0.004 && v.t < 125) return 'go';                  // nothing left to lose
-  const early = v.half === 1 || v.t > 150 || (v.lead >= -8 && (v.t > 150 || (v.to >= 2 && v.t > 75))), safe = early ? Math.max(0, 48 - s.ballOn) * 0.0028 + Math.max(0, s.toGo - 3) * 0.0065 + (s.toGo >= 9 ? 0.03 : 0) : 0;   // plenty of game left: nobody gambles in his own end
+  const early = v.half === 1 || v.t > 150 || (v.lead >= -8 && (v.t > 150 || (v.to >= 2 && v.t > 75))), safe = early ? Math.max(0, 48 - s.ballOn) * 0.0028 + Math.max(0, s.toGo - 3) * 0.0065 + (s.toGo >= 9 ? 0.03 : 0) + (w.fg >= w.punt ? Math.min(0.03, (s.toGo - 1) * 0.007) : 0) : 0;   // plenty of game left: nobody gambles in his own end
   const edge = ((s.toGo >= 8 ? Math.min(0, taste + nerves) - 0.006 : taste + nerves) - safe) * Math.min(1, Math.max(early ? 0.6 : 0, Math.max(w.go, kick) * 4));   // long yardage has to clearly be the best call
   if (w.go + edge > kick) return 'go';
   return w.fg >= w.punt ? 'fg' : 'punt';
