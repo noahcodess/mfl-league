@@ -14,11 +14,9 @@ const DEFAULTS = {
 };
 const fallback = () => Object.fromEntries(Object.entries(DEFAULTS).map(([id, [name, capacity, font, design, style = 'standard']]) => [id, { teamId: id, name, capacity, font, design, style, shadow: 'drop', shadowColor: 'dark' }]));
 export const STAND_STYLES = [['standard', 'Standard'], ['spruce', 'Spruce wood']];
-export const capacityText = (n) => Number(n).toLocaleString('en-US');
 
 let cache = null;
 const subs = new Set();
-export async function reloadStadiums() { return load(); }
 export async function stadiumsNow() { if (!cache) await load(); return cache; }   // for code that isn't a screen
 async function load() {
   const map = fallback();

@@ -15,7 +15,6 @@ const hash = (a, b) => { let x = (Math.imul(a, 0x9e3779b1) ^ Math.imul(b + 0x7f4
 // the transition back, the visitors' huddle (they break it about 13.8 s in), the walk to the line and the snap (about
 // 17.5 s in), and the track keeps going into the play until our crowd crossfades in past the middle of it. In seconds.
 const MID = STING_MID / 1000;
-export const SONG_LEN = 24.3;
 export const WO = { shotIn: MID, back: 8.4, shotOut: 8.4 + MID, len: 12.1 };
 
 // The Stadium Pulse on the whiteout: maxed out on the first one (the opening snap), unless the place isn't sold out and the

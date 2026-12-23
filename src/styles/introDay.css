@@ -1,13 +1,12 @@
 /* Day game looks. FOX: black and gold, slanted panels, chevrons. CBS: navy and white, clean boxes, rings like the eye. */
 .net-fox { --n1: #f4b800; --accent: #f4b800; --on-accent: #111; --panel-bg: linear-gradient(180deg, #1e1e1e, #000); --panel-bg-solid: #111; --panel-fg: #fff; }
 .net-fox .sc-open { background: radial-gradient(circle at 50% 40%, #5a4300, #000 70%); }
-.net-fox .open-sub, .net-fox .half-name, .net-fox .lower-third > div { border-top: .4cqw solid #f4b800; clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
+.net-fox .open-sub, .net-fox .half-name { border-top: .4cqw solid #f4b800; clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
 .net-fox .match-half.away { clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
 .net-fox .match-half.home { clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%); }
 .net-fox .match-vs { background: #f4b800; color: #111; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); height: 9cqw; }
 .net-fox .match-bar { background: linear-gradient(180deg, #1c1c1c, #000); border-top: .5cqw solid #f4b800; color: #fff; }
 .net-fox .match-bar span + span::before { content: '▸ '; color: #f4b800; }
-.net-fox .lt-tag { font-style: italic; }
 
 .net-cbs { --n1: #3d7bff; --accent: #0b3a82; --on-accent: #fff; --panel-bg: #fff; --panel-bg-solid: #0b3a82; --panel-fg: #0b3a82; }
 .net-cbs .sc-open { background: radial-gradient(circle at 50% 40%, #1f5fc4, #06245a 55%, #020b1c 85%); }
@@ -18,4 +17,3 @@
 .net-cbs .match-vs { background: #fff; color: #0b3a82; border-radius: 50%; box-shadow: 0 0 0 .8cqw #0b3a82, 0 0 0 1.3cqw #fff; }
 .net-cbs .match-bar { background: #0b3a82; color: #fff; border-top: .35cqw solid #fff; }
 .net-cbs .match-bar span { background: #fff; color: #0b3a82; padding: .4cqw 1.2cqw; }
-.net-cbs .wx-card b { color: #1f5fc4; }

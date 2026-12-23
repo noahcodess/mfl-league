@@ -28,8 +28,8 @@ function moment(S, pace) {
   if (play.kind === 'fg') {
     const k = ev('kick'), a = play.after.score, was = b.score[play.off] - b.score[play.def], now = a[play.off] - a[play.def], late = b.quarter >= 5 || (b.quarter === 4 && b.clock <= 120);
     if (!k?.good) return null;
-    if (late && was <= 0 && now > 0 && play.after.clock <= 5) return { who: () => S.by[k.by], list: ['handsUp', 'kneeSlide'], size: 2, crew: 9, at: T + 0.5 };   // he just won it
-    return k.dist >= 50 || (late && was <= 0 && now >= 0) ? { who: () => S.by[k.by], list: ['kickPump'], size: 1, crew: 2, at: T + 0.4 } : null;
+    if (late && was <= 0 && now > 0 && play.after.clock <= 5) return { who: () => S.by[k.by], list: ['handsUp', 'kneeSlide'], size: 2, crew: 9, at: T + 2.9 };   // he just won it (after the officials have made it official)
+    return k.dist >= 50 || (late && was <= 0 && now >= 0) ? { who: () => S.by[k.by], list: ['kickPump'], size: 1, crew: 2, at: T + 2.9 } : null;
   }
   if (r.turnover === 'downs') return { who: () => S.star?.a || S.by[cat?.def] || S.by[ev('pressure')?.by] || S.actors.find((a) => a.side === play.def && !a.down), list: ['noGood', 'stomp', 'flex'], size: 2, crew: 5, at: T + 0.5 };
   if (play.kind === 'sack') return { who: () => S.star?.a, list: SACK, size: 1, crew: 1, at: T + 0.5 };

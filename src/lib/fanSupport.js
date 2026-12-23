@@ -43,4 +43,3 @@ export function fanSupport({ history = [], now = null, stars = 3.5, titles = 0, 
 }
 
 export const moodOf = (v) => (v >= 90 ? 'Electric' : v >= 75 ? 'Rocking' : v >= 60 ? 'Believing' : v >= 45 ? 'Hopeful' : v >= 30 ? 'Restless' : v >= 15 ? 'Fed up' : 'Empty seats');
-export const moodColor = (v) => (v >= 75 ? '#2fbf71' : v >= 60 ? '#8fcf3c' : v >= 45 ? '#f2c230' : v >= 30 ? '#f2902f' : '#e5484d');

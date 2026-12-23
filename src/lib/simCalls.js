@@ -49,7 +49,7 @@ function play(G, must) {
   if (hurry && halfLeft < 70 && !inRange) pass = own >= 2 && halfLeft > 25 && !needTd ? 0.92 : 1;
   else if (needTd && !(toGoal <= 3 && own)) pass = 1;
   else if (hurry && inRange && halfLeft < 25) pass = own ? 0.6 : 1;
-  else if (clock) pass -= late && t < 150 ? (s.down === 3 && s.toGo >= 4 && up <= 8 ? 0.12 : 0.4) : 0.25;   // protect the lead: run, stay in bounds, but a first down ends it, so 3rd and medium is a throw
+  else if (clock) pass -= late && t < 150 ? (s.down === 3 && s.toGo >= 4 && up <= 8 ? 0.12 : up <= 8 && s.to[G.defSide] >= 2 && s.clock > 30 ? 0.24 : 0.4) : 0.25;   // protect the lead: run, stay in bounds, but a first down ends it, so 3rd and medium is a throw, and against 2 or 3 timeouts he needs that first down
   else if (up <= -14 && s.quarter >= 3) pass += 0.15;
   if (up >= 24) pass = Math.min(pass, 0.25);                                      // way ahead: run it and get out of here
   if (must && s.toGo >= 4) pass = Math.max(pass, 0.8);

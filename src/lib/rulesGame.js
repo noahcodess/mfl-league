@@ -54,6 +54,7 @@ export const gameRules = (S) => [
   ] },
   { icon: '⚠️', title: 'Two-Minute Warning', rules: [
     'There is a two-minute warning in the 2nd and 4th quarters, never in overtime.',
+    'Coaches use it. A team in a hurry squeezes one more play in before it. A team protecting a lead snaps the ball just above 2:00. A trailing defense spends a timeout before it, so the warning works like an extra one.',
     'If the clock is running between plays, it stops at exactly 2:00 and the warning happens right there. The next snap starts the clock again.',
     'If a play is snapped before 2:00 and the clock passes 2:00 during it, the warning happens as soon as that play is dead (so it can read 1:54).',
     'The clock is stopped after the warning, and the play clock starts fresh.',
@@ -67,7 +68,9 @@ export const gameRules = (S) => [
   ] },
   { icon: '🙌', title: 'Spikes and Kneel-Downs', rules: [
     'Spike: the quarterback throws it into the ground to stop the clock. It counts as an incomplete pass and uses a down, so nobody spikes it on 4th down.',
-    'Kneel-down: the quarterback takes a knee to run the clock. It loses 1 yard and the clock keeps running. A team only does it when the knees it has left really do run out the clock.',
+    'Kneel-down: the quarterback takes a knee to run the clock. It loses 1 yard and the clock keeps running. A team with the lead only does it when the knees it has left really do run out the clock.',
+    'Every timeout the other team has wipes out one knee. Against 2 or 3 timeouts, a team has to run the ball and get a first down before it can kneel.',
+    'Before halftime, a team only kneels with a few seconds left and no real shot, or with a huge lead. With time or timeouts left, it tries to score.',
   ] },
   { icon: '🦶', title: 'Kickoffs', rules: [
     'Kickoffs are from the kicking team\'s 35 (after a safety, a free kick from the 20).',
@@ -95,6 +98,7 @@ export const gameRules = (S) => [
     'The team\'s kicker punts too. There is no separate punter.',
   ] },
   { icon: '🥅', title: 'Field Goals and Extra Points', rules: [
+    'A kick is good when it goes between the uprights: on screen, in front of the far one and behind the near one. An official stands under each upright, and both make the call.',
     'Field goal distance is the yard line plus 17 (10 for the end zone, 7 for the snap and hold).',
     'A missed field goal: the other team gets the ball at the spot of the kick or its own 20, whichever is better for it.',
     'Kick Power sets a kicker\'s range: a perfect leg makes about 3 in 4 from 60, about 1 in 10 from 65, a prayer from 69, and nothing past that.',
@@ -126,6 +130,7 @@ export const gameRules = (S) => [
   ] },
   { icon: '🏃', title: 'How a Play Is Decided', rules: [
     'Nothing is scripted. All 20 players play the snap out with their own ratings, and whatever happens on the field is the result. Watching and Quick Sim use the same engine.',
+    'Every point of Speed is worth more the higher it goes: 8 to 9 is a step you notice, and a 10 has another gear.',
     'Everyone moves at his real Speed and needs time to speed up, slow down and turn. A cut costs a runner some speed, and better Agility or Elusiveness costs him less.',
     'In man coverage a defender is always a beat behind his receiver. How long that beat is depends on his Man Coverage against the receiver\'s Route Running. Press against Release decides the first step off the line.',
     'In zone a defender drops to his area, picks up whoever comes into it and breaks on the ball. Zone Coverage and Play Recognition decide how fast.',

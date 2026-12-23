@@ -30,7 +30,7 @@ const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h
 
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
 export function drawBall(ctx, S, v) {
-  const b = S.ball, t = S.t, size = v.sp * 0.95;
+  const b = S.ball, t = S.t, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts
   const put = (img, cx, cy) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size), Math.round(15 * size), Math.round(15 * size));
   if (b.holder) { // in his hand: points forward, cocked back by the ear for a quarterback
     const a = b.holder; if (!a.handAt) return;

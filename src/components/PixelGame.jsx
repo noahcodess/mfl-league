@@ -164,7 +164,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
     <div className={`pg-wrap${full ? ' pg-full' : ''}`}>
       <div className="pg" data-kind={play?.kind}>
         <GameField team={teams.home} live={live} crowd={kits?.fans || 'normal'} />
-        {beat.post && beat.phase === 'live' && play?.headline && play.headline !== 'FLAG' && !g.score && <div className="pg-headline" key={i}>{play.headline}</div>}
+        {beat.post && beat.phase === 'live' && play?.headline && play.headline !== 'FLAG' && !g.score && !(S?.postCall && bt < S.tCross + 1.1) && <div className="pg-headline" key={i}>{play.headline}</div>}
         {beat.phase === 'replay' && <div className={`pg-replay net-${bc.net.key}`}><b>REPLAY</b></div>}
         {sting > 0 && <NetStinger key={sting} net={bc.net} onDone={() => setSting(0)} />}
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}

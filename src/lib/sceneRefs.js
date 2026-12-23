@@ -49,7 +49,8 @@ function stepRefs(S, dt) {
     let tx = r.x0, ty = r.y0, speed = 5 + r.gait * 0.45;
     if (r.spot && t < S.T0) { if (t < r.spot.until) { tx = r.spot.x; ty = r.spot.y; speed = r.spot.speed; } else speed = 7; }   // no huddle: he runs the ball in, sets it down and gets out of there
     else if (S.rushed && !live) speed = 8;
-    if (live && !over) {
+    if (r.post) { if (t >= r.post.at) { tx = r.post.x; ty = r.post.y; } speed = 3.2; }   // under the goal posts on a kick (kickRefs)
+    else if (live && !over) {
       const ahead = (b.x - S.los) * d;   // how far the ball has gone
       if (r.code === 'R') { tx = b.x - d * 9; ty = clamp(b.y * 0.4 + 4, -20, 20); }
       else if (r.code === 'U') { tx = b.x - d * 5; ty = clamp(b.y * 0.5 - 3, -20, 20); }
@@ -65,7 +66,7 @@ function stepRefs(S, dt) {
     const toBall = Math.sign(b.x - r.x) || r.face;
     if (['BJ', 'FJ', 'SJ', 'R', 'U'].includes(r.code) && Math.abs(r.vx) > 0.4 && Math.sign(r.vx) !== toBall && r.sp < 6.5) { r.back = true; r.face = toBall; }   // backing up, eyes on the ball
     else { r.back = false; if (Math.abs(r.vx) > 0.4) r.face = Math.sign(r.vx); else if (!r.sp) r.face = toBall; }
-    if (r.sig && r.sig !== 'flagArm' && t - r.sigAt > 2.6) r.sig = null;            // signals don't last forever (the flag arm stays up)
+    if (r.sig && r.sig !== 'flagArm' && t - r.sigAt > (r.post ? 3.4 : 2.6)) r.sig = null;            // signals don't last forever (the flag arm stays up)
   }
 }
 

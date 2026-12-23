@@ -2,6 +2,8 @@
 // stats add it up, animations and replays act it out, Next Gen numbers come from its speeds, the play-by-play reads its text.
 // A play is { the situation before, the calls, a list of timed events, the result, the clock }.
 
+import { topSpeed } from './sceneCore.js';
+
 // What can happen inside a play, in the order it happened. Every event has t (seconds after the snap) and the ids involved.
 export const EVENTS = {
   block: 'A blocker against a rusher or defender: who won, the move that won it, by how much',     // { off, def, win: 'off' | 'def', move, margin, double }
@@ -43,7 +45,6 @@ export function addEvent(play, type, t, data) {
   play.events.push({ type, t: Math.round(t * 100) / 100, ...data });
   return play;
 }
-export const eventsOf = (play, type) => play.events.filter((e) => e.type === type);
 
-// Real-world speed for a Speed rating (99 is about 22.5 mph, 50 about 17), minus what he's lost running far on this play.
-export const mph = (speedRating, tired = 0) => Math.round((12 + speedRating * 0.106) * (1 - tired) * 10) / 10;
+// Real-world speed for a Speed rating (a 10 is about 23.4 mph, a 9 about 21, a 5 about 16), minus what he's lost running far on this play.
+export const mph = (speedRating, tired = 0) => Math.round(topSpeed(speedRating) * 1.95 * (1 - tired) * 10) / 10;

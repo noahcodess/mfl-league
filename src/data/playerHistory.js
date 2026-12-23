@@ -45,4 +45,3 @@ export function usePlayerHistory(player) {
 }
 
 export const DEAL_SOURCE = { draft: 'Rookie deal', free_agency: 'Signed in free agency', resign: 'Re-signed', import: 'On the roster when the site started' };
-export const DEAL_STATUS = { active: 'Current deal', expired: 'Ended', released: 'Released', retired: 'Retired' };

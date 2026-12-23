@@ -6,9 +6,10 @@
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 const rating = (p, k) => p?.r?.[k] ?? 60;
-// Top speed in yards per second from his Speed rating (a 99 runs about 11.2, a 50 lineman about 8.4). getGoing: seconds to start.
-export const yps = (p) => 5.45 + 0.0585 * clamp(rating(p, 'speed'), 25, 99);
-export const getGoing = (p) => 0.34 - 0.003 * clamp(rating(p, 'acceleration'), 30, 99);
+// Top speed in yards per second from a Speed rating. Every point is worth more the higher it goes: 6 to 7 is a small step, 8 to 9 is one
+// you notice, and a 10 (98 and up, four players at most) has a gear nobody else does. 50 runs about 8.1, 80 about 10, 90 about 10.9, a 10 about 12.
+export const topSpeed = (r) => { const v = clamp(r, 25, 99); return 7 + 4.95 * (v / 100) ** 2.2 + (v >= 98 ? 0.25 : 0); };
+export const yps = (p) => topSpeed(rating(p, 'speed'));
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // Moves a toward (tx, ty) at no more than `speed` yards per second. Returns how far is left.

@@ -1,5 +1,5 @@
-// Tempo: what the team with the ball wants from the clock, how fast it gets the next snap off, and whether a ball carrier
-// gets out of bounds. Nothing here is on a timer: the coach compares his chance to win if he hurries with his chance if he
+// Tempo: what the team with the ball wants from the clock and how fast it gets the next snap off
+// (runners read the same answer: liveCarry). Nothing here is on a timer: the coach compares his chance to win if he hurries with his chance if he
 // lets it run (coachView), so it changes with the score, the clock, the spot, both teams' timeouts and who gets the ball
 // after halftime. The play caller, the tempo and the runners all read the same answer: a team racing the clock throws to the
 // sideline AND its runners get out; a team killing it runs AND its runners stay in bounds. Timeouts and spikes: clockStop.
@@ -18,12 +18,15 @@ function pick(G) {
   if ((last && up >= 17) || up >= 24) return { goal: 'run', rush: 0 };                 // way ahead: get out of here
   const now = worth(v), hurry = worth(v, v.t - 7) - worth(v, v.t - 23), size = hurry / Math.max(0.03, Math.min(now, 1 - now, 0.35));   // how much 16 seconds matters here
   // a kick wins it (or he's stuck deep with the score level): nobody's in a hurry, the other side shouldn't get the ball back
-  if (last && v.t <= 75 && ((up <= 0 && up > -3 && v.y >= 75) || (up === 0 && v.y < 40 && v.t < 45))) return { goal: 'run', rush: 0 };
-  if (!last && v.t < 75 && v.y < 15 && up > -8 && hurry < 0.006) return { goal: 'run', rush: 0 };   // backed up before the half: don't hand them a short field
-  if (hurry > 0 && !(last && up > 0)) {
+  if (last && v.t <= 75 && ((up <= 0 && up > -3 && v.y >= 75) || (up === 0 && v.y < 40 && v.t < (v.to ? 18 : 30)))) return { goal: 'run', rush: 0 };
+  if (!last && v.t < 75 && v.y < (v.to ? 4 : 10) && up > -8 && hurry < 0.006) return { goal: 'run', rush: 0 };   // backed up on his own goal line before the half: get some room first
+  if (s.clock > 120 && s.clock <= 127 && s.quarter % 2 === 0) return { goal: last && up > 0 ? 'run' : null, rush: 0 };   // the two-minute warning stops the clock right after this snap: no need for the sideline
+  if (last && up > 0 && v.t <= 200) return { goal: 'run', rush: 0 };                      // a lead late: every second off the clock is his
+  const push = (!last && v.t <= 85 && v.t >= 12 && v.y >= (v.to ? 6 : 20) && up < 17) || (last && up === 0 && v.t <= 70 && v.t >= (v.to ? 18 : 30) && v.y >= 20);   // time for a drive before the half (or to win it): go get points
+  if ((hurry > 0 || push) && !(last && up > 0)) {
     let rush = size > 0.075 ? 2 : size > 0.035 ? 1 : 0;
     if (!last && v.t <= 110) rush = Math.max(rush, hurry > 0.008 ? 2 : hurry > 0.0025 ? 1 : 0);     // the two-minute drill before halftime
-    if (!last && v.t <= 85 && v.y >= 22 && up < 17) rush = Math.max(rush, 1);
+    if (push) rush = Math.max(rush, 1);
     if (last && up < 0 && up >= -16) rush = Math.max(rush, v.t < 45 ? 2 : v.t < 130 ? 1 : 0);
     if (v.t > (last ? 180 : 110)) rush = Math.min(rush, 1);
     return { goal: rush ? 'stop' : null, rush };
@@ -38,17 +41,8 @@ export const PLAY_CLOCK = 24;
 // How many seconds run off before the next snap when the clock is moving: most snaps come with about 10 left on the play
 // clock, no huddle gets everyone set in 6 to 8 seconds, and a team killing the clock lets it run down to 1.
 export function tempo(G) {
-  const { goal, rush } = gear(G), { R } = G;
+  const { goal, rush } = gear(G), { R } = G, s = G.s, over = s.quarter % 2 === 0 && !s.ot ? s.clock - 120 : 0;   // over: seconds before the two-minute warning
+  if (over > 0 && goal === 'run' && over >= 6 && over <= PLAY_CLOCK) return over - R.int(1, 3);                // snap it with 2:01 to 2:03 left, so the play and the warning both eat clock
+  if (over >= 7 && over <= 20 && goal !== 'run' && (rush || view(G).lead < 0 && s.quarter === 4 || s.quarter === 2 && over <= 12)) return Math.min(over - 1, R.int(6, 8));   // hurry one more play in before the free stop
   return rush === 2 ? R.int(6, 8) : rush === 1 ? R.int(10, 12) : goal === 'run' ? R.int(22, 23) : R.int(13, 17);
-}
-
-// Does the ball carrier end up out of bounds? base: how often this kind of play ends there in normal football (rare:
-// runners fight to stay in bounds; outside runs and scrambles a bit more than catches). A runner who wants the clock stopped heads for the sideline and gives up
-// a yard to get there (smarter, more aware players find it more often); one killing the clock cuts back inside and takes
-// the hit. Returns { oob, gain, forced } (forced: he was driven out by a defender, not stepping out on purpose).
-export function outOfBounds(G, carrier, base, gain) {
-  const goal = clockGoal(G), r = carrier?.r || {}, iq = ((r.vision ?? r.awareness ?? r.route_running ?? 60) - 60) / 100;
-  if (goal === 'stop') { const oob = G.R.chance(Math.min(0.85, base * 4 + 0.16 + iq * 0.4)); return { oob, gain: oob && gain > 3 ? gain - 1 : gain }; }
-  if (goal === 'run') return { oob: G.R.chance(base * 0.12), gain, forced: true };
-  return { oob: G.R.chance(base), gain, forced: true };   // he didn't want out: a defender drove him out
 }

@@ -19,7 +19,6 @@
 @keyframes brk-up { from { opacity: 0; transform: translateY(2cqw); } }
 @keyframes brk-pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } }
 @keyframes brk-grow { from { width: 0; } }
-@keyframes brk-bob { 50% { transform: translateY(-.6cqw); } }
 
 /* the title card (halftime and overtime) */
 .ht-title, .ot-head { display: grid; justify-items: center; gap: 1.2cqw; text-align: center; }

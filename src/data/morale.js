@@ -77,6 +77,5 @@ export function useTradeDeadline() {
   return at;
 }
 
-export const setPlayerMood = (playerId, mood) => rpc('commish_update_player', { p_player: playerId, p: { mood } });
 export const forceTradeRequest = (playerId) => rpc('commish_trade_request', { p_player: playerId });
 export const cancelTradeRequest = (id) => rpc('commish_cancel_trade_request', { p_id: id });

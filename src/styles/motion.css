@@ -11,7 +11,6 @@
 .page { animation: rise .35s ease-out both; }
 .page .card { animation: rise .45s ease-out both; }
 .page .card:nth-of-type(2) { animation-delay: .06s; } .page .card:nth-of-type(3) { animation-delay: .12s; } .page .card:nth-of-type(4) { animation-delay: .18s; }
-.ptile { animation: rise .32s ease-out both; animation-delay: calc(var(--i, 0) * 14ms + .1s); }
 .stars .star-icon { animation: pop .35s ease-out both; }
 .stars .star-icon:nth-child(2) { animation-delay: .05s; } .stars .star-icon:nth-child(3) { animation-delay: .1s; }
 .stars .star-icon:nth-child(4) { animation-delay: .15s; } .stars .star-icon:nth-child(5) { animation-delay: .2s; }
@@ -36,8 +35,8 @@
 .tab-bar button { transition: color .15s, background .15s, border-color .15s; }
 .btn { transition: transform .08s, box-shadow .08s, filter .15s; }
 .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-.coach-card, .tcard, .recap-team, .coach-tile, .tpick, .tasset.click, .results-list li.made { transition: transform .15s, filter .15s; }
-.coach-card:hover, .recap-team:hover, .coach-tile:hover:not(:disabled), .tpick:hover { transform: translateY(-2px); }
+.tcard, .recap-team, .coach-tile, .tpick, .tasset.click, .results-list li.made { transition: transform .15s, filter .15s; }
+.recap-team:hover, .coach-tile:hover:not(:disabled), .tpick:hover { transform: translateY(-2px); }
 .spills button.on, .echips button.on, .seg button.on, .ocolors button.on { animation: picked .25s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -38,9 +38,7 @@ export function useGameState(gameId, version = 0) {
 }
 
 export const startGame = (id) => rpc('game_start', { p_game: Number(id) });
-export const setGameClock = (id, run) => rpc('game_clock', { p_game: Number(id), p_run: run });
 export const callTimeout = (id) => rpc('call_timeout', { p_game: Number(id) });
-export const resetGame = (id) => rpc('game_reset', { p_game: Number(id) });
 
 // Seconds left on the game clock right now.
 export function clockLeft(st, now = Date.now()) {

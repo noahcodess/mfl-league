@@ -1,6 +1,4 @@
 /* Free agent market: position filters, the player grid, offer panel, offer reads, and the round card in Commissioner's Desk. */
-
-.ptile.fa { border-left-color: #6b7280; }
 .offer-tag { font-family: var(--label); font-weight: 700; font-size: 12px; padding: 1px 6px; background: var(--good); color: #062014; border: 1px solid #000; }
 
 .deal-kind { font-family: var(--label); font-weight: 700; font-size: 12px; padding: 0 5px; margin-left: 4px; border: 1px solid #000; background: var(--panel); color: var(--dim); }

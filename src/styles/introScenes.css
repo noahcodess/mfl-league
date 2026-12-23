@@ -39,31 +39,11 @@
 .sc-crowd { background: #05060a; }
 .pixel-canvas.crowd-px { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
 .sc-crowd::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, #00000073 100%); }
-
-.sc-field .game-field { position: absolute; inset: 0; }
-.sc-field .gf-screen { width: 100%; height: 100%; display: block; image-rendering: auto; border: 0; }
 .field-fall { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .field-bug { position: absolute; right: 2.4cqw; bottom: 2.4cqw; max-height: 5.5cqw; max-width: 9cqw; opacity: .92; filter: drop-shadow(.2cqw .2cqw 0 #000); }
-.lower-third { position: absolute; left: 4cqw; bottom: 4cqw; display: flex; align-items: stretch; animation: in-left .5s .6s both; }
-.lower-third > div { display: grid; padding: 1cqw 2cqw; background: var(--panel-bg); color: var(--panel-fg); }
-.lower-third b { font-size: 2.4cqw; text-transform: uppercase; }
-.lower-third span { font-size: 1.6cqw; }
-.lt-tag { display: grid; place-items: center; padding: 0 1.4cqw; font-size: 1.4cqw; text-transform: uppercase; letter-spacing: .1em; background: var(--accent); color: var(--on-accent, #111); }
-.wx-card { position: absolute; right: 4cqw; top: 4cqw; display: flex; align-items: center; gap: 1.4cqw; padding: 1.2cqw 2cqw; background: var(--panel-bg); color: var(--panel-fg);
-  border-left: .6cqw solid var(--accent); animation: in-right .55s 1.4s both; }
-.wx-icon { font-size: 4cqw; }
-.wx-card div { display: grid; }
-.wx-card b { font-size: 3.4cqw; line-height: 1; color: var(--accent); }
-.wx-card span { font-size: 1.6cqw; text-transform: uppercase; }
-.wx-card small { font-size: 1.2cqw; opacity: .8; }
 
 .sc-end { display: grid; place-items: center; align-content: center; gap: 1.4cqw; background: radial-gradient(circle, #1a1d24, #000 70%); text-align: center; }
 .sc-end img { max-height: 12cqw; max-width: 22cqw; }
 .sc-end h2 { margin: 0; font-size: 3.4cqw; text-transform: uppercase; }
 .sc-end p { margin: 0; opacity: .7; font-size: 1.5cqw; }
 .sc-end > div { display: flex; gap: 1cqw; }
-.intro-bug { position: absolute; left: 50%; bottom: 2.6cqw; transform: translateX(-50%); animation: bug-in .6s 2.6s cubic-bezier(.2, 1.2, .4, 1) both; }
-.intro-bug .sb { font-size: 1.35cqw; }
-.intro-bug .sb.sb-tnf { font-size: 1.75cqw; }
-@keyframes bug-in { from { transform: translate(-50%, 160%); opacity: 0; } }
-.sc-field .lt-kick { bottom: auto; top: 4cqw; animation-delay: 1.2s; }

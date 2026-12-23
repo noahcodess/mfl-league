@@ -19,15 +19,6 @@
 .je-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 .te-jerseys { display: grid; gap: 4px; margin: 14px 0; padding-top: 12px; border-top: 2px solid var(--line); }
-
-.numreq-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.numreq-list { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
-.numreq-list li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--panel2); border: 1px solid var(--line); }
-.numreq-list li.changed { border-color: var(--gold); } .numreq-list li.dupe { border-color: var(--bad); }
-.numreq-name { flex: 1; min-width: 0; } .numreq-name b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .numreq-name small { color: var(--dim); font-size: 11px; }
-.numreq-hash { color: var(--dim); font-weight: 700; }
-.numreq-list input { width: 44px; text-align: center; font-weight: 700; font-size: 15px; }
-.numreq-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .numreq-sent { color: var(--good); font-weight: 600; }
 .uniforms { display: grid; gap: 16px; }
 @media (max-width: 640px) { .jersey-editor { grid-template-columns: 1fr; } .je-part { grid-template-columns: 1fr 44px; } .je-swatches { grid-column: 1 / -1; } }
@@ -73,7 +64,6 @@
 .te-helmet { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: #14171d; border: 2px solid var(--line); }
 .te-helmet .field { flex: 1; }
 .drip-wait { margin: 10px 0 0; padding: 8px 10px; background: #2a2410; border: 2px solid #6b5a1c; color: var(--gold); font-size: 13px; }
-.drip-number { margin-top: 12px; } .drip-number input { width: 50px; text-align: center; font-weight: 700; font-size: 15px; margin-left: 4px; }
 .drip-too-many { color: var(--warn); font-size: 13px; align-self: center; }
 .drip-ba { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 12px; background: linear-gradient(#2f6b2a, #24561f); border: 2px solid #183d14; }
 .drip-ba span { display: grid; justify-items: center; gap: 2px; } .drip-ba small { color: #dfe8dc; font-size: 11px; } .drip-ba b { color: #fff; font-size: 18px; }

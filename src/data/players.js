@@ -15,11 +15,6 @@ export function getFreeAgents() {
   return store.league.players.filter((p) => p.status === 'free_agent');
 }
 
-// Cap hit = the contract's yearly amount (total ÷ years). Used for display; the cap total only counts live deals.
-export function capHit(p) {
-  return contractOf(p)?.perYear ?? 0;
-}
-
 export function teamCapUsed(teamId) {
   return getPlayers(teamId).reduce((sum, p) => sum + capHitOf(p), 0);
 }

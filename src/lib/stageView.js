@@ -31,4 +31,3 @@ export function renderStage(ctx, still, cam, t, o = {}) {
 
 const lerp = (a, b, k) => a + (b - a) * k;
 export const easeIO = (x) => { const k = Math.min(1, Math.max(0, x)); return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; };
-export const camLerp = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) });

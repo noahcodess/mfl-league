@@ -37,7 +37,7 @@ export function modeOf(play) {
 export function paceFor(play) {
   const mode = modeOf(play), m = MODES[mode], key = !!play.keyPlay && !play.rush;
   const run = PLAY_CLOCK - (play.clock?.playClockAtSnap ?? 17), T0 = play.coachDelay ? 3 : play.rush === 2 ? Math.max(4.4, Math.min(7, run - RUSH_DEAD)) : play.rush === 1 ? 4.2 : m.T0 + (key ? 1.2 : 0);   // no huddle: whistle to snap in the real 6 to 8 seconds
-  return { mode, T0, dead: play.hurry === 2 ? RUSH_DEAD : play.hurry === 1 ? Math.min(2.6, m.dead) : m.dead + (play.result.td ? 1 : 0), keyPlay: key };
+  return { mode, T0, dead: play.hurry === 2 ? RUSH_DEAD : play.hurry === 1 ? Math.min(2.6, m.dead) : Math.max(m.dead + (play.result.td ? 1 : 0), play.kind === 'fg' || play.kind === 'xp' ? 3.1 : 0), keyPlay: key };
 }
 
 // After the scene is built: { slow: [[t0, t1, speed]], replay: { from, to, speed } | null, flag: { x, y, text } | null, dur }.
@@ -48,6 +48,7 @@ export function shotsFor(S, pace, names = {}) {
   const key = caught ? S.tCatch : play.result.td || play.kind === 'sack' ? S.tEnd - 0.2 : S.tEnd - 0.6;
   if (m.slow && caught && air >= 15) out.slow.push([S.tCatch - 0.45, S.tCatch + 0.25, 0.45]);   // the ball arriving, in slow motion
   if (m.slow && play.result.td) out.slow.push([S.tEnd - 0.7, S.tEnd + 0.2, 0.5]);
+  if (play.kind === 'fg' && S.tCross) out.slow.push([S.tCross - 0.3, S.tCross + 0.12, 0.45]);   // a field goal getting to the posts
   const flag = play.events.find((e) => e.type === 'flag');
   if (flag) {
     const who = names[flag.on] || S.by[flag.on]?.p;

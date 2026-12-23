@@ -14,7 +14,7 @@ export function applyDemoOverrides() {
 applyDemoOverrides();
 
 const coach = { user_id: 'd1', username: 'noah', role: 'coach', team_id: params?.get('team') || 'snm', display_name: 'Noah', must_change_password: false };
-const commish = { user_id: 'd0', username: 'sserg', role: 'commissioner', team_id: null, display_name: 'SSerg', must_change_password: false };
+const commish = { user_id: 'd0', username: 'commish', role: 'commissioner', team_id: null, display_name: 'Commissioner', must_change_password: false };
 
 export function demoSession() {
   const base = { status: 'in', user: { id: 'demo' }, keyStatus: 'set', unlocked: true, refresh: async () => {} };

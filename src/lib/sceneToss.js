@@ -1,11 +1,13 @@
 // The little thing at the end of a play: whoever has the ball gets it back to an official. After a touchdown he finishes his
 // celebration, picks the ball up if he let it go, looks around for the ref and flips it to him. After a normal play the
-// runner gets up and tosses it over. Only for show, after the whistle, and never before anybody who's hurt is looked at.
+// runner gets up and tosses it over. You don't see it every time: after a big celebration the broadcast moves on to the replay, and on
+// most ordinary plays it just isn't shown. Hurrying to the line, always: that's how the ball gets set. Never before anybody who's hurt is looked at.
 import { dist } from './sceneCore.js';
 import { easeTo } from './sceneScore.js';
 import { signal } from './sceneRefs.js';
 
 const nearest = (S, a) => (S.refs || []).filter((r) => !r.sig).sort((m, n) => dist(m.x, m.y, a.x, a.y) - dist(n.x, n.y, a.x, a.y))[0];
+const LONG = 4.55;   // a celebration longer than this goes straight on to the replay
 const free = (S, a) => a && !a.code && !a.down && !a.hurt && S.ball.holder === a;
 
 // Looks one way, then the other, finds him, and flips it over. looks: how many times he looks around first.
@@ -23,13 +25,15 @@ function flip(S, a, looks, dir, quick = false) {
 // Call after the play, the celebration and the officials are set up.
 export function handBack(S) {
   const p = S.play; if (!['run', 'pass', 'sack', 'kickoff', 'punt', 'two'].includes(p.kind) || p.onside || p.flagged || p.events.some((e) => e.type === 'injury')) return;
+  const roll = ((S.gameSeed * 31 + p.n * 2654435761) >>> 0) % 100, shown = p.hurry || roll < (p.result.td ? 55 : 14);
+  if (!shown) return;
   let begun = false;
   const watch = (s) => {
     const c = s.party?.who, td = !!c, dir = td ? s.party.dir : s.dir;
     if (begun || s.t > s.tEnd + 14) return;
     if (td) {   // the celebration is winding down
       if (s.partyEnd && s.t >= s.partyEnd - 0.2 && !c.down && !c.hurt) {
-        begun = true; const b = s.ball, far = dist(b.x, b.y, c.x, c.y);
+        begun = true; if (s.partyEnd - s.tEnd > LONG) return; const b = s.ball, far = dist(b.x, b.y, c.x, c.y);
         if (b.holder === c) { s.partyEnd += 1.9; flip(s, c, 3, dir); return; }
         if (b.holder || far > 7) return;   // it's gone: somebody else has it
         s.partyEnd += 2.3 + far / 6; c.cel = null; c.pose = null; c.brain = easeTo(b.x - 0.4 * dir, b.y, 6, (a, z) => { z.setPose(a, 'scoop', 0.3); z.when(z.t + 0.16, (y) => { if (!y.ball.holder) y.give(a); }); z.when(z.t + 0.34, (y) => flip(y, a, 2, dir)); }); return;

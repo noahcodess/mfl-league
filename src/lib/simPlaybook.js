@@ -67,7 +67,6 @@ export function pickPlay(G, type, sub, ctx) {
 // A play by its key ("run:pistol:Counter", "pass:gun_trips:Mesh"; keyPlays makes them): what a coach picks on a key play.
 const KEYS = new Map([...RUNS.map((p) => ['run', p]), ...PASSES.map((p) => ['pass', p])].map(([type, p]) => [`${type}:${p.form}:${p.concept || p.name}`, { type, ...p }]));
 export const playByKey = (key) => KEYS.get(key) || null;
-export const PLAY_KEYS = [...KEYS.keys()];
 export function callByKey(G, key) {
   if (key === 'fg' || key === 'punt' || key === 'kneel' || key === 'spike') return { type: key };
   const pl = playByKey(key); if (!pl) return null;

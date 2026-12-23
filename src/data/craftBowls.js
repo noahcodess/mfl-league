@@ -33,7 +33,6 @@ export function useCraftBowls() {
 }
 
 export const teamTitles = (bowls, teamId) => (bowls || []).filter((b) => b.champion === teamId);
-export const coachTitles = (bowls, name) => (name ? (bowls || []).filter((b) => b.coach && b.coach.toLowerCase() === name.toLowerCase()) : []);
 
 const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissioner can do this.' : msg.replace(/^.*?ERROR:\s*/, ''));
 async function rpc(fn, args) {

@@ -17,7 +17,6 @@
 @keyframes sp-in { from { opacity: 0; transform: translateX(-3cqw) scale(.9); } }
 @keyframes sp-out { to { opacity: 0; transform: translateX(-3cqw); } }
 @keyframes sp-bar { from { transform: scaleY(0); } }
-@keyframes sp-flick { to { filter: brightness(1.35); } }
 @keyframes sp-shake { 0% { transform: translate(0, 0); } 25% { transform: translate(calc(var(--amp) * .25cqw), calc(var(--amp) * -.18cqw)); } 50% { transform: translate(calc(var(--amp) * -.2cqw), calc(var(--amp) * .2cqw)); } 75% { transform: translate(calc(var(--amp) * .18cqw), calc(var(--amp) * .12cqw)); } }
 @keyframes sp-beat { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 @keyframes sp-pop { from { opacity: 0; transform: translateY(-.6cqw) scale(.6); } }

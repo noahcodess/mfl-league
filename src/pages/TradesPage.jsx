@@ -3,14 +3,13 @@ import Switch from '../components/Switch.jsx';
 import TradeCard from '../components/TradeCard.jsx';
 import TradeAsset from '../components/TradeAsset.jsx';
 import TeamBadge from '../components/TeamBadge.jsx';
-import CommishTrades from '../components/CommishTrades.jsx';
 import { useTrades, useTradeMarks, openTradeBuilder, toggleUntouchable, toggleTradeBlock } from '../data/trades.js';
 import { useCoachedTeams } from '../data/coached.js';
 import { store } from '../data/store.js';
 import { getTeam } from '../data/teams.js';
 
 // Trade center: offers to you, your offers, the league's trade block, done deals, and your untouchables and block.
-export default function TradesPage({ viewer, canControl }) {
+export default function TradesPage({ viewer }) {
   const myTeam = viewer?.role === 'coach' ? viewer.team_id : null;
   const [version, setVersion] = useState(0), [view, setView] = useState(null);
   const trades = useTrades(`${viewer?.user_id}-${myTeam}`, version);
@@ -28,7 +27,7 @@ export default function TradesPage({ viewer, canControl }) {
   const mine = (set) => [...set.keys()].map((id) => byId[id]).filter((p) => p && p.teamId === myTeam);
   const list = (rows, empty) => (rows.length ? rows.map((t) => <TradeCard key={t.id} trade={t} myTeamId={myTeam} coached={coached} onChange={bump} />) : <p className="mt-none">{empty}</p>);
 
-  const views = [...(myTeam ? [['in', 'For you', all.filter((t) => t.to === myTeam && t.status === 'pending').length], ['out', 'Sent', all.filter((t) => t.from === myTeam && t.status === 'pending').length]] : []), ['block', 'Trade block', blockPlayers.length], ['done', 'Done', all.filter((t) => t.status === 'accepted').length], ...(canControl ? [['commish', 'Commissioner', null]] : [])];
+  const views = [...(myTeam ? [['in', 'For you', all.filter((t) => t.to === myTeam && t.status === 'pending').length], ['out', 'Sent', all.filter((t) => t.from === myTeam && t.status === 'pending').length]] : []), ['block', 'Trade block', blockPlayers.length], ['done', 'Done', all.filter((t) => t.status === 'accepted').length]];
   const on = views.some(([k]) => k === view) ? view : views[0][0], marked = (list, undo) => <ul className="mt-list flat">{list.map((p) => <li key={p.id}><TradeAsset item={p} /><button type="button" className="mt-link" onClick={async () => { await undo(p.id); bump(); }}>Remove</button></li>)}</ul>;
   return (
     <div className="mt trades-page">
@@ -38,7 +37,6 @@ export default function TradesPage({ viewer, canControl }) {
         {on === 'in' && list(all.filter((t) => t.to === myTeam), 'Nobody has offered you a trade yet.')}
         {on === 'out' && list(all.filter((t) => t.from === myTeam), 'You haven\'t offered a trade yet.')}
         {on === 'done' && list(all.filter((t) => t.status === 'accepted'), 'No trades have gone through yet.')}
-        {on === 'commish' && <CommishTrades canControl={canControl} />}
         {on === 'block' && (blockPlayers.length ? (
           <ul className="mt-list flat">{blockPlayers.map((p) => <li key={p.id}><TeamBadge team={getTeam(p.teamId)} size="sm" /><TradeAsset item={p} />{myTeam && p.teamId !== myTeam && <button type="button" className="mt-link" onClick={() => openTradeBuilder({ teamId: p.teamId, player: p })}>Make an offer</button>}</li>)}</ul>
         ) : <p className="mt-none">Nobody is on the block right now.</p>)}

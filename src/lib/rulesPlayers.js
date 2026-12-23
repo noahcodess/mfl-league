@@ -10,6 +10,7 @@ const weeks = (x) => (x.max >= 99 ? 'out for the season' : x.max === 0 ? 'can re
 export const playerRules = (S) => [
   { icon: '⭐', title: 'Stars and Potential', rules: [
     'Every player is rated 1 to 5 stars in half stars, built from his attribute ratings.',
+    'A 10 in Speed is rare. No more than 4 players in the league can have one at a time, and a spot opens when one of them slows down or retires.',
     'Stars mean the same thing for everyone in a game. A quarterback\'s Short Accuracy matters more than his Speed, so each rating counts for what it\'s worth at his position, and a player whose stars oversell or undersell him is evened out by a point or two (never more than five). His strengths and weaknesses stay his own.',
     'Potential is how high his stars can ever go. Potential never changes once it\'s set.',
     'Once a player reaches his potential, it stops showing next to him.',

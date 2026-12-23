@@ -9,6 +9,7 @@ import { hustle, rushUp } from './sceneRush.js';
 import { buildFilm } from './sceneFilm.js';
 import { buildKickoff, buildPunt, buildKick } from './sceneKicks.js';
 import { addRefs } from './sceneRefs.js';
+import { stageKickRefs } from './kickRefs.js';
 import { stageInjury } from './sceneInjury.js';
 import { addNet } from './kickNet.js';
 import { handBack } from './sceneToss.js';
@@ -43,6 +44,7 @@ export function buildScene(play, lineups, pace = {}, seed = 1) {
   if (play.flagged && !S.flag) S.flag = { t: S.tEnd - 0.4, x: S.los, y: 2 };
   if (!play.hurry) celebratePlay(S, seed, pace);   // whoever made the play may celebrate it (touchdowns have their own: sceneScore)
   addRefs(S, seed);   // the officials (and who throws the flag, where and when)
+  stageKickRefs(S);   // field goals and extra points: one at each upright, for the call
   if (rush) rushUp(S, pace.from);   // no huddle: they run up from wherever the last play left them
   handBack(S);   // and the ball goes back to one of them (sceneToss)
   hustle(S);   // no huddle next: everybody's already running to his spot

@@ -20,7 +20,6 @@ import FreeAgentsPage from './pages/FreeAgentsPage.jsx';
 import DraftPage from './pages/DraftPage.jsx';
 import DraftDeskPage from './pages/DraftDeskPage.jsx';
 import GameBoothPage from './pages/GameBoothPage.jsx';
-import TradesPage from './pages/TradesPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
 import TradeLauncher from './components/TradeLauncher.jsx';
 import PlayerCardHost from './components/PlayerCardHost.jsx';
@@ -45,7 +44,6 @@ function Screen({ route, session, step, reload, keyState }) {
   const Forced = FORCED[step];
   if (Forced) return <Forced session={session} />;
   if (route.page === 'login') return step === 'ready' ? <Redirect to={homeFor(session.profile)} /> : step === 'login' ? <LoginPage notice={session.error} /> : null;
-  if (route.page === 'console') return <Redirect to={links.accounts} />;
   if (route.page === 'control') {
     if (step === 'login') return <LoginPage />;
     if (step !== 'ready') return null;
@@ -71,7 +69,8 @@ function Screen({ route, session, step, reload, keyState }) {
     if (step !== 'ready') return null;
     const p = session.profile;
     if (route.page === 'trades' && p.role === 'coach' && p.team_id) return <MyTeamPage viewer={p} reload={reload} initialTab="trades" />;
-    return route.page === 'trades' ? <TradesPage viewer={p} canControl={p.role === 'commissioner' || !!p.site_owner} /> : <InboxPage viewer={p} />;
+    if (route.page === 'trades') return <Redirect to={p.role === 'commissioner' || p.site_owner ? links.tradeDesk : links.league} />;   // coaches trade in My Team, the commissioner on his Desk
+    return <InboxPage viewer={p} />;
   }
   if (route.page === 'draftDesk') {
     if (step === 'login') return <LoginPage />;
@@ -86,7 +85,10 @@ function Screen({ route, session, step, reload, keyState }) {
   }
   if (route.page === 'history') return <HistoryPage />;
   if (route.page === 'rulebook') return <RulebookPage />;
-  if (route.page === 'freeAgents') return <FreeAgentsPage viewer={step === 'ready' ? session.profile : null} />;
+  if (route.page === 'freeAgents') {
+    const p = step === 'ready' ? session.profile : null;
+    return p?.role === 'coach' && p.team_id ? <Redirect to={links.myTab('fa')} /> : <FreeAgentsPage viewer={p} />;   // a coach has it in My Team
+  }
   if (route.page === 'game') {
     const p = step === 'ready' ? session.profile : null;
     return <GamePage id={route.id} teamId={p?.team_id} canControl={p?.role === 'commissioner' || !!p?.site_owner /* TEMPORARY: owner tests the desk */} />;

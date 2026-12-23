@@ -29,14 +29,14 @@ export default function HomePage({ signedIn }) {
         </div>
       </section>
       <ComingUp />
-      <section className="card join">
+      {!signedIn && <section className="card join">
         <h3>How to join</h3>
         <ol className="join-steps">
           <li><b>Pick an open team</b><span>Any team tagged OPEN below is free to claim.</span></li>
-          <li><b>Ask the commissioner</b><span>Message him on Discord. He sets up your login and gives you a temporary password.</span></li>
+          <li><b>Ask the commissioner</b><span>Message him on Discord. He sends you a one-time passcode, and you make your own username and password with it.</span></li>
           <li><b>Run your franchise</b><span>Set your depth chart, sign players, make trades and call key plays on game day.</span></li>
         </ol>
-      </section>
+      </section>}
       <TeamWall teams={teams} openIds={openIds} />
     </div>
   );

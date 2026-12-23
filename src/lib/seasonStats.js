@@ -59,9 +59,6 @@ export function seasonTotals(weeks) {
   return tot;
 }
 
-export const LEADER_KINDS = [['passYds', 'Passing yards'], ['passTD', 'Passing TDs'], ['rushYds', 'Rushing yards'], ['rushTD', 'Rushing TDs'],
-  ['recYds', 'Receiving yards'], ['rec', 'Receptions'], ['sacks', 'Sacks'], ['defInt', 'Interceptions']];
-
 export function leaders(totals, key, n = 5) {
   return Object.values(totals).filter((t) => t[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, n);
 }

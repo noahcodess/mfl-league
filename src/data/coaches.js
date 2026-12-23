@@ -60,7 +60,6 @@ async function call(fn, args) {
 export const saveMyScheme = (offense, defense, auto) => call('set_my_scheme', { p_offense: offense, p_defense: defense, p_auto: auto });
 // Commissioner: anything about any coach.
 export const saveCoach = (teamId, name, looks, ratings, potential) => call('set_coach', { p_team: teamId, p_name: name, p_looks: looks, p_ratings: ratings, p_potential: potential });
-export const saveCoachScheme = (teamId, scheme) => call('set_coach_scheme', { p_team: teamId, p_scheme: scheme });
 export const requestNumber = (playerId, number) => call('request_number_change', { p_player: playerId, p_number: number });
 export const decideNumber = (requestId, approve) => call('decide_number_change', { p_request: requestId, p_approve: approve });
 // A player's number change still waiting on the commissioner (the requested number), or null.

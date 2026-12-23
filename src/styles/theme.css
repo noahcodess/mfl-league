@@ -22,7 +22,7 @@ a:hover { text-decoration: underline; }
 /* The pixel font is rare on purpose: big page titles and the logo only. */
 h1, .brand { font-family: var(--pixel); letter-spacing: .4px; }
 h2, h3 { font-family: var(--label); font-weight: 800; letter-spacing: .2px; }
-.badge, .chip-label, .count, .lvl, .pos, .btn { font-family: var(--label); font-weight: 700; letter-spacing: .2px; }
+.badge, .count, .lvl, .pos, .btn { font-family: var(--label); font-weight: 700; letter-spacing: .2px; }
 body { font-variant-numeric: tabular-nums; }
 h1 { font-size: 30px; margin: 0 0 4px; font-weight: 600; }
 h2 { font-size: 20px; margin: 0 0 10px; font-weight: 600; }

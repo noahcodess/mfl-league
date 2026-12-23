@@ -28,10 +28,6 @@
 .live-pill.paused { background: #6b7393; animation: none; }
 .dhead-btns { display: flex; gap: 6px; }
 
-/* Before it starts */
-.preshow { text-align: center; padding: 50px 16px; border: 2px solid var(--sline); background: #0c1328cc; margin-bottom: 16px; animation: rise .5s ease-out both; }
-.preshow-big { font-family: var(--label); font-weight: 800; font-size: 30px; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; text-shadow: 3px 3px 0 #000; }
-.preshow p { color: #c7d1ee; margin: 10px 0 0; }
 
 /* Commissioner desk */
 .desk { border: 2px solid var(--gold); background: linear-gradient(180deg, #1d1a08cc, #0c1328ee); padding: 12px 14px; margin-bottom: 16px; box-shadow: var(--shadow); }
@@ -109,5 +105,3 @@
 
 .watch-btn-row { margin: 6px 0 2px; }
 .watch-btn.on { border-color: #ff6b3d; color: #ff6b3d; }
-/* Test mode lock on My Team */
-.test-lock { border: 2px solid #ffb02e; background: rgba(255, 176, 46, 0.08); padding: 10px 14px; margin-bottom: 12px; line-height: 1.45; }

@@ -36,17 +36,6 @@ export function grow(g, n = 1) {
   return out;
 }
 
-// Knocks off the outer corner cells so blocky letters look rounded.
-export function roundCorners(g) {
-  const out = copy(g);
-  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-    if (!on(g, x, y)) continue;
-    const u = on(g, x, y - 1), d = on(g, x, y + 1), l = on(g, x - 1, y), r = on(g, x + 1, y);
-    if ((!u && !l) || (!u && !r) || (!d && !l) || (!d && !r)) out.a[y * g.w + x] = 0;
-  }
-  return out;
-}
-
 export const edgeTop = (g, x, y) => on(g, x, y) && !on(g, x, y - 1);
 export const edgeBottom = (g, x, y) => on(g, x, y) && !on(g, x, y + 1);
 export const edgeLeft = (g, x, y) => on(g, x, y) && !on(g, x - 1, y);

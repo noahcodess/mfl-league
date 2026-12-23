@@ -17,19 +17,7 @@
 .cu-name { flex: 1; display: flex; flex-direction: column; } .cu-name small { color: var(--dim); }
 .cu-clock { font-family: var(--label); font-weight: 900; font-size: 20px; color: var(--gold); }
 .cu-clock.soon { color: #ff6b4a; animation: blink 1.4s ease-in-out infinite; }
-.career-draft { padding: 10px 12px; margin-bottom: 10px; background: #1d1a08; border: 2px solid var(--gold); color: var(--text); }
-.career-draft small { color: var(--dim); }
-.career-list { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid var(--line); display: grid; gap: 10px; }
-.career-list > li { position: relative; padding: 8px 10px; background: var(--panel2); border: 2px solid #000; border-left: 4px solid var(--team, var(--line)); }
-.career-list > li::before { content: ''; position: absolute; left: -24px; top: 16px; width: 12px; height: 12px; background: var(--team, var(--line)); border: 2px solid #000; }
-.career-list > li.now { box-shadow: 0 0 0 2px #ffd23f44; }
-.career-team { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .career-tag { background: var(--good); color: #000; font-weight: 800; font-size: 11px; padding: 1px 6px; }
-.career-deals { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
-.career-deals li { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
-.career-deals em { color: var(--dim); font-style: normal; margin-left: auto; }
-.career-left { margin-top: 6px; color: var(--warn); font-size: 13px; }
-.career-note { margin-top: 10px; font-size: 12px; }
 .sched-seasons { max-width: 320px; margin-bottom: 8px; }
 
 /* Commissioner desk window: plain and technical on purpose */
@@ -48,7 +36,6 @@
 .desk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; margin-bottom: 12px; background: #000c; border: 2px solid var(--gold); font-family: var(--label); }
 .desk-bar b { color: var(--gold); margin-right: auto; } .desk-bar-alert { color: #fff; background: #b8860b; padding: 2px 8px; font-weight: 800; animation: blink 1.2s ease-in-out infinite; }
 @media (max-width: 900px) { .desk-cols { grid-template-columns: 1fr; } }
-.career-college { padding: 8px 12px; margin: -4px 0 10px; background: var(--panel2); border: 2px solid #000; border-left: 4px solid var(--ice, #9fd3ff); }
 .dstatus { align-self: center; font-family: var(--label); font-weight: 800; padding: 8px 12px; border: 2px solid currentColor; }
 .dstatus.live { color: #ff6b6b; } .dstatus.done { color: var(--good); }
 .sched-auto { grid-column: 1 / -1; min-width: 300px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--dim); cursor: pointer; }

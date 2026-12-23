@@ -79,6 +79,7 @@
 .pg-bug .sb { font-size: 1.35cqw; }
 .pg-bug .sb.sb-tnf { font-size: 1.75cqw; }
 .pg-headline { position: absolute; left: 50%; top: 8cqw; transform: translateX(-50%); padding: .5cqw 2.4cqw; background: #111; color: #ffd83a; font: 900 3.4cqw/1.1 var(--font-display, system-ui); letter-spacing: .08em; border: .3cqw solid #ffd83a; animation: pg-pop .35s cubic-bezier(.2, 1.4, .4, 1) both; white-space: nowrap; }
+.pg[data-kind="fg"] .pg-headline, .pg[data-kind="xp"] .pg-headline { top: 2cqw; }   /* clear of the officials making the call */
 .pg-headline.final { color: #fff; border-color: #fff; }
 @keyframes pg-pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
 .pg-text { min-height: 2.6em; margin: 0; font-size: .95rem; }
@@ -93,6 +94,5 @@
 /* Pacing director graphics: instant replay bug, flag close-up caption, key play badge */
 .pg-replay { position: absolute; top: 2cqw; left: 5cqw; padding: .4cqw 1.4cqw; background: #111; color: #fff; font: 900 1.8cqw/1 var(--font-display, system-ui); letter-spacing: .14em; transform: skewX(-12deg); border-left: .5cqw solid #ffd83a; animation: pg-pop .3s both; }
 .pg-replay.net-cbs { border-left-color: #1f5fc4; } .pg-replay.net-espn { border-left-color: #d10f0f; } .pg-replay.net-nbc { border-left-color: #6460aa; border-image: linear-gradient(#fcb711, #f37021, #cc004c, #6460aa, #0089d0, #0db14b) 1; }
-.pg-flag { position: absolute; left: 50%; bottom: 9cqw; transform: translateX(-50%); display: flex; gap: .8cqw; align-items: center; padding: .6cqw 1.6cqw; background: #ffd400; color: #111; font: 800 1.5cqw/1.2 var(--font-display, system-ui); border-radius: .4cqw; white-space: nowrap; animation: pg-pop .3s both; }
 .pg-key { position: absolute; top: 2cqw; left: 50%; transform: translateX(-50%); padding: .3cqw 1.2cqw; background: #d10f0f; color: #fff; font: 900 1.3cqw/1.2 var(--font-display, system-ui); letter-spacing: .12em; border-radius: .3cqw; animation: pg-blink 1s infinite alternate; }
 @keyframes pg-blink { to { opacity: .55; } }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// Tiny hash router: '' = home, '#league', '#history' (League History), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#data-check', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
+// Tiny hash router: '' = home, '#league', '#history' (League History), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
 export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   if (h.startsWith('team-')) return { page: 'team', id: h.slice(5) };
@@ -8,13 +8,12 @@ export function parseHash(hash) {
   if (h.startsWith('game-')) return { page: 'game', id: h.slice(5) };
   if (h === 'coaching') return { page: 'coaching' };
   if (h.startsWith('coaching-')) return { page: 'coaching', id: h.slice(9) };
-  if (h === 'data-check') return { page: 'console' };
   if (h === 'live') return { page: 'live' };
   if (h === 'login') return { page: 'login' };
-  if (h === 'console') return { page: 'console' };
   if (h === 'control') return { page: 'control' };
   if (h === 'control-accounts') return { page: 'control', tab: 'accounts' };
   if (h === 'control-deals') return { page: 'control', tab: 'offseason' };   // the deals waiting for approval
+  if (h === 'control-trades') return { page: 'control', tab: 'trades' };
   if (h === 'control-awards') return { page: 'control', tab: 'awards' };
   if (h === 'league') return { page: 'league' };
   if (h === 'history') return { page: 'history' };
@@ -50,11 +49,11 @@ export const links = {
   coaching: (id) => (id ? `#coaching-${id}` : '#coaching'),
   live: '#live',
   login: '#login',
-  console: '#console',
   control: '#control',
   accounts: '#control-accounts',
   awards: '#control-awards',
   deals: '#control-deals',
+  tradeDesk: '#control-trades',
   contracts: '#my-contracts',
   freeAgents: '#free-agents',
   draft: '#draft',

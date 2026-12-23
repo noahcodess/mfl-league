@@ -14,5 +14,4 @@
 .show-tnf { --hf: 'MFL Icons', 'Bungee', sans-serif; --hw: 400; --hs: normal; }
 .show-stnf, .show-mnf { --hf: 'MFL Icons', 'Russo One', sans-serif; --hw: 400; --hs: normal; }
 .show-snf { --hf: 'MFL Icons', 'Exo 2', sans-serif; --hw: 800; --hs: italic; }
-.intro-screen .hf, .open-teams, .open-week, .half-name b, .pl-name b, .pl-head span, .tape-title, .tape-teams b, .att-where, .att-num, .att-full,
-.lower-third b, .wx-card b, .match-vs, .sc-end h2, .pl-tile b, .tape-v { font-family: var(--hf); font-weight: var(--hw); font-style: var(--hs); }
+.intro-screen .hf, .open-teams, .open-week, .half-name b, .pl-name b, .pl-head span, .tape-title, .tape-teams b, .att-where, .att-num, .att-full, .match-vs, .sc-end h2, .pl-tile b, .tape-v { font-family: var(--hf); font-weight: var(--hw); font-style: var(--hs); }

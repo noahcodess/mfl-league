@@ -21,12 +21,6 @@
 /* Quiet stages */
 .live-simple { display: grid; gap: 8px; justify-items: start; } .live-simple p { margin: 0; }
 .live-week { font-size: 40px; font-family: var(--label); color: var(--gold); }
-.career-trades { margin-top: 14px; } .career-trades h4 { margin: 0 0 6px; font-family: var(--label); }
-.career-trades ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.career-trades li { display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; align-items: center; padding: 6px 8px; background: var(--panel2); border-left: 4px solid var(--gold); }
-.career-trades li small { grid-column: 2; color: var(--dim); } .career-trade-teams { display: flex; align-items: center; gap: 6px; } .career-trade-teams i { font-style: normal; color: var(--dim); }
-.career-trade-when { display: grid; } .career-trade-when b { font-family: var(--label); font-size: 13px; } .career-trade-when small { color: var(--dim); font-size: 11px; }
-.career-trades li { grid-template-columns: 120px 1fr; }
 /* Player card notes (replaced the old badges) */
 .pflags { display: grid; gap: 4px; margin: 8px 0; }
 .pflag { display: grid; grid-template-columns: 12px auto 1fr; align-items: center; gap: 4px 8px; padding: 6px 10px; background: #000; border: 2px solid var(--line); font-size: 13px; }

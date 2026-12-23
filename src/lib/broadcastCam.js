@@ -12,6 +12,7 @@ const LIVE = 0.9, AIR = 0.76,   // pulled back a touch so you see more of the fi
 // ({ who, zoom }): it stays on that player (a receiver from his route, the defender, the runner) instead of the ball.
 export function camTarget(S, cur, { phase, t, slow, first, flag, replay }) {
   if (phase === 'flag' && flag) return { x: yardX(flag.x), y: MID_Y + flag.y * YD, zoom: FLAG };
+  const pc = phase !== 'flag' && [cur.postCam, cur.postCall].find((c) => c && cur.t >= c.from && cur.t < c.to); if (pc) return { x: yardX(pc.x), y: MID_Y + pc.y * YD, zoom: pc.zoom };   // a kick: in on the posts as it gets there, then on the two officials making the call
   const b = cur.ball, holder = b.holder, star = phase === 'replay' && replay?.who ? cur.by[replay.who] : null;
   let ax = b.x, ay = b.y;
   if (star) { ax = star.x + (star.vx || 0) * 0.3; ay = star.y + (star.vy || 0) * 0.25; }   // the replay's man, the whole way
