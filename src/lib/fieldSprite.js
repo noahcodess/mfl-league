@@ -1,12 +1,9 @@
-// The on-field player: his real drip sprite in three views. Front and back (fieldViews.js) move as parts; the side view
-// bends at every joint (fieldRig.js). Big men are drawn wider and tall men get longer legs. Every pose is drawn once per
-// player and reused, so a full game costs almost nothing.
-import { INK } from './uniformDraw.js';
+// The on-field player in every pose. He only ever faces left or right with his chest to the camera, so his number always
+// shows (playerArt draws him, fieldRig bends him). Big men are drawn wider and tall men get longer legs. Every pose is drawn
+// once per player and reused, so a full game costs almost nothing.
 import { HURT_TURN } from './hurtPoses.js';
-import { stretched, frontRig } from './frontRig.js';
+import { frontRig } from './frontRig.js';
 import { rigFrame } from './fieldRig.js';
-
-const PAD_X = 12, PAD_TOP = 26, PAD_BOTTOM = 2;
 
 // wide: extra pixels on each side of his body (0 slim, 1 average, 2 big, 3 huge). tall: extra pixels of leg (0 to 2).
 export function buildOf(p) {
@@ -14,45 +11,7 @@ export function buildOf(p) {
   return { wide: bmi < 26.5 ? 0 : bmi < 30 ? 1 : bmi < 34 ? 2 : 3, tall: h >= 77 ? 2 : h >= 74 ? 1 : 0 };
 }
 
-// How each part moves: [dx, dy, flipped]. A flipped arm points up (hand above the shoulder). Side poses face right.
-const UP = (dx, dy) => [dx, dy, true];
-const FRONT = {
-  stand: [() => ({})],
-  set: [() => ({ body: [0, 4], legR: [-2, 0], legL: [2, 0], armR: [2, 9], armL: [0, 5] })],
-  run: [(f) => ({ body: [f, 0], legR: [-1, -3], legL: [1, 0], armR: [0, 2], armL: [0, -2] }), (f) => ({ body: [f, 1], legR: [0, -1] }),
-    (f) => ({ body: [f, 0], legR: [-1, 0], legL: [1, -3], armR: [0, -2], armL: [0, 2] }), (f) => ({ body: [f, 1], legL: [0, -1] })],
-  block: [(f) => ({ body: [f, 2], legR: [-2, 0], legL: [2, 0], armR: [5, -2], armL: [-5, -2] }), (f) => ({ body: [2 * f, 2], legR: [-3, 0], legL: [2, -1], armR: [6, -3], armL: [-6, -3] })],
-  throw: [(f) => ({ body: [-f, 0], legR: [-2, 0], legL: [2, 0], armR: UP(0, -17), armL: [3, -3] }), (f) => ({ body: [f, 1], legR: [-2, 0], legL: [2, -1], armR: [5, -9], armL: [-1, 1] })],
-  catch: [() => ({ body: [0, -2], legR: [0, -2], legL: [0, -3], armR: UP(3, -24), armL: UP(-3, -24) })],
-  kick: [(f) => ({ body: [-f, 0], legR: [3, -8], armR: [-2, -5], armL: [2, -5] })],
-  juke: [(f) => ({ body: [-2 * f, 1], legR: [-4, 0], legL: [4, 0], armR: [-2, -3], armL: [2, -3] })],
-  stiff: [(f) => ({ body: [f, 0], legR: [-1, -2], armR: [7, -6] })],
-  kneel: [() => ({ body: [0, 6], legR: [-2, 0], legL: [2, 5], armR: [1, 4], armL: [0, 3] })],
-};
-const ORDER = ['legR', 'legL', 'body', 'armR', 'armL'];
-
-function compose(look, view, poseName, frame, face) {
-  const { parts, gw, gh } = stretched(look, view);
-  const cw = gw + PAD_X * 2, ch = gh + PAD_TOP + PAD_BOTTOM, px = new Array(cw * ch).fill(null);
-  const book = FRONT, list = book[poseName] || (['backpedal', 'carry', 'qbdrop'].includes(poseName) ? book.run : book.stand), moves = list[frame % list.length](face);
-  ORDER.forEach((name) => {
-    const [dx = 0, dy = 0, flip] = moves[name] || [];
-    parts[name].forEach(([x, y, c]) => {
-      const yy = (flip ? 31 + 39 - y : y) + dy + PAD_TOP, xx = x + dx + PAD_X;
-      if (xx >= 0 && yy >= 0 && xx < cw && yy < ch) px[yy * cw + xx] = c;
-    });
-  });
-  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-  const ctx = c.getContext('2d');
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {   // the dark outline, like the Drip tab art
-    const k = px[y * cw + x];
-    if (k) { ctx.fillStyle = k; ctx.fillRect(x, y, 1, 1); continue; }
-    if ((x > 0 && px[y * cw + x - 1]) || (x < cw - 1 && px[y * cw + x + 1]) || (y > 0 && px[(y - 1) * cw + x]) || (y < ch - 1 && px[(y + 1) * cw + x])) { ctx.fillStyle = INK; ctx.fillRect(x, y, 1, 1); }
-  }
-  c.footX = cw / 2; c.footY = ch - PAD_BOTTOM; c.hand = [cw / 2 + 3, ch - PAD_BOTTOM - 22]; c.hand2 = c.hand;
-  return c;
-}
-
+export const STRIDES = new Set(['run', 'carry', 'jog', 'jogc', 'sprint', 'sprintc']);   // 8-frame running cycles
 function turned(img, deg) { // lying on the turf (90) or diving (about 60)
   const r = (deg * Math.PI) / 180, w = Math.ceil(Math.abs(img.width * Math.cos(r)) + Math.abs(img.height * Math.sin(r))), h = Math.ceil(Math.abs(img.width * Math.sin(r)) + Math.abs(img.height * Math.cos(r)));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -78,10 +37,10 @@ const seat = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c
 
 const HANDS_UP = [{ rU: 160, rF: 174, lU: 160, lF: 174, long: 1.6 }, { rU: 150, rF: 168, lU: 150, lF: 168, rK: 2, lK: 2, long: 1.5 }];   // hands up, joined at the shoulders (frontRig)
 const cache = new Map();
-// look: { key, colors (the game uniform), face (portrait looks), number, drip, design, wide, tall }. view: front | back | side.
-// pose: any name in fieldRig POSES (side) or FRONT (front and back), plus down and dive. face: 1 right, -1 left.
-export function sprite(look, view, pose, frame, face) {
-  const k = `${look.key}|${view}|${pose}|${frame}|${face}`;
+// look: { key, colors (the game uniform), face (portrait looks), number, drip, design, wide, tall }. pose: any name in
+// fieldRig POSES, plus down, fallen and flying ones. face: 1 right, -1 left.
+export function sprite(look, pose, frame, face) {
+  const k = `${look.key}|${pose}|${frame}|${face}`;
   let c = cache.get(k);
   if (!c) {
     if (pose === 'down') c = turned(rigFrame(look, 'stand', 0, face), 90 * face);
@@ -89,12 +48,12 @@ export function sprite(look, view, pose, frame, face) {
     else if (pose === 'fallF') c = tipped(rigFrame(look, 'reach', 0, face), FALL[frame] * face, frame / 3);   // pitching forward, hands out to break the fall
     else if (pose === 'fallB') c = tipped(rigFrame(look, 'driven', 1, face), -FALL[frame] * face, frame / 3);   // going over backward
     else if (pose === 'rocked') c = tipped(rigFrame(look, 'driven', 0, face), -40 * face, 0.5);              // blown up off his feet
+    else if (pose === 'flip') c = tipped(rigFrame(look, 'stumble', 0, face), [40, 110, 180, 240][frame] * face, 1);   // his feet cut out from under him: head over heels
     else if (pose === 'dive') c = turned(rigFrame(look, 'tackle', 0, face), 50 * face);
     else if (pose === 'layout') c = turned(rigFrame(look, 'layout', 0, face), 72 * face);   // flying through the air
     else if (HURT_TURN[pose]) { c = turned(rigFrame(look, pose, frame, face), HURT_TURN[pose] * face); if (pose === 'hurtAnkle') seat(c); }   // hurt, down on the field (hurtPoses); sitting up sits on his seat
-    else if (pose === 'cheer' && view !== 'side') c = frontRig(look, HANDS_UP[frame % 2], view);
-    else if (view === 'side') c = rigFrame(look, pose, frame, face);
-    else c = compose(look, view, pose, frame, face);
+    else if (pose === 'cheer') c = frontRig(look, HANDS_UP[frame % 2], view);
+    else c = rigFrame(look, pose, frame, face);
     cache.set(k, c);
   }
   return c;

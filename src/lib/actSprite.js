@@ -24,7 +24,7 @@ export function actSprite(look, pose, face = 1) {
   const side = pose.v === 's', keys = side ? SK : FK, base = side ? SIDE0 : FRONT0, q = keys.map((k) => round(k, pose[k] ?? base[k])), id = `${look.key}|${pose.v}|${side ? face : 1}|${q.join()}`;
   let c = cache.get(id); if (c) return c;
   if (side) { c = rigFrame(look, q.slice(0, 9), 0, face, !!q[9]); if (q[10] % 360) c = flipped(c, -q[10] * face); }   // a backflip goes over backward
-  else c = frontRig(look, Object.fromEntries(keys.map((k, i) => [k, q[i]])), pose.v === 'b' ? 'back' : 'front');
+  else c = frontRig(look, Object.fromEntries(keys.map((k, i) => [k, q[i]])));
   if (cache.size > 900) cache.clear();
   cache.set(id, c); return c;
 }

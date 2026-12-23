@@ -33,8 +33,8 @@ export function drawBall(ctx, S, v) {
   const b = S.ball, t = S.t, size = v.sp * 0.95;
   const put = (img, cx, cy) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size), Math.round(15 * size), Math.round(15 * size));
   if (b.holder) { // in his hand: points forward, cocked back by the ear for a quarterback
-    const a = b.holder; if (!a.handAt || a.vis?.view === 'back') return;
-    const face = a.vis?.face || a.face, qb = a.qb && a.vis?.view === 'side' && !a.down, [hx, hy] = handsOf(a);
+    const a = b.holder; if (!a.handAt) return;
+    const face = a.vis?.face || a.face, qb = a.qb && !a.down && /^qb/.test(a.shown || ''), [hx, hy] = handsOf(a);
     put(turned(stepOf(face > 0 ? (qb ? -0.6 : 0) : Math.PI + (qb ? 0.6 : 0)), false), hx, hy);
     return;
   }

@@ -7,13 +7,13 @@ import { actSprite } from './actSprite.js';
 import { lookAt } from './scenePose.js';
 import { drawBall } from './sceneBall.js';
 import { drawRing } from './sceneRing.js';
-import { hopAt } from './sceneCatch.js';
+import { hopAt } from './sceneCore.js';
 import { refSprite } from './refSprite.js';
 import { drawFlag, drawFlagShadow } from './flagDraw.js';
 import { flagAt } from './sceneRefs.js';
 import { drawNet } from './kickNet.js';
 
-export const SPRITE_PX = 0.5; // world pixels per sprite pixel: a player stands about 2 yards tall, like the Drip tab art shrunk down
+export const SPRITE_PX = 0.55; // world pixels per sprite pixel: a player stands a little over 2 yards tall, so his number reads from the broadcast camera
 
 // ctx: the screen canvas. S: the live scene (sceneCore). cam: { x, y, zoom } in world pixels. looks: { playerId: sprite look }.
 export function drawScene(ctx, S, cam, looks) {
@@ -36,7 +36,7 @@ export function drawScene(ctx, S, cam, looks) {
   for (const a of list) {
     let img, up = 0, over = 0, flip = false;
     if (a.code) img = refSprite(a, t, cp?.code === a.code ? cp : null);   // an official
-    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.view, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; flip = !!L.flip; }
+    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; flip = !!L.flip; }
     const X = Math.round(sx(a.x) - (img.footX - over) * sp), Y = Math.round(sy(a.y) - img.footY * sp - hopAt(a, t) * YD * px - up * sp);   // off the ground when he jumps
     ctx.drawImage(img, X, Y, Math.round(img.width * sp), Math.round(img.height * sp));
     a.handAt = [X + img.hand[0] * sp, Y + img.hand[1] * sp];   // where his hands are on screen, so a carried (or caught) ball sits in them

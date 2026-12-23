@@ -1,13 +1,13 @@
 // The live play simulation behind the pixel broadcast (built the Sim Test 1 way): every player has a "brain" that steers him
 // each frame (run this route, shadow that receiver, block that rusher, chase the ball carrier) and he can never move faster
-// than his own top speed, so nobody teleports. The engine has already decided what happens; the brains just get everyone
-// there. The ball flies in an arc, sits in a carrier's hands, or bounces and rolls when it's loose.
+// than his own top speed, so nobody teleports. Runs and passes are played on the live field (liveWorld) and shown from its film;
+// the brains here run the huddle, kicks, celebrations and everything after the whistle. The ball flies in an arc, sits in a carrier's hands, or bounces and rolls when it's loose.
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 const rating = (p, k) => p?.r?.[k] ?? 60;
-// Top speed in yards per second from his Speed rating (a 99 runs about 11.6, a 50 lineman about 8). getGoing: seconds to start.
-export const yps = (p) => 4.3 + 0.074 * clamp(rating(p, 'speed'), 30, 99);
+// Top speed in yards per second from his Speed rating (a 99 runs about 11.2, a 50 lineman about 8.4). getGoing: seconds to start.
+export const yps = (p) => 5.45 + 0.0585 * clamp(rating(p, 'speed'), 25, 99);
 export const getGoing = (p) => 0.34 - 0.003 * clamp(rating(p, 'acceleration'), 30, 99);
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -95,9 +95,11 @@ export const B = {
       if (stepTo(a, px, py, speed, dt) <= 0.05) { done = true; then?.(a, S); }
     };
   },
-  shadow: (rcv, trail, side, max) => (a, dt) => stepTo(a, rcv.x - trail, rcv.y + side, max, dt),
   gather: (S, px, py, r = 2) => { const ang = S.rand() * 6.28, rr = r * (0.7 + S.rand() * 0.6), tx = px + Math.cos(ang) * rr, ty = clamp(py + Math.sin(ang) * rr * 0.7, -26, 26); return (a, dt) => stepTo(a, tx, ty, 3.2, dt); },
 };
+
+// How high a hopping player is off the ground right now (yards).
+export const hopAt = (a, t) => { const h = a.hop; if (!h || t < h.t0 || t > h.t0 + h.dur) return 0; const u = (t - h.t0) / h.dur; return 4 * h.h * u * (1 - u); };
 
 export class Scene {
   constructor(play, seed) {
@@ -122,11 +124,12 @@ export class Scene {
     for (const tm of this.timers) if (!tm.fired && this.t >= tm.t) { tm.fired = true; tm.fn(this); }
     for (const a of this.actors) {
       const ox = a.x, oy = a.y;
-      if (a.pre && this.t < this.T0) { if (this.t > (a.pre.at ?? 0.4)) stepTo(a, a.pre.x, a.pre.y, a.pre.speed, dt); }   // in the huddle, then jogging to his spot
+      if (a.roll && this.t >= this.T0) a.roll(this);   // on film (sceneFilm): he's where he really was
+      else if (a.pre && this.t < this.T0) { if (this.t > (a.pre.at ?? 0.4)) stepTo(a, a.pre.x, a.pre.y, a.pre.speed, dt); }   // in the huddle, then jogging to his spot
       else if (a.blockedUntil > this.t && !a.down) { this.setPose(a, 'block'); }   // engaged with a blocker: he's going nowhere for now
       else if (a.brain && !a.down) a.brain(a, dt, this);
       const edge = a.oobOK || this.t > (this.tEnd ?? 99) ? 29 : 26.4; a.y = clamp(a.y, -edge, edge);   // nobody leaves the field mid-play unless the play goes out
-      a.vx = (a.x - ox) / dt; a.vy = (a.y - oy) / dt;
+      a.vx = (a.x - ox) / dt; a.vy = (a.y - oy) / dt; const v = Math.hypot(a.vx, a.vy); a.step = (a.step || 0) + (v * dt * 8) / (2.1 + 0.32 * v);   // his stride: legs turn over with the ground he covers, so his feet never slide
     }
     const b = this.ball;
     if (b.flight) {

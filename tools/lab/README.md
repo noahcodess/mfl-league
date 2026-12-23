@@ -12,4 +12,6 @@ A private Postgres copy of the league that runs the site's REAL database functio
 
 Checks on a throwaway copy (`create database tk template newbase`): `test_open_window.sql` first (opens re-signing, acts as the team in `lab.team`), then `test_talks.sql`, `test_free_agency.sql`, `test_playing_time.sql`. `test_returner.mjs` checks returners and special teams injuries. `human.sql` + `runh.sh` play a "perfect coach" to hunt for exploits.
 
+The game engine on its own: `node tools/lab/engine.mjs 480` plays that many games between the real teams and prints completion %, yards a carry, sacks and so on. Run it after any change to `live*.js` or `sim*.js`. Needs `/tmp/lab/league.json` (players with ratings, coaches, teams; read-only query, never commit it). NFL targets: about 62% completions, 7.2 yards a pass, 4.4 a carry, 2.3% picks, 4 to 6% sacks, the better team winning about 69%.
+
 Screenshots: `npx vite --port 5199 --strictPort`, then `NODE_PATH=$(npm root -g) node tools/lab/shots_my_team.cjs '?demo=coach&step=2' 1200 o` or `shots_talks.cjs`.

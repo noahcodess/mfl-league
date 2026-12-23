@@ -20,7 +20,7 @@ export default function SimLab() {
   const pick = (value, set) => <select value={value} onChange={(e) => { set(e.target.value); setGame(null); setBatch(null); }}>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
   const many = (n) => {
     const b = { n, home: 0, away: 0, pf: 0, pa: 0, ot: 0, blow: 0 };
-    for (let i = 0; i < n; i++) { const g = playGame(lineups.home, lineups.away, 1000 + i); b[g.score.home > g.score.away ? 'home' : 'away'] += 1; b.pf += g.score.home; b.pa += g.score.away; if (g.overtimes) b.ot += 1; if (Math.abs(g.score.home - g.score.away) >= 21) b.blow += 1; }
+    for (let i = 0; i < n; i++) { const g = playGame(lineups.home, lineups.away, 1000 + i, { noFilm: true }); b[g.score.home > g.score.away ? 'home' : 'away'] += 1; b.pf += g.score.home; b.pa += g.score.away; if (g.overtimes) b.ot += 1; if (Math.abs(g.score.home - g.score.away) >= 21) b.blow += 1; }
     setBatch(b);
   };
   return (

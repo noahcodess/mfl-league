@@ -1,5 +1,5 @@
 // The Rulebook's game rules, in plain words, straight from how the game engine plays (simGame, simDrive, simClock,
-// simKicks, simOnside, simOvertime, simKickTeams, stadiumPulse, simInjury). Keep it in step with the engine: when a game
+// livePlay, simKicks, simOnside, simOvertime, simKickTeams, stadiumPulse, simInjury). Keep it in step with the engine: when a game
 // rule changes, change it here too. Sections: { icon, title, rules: [text] }.
 import { PLAY_CLOCK } from './simClock.js';
 import { QUARTER_SECONDS } from './simGame.js';
@@ -104,6 +104,17 @@ export const gameRules = (S) => [
     'If the play clock hits 0, it\'s a delay of game: 5 yards, and the bot calls the next play. Miss two in a row and the bot takes over until the coach turns key plays back on.',
     'Punts are an option on 4th down only. A field goal is an option from 69 yards or closer, on 4th down or the last seconds of a half.',
     'A coach can turn key plays off for a game, or let the bot call just one.',
+  ] },
+  { icon: '🏃', title: 'How a Play Is Decided', rules: [
+    'Nothing is scripted. All 20 players play the snap out with their own ratings, and whatever happens on the field is the result. Watching and Quick Sim use the same engine.',
+    'Everyone moves at his real Speed and needs time to speed up, slow down and turn. A cut costs a runner some speed, and better Agility or Elusiveness costs him less.',
+    'In man coverage a defender is always a beat behind his receiver. How long that beat is depends on his Man Coverage against the receiver\'s Route Running. Press against Release decides the first step off the line.',
+    'In zone a defender drops to his area, picks up whoever comes into it and breaks on the ball. Zone Coverage and Play Recognition decide how fast.',
+    'The quarterback throws to whoever looks open to him. Reading Defenses is how well he sees it: a poor reader misses the man sitting under the route.',
+    'Short and Deep Accuracy decide how close the ball lands. Pressure and throwing on the run make it worse.',
+    'Up front, the pass rusher\'s moves go against the blocker\'s Pass Block, Footwork, Anchor and Strength. On runs it\'s Run Block against Run Stopping and Block Shedding.',
+    'A runner looks for the lane with the most open grass. Better Vision finds it sooner. Tackling and the angle decide whether a tackler brings him down.',
+    'Play action freezes linebackers and safeties. Good Play Recognition gets them out of it faster.',
   ] },
   { icon: '👥', title: 'Who Plays', rules: [
     'Starters come from the depth chart. The best backup at that spot fills in when a starter can\'t play.',

@@ -7,6 +7,7 @@ import { startGame } from './gameState.js';
 import { loadLineups } from './gameLineups.js';
 import { rivalPairs } from './games.js';
 import { playGame } from '../lib/simGame.js';
+import { packGame, unpackGame } from '../lib/filmPack.js';
 import { leagueSetting } from './teams.js';
 import { isTestInput } from '../lib/simInputs.js';
 import { recordInjuries } from './injuries.js';
@@ -63,9 +64,10 @@ export async function finalizeGame(gameId, result, lineups, kick, method) {
 // which play it's on, the score and the clock as it goes. A resumed game is that saved run, so it can't change.
 export async function loadReplay(gameId, seed) {
   const { data } = await db.from('game_replays').select('seed, result').eq('game_id', Number(gameId)).maybeSingle();
-  return data && Number(data.seed) === Number(seed) ? data.result : null;
+  const run = data && Number(data.seed) === Number(seed) ? data.result : null;
+  return run?.plays?.some((p) => p.film) ? unpackGame(run) : null;   // a run saved before plays were filmed can't be shown: the game is played again
 }
-export const saveReplay = (gameId, seed, result) => rpc('game_save_replay', { p_game: Number(gameId), p_seed: Number(seed), p_result: result }).catch(() => null);
+export const saveReplay = (gameId, seed, result) => rpc('game_save_replay', { p_game: Number(gameId), p_seed: Number(seed), p_result: packGame(result) }).catch(() => null);
 export function saveProgress(gameId, i, play) {
   const b = play?.before; if (!b) return null;
   return rpc('game_progress', { p_game: Number(gameId), p_play: i, p_home: b.score.home, p_away: b.score.away, p_quarter: b.quarter, p_clock: Math.round(b.clock ?? 0), p_to_home: b.to?.home ?? null, p_to_away: b.to?.away ?? null }).catch(() => null);

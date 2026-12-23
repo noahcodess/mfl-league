@@ -111,7 +111,7 @@ export function scrimmage(G) {
   } else {
     res = call.type === 'run' ? runPlay(G, play, call.sub, call, def) : passPlay(G, play, call.sub, def, call);
     scout(G, o, call, def, res); remember(G, o, call, play, res);
-    secs = res.time; play.result.gain = res.gain; play.result.oob = !!res.oob; if (res.forced) play.result.forced = true;
+    secs = res.time; play.result.gain = res.gain; play.result.oob = !!res.oob; if (res.incomplete) play.result.incomplete = true; if (res.forced) play.result.forced = true;
     const flag = postPlayFlag(G, play, res, call), spot = s.ballOn + res.gain;
     if (flag) { // the play doesn't count
       play.result.played = res.gain;   // what the play gained before the flag (the broadcast shows the play as it happened)
@@ -119,11 +119,11 @@ export function scrimmage(G) {
       else { s.ballOn += flag.yards; s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); play.result.gain = flag.yards; play.result.firstDown = true; }
     } else if (res.turnover === 'int') {
       play.result.turnover = 'int'; ended = 'int';
-      if (spot >= 100) give(G, d, 20);
-      else { const ret = Math.max(0, Math.round(R.gauss(9, 9))) + (R.chance(0.05) ? R.int(20, 70) : 0), at = 100 - spot + ret; stat(play, res.by, 'intyds', Math.min(ret, spot)); if (at >= 100) { touchdown(d, 'interception return'); play.headline = 'PICK SIX'; stat(play, res.by, 'dtd'); } else give(G, d, at); }
+      const at = Math.round(100 - (s.ballOn + res.retEnd)), ret = Math.max(0, Math.round(res.gain - res.retEnd)); if (ret) stat(play, res.by, 'intyds', ret);   // he ran it back as far as he really got
+      if (res.retTd) { touchdown(d, 'interception return'); play.headline = 'PICK SIX'; stat(play, res.by, 'dtd'); } else give(G, d, at <= 0 ? 20 : at);
     } else if (res.fumble?.lost) {
       play.result.turnover = 'fumble'; play.headline = 'FUMBLE'; swing(G, d, 0.2); ended = 'fumble';
-      const at = 100 - clamp(spot, 1, 99) + R.int(0, 6); play.text += ` FUMBLE! Recovered by ${res.fumble.recoveredBy.last}.`;
+      const at = 100 - clamp(Math.round(s.ballOn + (res.fumble.at ?? res.gain)), 1, 99); play.text += ` FUMBLE! Recovered by ${res.fumble.recoveredBy.last}.`;
       if (at >= 100) touchdown(d, 'fumble return'); else give(G, d, at);
     } else if (res.td || spot >= 100) { play.result.gain = 100 - s.ballOn; if (!res.td) creditTd(play); touchdown(o, call.type === 'run' || play.scramble ? 'run' : 'pass'); }
     else if (spot <= 0) { score(G, play, d, 2, 'safety'); play.result.safety = true; play.headline = 'SAFETY'; s.phase = 'kickoff'; s.kicker = o; s.freeKick = true; ended = 'safety'; }

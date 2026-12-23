@@ -45,8 +45,8 @@ function drawOne(ctx, n, at) {
     if (img.complete && img.width) ctx.drawImage(img, at.x - img.width / 4, at.y - img.height / 2 - bob, img.width / 2, img.height / 2);
     if (at.walking) hx = at.x + 3 * (at.face || 1);
   } else {
-    const view = at.walking ? 'side' : 'front', pose = lifting && up > 0.55 ? 'cheer' : at.walking ? 'run' : 'stand';
-    const c = sprite(n.look, view, pose, at.walking ? Math.floor(at.t * 7) % 4 : 0, at.face || 1);
+    const pose = lifting && up > 0.55 ? 'cheer' : at.walking ? 'run' : 'stand';
+    const c = sprite(n.look, pose, at.walking ? Math.floor(at.t * 14) & 7 : 0, at.face || 1);
     ctx.drawImage(c, at.x - c.width / 4, at.y - c.height / 2 + 1, c.width / 2, c.height / 2);
     if (at.walking) { hx = at.x + 3 * (at.face || 1); hy = at.y - 13; }
   }

@@ -1,0 +1,59 @@
+// Shows a run, pass, scramble or sack exactly the way it was played on the live field (livePlay): every player is where he
+// really was at every moment, smoothed between pictures, and his pose comes from what he was really doing. Nothing here
+// steers anybody toward a result. The catch and the tackle get their own animations (sceneHands, sceneTackle).
+import { clamp } from './sceneCore.js';
+import { FORMATIONS } from './playbookFormations.js';
+import { OFF } from './fieldSpots.js';
+import { DOING } from './liveWorld.js';
+import { stageHands } from './sceneHands.js';
+import { stageEnd, stageMiss } from './sceneTackle.js';
+
+const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle' };
+export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : k.startsWith('LB') ? 'lbset' : 'cbset');
+export const holdPose = (s, a, name, hold = 0.4) => { if (!a) return; s.setPose(a, name, hold); a.held = s.t + hold; };   // a move that beats what he's doing for a moment
+
+// Between two pictures he moves on a smooth curve through the ones around them, never in straight jerks.
+const curve = (p0, p1, p2, p3, u) => 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+
+export function buildFilm(S, lineups) {
+  const { play, T0, dir } = S, F = play.film, N = F.who.length, last = F.xy.length / (2 * N) - 1, people = {};
+  for (const side of ['home', 'away']) { const L = lineups[side]; for (const p of [...(L.all || []), ...(L.bench || [])]) people[p.id] = p; for (const s of [...L.offense, ...L.defense]) if (s.player) people[s.player.id] = s.player; }
+  const at = (k, i, c) => (k < 0 ? F.start[i * 2 + c] : F.xy[(Math.min(k, last) * N + i) * 2 + c]), spots = FORMATIONS[play.call?.form]?.spots || {}, motion = F.acts.find((x) => x.kind === 'motion');
+  S.filmEnd = T0 + F.end;
+  F.who.forEach(([id, key, off], i) => {
+    const p = people[id]; if (!p) return;
+    const [sx, sy] = motion?.id === id ? spots[key] || OFF[key] : [at(-1, i, 0), at(-1, i, 1)], a = S.add(p, off ? play.off : play.def, ...S.at(sx, sy), off ? dir : -dir, STANCE(key));
+    a.key = key; a.oobOK = true; a.film = true; if (key === 'QB') a.qb = true;
+    if (motion?.id === id) S.when(T0 - 1.35, () => { const [x, y] = S.at(at(-1, i, 0), at(-1, i, 1)); a.pre = { x, y, at: 0, speed: Math.hypot(x - a.x, y - a.y) / 1.3 }; a.idle = 'stand'; });
+    a.roll = (s) => {
+      const q = (s.t - T0) / F.dt - 1, k = Math.floor(q), u = q - k; if (q < -1) return;
+      const x = curve(at(k - 1, i, 0), at(k, i, 0), at(k + 1, i, 0), at(k + 2, i, 0), u), y = curve(at(k - 1, i, 1), at(k, i, 1), at(k + 1, i, 1), at(k + 2, i, 1), u);
+      a.x = S.los + dir * x; a.y = y;
+      const doing = DOING[F.code[clamp(k, 0, last) * N + i]] || ''; if (doing === 'backpedal') a.backUntil = s.t + 0.08;
+      if (!a.down && !(a.held > s.t)) a.pose = POSE[doing] || null;
+    };
+  });
+  S.ball.x = S.los; S.ball.y = 0; S.ball.h = 0.12; if (S.T0 >= 3) S.huddle = true;
+  S.lines = { los: S.los, first: play.before.ballOn + play.before.toGo < 100 ? S.los + dir * play.before.toGo : null };
+  S.when(T0, (s) => s.give(s.actors.find((a) => a.qb)));
+  const ctx = { S, F, T0, dir, by: S.by, on: (x, fn, early = 0) => S.when(Math.max(T0 + 0.01, T0 + x.t - early), fn), qb: S.actors.find((a) => a.qb) };
+  for (const x of F.acts) (ACT[x.kind] || (() => {}))(x, ctx);
+  S.tEnd = S.filmEnd;
+  stageHands(ctx); stageEnd(ctx);
+}
+
+const ACT = {
+  give: (x, c) => c.on(x, (s) => s.give(c.by[x.id])),
+  pose: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.id], x.name, x.hold)),
+  plant: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) { a.plantAt = s.t; a.plantDur = x.dur; a.plantFoot = x.foot * c.dir; } }),
+  jolt: (x, c) => c.on(x, (s) => { s.hit = { t: s.t, amp: x.amp }; }),
+  windup: (x, c) => c.on(x, (s) => holdPose(s, c.qb, 'throw', 0.6), 0.09),
+  pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },
+  handoff: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.qb], 'reach', 0.34), 0.14),
+  fake: (x, c) => c.S.when(c.T0 + 0.38, (s) => { holdPose(s, c.qb, 'reach', 0.36); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.5); }),
+  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) s.knock(a, x.up, { back: !!x.back, dur: x.whiff ? 0.22 : 0.32 }); }); },
+  broken: (x, c) => stageMiss(x, c),
+};
+
+// The whistle: everyone lets up from however fast he was going, instead of stopping dead.
+export function coast(a) { let vx = a.vx || 0, vy = a.vy || 0; a.roll = null; a.pose = null; a.brain = (me, dt) => { const k = Math.max(0, 1 - 2.6 * dt); vx *= k; vy *= k; me.x += vx * dt; me.y = clamp(me.y + vy * dt, -27.5, 27.5); }; }
