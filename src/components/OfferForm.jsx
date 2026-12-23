@@ -22,10 +22,10 @@ export default function OfferForm({ quote, years, setYears, perYear, setPerYear,
         </div>
       </div>
       <input type="range" min={10000} max={top} step={STEP} value={at} style={{ '--v': `${((at - 10000) / Math.max(1, top - 10000)) * 100}%` }} onChange={(e) => set(Number(e.target.value))} aria-label="Salary a year" />
-      <div className="of-marks"><button type="button" onClick={() => set(quote.market)}>Fair price <b>{money(quote.market)}</b></button><button type="button" onClick={() => set(quote.ask)}>His ask <b>{money(quote.ask)}</b></button></div>
+      <div className="of-marks"><button type="button" onClick={() => set(quote.ask)}>He wants <b>{money(quote.ask)}</b></button></div>
       {children}
       <div className="of-end">
-        {room != null && <CapBar used={limit - room} limit={limit} deal={perYear} note={quote.rookies > 0 ? `Save ${money(quote.rookies)} for draft picks` : `${money(perYear * years)} in total`} />}
+        {room != null && <CapBar used={limit - room} limit={limit} deal={perYear} note={room - perYear < (quote.rookies || 0) ? `Draft picks need ${money(quote.rookies)}` : false} />}
         <button type="button" className="sn-send" disabled={!canSend || over || perYear > max} onClick={onSend}>{busy ? busyLabel : over ? 'No cap room' : sendLabel}</button>
       </div>
     </div>

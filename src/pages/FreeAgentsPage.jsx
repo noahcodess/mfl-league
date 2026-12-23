@@ -32,11 +32,11 @@ export default function FreeAgentsPage({ viewer }) {
   const need = myTeam ? holes(myTeam.id) : new Set(), all = getFreeAgents(), shown = all.filter((p) => (pos === 'ALL' || p.position === pos) && (!only || need.has(p.position)));
   const tap = (p) => (live && myTeam ? setOffer(p) : setOpen(p)), pot = open ? potentials.map[open.id] : null, bids = (p) => market.bids[p.id] || [], mine = new Set(market?.mine.map((b) => b.id));
   const extra = live ? [
-    { key: 'ask', label: myTeam ? 'Wants from you' : 'Asking price', cls: 'num hide-sm', sort: (a, b) => (market.asks[a.id] || 0) - (market.asks[b.id] || 0), cell: (p) => (market.asks[p.id] >= 1e6 ? 'Won\'t sign' : money(market.asks[p.id] || 0)) },
+    { key: 'ask', label: myTeam ? 'Wants' : 'Asking price', cls: 'num hide-sm', sort: (a, b) => (market.asks[a.id] || 0) - (market.asks[b.id] || 0), cell: (p) => (market.asks[p.id] >= 1e6 ? 'Won\'t sign' : money(market.asks[p.id] || 0)) },
     { key: 'bids', label: 'Bidding', cls: 'hide-sm', sort: (a, b) => bids(b).length - bids(a).length || b.stars - a.stars, cell: (p) => <BidTeams bids={bids(p)} max={3} /> },
   ] : [];
-  const sub = (p) => (market?.waits.has(p.id) ? 'Waiting for a better offer' : myTeam && scouted.includes(p.id) && potentials.map[p.id] != null ? <>Potential <StarRating value={potentials.map[p.id]} /></>
-    : p.previousTeamId ? `Was with the ${getTeam(p.previousTeamId)?.nickname || p.previousTeamId}` : p.nationality && p.nationality !== 'USA' ? `From ${p.nationality}` : '');
+  const sub = (p) => (market?.waits.has(p.id) ? 'Waiting for more' : myTeam && scouted.includes(p.id) && potentials.map[p.id] != null ? <>Potential <StarRating value={potentials.map[p.id]} /></>
+    : live ? '' : p.previousTeamId ? `Was with the ${getTeam(p.previousTeamId)?.nickname || p.previousTeamId}` : p.nationality && p.nationality !== 'USA' ? `From ${p.nationality}` : '');
   return (
     <div className="mt market" style={myTeam ? { '--tc': myTeam.color, '--ta': myTeam.accent, '--team': myTeam.color, '--team-accent': myTeam.accent } : undefined}>
       {market && <div className="froom"><FaStages market={market} />{live && <FaClock market={market} />}</div>}

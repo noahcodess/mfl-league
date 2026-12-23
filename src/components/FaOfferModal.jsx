@@ -17,21 +17,21 @@ import { bidFeel } from '../lib/bidFeel.js';
 
 export const FA_JERSEY = { color: '#3a3f47', accent: '#9aa4b2' };
 
-// Bid on one free agent: how much he likes your team and why, your money, and the board, where your row moves as you change the bid. Other
+// Bid on one free agent: how much he likes your team (the reasons are one tap away), your money, and the board, where your row moves as you change the bid. Other
 // teams can answer the moment you send it. He decides when the round ends, and some players wait for the next one. waits: he sat out the last round.
 export default function FaOfferModal({ player, myTeam, canOffer, potential, scouts, scouted, waits, onClose, onChanged }) {
-  const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000), [why, setWhy] = useState(true);
+  const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000);
   const [board, setBoard] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [up, setUp] = useState([]);   // up: teams that raised after the last bid
   const look = () => getFaBoard(player.id).then(setBoard).catch(() => setBoard((b) => b || []));
   useEffect(() => {
     getFaQuote(player.id).then((q) => {
-      setQuote(q); setYears(q.mine?.years ?? q.years); setPerYear(q.mine?.per_year ?? snapMoney(q.need?.[q.years - 1] ?? q.ask)); setWhy(!q.mine);
+      setQuote(q); setYears(q.mine?.years ?? q.years); setPerYear(q.mine?.per_year ?? snapMoney(q.need?.[q.years - 1] ?? q.ask));
     }).catch((e) => setError(e.message));
     look(); const t = setInterval(() => { if (!document.hidden) look(); }, 10000); return () => clearInterval(t);
   }, [player.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const act = async (fn, mine) => {
     setBusy(true); setError(''); setUp([]);
-    try { const r = await fn(); setQuote((q) => ({ ...q, mine })); setWhy(!mine); setUp(r?.raised || []); getFaQuote(player.id).then((q) => setQuote({ ...q, mine: q.mine || mine })).catch(() => {}); look(); onChanged?.(); } catch (e) { setError(e.message); }
+    try { const r = await fn(); setQuote((q) => ({ ...q, mine })); setUp(r?.raised || []); getFaQuote(player.id).then((q) => setQuote({ ...q, mine: q.mine || mine })).catch(() => {}); look(); onChanged?.(); } catch (e) { setError(e.message); }
     setBusy(false);
   };
   const need = quote?.need?.[years - 1], round = faRound() + 1, over = round > faRounds(), open = faOpen() && !over, team = myTeam || FA_JERSEY, ready = open && canOffer && quote && quote.grudge !== 0, sent = quote?.mine;
@@ -40,7 +40,7 @@ export default function FaOfferModal({ player, myTeam, canOffer, potential, scou
   const offer = () => (
     <>
       {quote?.team != null && <TeamMeter value={quote.team} joining />}
-      {quote && <SignReasons why={quote.why || []} want={PERSONALITIES[quote.type]} prices={ready ? quote.prices || [] : []} open={why} onToggle={() => setWhy(!why)} />}
+      {quote && quote.grudge !== 0 && <SignReasons why={quote.why || []} value={quote.team ?? 50} want={PERSONALITIES[quote.type]} prices={ready ? quote.prices || [] : []} ask={ready ? quote.need?.[quote.years - 1] : null} fair={quote.market} />}
       {quote?.grudge === 0 && <p className="sn-note bad">“{quote.grudge_line}” He won't sign with you this offseason.</p>}
       {!open && <p className="sn-note">{over ? 'All the rounds are done.' : 'Bidding starts when free agency opens.'}</p>}
       {open && !canOffer && <p className="sn-note">Only a team's coach can bid.</p>}
@@ -54,7 +54,7 @@ export default function FaOfferModal({ player, myTeam, canOffer, potential, scou
       )}
       {ready && sent && <button type="button" className="sn-pull" disabled={busy} onClick={() => act(() => withdrawFaOffer(player.id), null)}>Pull my bid</button>}
       <BiddingBoard board={board} mine={me} hot={up} />
-      {ready && <p className="sn-dim">{round < faRounds() ? (waits ? 'He waited out the last round for more money. ' : (quote.wait ?? 0) >= 0.3 ? 'He might wait for the next round unless somebody blows him away. ' : '') : 'This is the last round, so he picks today. '}He decides when round {round} ends. Raising is always fine. Lowering it or switching the years more than once annoys him.</p>}
+      {ready && <p className="sn-dim">{less ? 'Lowering a bid or switching years more than once annoys him.' : round === faRounds() ? 'Last round. He picks when it ends.' : waits || (quote.wait ?? 0) >= 0.3 ? `He might wait for round ${round + 1}.` : `He picks when round ${round} ends.`}</p>}
     </>
   );
   return (

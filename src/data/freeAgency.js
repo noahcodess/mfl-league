@@ -11,7 +11,7 @@ export const faRounds = () => Number(store.league.meta.faRounds ?? 3);
 export const faOpen = () => store.league.meta.phase === 'offseason' && Number(store.league.meta.offseasonStep) === FA_WINDOW;
 
 export async function getFaQuote(playerId) {
-  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', wait: 0.36, offers_max: 3, favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Thinks he can win a ring here' }, { good: true, text: 'You\'ve been winning for years' }, { good: true, text: 'Loves this roster' }, { good: false, text: 'Wasn\'t impressed by Coach Noah' }], prices: [{ text: 'Players take less to win', pct: -14 }, { text: 'You already pay a lot of stars', pct: 11 }, { text: 'Good corners are hard to find right now', pct: 6 }] };
+  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', wait: 0.36, offers_max: 3, favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Wants a ring, and you can win one' }, { good: false, text: 'You already have a lot of stars' }, { good: false, text: 'Not a fan of Coach Noah' }], prices: [{ text: 'Players take less to win with you', pct: -14 }, { text: 'You already have a lot of stars', pct: 11 }, { text: 'Good corners are hard to find', pct: 6 }] };
   const { data, error } = await db.rpc('fa_quote', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data;
@@ -26,7 +26,7 @@ export async function makeFaOffer(playerId, years, perYear) {
 }
 
 export async function getFaBoard(playerId) {
-  if (DEMO) return [{ team_id: 'crf', years: 2, per_year: 95000, interest: 86, mine: false }, { team_id: 'snm', years: 2, per_year: 85000, interest: 74, mine: true }, { team_id: 'pln', years: 1, per_year: 70000, interest: 51, mine: false }];
+  if (DEMO) return [{ team_id: 'crf', years: 2, per_year: 95000, interest: 86, mine: false }, { team_id: 'snm', years: 2, per_year: 85000, interest: 74, mine: true }, { team_id: 'pln', years: 1, per_year: 70000, interest: 51, mine: false }, { team_id: 'ocn', years: 2, per_year: 65000, interest: 44, mine: false }, { team_id: 'lsc', years: 1, per_year: 60000, interest: 38, mine: false }];
   const { data, error } = await db.rpc('fa_board', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data || [];

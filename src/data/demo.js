@@ -42,8 +42,8 @@ export function demoPotentials() {
 // Test-only negotiation stand-ins (the real answers come from the server).
 const talk = { left: 3 };
 export const demoQuote = () => ({ angle: 'run_it_back', rookies: 120000, ask: 155000 + (3 - talk.left) * 5000, years: 3, max_years: 3, market: 140000, cap_room: 1480000, asks: [168000, 161000, 155000].map((x) => x + (3 - talk.left) * 5000), team: Math.round((82 * talk.left) / 3), patience: talk.left, patience_max: 3,
-  why: [{ good: true, text: 'Team is built to win' }, { good: true, text: 'Loves it here' }, { good: false, text: 'Sat on the bench all last season' }, { good: true, text: 'Wants to keep playing with Kovacic' }, { good: false, text: 'Feels underpaid' }],
-  prices: [{ text: 'You already pay a lot of stars', pct: 18 }, { text: 'Players take less to win', pct: -14 }, { text: 'Good ends are hard to find right now', pct: 9 }, { text: 'He drives a hard bargain', pct: 8 }], open_line: 'We were good. Why break it up?' });
+  why: [{ good: true, text: 'You win a lot' }, { good: true, text: 'Happy with his season' }, { good: false, text: 'Barely played last season' }, { good: true, text: 'Wants to keep playing with Kovacic' }, { good: false, text: 'Feels underpaid' }],
+  prices: [{ text: 'You already have a lot of stars', pct: 18 }, { text: 'Players take less to win with you', pct: -14 }, { text: 'Good ends are hard to find', pct: 9 }, { text: 'He bargains hard', pct: 8 }], open_line: 'We were good. Why break it up?' });
 // Demo: each expiring player's odds of staying and what he wants, so the list has something to show.
 export const demoBoardRow = (p, i) => ({ id: p.id, stay: [86, 71, 58, 44, 27, 63][i % 6], holdout: i === 4, ask: 40000 + Math.round((p.stars || 2) * 21) * 1000, years: 3 });
 export function demoReply(perYear) {

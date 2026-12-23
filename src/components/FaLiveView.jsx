@@ -23,7 +23,7 @@ export default function FaLiveView({ viewer, canControl }) {
   useEffect(() => { if (market?.round) setRound(Math.min(market.round, market.rounds)); }, [market?.round, market?.rounds]);
   const style = team ? { '--tc': team.color, '--ta': team.accent } : undefined;
   if (!market) return <div className="mt" style={style}><p className="mt-none">Loading the market...</p></div>;
-  const hot = Object.entries(market.bids).map(([id, bids]) => ({ p: faPlayer(id), bids })).filter((x) => x.p).sort((a, b) => b.bids.length - a.bids.length || b.p.stars - a.p.stars).slice(0, 8);
+  const hot = Object.entries(market.bids).map(([id, bids]) => ({ p: faPlayer(id), bids })).filter((x) => x.p).sort((a, b) => b.bids.length - a.bids.length || b.p.stars - a.p.stars).slice(0, 6);
   const top = market.mine.filter((b) => b.rank === 1).length, n = market.mine.length, go = links.myTab('fa');
   return (
     <div className="mt" style={style}>
@@ -44,14 +44,14 @@ export default function FaLiveView({ viewer, canControl }) {
       {team && !market.over && <div className="needs"><ul><li><a href={go}><b>{n}</b><span>{n ? `of your ${market.offers_max ?? n} bids ${n === 1 ? 'is' : 'are'} out` : 'bids out. Nobody knows you\'re interested yet'}</span>{n > 0 && <small>{top ? `Leading on ${top}` : 'Not leading on anybody'}</small>}</a></li></ul></div>}
       {hot.length > 0 && !market.over && (
         <section className="mt-sec">
-          <header><h2>Most wanted</h2><p>{plural(Object.keys(market.bids).length, 'player')} with bids, {getFreeAgents().length} free agents left</p></header>
+          <header><h2>Most wanted</h2><p>{getFreeAgents().length} free agents left</p></header>
           <div>{hot.map(({ p, bids }) => (
             <button key={p.id} type="button" className="frow" onClick={() => setOpen(p)}>
               <Headshot player={p} team={FA_JERSEY} size={64} />
-              <span className="frow-who"><b>{p.name}</b><small>{p.position}, age {p.age}{market.waits.has(p.id) ? '. Waited out the last round' : ''}</small></span>
+              <span className="frow-who"><b>{p.name}</b><small>{market.waits.has(p.id) ? 'Waiting for more' : `${p.position}, age ${p.age}`}</small></span>
               <StarRating value={p.stars} peak={p.peakStars} />
               <BidTeams bids={bids} />
-              <span className="frow-deal"><b>{money(bids[0].per_year)}</b><small>{getTeam(bids[0].team)?.nickname || getTeam(bids[0].team)?.name} lead</small></span>
+              <span className="frow-deal"><b>{money(bids[0].per_year)}</b></span>
             </button>
           ))}</div>
         </section>

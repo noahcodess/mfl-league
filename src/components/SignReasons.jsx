@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { mainReason, priceLine, wantLine } from '../lib/signWords.js';
 
-// Why he feels the way he does about the team, what he wants this time, and what moves his price. It folds away once talks start (tap to open it again).
-// why: [{ text, good }], want: { label, note }, prices: [{ text, pct }].
-export default function SignReasons({ why = [], want, prices = [], open, onToggle }) {
+// What he's thinking: one short line with the thing that matters most. It always starts closed; tap it for the rest (a few more reasons, what
+// he wants, and why his price is what it is). why: [{ text, good }], want: a sentence, prices: [{ text, pct }], ask and fair: a year. rule: one last line.
+export default function SignReasons({ why = [], value, want, prices = [], ask, fair, rule }) {
+  const [open, setOpen] = useState(false), main = mainReason(why, value), rest = why.filter((w) => w.text !== main).slice(0, 3), said = [main, ...rest.map((w) => w.text)], cost = priceLine(ask, fair, prices.filter((x) => !said.includes(x.text)));
+  const hope = wantLine(want, said, ask, fair), more = rest.length > 0 || hope || cost || rule;
+  if (!more) return <p className="why-line">{main}</p>;
   return (
     <section className={`why${open ? ' open' : ''}`}>
-      <button type="button" className="why-tap" aria-expanded={open} onClick={onToggle}>What he's thinking</button>
+      <button type="button" className="why-tap" aria-expanded={open} onClick={() => setOpen(!open)}><span>{main}</span><small>{open ? 'Less' : 'More'}</small></button>
       <div className="why-fold"><div>
-        <ul>{why.map((w) => <li key={w.text} className={w.good ? 'good' : 'bad'}>{w.text}</li>)}</ul>
-        {want && <p><b>{want.label}.</b> {want.note}</p>}
-        {prices.length > 0 && <ul className="why-price" aria-label="What moves his price">{prices.map((x) => <li key={x.text}><b className={x.pct > 0 ? 'up' : 'down'}>{x.pct > 0 ? '+' : '−'}{Math.abs(x.pct)}%</b>{x.text}</li>)}</ul>}
+        {rest.length > 0 && <ul>{rest.map((w) => <li key={w.text} className={w.good ? 'good' : 'bad'}>{w.text}</li>)}</ul>}
+        {hope && <p>{hope}</p>}
+        {cost && <p>{cost}</p>}
+        {rule && <p>{rule}</p>}
       </div></div>
     </section>
   );

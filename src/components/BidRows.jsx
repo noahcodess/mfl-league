@@ -29,7 +29,7 @@ export default function BidRows({ market, team, onOpen }) {
               <Headshot player={p} team={FA_JERSEY} size={64} />
               <span className="frow-who"><b>{p.name}</b><small>{money(b.per_year)} a year, {plural(b.years, 'year')}</small></span>
               <InterestMeter value={b.interest} mine />
-              <span className="brow-stand"><b className={short ? 'bad' : first ? 'good' : ''}>{short && first ? 'Too low' : `${ordinal(b.rank)} of ${b.of}`}</b><small>{first ? (short ? `He wants about ${money(market.asks[b.id])}` : market.waits.has(b.id) ? 'Yours if he stops waiting' : 'He\'d pick you today') : <>{lead && <TeamBadge team={lead} size="sm" />}{lead?.nickname || lead?.name} lead</>}</small></span>
+              <span className="brow-stand" title={first ? undefined : `${lead?.name} lead`}><b className={short ? 'bad' : first ? 'good' : ''}>{short ? 'Too low' : `${ordinal(b.rank)} of ${b.of}`}</b>{!first && lead && <TeamBadge team={lead} size="sm" />}</span>
               <em>{first && !short ? 'Change' : 'Raise'}</em>
             </button>
           );

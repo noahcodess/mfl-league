@@ -11,15 +11,15 @@ import { money, plural } from '../lib/format.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Re-signing talks with one player: how he feels about the team and why, what he says, and your offer. Once talks start the screen tightens up around the conversation.
+// Re-signing talks with one player: how he feels about the team (the reasons are one tap away), what he says, and your offer. Once talks start the screen tightens up around the conversation.
 export default function NegotiationModal({ player, team, negotiation, windowOpen, onClose, onChanged }) {
   const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000), [chat, setChat] = useState(negotiation?.history || []);
   const [status, setStatus] = useState(negotiation?.status || 'open'), [counter, setCounter] = useState(negotiation?.status === 'open' ? negotiation?.counter : null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [why, setWhy] = useState(!negotiation?.history?.length);
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
   useEffect(() => { getQuote(player.id).then((q) => { setQuote(q); setYears(q.years); setPerYear(snap(q.ask * 0.85)); }).catch((e) => setError(e.message)); }, [player.id]);
 
   const offer = async (y = years, amount = perYear) => {
-    setBusy(true); setError(''); setWhy(false);
+    setBusy(true); setError('');
     try {
       const [res] = await Promise.all([sendOffer(player.id, y, amount), wait(900)]);   // long enough to see him think
       setChat((c) => [...c, { years: y, per_year: amount, result: res.result, line: res.line }]); setCounter(res.counter || null);
@@ -34,8 +34,8 @@ export default function NegotiationModal({ player, team, negotiation, windowOpen
   return (
     <Modal onClose={onClose} className={`sn${chat.length || busy ? ' tight' : ''}`} style={{ '--tc': team.color, '--ta': team.accent }}>
       <SignHead player={player} team={team} onClose={onClose} />
-      {quote && <TeamMeter value={status === 'walked' ? 0 : quote.team} left={done ? null : quote.patience} />}
-      {quote && <SignReasons why={quote.why} want={ANGLES[quote.angle]} prices={quote.prices} open={why} onToggle={() => setWhy(!why)} />}
+      {quote && <TeamMeter value={status === 'walked' ? 0 : quote.team} left={done ? null : quote.patience} max={quote.patience_max} />}
+      {quote && !done && <SignReasons why={quote.patience < (quote.patience_max ?? 0) ? [{ text: 'Tired of low offers', good: false }, ...(quote.why || [])] : quote.why} value={quote.team} want={ANGLES[quote.angle]} prices={quote.prices} ask={quote.ask} fair={quote.market} rule={quote.patience === 1 ? null : quote.patience > 2 && quote.patience === quote.patience_max ? `He walks away after ${quote.patience} bad offers. A really low one counts as two.` : 'A really low offer counts as two bad ones.'} />}
       {quote && <SignTalk chat={chat} opening={quote.open_line} busy={busy} />}
       {status === 'agreed' && <p className="sn-note good">You have a deal. The commissioner has to approve it.</p>}
       {status === 'walked' && <p className="sn-note bad">He's done talking. He'll be a free agent when the market opens.</p>}
