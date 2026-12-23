@@ -10,7 +10,7 @@ const MOVE = { juke: 'juke', shake: 'stutter', 'stiff arm': 'stiff', truck: 'tru
 
 // A tackle that didn't happen: the runner's move and the man left grabbing air.
 export function stageMiss(x, c) {
-  const { by } = c, r = by[x.id], d = by[x.d], alt = x.move === 'juke' && (Math.round(x.t * 20) % 3), move = alt === 1 ? 'deadleg' : alt === 2 && !x.dive ? 'hurdle' : MOVE[x.move];
+  const { by } = c, r = by[x.id], d = by[x.d], back = r && (r.p.pos || r.p.position) === 'RB', alt = x.move === 'juke' ? Math.round(x.t * 20) % (back ? 5 : 3) : 0, move = alt === 1 ? 'deadleg' : alt === 2 && !x.dive ? 'hurdle' : alt === 3 ? 'jumpcut' : alt === 4 ? 'rockstep' : MOVE[x.move];
   if (r && move) c.on(x, (s) => { holdPose(s, r, move, move === 'spin' ? 0.4 : move === 'hurdle' ? 0.46 : 0.34); if (move === 'hurdle') r.hop = { t0: s.t, dur: 0.46, h: 0.7 }; }, 0.13);
   if (d) c.on(x, (s) => holdPose(s, d, x.dive || alt === 2 ? 'layout' : x.move === 'truck' ? 'driven' : 'tackle', 0.3), 0.1);
 }
@@ -24,7 +24,7 @@ function pickEnd(q, S) {   // the kind of tackle, from the hit itself
 }
 
 export function stageEnd(c) {
-  const { S, F, dir, by } = c, { play } = S, tE = S.tEnd, tk = F.acts.find((x) => x.kind === 'tackle'), fum = F.acts.find((x) => x.kind === 'fumble'), r = play.result, back = r.turnover === 'int' || (r.td && play.ended === 'defTd'), run = back ? -dir : dir;
+  const { S, F, dir, by } = c, { play } = S, tE = S.tEnd, tk = F.acts.find((x) => x.kind === 'tackle'), fum = F.acts.find((x) => x.kind === 'fumble'), r = play.result, kick = !!F.why, back = kick || r.turnover === 'int' || (r.td && play.ended === 'defTd'), run = back ? -dir : dir;
   const d = tk && by[tk.d], a = tk && by[tk.id], kind = tk && pickEnd(tk, S);
   if (fum) S.tEnd = tE + 0.9;   // the scramble for it is part of the play
   if (tk && !(r.td && !tk.fwd)) {
@@ -37,10 +37,13 @@ export function stageEnd(c) {
     const h = s.ball.holder, plane = run > 0 ? 100 : 0, scored = r.td || play.film.scored;
     if (scored && h && !fum) { scoreTD(s, h, plane, run, play.events.some((e) => e.type === 'reach' && e.for === 'goal')); return; }
     if (tk && a) { bringDown(s, a, d, kind, tk, run, fum, by); if (!fum) near(s, a, d); return; }
-    if (r.oob && h) {   // out of bounds: he runs it out, or gets shoved
+    if (h && F.acts.some((x) => x.kind === 'slide')) { lerpTo(h, h.x + run * 2.3, h.y, 0.62); s.knock(h, s.upIn?.[h.id] ?? 1.6, { slide: true, dur: 0.4, face: run }); for (const p of s.actors) if (p.side !== h.side && !p.down && dist(p.x, p.y, h.x, h.y) < 4) p.brain = B.to(p.x, p.y + (p.y >= h.y ? 1.8 : -1.8), 4); near(s, h, null); return; }   // feet first: the men closing on him pull up
+    if ((r.oob || F.why === 'oob') && h) {   // out of bounds: he runs it out, or gets shoved
       const sd = h.y > 0 ? 1 : -1, close = s.actors.filter((p) => p.side !== h.side && !p.down).sort((m, n) => dist(m.x, m.y, h.x, h.y) - dist(n.x, n.y, h.x, h.y))[0]; h.brain = B.to(h.x + run * 2.6, sd * 28.8, 5);
-      if (r.forced && close && dist(close.x, close.y, h.x, h.y) < 3) { holdPose(s, close, 'block', 0.4); holdPose(s, h, 'stumble', 0.7); s.star = { a: close, at: s.t + 0.3 }; close.brain = B.to(h.x + run, sd * 27.4, 4); } return;
+      if ((r.forced || F.forced) && close && dist(close.x, close.y, h.x, h.y) < 3) { holdPose(s, close, 'block', 0.4); holdPose(s, h, 'stumble', 0.7); s.star = { a: close, at: s.t + 0.3 }; close.brain = B.to(h.x + run, sd * 27.4, 4); } return;
     }
+    if (F.why === 'fair') { h.brain = B.idle(); near(s, h, null); return; }   // his ball right there, nobody touches him
+    if (F.why === 'dead') { const c1 = s.actors.filter((p) => p.side === play.off && p.key !== 'K' && !p.down).sort((m, n) => dist(m.x, m.y, s.ball.x, s.ball.y) - dist(n.x, n.y, s.ball.x, s.ball.y))[0]; if (play.kind === 'punt' && c1 && dist(c1.x, c1.y, s.ball.x, s.ball.y) < 9 && Math.abs(s.ball.y) < 26) c1.brain = B.meet(s.ball.x, s.ball.y, s.t + 0.5, c1.max * 0.8, (p, z) => { holdPose(z, p, 'scoop', 0.35); z.when(z.t + 0.25, (y) => y.give(p)); }); return; }   // downed, or let go
     if (h && !h.down) { s.setPose(h, 'kneel', 1.5); h.brain = B.idle(); }   // a touchback, or nobody touched him
   });
 }

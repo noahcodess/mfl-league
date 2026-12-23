@@ -33,6 +33,7 @@ export const playerRules = (S) => [
     'A player with an open trade request can\'t be happier than Unhappy.',
   ] },
   { icon: '👕', title: 'Uniforms and Gear', rules: [
+    'Every player shows up with his own gear (helmet, sleeves, gloves and so on), and it all shows on the field in games. He\'s drawn at his own height and weight too.',
     'A coach can request one gear change at a time for a player, and the commissioner approves it.',
     `After a change, that player has to wait ${S('drip_cooldown', 2)} weeks or offseason steps before the next one.`,
     'Only quarterbacks wear a play sheet.',

@@ -4,6 +4,7 @@
 import { addEvent, mph } from './simReport.js';
 import { clamp, odds, top, stat, val } from './simCore.js';
 import { WIDE, gap } from './liveWorld.js';
+import { slides } from './liveScramble.js';
 
 const DODGE = [['elusiveness', 'juke'], ['break_tackle', 'truck'], ['run_after_catch', 'stiff arm'], ['agility', 'spin'], ['break_sack', 'shake']];
 
@@ -11,6 +12,7 @@ export function contact(w) {
   const c = w.carrier, t = w.t, end = w.dir > 0 ? w.toGoal : w.toGoal - 100;
   if ((c.x - end) * w.dir >= 0) return w.finish('td');
   if (Math.abs(c.y) > WIDE) { const by = (c.off ? w.dee : w.off).filter((d) => d.down <= t && gap(d, c) < 2.2)[0]; w.spot = c.x; return w.finish('oob', { forced: !!by, by }); }
+  if (slides(w, c)) return;
   for (const d of c.off ? w.dee : w.off) {
     if (d.down > t || d.noTry > t) continue;
     const dx = c.x - d.x, dy = c.y - d.y, g = Math.hypot(dx, dy); if (g > 1.75) continue;
@@ -27,7 +29,8 @@ export function contact(w) {
 function attempt(w, d, c, { held, dive, front }) {
   const { G, R, play } = w, sp = Math.hypot(c.vx, c.vy), elude = top(G, c.p, ['elusiveness', 'break_tackle', 'run_after_catch', 'break_sack'], 40) * 0.65 + val(G, c.p, 'speed', 50) * 0.2 + (c.p.r.vision != null || c.p.r.route_running != null ? 11 : 9);
   const sure = w.r(d, 'tackling', 45) * 0.62 + w.r(d, 'pursuit', 50) * 0.18 + w.r(d, 'speed', 50) * 0.2;
-  let p = clamp(odds(sure - elude * (1 - c.ran) + (w.phase === 'pocket' ? 25 : 41) + (sp < 3.5 ? 12 : sp < 6 ? 5 : 0) + (front ? 0 : 3) + (w.hits || 0) * 9 - (c.off && sp > 8.5 && front ? 5 : 0), 16), 0.5, 0.975);
+  let p = clamp(odds(sure - elude * (1 - c.ran) + (w.phase === 'pocket' ? 25 : 41) + (sp < 3.5 ? 12 : sp < 6 ? 5 : 0) + (front ? 0 : 3) + (w.hits || 0) * 9 - (c.off && sp > 8.5 && front ? 5 : 0) - (w.kick?.slip || 0), 16), 0.5, 0.975);
+  if (d.key === 'K') p *= 0.5;   // kickers aren't tacklers
   if (held) p *= 0.09; else if (dive) p *= 0.6; if (w.t < (c.tk || 0) && !front) p *= 0.7;
   if (R.chance(p)) { bring(w, d, c, sp, dive); return true; }
   d.noTry = w.t + (held ? 0.7 : 1.1); if (held) return false;

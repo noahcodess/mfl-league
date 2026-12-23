@@ -1,5 +1,5 @@
-// Picks the right scene for a play report and builds it: runs, passes, scrambles, sacks and two-point tries from their film
-// (sceneFilm), kneels and spikes (sceneStill), kicks (sceneKicks) and flags before the snap. Returns a live Scene (sceneCore) that the
+// Picks the right scene for a play report and builds it: runs, passes, scrambles, sacks, two-point tries, kickoffs and punts from
+// their film (sceneFilm, sceneKicks), kneels and spikes (sceneStill), field goals (sceneKicks) and flags before the snap. Returns a live Scene (sceneCore) that the
 // broadcast steps forward frame by frame, plus rebuild() so a replay or the Back button can rewind it.
 import { Scene, B } from './sceneCore.js';
 import { frame, lineup, ev, huddleUp } from './sceneLineup.js';
@@ -9,6 +9,7 @@ import { buildKickoff, buildPunt, buildKick } from './sceneKicks.js';
 import { addRefs } from './sceneRefs.js';
 import { stageInjury } from './sceneInjury.js';
 import { addNet } from './kickNet.js';
+import { handBack } from './sceneToss.js';
 import { celebratePlay } from './celebPlay.js';
 
 // A flag before the snap: the offender jumps early, the flag flies, everyone stands up.
@@ -29,9 +30,9 @@ function buildPenalty(S, lineups) {   // before the snap: a lineman jumps (false
 export function buildScene(play, lineups, pace = {}, seed = 1) {
   const S = new Scene(play, (seed * 7919 + play.n * 104729) >>> 0);
   S.gameSeed = seed; S.tdNo = pace.tdNo; S.forceCeleb = pace.celeb; S.T0 = pace.T0 || 2.8; S.huddleD = !!pace.huddleD; frame(S, play);
-  if (play.film) buildFilm(S, lineups);
-  else if (play.kind === 'kickoff') buildKickoff(S, lineups);
+  if (play.kind === 'kickoff') buildKickoff(S, lineups);
   else if (play.kind === 'punt') buildPunt(S, lineups);
+  else if (play.film) buildFilm(S, lineups);
   else if (play.kind === 'fg' || play.kind === 'xp') buildKick(S, lineups);
   else if (play.kind === 'penalty') buildPenalty(S, lineups);
   else if (play.kind === 'kneel') buildKneel(S, lineups);
@@ -40,6 +41,7 @@ export function buildScene(play, lineups, pace = {}, seed = 1) {
   if (play.flagged && !S.flag) S.flag = { t: S.tEnd - 0.4, x: S.los, y: 2 };
   celebratePlay(S, seed, pace);   // whoever made the play may celebrate it (touchdowns have their own: sceneScore)
   addRefs(S, seed);   // the officials (and who throws the flag, where and when)
+  handBack(S);   // and the ball goes back to one of them (sceneToss)
   stageInjury(S);   // anyone hurt goes down and stays down
   addNet(S);    // the kicking net behind the posts (field goals and extra points; it needs S.tKick)
   S.dur = S.tEnd + 2.4;

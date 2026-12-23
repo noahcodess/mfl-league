@@ -65,7 +65,8 @@ export async function finalizeGame(gameId, result, lineups, kick, method) {
 export async function loadReplay(gameId, seed) {
   const { data } = await db.from('game_replays').select('seed, result').eq('game_id', Number(gameId)).maybeSingle();
   const run = data && Number(data.seed) === Number(seed) ? data.result : null;
-  return run?.plays?.some((p) => p.film) ? unpackGame(run) : null;   // a run saved before plays were filmed can't be shown: the game is played again
+  const shown = run?.plays?.some((p) => p.film) && run.plays.every((p) => p.film || p.onside || !['kickoff', 'punt'].includes(p.kind));   // a run saved before plays (and kicks) were filmed can't be shown: the game is played again
+  return shown ? unpackGame(run) : null;
 }
 export const saveReplay = (gameId, seed, result) => rpc('game_save_replay', { p_game: Number(gameId), p_seed: Number(seed), p_result: packGame(result) }).catch(() => null);
 export function saveProgress(gameId, i, play) {

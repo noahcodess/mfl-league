@@ -23,14 +23,23 @@ export function take(w, c, aim = null) {
   }
 }
 
-function runner(c, w) {
+export function runner(c, w) {
   const t = w.t, sp = Math.hypot(c.vx, c.vy); c.dist += sp * DT; if (c.dist > 14) c.ran = clamp((c.dist - 14) * 0.0075 * (c.wind ||= 1.3 - w.r(c, 'toughness', 60) / 100), 0, 0.16);
   if (c.aim) {   // a run play: hit the hole that was called, unless it closes, then find another
     const [hx, hy] = c.aim, past = (c.x - hx) * w.dir > -0.5, shut = c.sharp && (hx - c.x) < 3.4 && w.dee.some((d) => d.down <= t && !d.tie && Math.abs(d.y - hy) < 1.1 && d.x > c.x && d.x - c.x < 3.4);
     if (past || shut) c.aim = null; else { steer(c, hx, hy, c.patient ? 0.8 : 0.95); return; }
   }
-  if (t >= c.next || !c.lane) { c.next = t + 0.08 + c.see * 0.045; c.lane = lane(c, w); }
+  if (t >= c.next || !c.lane) { c.next = t + 0.08 + c.see * 0.045; const was = c.lane; c.lane = lane(c, w); if (was) footwork(w, c, was, sp); }
   steer(c, c.x + c.lane[0] * 5, c.y + c.lane[1] * 5, 1);
+}
+
+// What his feet are doing (only for the picture: the cut itself is steer's): a planted foot, a jump cut in traffic, high knees
+// through a pile, or a hand in the face of somebody running alongside.
+function footwork(w, c, was, sp) {
+  if (w.t < c.cutAt + 0.5 || sp < 3.2 || w.G.opts?.noFilm) return; const turn = Math.abs(Math.atan2(was[0] * c.lane[1] - was[1] * c.lane[0], was[0] * c.lane[0] + was[1] * c.lane[1])), foes = (c.off ? w.dee : w.off).filter((d) => d.down <= w.t && gap(d, c) < 3.6), foot = c.lane[1] > was[1] ? -1 : 1;
+  if (turn > 0.55) { c.cutAt = w.t; if (c.cut > 0.45 && foes.some((d) => (d.x - c.x) * w.dir > 0.4)) w.pose(c, turn > 1 ? 'jumpcut' : 'rockstep', 0.32); else w.act('plant', { id: c.id, foot, dur: 0.3 - 0.13 * c.cut }); return; }
+  const side = foes.find((d) => !d.tie && gap(d, c) < 1.9 && Math.abs(d.x - c.x) < 1.2); if (side && sp > 5) { c.cutAt = w.t + 1; w.pose(c, 'stiffrun', 0.4); return; }
+  if (w.list.filter((b) => b !== c && gap(b, c) < 1.5).length > 2) { c.cutAt = w.t; w.pose(c, 'highstep', 0.34); }
 }
 
 // Tries every direction he could go and picks the one that gains the most before somebody gets him.

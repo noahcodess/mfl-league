@@ -21,7 +21,7 @@ export default function GameField({ team, look = {}, crowd = 'normal', shot = nu
   const cam = useRef(shot?.from || SPOTS.wide.cam), target = useRef(shot?.to || SPOTS.wide.cam);
   const [spot, setSpot] = useState('wide');
   const [demo, setDemo] = useState(false);
-  const big = useMemo(() => (shotPixels() > 2880 ? 6 : 3), []);
+  const big = useMemo(() => (shotPixels() > 2880 ? 6 : live && shotPixels() <= VIEW_W * 2 ? 2 : 3), []); // eslint-disable-line react-hooks/exhaustive-deps -- a phone's live game doesn't draw pixels it can't show
   const teamLogo = useImage(team.logo), mfl = useImage(leagueLogo.light);
 
   useEffect(() => { // paint the stadium once, then keep the fans moving
@@ -70,7 +70,7 @@ export default function GameField({ team, look = {}, crowd = 'normal', shot = nu
   };
   return (
     <div className={`game-field${shot || live ? ' gf-shot' : ''}`}>
-      {shot || live ? <canvas ref={view} width={VIEW_W * big} height={VIEW_H * big} className="gf-screen" /> : <canvas ref={view} width={VIEW_W} height={VIEW_H} className="gf-screen"
+      {shot || live ? <canvas ref={view} width={VIEW_W * big} height={VIEW_H * big} className="gf-screen" style={shotPixels() <= VIEW_W * big ? { imageRendering: 'auto' } : undefined} /> : <canvas ref={view} width={VIEW_W} height={VIEW_H} className="gf-screen"
         onPointerDown={(e) => { setDemo(false); setSpot(''); drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={move} onPointerUp={() => { drag.current = null; }}
         onWheel={(e) => zoom(e.deltaY < 0 ? 1.15 : 0.87)} />}

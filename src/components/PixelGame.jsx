@@ -8,6 +8,7 @@ import { broadcastFor } from '../data/broadcast.js';
 import { isRealGame } from '../data/gameState.js';
 import { useGameKits } from '../data/gameKits.js';
 import { useDrips } from '../data/drip.js';
+import { useImage } from '../lib/useImage.js';
 import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawScene } from '../lib/sceneDraw.js';
@@ -43,7 +44,7 @@ import { huddleCam, woPulse } from '../lib/whiteoutPlan.js';
 import { cutPlan, firstWhiteout, CUT, HUDDLE_CUTS } from '../lib/cutPlan.js';
 import InjuryTakeover from './InjuryTakeover.jsx';
 import InjuryReport from './InjuryReport.jsx';
-import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN, REPORT_LEN } from '../lib/injuryShow.js';
+import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN } from '../lib/injuryShow.js';
 
 // game: a result from playGame. teams: { home, away }. lineups: from useGameLineups. match: the scheduled game (its network and
 // uniforms), if it's a real one. full: fills the broadcast screen with the controls on top. onDone: called once the last play is shown.
@@ -57,7 +58,8 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const beat = beat0.i === i ? beat0 : { post: false, phase: 'live', i };   // a beat from the last play never leaks into this one (no flash of how this play ends)
   const [brk, setBrk] = useState(null), shownBrk = useRef(new Set());   // a break between plays: 'half' (the halftime report) or 'ot' (the overtime rules), live = covering the field
   const kits = useGameKits(teams.home, teams.away, match), ids = useMemo(() => ['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => p.id)), [lineups]), drips = useDrips(ids);
-  const looks = useMemo(() => (kits ? makeLooks(lineups, kits, teams, drips) : {}), [lineups, kits?.home?.name, kits?.away?.name, drips]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lh = useImage(teams.home.logo), la = useImage(teams.away.logo), logos = useMemo(() => ({ home: lh, away: la }), [lh, la]);   // for the sides of the helmets
+  const looks = useMemo(() => (kits ? makeLooks(lineups, kits, teams, drips, logos) : {}), [lineups, kits?.home?.name, kits?.away?.name, drips, logos]); // eslint-disable-line react-hooks/exhaustive-deps
   const bc = useMemo(() => broadcastFor(match || { window: null }, teams.home), [match, teams.home]);
   const cuts = useMemo(() => cutPlan(game.plays, teams.home, kits, game.seed || 1), [teams.home, kits?.special, kits?.home?.name, game.plays]), shownCut = useRef(new Set()), cutRun = useRef(null);   // a cutscene, once per play it's planned for
   const intros = useMemo(() => (bc.bug === 'snf' ? introPlan(game.plays, cuts) : {}), [bc.bug, game.plays, cuts]);   // SNF's starting lineup showcases
@@ -163,7 +165,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {beat.phase === 'replay' && <div className={`pg-replay net-${bc.net.key}`}><b>REPLAY</b></div>}
         {sting > 0 && <NetStinger key={sting} net={bc.net} onDone={() => setSting(0)} />}
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}
-        {rep && beat.phase === 'live' && bt >= REPORT_IN && bt < REPORT_IN + REPORT_LEN && <InjuryReport key={`ir${i}`} x={rep} n={i + 1} player={playerOf(rep.id)} sub={playerOf(rep.sub)} team={teams[rep.side]} bug={bc.bug} week={match?.week ?? null} out={bt > REPORT_IN + REPORT_LEN - 0.5} />}
+        {rep && beat.phase === 'live' && bt >= REPORT_IN && <InjuryReport key={`ir${i}`} x={rep} n={i + 1} player={playerOf(rep.id)} sub={playerOf(rep.sub)} team={teams[rep.side]} bug={bc.bug} week={match?.week ?? null} out={bt > te + (pace?.dead ?? 1) - 0.5} />}
         {beat.phase === 'cut' && <CutShow kind={ck} hold={beat.hold} teams={teams} play={play} bc={bc} v={pz?.v ?? 90} crowd={sound} kits={kits} />}
         {key.on ? !beat.post && beat.phase === 'live' && bt < t0 && <KeyPlayTag info={key.info} team={teams[key.info.side]} /> : !beat.post && beat.phase !== 'cut' && pace?.keyPlay && !busy && <div className="pg-key">KEY PLAY</div>}
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}

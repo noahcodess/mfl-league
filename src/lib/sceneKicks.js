@@ -1,64 +1,25 @@
-// Kicking plays on the field: kickoffs (ball on a tee, the kicker's run-up, the coverage sprinting down, the return and
-// the tackle), punts (snap, kick, gunners, fair catch or return), and field goals and extra points (snap, hold, kick through
-// the uprights or wide). Everyone moves at his own speed; the tackler is whoever really gets there.
-import { B, clamp, dist } from './sceneCore.js';
-import { frame, pursueAll, finishCarry, ev } from './sceneLineup.js';
+// Kicking plays on the field. Kickoffs and punts are shown from their film, exactly the way they were played (liveKick): the
+// kicker's run-up through his own lane, the coverage sprinting down, the wall, the return. Field goals and extra points are
+// acted out here: snap, hold, the line digging in, and the kick through the uprights or wide.
+import { B } from './sceneCore.js';
+import { frame, ev } from './sceneLineup.js';
+import { buildFilm, holdPose } from './sceneFilm.js';
 import { buildOnside } from './sceneOnside.js';
-
-const row = (n, w = 34) => Array.from({ length: n }, (_, i) => -w / 2 + (w * i) / Math.max(1, n - 1));
-const absOf = (side, ballOn) => (side === 'away' ? ballOn : 100 - ballOn);
-
-// A return after the catch: returner runs to `end`, the coverage chases, his blockers pick men off.
-function runBack(S, ret, from, end, tCatch, cover, blockers, td) {
-  const L = dist(from[0], from[1], end[0], end[1]), mid = [(from[0] + end[0]) / 2, clamp((from[1] + end[1]) / 2 + (S.rand() - 0.5) * 8, -24, 24)];
-  const tEnd = tCatch + 0.15 + L / (ret.max * 0.9);
-  S.when(tCatch, () => { ret.brain = B.carry([mid, end], tCatch, tEnd, ret.max); });
-  pursueAll(S, ret, tCatch - 0.3, []);
-  S.when(tCatch - 0.3, (s) => blockers.forEach((b, i) => { const m = cover[i % cover.length]; if (m) b.brain = (a, dt) => { const k = s.dir; if (dist(a.x, a.y, m.x, m.y) < 1.4) s.setPose(a, 'block'); const dx = m.x + k * 1 - a.x, dy = m.y - a.y, d = Math.hypot(dx, dy); if (d > 0.05) { const st = Math.min(d, a.max * 0.85 * dt); a.x += (dx / d) * st; a.y += (dy / d) * st; } }; }));
-  finishCarry(S, ret, end, tEnd, { td });
-  return tEnd;
-}
 
 export function buildKickoff(S, lineups) {
   const onside = ev(S.play, 'onside')[0]; if (onside) return buildOnside(S, lineups, onside);   // sceneOnside
-  const play = S.play, kick = lineups[play.off].kickTeams.kickoff, rec = lineups[play.def].kickTeams.kickReturn, retEv = ev(play, 'ret')[0];
-  const from = play.before.ballOn > 0 ? 35 : 35; frame(S, play, play.off === 'away' ? from : 100 - from); S.lines = null;
-  const dir = S.dir, T0 = (S.T0 = play.n === 1 ? 4.2 : 3.2); S.tee = { x: S.los, y: 0, t1: T0 };   // the opening kickoff holds a second longer while the camera pushes in
-  const K = S.add(kick.kicker, play.off, ...S.at(-9, -1.5), dir), cover = kick.players.slice(1).map((p, i) => S.add(p, play.off, ...S.at(-6, row(kick.players.length - 1)[i]), dir));
-  const ret = S.add(rec.returner, play.def, ...S.at(60, 0), -dir), blockers = rec.players.slice(1).map((p, i) => S.add(p, play.def, ...S.at(i < 5 ? 12 : 35, row(5, 30)[i % 5]), -dir, 'lbset'));
-  S.ball.x = S.los; S.ball.y = 0; S.ball.h = 0.22;
-  K.brain = B.path([S.at(-0.5, -0.2)], T0 - 1.6, T0, K.max * 0.8); cover.forEach((c) => { c.brain = B.path([S.at(-0.6, c.y)], T0 - 1.5, T0, c.max * 0.9); });
-  S.when(T0 - 0.12, (s) => s.setPose(K, 'kick', 0.5));
-  const oob = ev(play, 'kick')[0]?.oob, endRcv = play.result.td ? 100 : play.after.ballOn, retYds = retEv?.yards ?? 0, landOn = oob ? 6 : retEv ? endRcv - retYds : -4, hang = 3.4;
-  const landAbs = absOf(play.def, landOn), landY = oob ? (S.rand() < 0.5 ? -28 : 28) : clamp((S.rand() - 0.5) * 12, -20, 20);   // a hooked kick lands out of bounds
-  ret.x = landAbs - dir * 2; ret.y = landY;
-  S.when(T0, (s) => s.throwBall(landAbs, landY, retEv ? 0.62 : 0.12, hang, 13, (ss) => { if (retEv) ss.give(ret); else ss.loose(dir * 2, 0, 2); }, { kick: true, to: retEv ? ret : null }));
-  ret.brain = B.path([[landAbs, landY]], T0 + 1, T0 + hang - 0.05, ret.max);
-  S.when(T0 + 0.1, (s) => cover.forEach((c) => { c.brain = B.to(landAbs - dir * (10 + s.rand() * 8), clamp(c.y * 0.7, -25, 25), c.max * 0.92); }));
-  if (!retEv) { S.when(T0 + hang + 0.2, (s) => s.setPose(ret, 'kneel')); S.tEnd = T0 + hang + 0.6; return; }
-  const end = [absOf(play.def, play.result.td ? 102 : endRcv), clamp(landY + (S.rand() - 0.5) * 14, -24, 24)];
-  S.tEnd = runBack(S, ret, [landAbs, landY], end, T0 + hang, cover, blockers, play.result.td);
+  const play = S.play, F = play.film; frame(S, play, play.off === 'away' ? F.from : 100 - F.from);
+  const T0 = (S.T0 = play.n === 1 ? 4.2 : 3.2); S.tee = { x: S.los, y: 0, t1: T0 };   // the opening kickoff holds a second longer while the camera pushes in
+  buildFilm(S, lineups, { kick: true }); S.ball.h = 0.22;
+  for (const a of S.actors) {   // the run-up: five yards back, building speed, and at the line as it's kicked
+    if (a.key !== 'K' && !a.key.startsWith('COV')) continue; const x = a.x, y = a.y, K = a.key === 'K'; a.idle = 'stand';
+    [a.x, a.y] = K ? [x - S.dir * 7.6, y - 2.6] : [x - S.dir * 5.6, y]; a.brain = B.path(K ? [[x - S.dir * 2.4, y - 0.8], [x, y]] : [[x, y]], T0 - (K ? 1.6 : 1.35) - (K ? 0 : S.rand() * 0.15), T0, a.max * 0.85);
+  }
+  const K = S.by[lineups[play.off].kickTeams.kickoff.kicker?.id]; S.when(T0 - 0.17, (s) => holdPose(s, K, 'kick', 0.62));
 }
 
 export function buildPunt(S, lineups) {
-  const play = S.play, me = lineups[play.off].kickTeams.punt, them = lineups[play.def].kickTeams.puntReturn, kick = ev(play, 'kick')[0], retEv = ev(play, 'ret')[0];
-  frame(S, play); const dir = S.dir, T0 = S.T0; S.lines = null;
-  const P = S.add(me.punter, play.off, ...S.at(-14, 0), dir), line = me.players.slice(1).map((p, i) => S.add(p, play.off, ...S.at(-1.5, i < 2 ? (i ? 19 : -19) : row(me.players.length - 3, 12)[i - 2]), dir, i < 2 ? 'wrset' : 'olset'));
-  const rush = them.players.slice(1).map((p, i) => S.add(p, play.def, ...S.at(1.6, row(them.players.length - 1, 22)[i]), -dir, 'dlset'));
-  const gross = kick?.dist ?? 44, landAl = Math.min(gross, 100 - play.before.ballOn + 6), land = S.at(landAl, kick?.shank ? (S.rand() < 0.5 ? -28 : 28) : clamp((S.rand() - 0.5) * 14, -20, 20));
-  const ret = S.add(them.returner, play.def, land[0] + dir * 3, land[1], -dir);
-  S.ball.x = S.los; S.ball.y = 0;
-  S.when(T0, (s) => s.throwBall(P.x, P.y, 0.62, 0.55, 0.3, (ss) => ss.give(P), { to: P }));
-  const tKick = T0 + 1.35, hang = kick?.hang ?? 4, tLand = tKick + hang;
-  S.when(tKick - 0.15, (s) => s.setPose(P, 'kick', 0.5));
-  S.when(tKick, (s) => s.throwBall(land[0], land[1], retEv ? 0.62 : 0.12, hang, 15, (ss) => { if (retEv) ss.give(ret); else ss.loose(dir * 3, 0, 3); }, { kick: true, to: retEv ? ret : null }));
-  ret.brain = B.path([land], T0 + 1.5, tLand - 0.05, ret.max);
-  line.forEach((a, i) => { a.brain = B.path([S.at(landAl - 4 - (i % 4) * 2, land[1] + (i - 4) * 2.2)], i < 2 ? T0 : tKick + 0.2, tLand + 0.3, a.max * 0.95); });
-  rush.forEach((a) => { a.brain = B.path([S.at(-3, a.y * 0.6)], T0 + 0.1, tKick + 0.4, a.max * 0.6); });
-  if (!retEv) { S.tEnd = tLand + 0.8; return; }
-  if (retEv.fair) { S.when(tLand - 0.6, (s) => s.setPose(ret, 'catch', 0.6)); S.when(tLand + 0.2, (s) => s.setPose(ret, 'kneel')); S.tEnd = tLand + 0.5; return; }
-  const endRcv = play.result.td ? 102 : play.after.ballOn, end = [absOf(play.def, endRcv), clamp(land[1] + (S.rand() - 0.5) * 12, -24, 24)];
-  S.tEnd = runBack(S, ret, land, end, tLand, line, rush, play.result.td);
+  frame(S, S.play); buildFilm(S, lineups, { kick: true });
 }
 
 // Field goals and extra points: snap, hold, kick; through the uprights or wide.
@@ -66,8 +27,10 @@ export function buildKick(S, lineups) {
   const play = S.play, u = lineups[play.off].kickTeams.fieldGoal, blk = lineups[play.def].kickTeams.fieldGoalBlock, kick = ev(play, 'kick')[0];
   frame(S, play, play.kind === 'xp' ? (play.off === 'away' ? 85 : 15) : undefined); const dir = S.dir, T0 = S.T0; S.lines = null;
   const holder = S.add(u.holder || u.players[1], play.off, ...S.at(-7, 0), dir, 'kneel'), K = S.add(u.kicker, play.off, ...S.at(-9.5, -2.2), dir);
-  u.players.slice(2).forEach((p, i, l) => S.add(p, play.off, ...S.at(-1.3, -6 + (12 * i) / Math.max(1, l.length - 1)), dir, 'olset'));
-  blk.players.slice(0, 9).forEach((p, i) => { const a = S.add(p, play.def, ...S.at(1.6, -6 + 1.5 * i), -dir, 'dlset'); if (a) a.brain = B.path([S.at(0.4, a.y * 0.9)], T0, T0 + 1.2, 1.4); });
+  const line = u.players.slice(2).map((p, i, l) => S.add(p, play.off, ...S.at(-1.3, -6 + (12 * i) / Math.max(1, l.length - 1)), dir, 'olset')).filter(Boolean), rush = [];
+  blk.players.slice(0, 9).forEach((p, i) => { const a = S.add(p, play.def, ...S.at(1.6, -6 + 1.5 * i), -dir, 'dlset'); if (a) { a.brain = B.path([S.at(0.1, a.y * 0.92)], T0, T0 + 1.2, 1.7); rush.push(a); } });
+  S.when(T0, (s) => { line.forEach((a) => { s.setPose(a, 'punch', 0.3); }); rush.forEach((a, i) => s.setPose(a, i % 2 ? 'bull' : 'rush', 1)); }); S.when(T0 + 0.3, (s) => line.forEach((a, i) => s.setPose(a, i % 3 ? 'anchor' : 'seal', 1.6)));
+  S.when(T0 + 1.02, (s) => rush.forEach((a, i) => { if (i % 2 === 0) { s.setPose(a, 'swat', 0.5); a.hop = { t0: s.t, dur: 0.5, h: 0.45 }; } }));   // up with a hand, hoping to get a piece of it
   if (holder) holder.idle = 'kneel';
   S.ball.x = S.los; S.ball.y = 0;
   S.when(T0, (s) => s.throwBall(holder.x + dir * 0.4, holder.y, 0.3, 0.35, 0.2, () => {}));

@@ -47,6 +47,7 @@
 .ir-sub img { width: 3.4em; height: auto; image-rendering: pixelated; border-radius: .25em; background: color-mix(in srgb, var(--tc) 60%, #000); }
 .ir-sub span { flex: 1; display: grid; gap: .1em; min-width: 0; }
 .ir-sub span b { font: 400 1.2em/1 var(--g-font); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ir .stars { flex: none; display: inline-flex; } .ir .star-icon { width: auto; height: 1.35em; } .ir-sub .star-icon { height: 1.05em; }
 .ir-sub em { font-style: normal; font-size: .8em; opacity: .8; }
 @keyframes ir-up { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
 .ptile-hurt { display: inline-flex; align-items: center; gap: .3em; padding: .1em .45em; border-radius: .3em; background: #e01b2422; color: #ff8a8f; font-size: .75rem; font-weight: 700; }

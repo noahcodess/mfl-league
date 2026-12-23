@@ -1,69 +1,55 @@
 // Kicking plays: college-style kickoffs (everybody runs, touchbacks to the 25), punts, field goals and extra points, all by
-// the team's kicker. The numbers behind every kick (range, makes, touchbacks, punt distance, shanks) live in kickMath.
-// Tackling + Speed = the kicker saving a return touchdown.
+// the team's kicker. kickMath says what his leg does (range, makes, touchbacks, punt distance, shanks); the coverage, the
+// fair catch and the return are played out live by the players (liveKick). This writes down what happened.
 import { addEvent } from './simReport.js';
-import { clamp, mix, val, top, stat, swing } from './simCore.js';
+import { clamp, stat, swing } from './simCore.js';
+import { liveKickoff, livePunt } from './liveKick.js';
 import { legRating as leg, longest, makeOdds, touchbackOdds, kickoffOobOdds, puntDistance, puntHang, shankOdds, pinOdds } from './kickMath.js';
 
 export const kickerOf = (G, side) => G.teams[side].kick.fieldGoal.kicker;
 // The longest field goal this kicker would ever try (his comfortable range plus a couple of yards on a must-have kick).
 export const kickRange = (G, side) => Math.min(68, Math.floor(longest(leg(G, kickerOf(G, side), 'kick_power')) + 2));
 
-const cover = (G, unit) => unit.players.slice(1).reduce((s, p) => s + mix(G, p, { speed: 0.4, tackling: 0.4, pursuit: 0.2 }, 45), 0) / Math.max(1, unit.players.length - 1);
-const wall = (G, unit) => unit.players.slice(1).reduce((s, p) => s + mix(G, p, { run_block: 0.6, strength: 0.4 }, 45), 0) / Math.max(1, unit.players.length - 1);
-const dash = (G, p) => top(G, p, ['elusiveness', 'run_after_catch', 'agility'], 50) * 0.5 + val(G, p, 'speed', 55) * 0.5;
-
-// A return: the returner and his blockers against the coverage. base: the usual return in yards. Returns { yards, td }.
-function runBack(G, play, ret, blockers, coverage, base, room) {
-  const { R } = G, edge = (dash(G, ret) - 70) / 6 + (wall(G, blockers) - cover(G, coverage)) / 5;
-  let yards = Math.round(base + edge + R.gauss(0, base * 0.35));
-  if (R.chance(clamp(0.012 + edge * 0.004, 0.003, 0.05))) yards += R.int(25, 90);     // a seam opens
-  yards = clamp(yards, 0, room);
-  let tackler = R.pick(coverage.players.slice(1)), saved = false;
-  const K = coverage.kicker || coverage.punter;
-  if (K && (yards >= room || yards >= 35) && R.chance(clamp(0.12 + (mix(G, K, { tackling: 0.6, speed: 0.4 }, 30) - 50) * 0.008, 0.03, 0.35))) {
-    yards = clamp(Math.round(yards * (0.55 + R.r() * 0.3)), 0, room - 1); tackler = K; saved = true;   // the last man back makes the stop
-  }
-  if (yards < room) stat(play, tackler, 'tkl');
-  addEvent(play, 'ret', 4, { by: ret.id, yards, fair: false, touchback: false, tackler: yards < room ? tackler.id : null, kickerSave: saved });
-  return { yards, td: yards >= room, tackler, saved };
+// The return, written down: stats, the event the graphics read, a touchdown's lift.
+function returned(G, play, ret, out, t, kr) {
+  const [n, y, td] = kr ? ['kr', 'kryds', 'krtd'] : ['pr', 'pryds', 'prtd'];
+  addEvent(play, 'ret', t, { by: ret.id, yards: out.yards, fair: false, touchback: false, tackler: out.tackler?.id ?? null, kickerSave: out.saved });
+  stat(play, ret, n); stat(play, ret, y, out.yards); if (out.td) { stat(play, ret, td); swing(G, ret.side, 0.3); play.headline = kr ? 'KICK RETURN TD' : 'PUNT RETURN TD'; }
 }
+const yds = (n) => `${n} yard${Math.abs(n) === 1 ? '' : 's'}`;
 
 // kicking: the side kicking off. from: 35, or 20 after a safety. Returns { ballOn (for the receiving team), td, time }.
 export function kickoff(G, play, kicking, from = 35) {
-  const { R } = G, K = G.teams[kicking].kick, Rcv = G.teams[kicking === 'home' ? 'away' : 'home'].kick, ret = Rcv.kickReturn.returner;
-  const kicker = K.kickoff.kicker, kp = leg(G, kicker, 'kick_power'), ka = leg(G, kicker, 'kick_accuracy');
-  const oob = R.chance(kickoffOobOdds(ka));
-  play.kind = 'kickoff'; addEvent(play, 'kick', 0, { kind: 'kickoff', by: kicker?.id, dist: 100 - from, oob });
-  if (oob) {
-    play.text = `${kicker?.last || 'The kick'} sends it out of bounds. Ball at the 40.`; return { ballOn: 40, time: 0 };
-  }
-  if (from === 35 && R.chance(touchbackOdds(kp))) { play.text = 'Kickoff through the end zone. Touchback, ball at the 25.'; return { ballOn: 25, time: 0 }; }
-  const land = clamp(Math.round(R.gauss(from === 35 ? 2 + (75 - kp) * 0.25 : 22, 5)), 0, 40), out = runBack(G, play, ret, Rcv.kickReturn, K.kickoff, 21, 100 - land);
-  stat(play, ret, 'kr'); stat(play, ret, 'kryds', out.yards); if (out.td) { stat(play, ret, 'krtd'); swing(G, ret.side, 0.3); }
-  play.text = out.td ? `${ret.last} takes the kickoff... ALL THE WAY! TOUCHDOWN!` : `${ret.last} returns the kickoff ${out.yards} yards to the ${land + out.yards}.${out.saved ? ` The kicker ${out.tackler.last} saves a touchdown!` : ''}`;
-  if (out.td) play.headline = 'KICK RETURN TD';
-  return { ballOn: land + out.yards, td: out.td, time: 5 + out.yards / 8 };
+  const { R } = G, K = G.teams[kicking].kick.kickoff, Rcv = G.teams[kicking === 'home' ? 'away' : 'home'].kick.kickReturn, ret = Rcv.returner, kicker = K.kicker, kp = leg(G, kicker, 'kick_power'), ka = leg(G, kicker, 'kick_accuracy');
+  const oob = R.chance(kickoffOobOdds(ka)), long = !oob && from === 35 && R.chance(touchbackOdds(kp)), toGoal = 100 - from, hang = clamp(3.5 + (kp - 70) * 0.012 + R.gauss(0, 0.13), 3.3, 4.3);
+  const land = oob ? R.int(4, 22) : long ? -R.int(5, 11) : clamp(Math.round(R.gauss(from === 35 ? 2 + (75 - kp) * 0.25 : 22, 5)), 0, 40), y = oob ? (R.chance(0.5) ? -28.6 : 28.6) : clamp(R.gauss(0, 6.5), -17, 17);
+  play.kind = 'kickoff'; addEvent(play, 'kick', 0, { kind: 'kickoff', by: kicker?.id, dist: toGoal, oob });
+  const out = liveKickoff(G, play, K, Rcv, { x: toGoal - land, y, hang, toGoal, from, dead: oob ? 'oob' : long ? 'touchback' : null });
+  if (oob) { play.text = `${kicker?.last || 'The kick'} sends it out of bounds. Ball at the 40.`; return { ballOn: 40, time: 0 }; }
+  if (long) { play.text = 'Kickoff through the end zone. Touchback, ball at the 25.'; return { ballOn: 25, time: 0 }; }
+  returned(G, play, ret, out, hang, true);
+  play.text = out.td ? `${ret.last} takes the kickoff... ALL THE WAY! TOUCHDOWN!` : `${ret.last} returns the kickoff ${yds(out.yards)} to the ${out.ballOn > 50 ? 100 - out.ballOn : out.ballOn}.${out.saved ? ` The kicker ${out.tackler.last} saves a touchdown!` : out.tackler ? ` Tackle by ${out.tackler.last}.` : ''}`;
+  return { ballOn: Math.max(1, out.ballOn), td: out.td, time: 5 + Math.max(0, out.yards) / 8 };
 }
 
 // Returns { ballOn (for the receiving team), td, time }.
 export function punt(G, play) {
-  const { R, s } = G, me = G.teams[s.poss].kick, them = G.teams[G.defSide].kick, P = me.punt.punter, ret = them.puntReturn.returner, toGoal = 100 - s.ballOn;
+  const { R, s } = G, me = G.teams[s.poss].kick.punt, them = G.teams[G.defSide].kick.puntReturn, P = me.punter, ret = them.returner, toGoal = 100 - s.ballOn;
   const pp = leg(G, P, 'punt_power'), pa = leg(G, P, 'punt_accuracy'), shank = R.chance(shankOdds(pa));
   let gross = Math.min(toGoal + 8, Math.round(R.gauss(puntDistance(pp), 4.5) * (shank ? 0.55 : 1))), spot = s.ballOn + gross;   // spot: where it comes down, from the punting side
-  const pinned = spot >= 100 && !shank && R.chance(pinOdds(pa));
-  if (pinned) { spot = 100 - R.int(3, 12); gross = spot - s.ballOn; }
-  const hang = puntHang(pp) * (shank ? 0.6 : 1);
-  play.kind = 'punt'; stat(play, P, 'punts'); stat(play, P, 'puntyds', Math.min(gross, toGoal)); addEvent(play, 'kick', 1.3, { kind: 'punt', by: P.id, dist: gross, hang, shank });
-  if (pinned) { stat(play, P, 'in20'); play.text = `Beautiful punt by ${P.last}, downed at the ${100 - spot}.`; return { ballOn: 100 - spot, time: 6 }; }
-  if (spot >= 100) { play.text = `Punt of ${gross} into the end zone. Touchback.`; return { ballOn: 20, time: 6 }; }
+  const pinned = spot >= 100 && !shank && R.chance(pinOdds(pa)); if (pinned) { spot = 100 - R.int(3, 12); gross = spot - s.ballOn; }
+  const hang = clamp(puntHang(pp) + R.gauss(0, 0.22), 3, 5.2) * (shank ? 0.6 : 1), deep = !pinned && !shank && spot < 100 && spot > 93;   // inside the 7 he lets it bounce and hopes
+  const roll = deep ? Math.max(0, Math.round(R.gauss(4, 3.5))) : 0, dead = shank || pinned || spot >= 100 || deep, y = shank ? (R.chance(0.5) ? -28 : 28) : clamp(R.gauss(0, 7), -18, 18);
+  play.kind = 'punt'; stat(play, P, 'punts'); stat(play, P, 'puntyds', Math.min(gross, toGoal)); addEvent(play, 'kick', 1.95, { kind: 'punt', by: P.id, dist: gross, hang, shank });
+  const out = livePunt(G, play, me, them, { x: gross, y, hang, toGoal, dead, roll: shank ? 0.5 : 1.3 });
+  if (pinned || (deep && spot + roll < 100)) { const at = 100 - spot - roll; stat(play, P, 'in20'); play.text = `${pinned ? 'Beautiful punt' : 'Punt'} by ${P.last}, downed at the ${at}.`; return { ballOn: at, time: 6 }; }
+  if (spot + roll >= 100) { play.text = `Punt of ${Math.min(gross, toGoal)} into the end zone. Touchback.`; return { ballOn: 20, time: 6 }; }
   if (shank) { play.text = `${P.last} shanks it! Only ${gross} yards, out of bounds at the ${spot > 50 ? 100 - spot : spot}.`; return { ballOn: 100 - spot, time: 4 }; }
-  if (R.chance(spot > 88 ? 0.6 : 0.33)) { addEvent(play, 'ret', 5.5, { by: ret.id, yards: 0, fair: true }); play.text = `Punt of ${gross}. Fair catch by ${ret.last} at the ${100 - spot}.`; return { ballOn: 100 - spot, time: 6 }; }
-  const out = runBack(G, play, ret, them.puntReturn, me.punt, clamp(8 - (pa - 75) * 0.08, 4, 11), spot);
   if (100 - spot <= 20) stat(play, P, 'in20');
-  stat(play, ret, 'pr'); stat(play, ret, 'pryds', out.yards); if (out.td) { stat(play, ret, 'prtd'); swing(G, ret.side, 0.3); play.headline = 'PUNT RETURN TD'; }
-  play.text = out.td ? `Punt of ${gross}. ${ret.last} takes it back... TOUCHDOWN!` : `Punt of ${gross}. ${ret.last} returns it ${out.yards}.`;
-  return { ballOn: 100 - spot + out.yards, td: out.td, time: 7 + out.yards / 8 };
+  if (out.fair) { addEvent(play, 'ret', 1.95 + hang, { by: ret.id, yards: 0, fair: true }); play.text = `Punt of ${gross}. Fair catch by ${ret.last} at the ${100 - spot}.`; return { ballOn: 100 - spot, time: 6 }; }
+  returned(G, play, ret, out, 1.95 + hang, false);
+  play.text = out.td ? `Punt of ${gross}. ${ret.last} takes it back... TOUCHDOWN!` : `Punt of ${gross}. ${ret.last} ${out.yards > 0 ? `returns it ${yds(out.yards)}` : out.yards ? `is dropped for a loss of ${-out.yards}` : 'gets nothing'}.${out.saved ? ` The punter ${out.tackler.last} saves a touchdown!` : out.tackler ? ` Tackle by ${out.tackler.last}.` : ''}`;
+  return { ballOn: Math.max(1, out.ballOn), td: out.td, time: 7 + Math.max(0, out.yards) / 8 };
 }
 
 // The chance a field goal from `dist` yards is good for this side's kicker today.

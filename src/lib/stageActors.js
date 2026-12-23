@@ -2,8 +2,9 @@
 // are their Drip-tab sprites in their team's home uniform, coaches their coach art. They walk on carrying a little
 // trophy and stand on their marks; after the reveal the winner steps to the front and keeps lifting his trophy overhead,
 // and the other two walk off into the wings. Name plates are drawn after the lighting, at screen resolution.
-import { sprite, buildOf } from './fieldSprite.js';
-import { looksFor } from './portraitLooks.js';
+import { sprite } from './fieldSprite.js';
+import { lookOf } from './gameLooks.js';
+import { CYCLE } from './fieldPoses.js';
 import { drawCup } from './stageProps.js';
 import { MARKS } from './stageArt.js';
 
@@ -12,7 +13,7 @@ const FOOT = 124, ease = (x) => { const k = Math.min(1, Math.max(0, x)); return 
 // entry: { id, name, team, pos }. player: the real player (or null). kit: home uniform colors. coachImg: an Image (coaches).
 export function makeNominee(entry, { player, kit, design, coachImg, team }) {
   const p = player || { id: entry.id, nationality: 'USA' };
-  const look = coachImg ? null : { key: `show|${entry.id}|${team?.id}`, colors: kit, face: looksFor(p), number: p.number ?? 1, design, ...buildOf(p) };
+  const look = coachImg ? null : lookOf(p, { id: `show|${team?.id}`, colors: kit, design });
   return { entry, look, coachImg, color: team?.color || '#c79a3a', teamName: team?.name || '' };
 }
 
@@ -46,8 +47,8 @@ function drawOne(ctx, n, at) {
     if (at.walking) hx = at.x + 3 * (at.face || 1);
   } else {
     const pose = lifting && up > 0.55 ? 'cheer' : at.walking ? 'run' : 'stand';
-    const c = sprite(n.look, pose, at.walking ? Math.floor(at.t * 14) & 7 : 0, at.face || 1);
-    ctx.drawImage(c, at.x - c.width / 4, at.y - c.height / 2 + 1, c.width / 2, c.height / 2);
+    const c = sprite(n.look, pose, at.walking ? Math.floor(at.t * 22) % CYCLE : 0, at.face || 1), k = c.res / 2;
+    ctx.drawImage(c, at.x - c.footX * k, at.y - c.footY * k, c.width * k, c.height * k);
     if (at.walking) { hx = at.x + 3 * (at.face || 1); hy = at.y - 13; }
   }
   if (lifting) { hx = at.x + (1 - up) * 3.5; hy = at.y - 12 - up * 17; }   // the trophy goes up overhead and back, again and again

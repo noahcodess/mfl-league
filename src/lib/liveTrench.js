@@ -43,10 +43,10 @@ function duel(w, x) {
   if (o.down > t) { x.beat = true; d.free = true; return; }
   if (!x.on) {   // the line kicks back into its set while the rush comes off the ball
     const wide = Math.abs(o.y0) > 3 ? Math.sign(o.y0) * 0.7 : 0, back = o.key === 'RB' ? null : -(Math.abs(o.y0) > 3 ? 2.9 : 2.4);
-    o.doing = 'anchor'; d.doing = 'rush';
+    o.doing = 'set'; d.doing = 'rush';
     if (back != null) steer(o, back, o.y0 + wide + (d.y - o.y0) * 0.2, 0.62, true); else steer(o, d.x - 1, d.y, 0.8, true);
     steer(d, o.x + 0.3, o.y + x.side * 0.35, 0.9);
-    if (gap(o, d) < 1.15) { x.on = true; x.t0 = t; }
+    if (gap(o, d) < 1.15) { x.on = true; x.t0 = t; w.pose(o, 'punch', 0.26); }
     return;
   }
   // locked up: he works for his edge, the blocker gives ground and keeps himself between his man and the quarterback
@@ -56,7 +56,7 @@ function duel(w, x) {
   const back = m > (x.won > 0.6 ? 2 : 3.6) ? x.push * (0.8 + clamp(x.won, 0, 1) * 0.7) : 0;   // he won't be walked all the way into his quarterback's lap
   drive2(o, o.x - nx * back * 0.33, o.y - ny * back * 0.33 + Math.sin(t * 3 + x.wob) * 0.03, 3);
   drive2(d, o.x + (nx * c - ny * s) * 0.98, o.y + (nx * s + ny * c) * 0.98, 5);
-  o.doing = x.push > 0.95 ? 'driven' : 'anchor'; d.doing = x.won > 0.55 && x.move !== 'bull rush' ? 'swim' : 'rush';
+  o.doing = x.push > 0.95 ? 'driven' : 'anchor'; d.doing = x.move === 'bull rush' ? 'bull' : x.won > 0.55 ? (x.move === 'speed rush' ? 'rip' : 'swim') : 'rush';
   if (x.won >= 1) win(w, x);
 }
 function win(w, x) {   // he's past him
@@ -86,17 +86,17 @@ function chase(w, d, x) {
 function runDuel(w, x) {
   const { o, d } = x, c = w.carrier || w.O.RB;
   if (x.lost || d.down > w.t) { climb(w, o); return; }
-  if (!x.on) { o.doing = 'drive'; steer(o, d.x - 0.7, d.y + (x.side * 0.3), 0.75); if (gap(o, d) < 1.2) { x.on = true; x.t0 = w.t; o.tie = d.tie = x; } return; }
+  if (!x.on) { if (!x.fired) { x.fired = true; w.pose(o, 'fireout', 0.34); } o.doing = 'drive'; steer(o, d.x - 0.7, d.y + (x.side * 0.3), 0.75); if (gap(o, d) < 1.2) { x.on = true; x.t0 = w.t; o.tie = d.tie = x; } return; }
   const el = w.t - x.t0, near = Math.hypot(c.x - d.x, c.y - d.y), fade = Math.exp(-el * 0.75);
   // he's driven off the ball (or holds his ground), and slides toward the runner as well as he can
   const slide = clamp(c.y - d.y, -1, 1) * clamp(0.95 - x.push * 0.28, 0.1, 1.5), vx = x.push * fade * (el < 0.12 ? 0.4 : 1);
   d.vx = vx; d.vy = slide * 0.9 + Math.sin(w.t * 4 + x.wob) * 0.12;
   const tx = d.x - 0.92, ty = d.y + x.side * 0.42 * (x.push > 0 ? 1 : -0.6); drive2(o, tx, ty, 5);
-  o.doing = x.push > 0 ? 'drive' : 'driven'; d.doing = x.push > 0.7 ? 'driven' : el > x.hold - 0.35 ? 'swim' : 'block';
+  o.doing = x.push > 0.7 ? 'drive' : x.push > -0.4 ? 'seal' : 'driven'; d.doing = x.push > 0.7 ? 'driven' : el > x.hold - 0.35 ? 'swim' : 'block';
   if (x.push > 0.9 && el > 0.45 && Math.abs(d.y - w.hole) > 3.4 && !x.up) { x.up = true; if (w.R.chance(0.6)) { x.lost = true; o.tie = d.tie = null; d.stun = w.t + 0.4; return; } }   // his man's out of the play: up to the next level
   if (el > x.hold || (near < 1.7 && el > x.hold * 0.84)) {   // he sheds it
     x.lost = true; o.tie = d.tie = null; d.stun = w.t + 0.12; o.stun = w.t + 0.35;
-    if (x.push > 2.3 && w.R.chance(0.5)) { w.fall(d, 1.5, { back: true }); addEvent(w.play, 'block', w.t, { off: o.id, def: d.id, win: 'off', move: 'pancake', margin: Math.round(x.push * 5) }); }
+    if (x.push > 2.3 && w.R.chance(0.5)) { w.fall(d, 1.5, { back: true }); if (w.R.chance(0.6)) w.fall(o, 0.9, { flat: true }); addEvent(w.play, 'block', w.t, { off: o.id, def: d.id, win: 'off', move: 'pancake', margin: Math.round(x.push * 5) }); }
   }
 }
 // Done with his man: a lineman works up to the next defender who can get to the ball.
@@ -115,7 +115,7 @@ export function downfield(w, o, first = null) {
   steer(o, bx + ((c.x - bx) / m) * 0.8, by + ((c.y - by) / m) * 0.8, 0.95);
   if (gap(o, best) < 1.15 && best.noBlock <= w.t) {
     const sk = top(w.G, o.p, ['run_block', 'strength', 'catch_traffic', 'tackling'], 45) * 0.8 + 12 - mix(w.G, best.p, best.key.startsWith('D') ? STOP : SHED, 50);
-    if (w.R.chance(clamp(0.55 + sk / 60, 0.2, 0.88))) { o.hitch = { d: best, until: w.t + clamp(0.75 * Math.exp(sk / 30 + w.R.gauss(0, 0.45)), 0.3, 1.9), push: clamp(sk / 30, -0.4, 1.4) }; o.tie = best.tie = o.hitch; }
+    if (w.R.chance(clamp(0.55 + sk / 60 + (w.hold - 1) * 0.12, 0.2, 0.92))) { o.hitch = { d: best, until: w.t + clamp(0.75 * w.hold * Math.exp(sk / 30 + w.R.gauss(0, w.luck)), 0.3, 1.9 * w.hold), push: clamp(sk / 30, -0.4, 1.4) }; o.tie = best.tie = o.hitch; }
     else { best.noBlock = w.t + 0.8; o.rest = w.t + 0.6; w.pose(o, 'reach', 0.3); }   // he slips it
   }
 }

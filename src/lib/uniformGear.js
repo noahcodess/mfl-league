@@ -6,6 +6,23 @@ import { shade } from './pixels.js';
 const INK = '#140d0a', CLEAT = '#17171a';
 export const DEFAULT_DRIP = { helmet: 'speedflex', undershirt: 'none', sleeves: 'none', sleeveStyle: 'solid', gloves: 'both', gloveColor: 'trim', playsheet: false, pants: 'classic', compression: 'none', legSleeves: 'none' };
 
+// What a player wears until his coach or the commissioner changes it on his Drip tab: picked from his id, so it's the same every time,
+// everywhere. Backs like the Axiom, big men the F7. The database works it out the same way (public.starter_drip).
+export function starterDrip(p) {
+  const pos = p?.position || p?.pos || '', id = String(p?.id ?? ''); let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 2147483647;
+  const pick = (d, list) => list[Math.floor(h / d) % list.length], line = ['OT', 'OG', 'C'].includes(pos), front = line || ['DL', 'DT'].includes(pos);
+  const d = {
+    helmet: pick(1, pos === 'RB' ? ['axiom', 'axiom', 'axiom', 'axiom', 'speedflex'] : front ? ['f7', 'f7', 'speedflex', 'speedflex', 'axiom'] : ['speedflex', 'speedflex', 'speedflex', 'f7', 'axiom']),
+    undershirt: pick(7, ['none', 'none', 'short', 'short', 'long']), undershirtColor: pick(11, ['black', 'white', 'jersey', 'black']),
+    sleeves: line ? 'none' : pick(13, ['none', 'none', 'none', 'both', 'left', 'right']), sleeveStyle: pick(17, ['solid', 'solid', 'stripe', 'two_tone']), sleeveColor: pick(19, ['black', 'white', 'trim', 'jersey']), sleeveColor2: pick(23, ['white', 'trim', 'black']),
+    gloves: front || pos === 'DE' ? 'both' : pos === 'QB' ? pick(29, ['none', 'left', 'right']) : pick(29, ['both', 'both', 'both', 'none']), gloveColor: front ? 'black' : pick(31, ['trim', 'white', 'black', 'jersey']),
+    playsheet: pos === 'QB' && pick(37, [1, 1, 1, 1, 0]) === 1, pants: ['WR', 'CB', 'RB', 'SS'].includes(pos) ? pick(41, ['classic', 'short', 'short']) : 'classic', compression: pick(43, ['none', 'black', 'white', 'trim']),
+    legSleeves: pick(47, ['none', 'none', 'none', 'both', 'left', 'right']), legColor: pick(53, ['black', 'white', 'trim']) };
+  if (id === 'snm-01') Object.assign(d, { helmet: 'speedflex', undershirt: 'none', sleeves: 'left', sleeveStyle: 'solid', sleeveColor: 'black' });   // the two looks the league already knew
+  if (id === 'snm-03') d.helmet = 'f7';
+  return d;
+}
+
 // Turns a drip color (team token or hex) into a hex for this uniform.
 export function dripColor(token, C, fallback) {
   if (!token || token === 'none') return fallback;

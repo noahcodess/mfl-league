@@ -6,6 +6,7 @@ import { clamp, odds, mix, top, val } from './simCore.js';
 import { WIDE, steer, skill } from './liveWorld.js';
 import { pace, room } from './liveQb.js';
 import { breakOnBall } from './liveCover.js';
+import { across } from './liveScramble.js';
 
 export function throwBall(w, r, o = {}) {
   const { G, R, play } = w, q = w.O.QB, near = w.dee.filter((d) => d.free && d.down <= w.t).sort((a, b) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(b.x - q.x, b.y - q.y))[0];
@@ -19,8 +20,8 @@ export function throwBall(w, r, o = {}) {
   }
   const a = room(w, r, 0), d = a.d, down = a.x, key = d < 12 ? val(G, q.p, 'short_acc', 55) : d > 24 ? val(G, q.p, 'deep_acc', 50) : val(G, q.p, 'short_acc', 55) * ((24 - d) / 12) + val(G, q.p, 'deep_acc', 50) * ((d - 12) / 12);
   let acc = pressured ? key * 0.55 + w.r(q, 'throw_pressure', 50) * 0.45 - 4 : key; if (onRun) acc = acc * 0.55 + w.r(q, 'throw_on_run', 50) * 0.45 - 1.5;
-  const strain = Math.max(0, d - (30 + (q.arm - 50) * 0.55)) * 0.05, sd = (0.18 + d * 0.052 + Math.max(0, d - 13) ** 2 * 0.0052 + strain) * Math.exp((70 - acc) / 32) * (hit < 1.4 ? 1.35 : 1), tf = a.tf;
-  const x = clamp(a.x + R.gauss(0, sd) + (d > 20 ? 0.35 : 0), q.x - 4, w.toGoal + 13), y = a.y + R.gauss(0, sd * 0.72), h = clamp(1.25 + R.gauss(0, sd * 0.27), 0.15, 3.4);
+  const back = across(q, a.y), strain = Math.max(0, d - (30 + (q.arm - 50) * 0.55)) * 0.05 + back * 0.14, sd = (0.18 + d * 0.052 + Math.max(0, d - 13) ** 2 * 0.0052 + strain) * Math.exp((70 - acc) / 32) * (hit < 1.4 ? 1.35 : 1), tf = a.tf;
+  const x = clamp(a.x + R.gauss(0, sd) + (d > 20 ? 0.35 : 0) - back * 0.35, q.x - 4, w.toGoal + 13), y = a.y + R.gauss(0, sd * 0.72), h = clamp(1.25 + R.gauss(0, sd * 0.27), 0.15, 3.4);
   const apex = d <= 14 ? 0.25 + d * 0.035 : d <= 24 ? 0.75 + (d - 14) * 0.13 : 2 + (d - 24) * 0.17;
   addEvent(play, 'throw', w.t, { qb: q.id, target: r.id, air: Math.round(down), accuracy: Math.round(acc), pressured, onRun });
   const f = w.ball.fly = { x, y, h, t0: w.t, t1: w.t + tf, x0: q.x, y0: q.y, to: r, d, down, apex, sep0: a.sep, tried: new Set(), wantX: a.x, wantY: a.y }; w.ball.holder = null;

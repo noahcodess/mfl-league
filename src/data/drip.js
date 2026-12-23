@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
-import { DEFAULT_DRIP } from '../lib/uniformGear.js';
+import { starterDrip } from '../lib/uniformGear.js';
 
 export const HELMETS = [
   ['axiom', 'Axiom', 'Riddell. The newest, most futuristic shell. Running backs love it.'],
@@ -15,31 +15,30 @@ const DEMO_DESIGNS = { crf: 'logo', ddc: 'logo_stripe', drf: 'logo', dst: 'strip
 export const helmetDesign = (team) => team?.helmetDesign || DEMO_DESIGNS[team?.id] || 'stripe';
 export const helmetName = (id) => (HELMETS.find((h) => h[0] === id) || HELMETS[1])[1];
 
-const DEMO_DRIP = { helmet: 'speedflex', undershirt: 'short', undershirtColor: 'black', sleeves: 'left', sleeveStyle: 'solid', sleeveColor: 'black', gloves: 'both', gloveColor: 'trim', pants: 'classic' };
-
-// One player's drip (falls back to plain defaults). `version` reloads it after an edit.
-export function usePlayerDrip(playerId, version = 0) {
-  const [drip, setDrip] = useState(null);
+// One player's drip: what's saved, or what he started with (starterDrip). `version` reloads it after an edit.
+export function usePlayerDrip(player, version = 0) {
+  const [drip, setDrip] = useState(null), playerId = player?.id;
   useEffect(() => {
     let live = true;
     if (!playerId) return undefined;
-    if (DEMO) { setDrip({ ...DEFAULT_DRIP, ...DEMO_DRIP, ...(playerId === 'snm-03' ? { helmet: 'f7' } : {}) }); return undefined; }
+    if (DEMO) { setDrip(starterDrip(player)); return undefined; }
     db.from('player_drip').select('drip').eq('player_id', playerId).maybeSingle()
-      .then(({ data }) => { if (live) setDrip({ ...DEFAULT_DRIP, ...(data?.drip || {}) }); });
+      .then(({ data }) => { if (live) setDrip(data?.drip || starterDrip(player)); });
     return () => { live = false; };
-  }, [playerId, version]);
+  }, [playerId, version]); // eslint-disable-line react-hooks/exhaustive-deps
   return drip;
 }
 
-// Everyone's drip at once (for the field broadcast). Returns { playerId: drip } once loaded, else null.
+// Everyone's saved drip at once (for the field broadcast): { playerId: drip } once loaded, else null. Anyone missing still
+// wears what he started with (gameLooks).
 export function useDrips(ids) {
   const [map, setMap] = useState(null), key = ids.join(',');
   useEffect(() => {
     let live = true;
     if (!ids.length) return undefined;
-    if (DEMO) { setMap(Object.fromEntries(ids.map((id) => [id, { ...DEFAULT_DRIP, ...DEMO_DRIP }]))); return undefined; }
+    if (DEMO) { setMap({}); return undefined; }
     db.from('player_drip').select('player_id, drip').in('player_id', ids)
-      .then(({ data }) => { if (live) setMap(Object.fromEntries((data || []).map((r) => [r.player_id, { ...DEFAULT_DRIP, ...r.drip }]))); });
+      .then(({ data }) => { if (live) setMap(Object.fromEntries((data || []).map((r) => [r.player_id, r.drip]))); });
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return map;

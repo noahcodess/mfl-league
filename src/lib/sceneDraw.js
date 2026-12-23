@@ -36,14 +36,15 @@ export function drawScene(ctx, S, cam, looks) {
   for (const a of list) {
     let img, up = 0, over = 0, flip = false;
     if (a.code) img = refSprite(a, t, cp?.code === a.code ? cp : null);   // an official
-    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.pose, L.frame, L.face); up = L.lift || 0; over = L.x || 0; flip = !!L.flip; }
-    const X = Math.round(sx(a.x) - (img.footX - over) * sp), Y = Math.round(sy(a.y) - img.footY * sp - hopAt(a, t) * YD * px - up * sp);   // off the ground when he jumps
-    ctx.drawImage(img, X, Y, Math.round(img.width * sp), Math.round(img.height * sp));
-    a.handAt = [X + img.hand[0] * sp, Y + img.hand[1] * sp];   // where his hands are on screen, so a carried (or caught) ball sits in them
-    a.hand2At = [X + img.hand2[0] * sp, Y + img.hand2[1] * sp];
+    else { const look = looks[a.id]; if (!look) continue; const L = lookAt(a, t, S, holder); img = L.act ? actSprite(look, L.act, L.face) : sprite(look, L.pose, L.frame, L.face, L.from); up = L.lift || 0; over = L.x || 0; flip = !!L.flip; }
+    const q = sp * img.res, X = Math.round(sx(a.x) - img.footX * q + over * sp), Y = Math.round(sy(a.y) - img.footY * q - hopAt(a, t) * YD * px - up * sp);   // off the ground when he jumps
+    ctx.imageSmoothingEnabled = q < 1.3;   // near life size, plain pixel copying would drop lines out of him as the camera moves
+    ctx.drawImage(img, X, Y, Math.round(img.width * q), Math.round(img.height * q));
+    a.handAt = [X + img.hand[0] * q, Y + img.hand[1] * q];   // where his hands are on screen, so a carried (or caught) ball sits in them
+    a.hand2At = [X + img.hand2[0] * q, Y + img.hand2[1] * q];
     if (flip) [a.handAt, a.hand2At] = [a.hand2At, a.handAt];   // a mirrored pose: the ball stays in the same hand
   }
-  drawBall(ctx, S, { sx, sy, px, sp, yd: YD });
+  ctx.imageSmoothingEnabled = false; drawBall(ctx, S, { sx, sy, px, sp, yd: YD });
   tag?.();
   const fl = flagAt(S);
   if (fl) { if (!fl.landed) drawFlagShadow(ctx, sx(fl.x), sy(fl.y), sp, fl.h); drawFlag(ctx, sx(fl.x), sy(fl.y) - fl.h * YD * px, sp, fl); }   // thrown by the official, floating down to the spot

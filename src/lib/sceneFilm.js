@@ -8,34 +8,35 @@ import { DOING } from './liveWorld.js';
 import { stageHands } from './sceneHands.js';
 import { stageEnd, stageMiss } from './sceneTackle.js';
 
-const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle' };
-export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : k.startsWith('LB') ? 'lbset' : 'cbset');
+const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle', set: 'kickstep', bull: 'bull', rip: 'rip', seal: 'seal' };
+export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : /^(LB|PR|BLK)/.test(k) ? 'lbset' : k.startsWith('GUN') ? 'wrset' : k.startsWith('PL') ? 'olset' : /^(K|RET)$/.test(k) ? 'stand' : 'cbset');
 export const holdPose = (s, a, name, hold = 0.4) => { if (!a) return; s.setPose(a, name, hold); a.held = s.t + hold; };   // a move that beats what he's doing for a moment
 
 // Between two pictures he moves on a smooth curve through the ones around them, never in straight jerks.
 const curve = (p0, p1, p2, p3, u) => 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
 
-export function buildFilm(S, lineups) {
+// kick: a kickoff or a punt (its own people, no huddle, no first-down line).
+export function buildFilm(S, lineups, { kick = false } = {}) {
   const { play, T0, dir } = S, F = play.film, N = F.who.length, last = F.xy.length / (2 * N) - 1, people = {};
-  for (const side of ['home', 'away']) { const L = lineups[side]; for (const p of [...(L.all || []), ...(L.bench || [])]) people[p.id] = p; for (const s of [...L.offense, ...L.defense]) if (s.player) people[s.player.id] = s.player; }
+  for (const side of ['home', 'away']) { const L = lineups[side]; for (const p of [...(L.all || []), ...(L.bench || [])]) people[p.id] = p; for (const s of [...L.offense, ...L.defense]) if (s.player) people[s.player.id] = s.player; if (kick) for (const u of Object.values(L.kickTeams)) for (const p of u.players) if (p) people[p.id] = p; }
   const at = (k, i, c) => (k < 0 ? F.start[i * 2 + c] : F.xy[(Math.min(k, last) * N + i) * 2 + c]), spots = FORMATIONS[play.call?.form]?.spots || {}, motion = F.acts.find((x) => x.kind === 'motion');
   S.filmEnd = T0 + F.end;
   F.who.forEach(([id, key, off], i) => {
     const p = people[id]; if (!p) return;
     const [sx, sy] = motion?.id === id ? spots[key] || OFF[key] : [at(-1, i, 0), at(-1, i, 1)], a = S.add(p, off ? play.off : play.def, ...S.at(sx, sy), off ? dir : -dir, STANCE(key));
-    a.key = key; a.oobOK = true; a.film = true; if (key === 'QB') a.qb = true;
+    a.key = key; a.oobOK = true; a.film = true; if (key === 'QB') a.qb = true; if (key === 'RET') a.ready = true;
     if (motion?.id === id) S.when(T0 - 1.35, () => { const [x, y] = S.at(at(-1, i, 0), at(-1, i, 1)); a.pre = { x, y, at: 0, speed: Math.hypot(x - a.x, y - a.y) / 1.3 }; a.idle = 'stand'; });
     a.roll = (s) => {
       const q = (s.t - T0) / F.dt - 1, k = Math.floor(q), u = q - k; if (q < -1) return;
       const x = curve(at(k - 1, i, 0), at(k, i, 0), at(k + 1, i, 0), at(k + 2, i, 0), u), y = curve(at(k - 1, i, 1), at(k, i, 1), at(k + 1, i, 1), at(k + 2, i, 1), u);
       a.x = S.los + dir * x; a.y = y;
       const doing = DOING[F.code[clamp(k, 0, last) * N + i]] || ''; if (doing === 'backpedal') a.backUntil = s.t + 0.08;
-      if (!a.down && !(a.held > s.t)) a.pose = POSE[doing] || null;
+      if (!a.down && !(a.held > s.t)) { const p = POSE[doing] || null; if (p !== a.pose) { a.pose = p; a.poseAt = s.t; } }
     };
   });
-  S.ball.x = S.los; S.ball.y = 0; S.ball.h = 0.12; if (S.T0 >= 3) S.huddle = true;
-  S.lines = { los: S.los, first: play.before.ballOn + play.before.toGo < 100 ? S.los + dir * play.before.toGo : null };
-  S.when(T0, (s) => s.give(s.actors.find((a) => a.qb)));
+  S.ball.x = S.los; S.ball.y = 0; S.ball.h = 0.12; if (S.T0 >= 3 && !kick) S.huddle = true;
+  S.lines = kick ? null : { los: S.los, first: play.before.ballOn + play.before.toGo < 100 ? S.los + dir * play.before.toGo : null };
+  if (!kick) S.when(T0, (s) => s.give(s.actors.find((a) => a.qb)));
   const ctx = { S, F, T0, dir, by: S.by, on: (x, fn, early = 0) => S.when(Math.max(T0 + 0.01, T0 + x.t - early), fn), qb: S.actors.find((a) => a.qb) };
   for (const x of F.acts) (ACT[x.kind] || (() => {}))(x, ctx);
   S.tEnd = S.filmEnd;
@@ -44,6 +45,11 @@ export function buildFilm(S, lineups) {
 
 const ACT = {
   give: (x, c) => c.on(x, (s) => s.give(c.by[x.id])),
+  snap: (x, c) => { const P = c.by[x.id]; c.on(x, (s) => s.throwBall(P.x, P.y, 0.62, x.dur, 0.3, null, { to: P })); c.on({ t: x.dur - 0.2 }, (s) => holdPose(s, P, 'punthold', 0.7)); c.on({ t: c.F.tKick - 0.5 }, (s) => holdPose(s, P, 'approach', 0.32)); c.on({ t: c.F.tKick - 0.17 }, (s) => holdPose(s, P, 'kick', 0.62)); },
+  boot: (x, c) => { const [tx, ty] = c.S.at(x.x, 0), R = c.S.actors.find((a) => a.key === 'RET'), y = x.y, tL = x.t + x.dur;   // the kick, and the man waiting under it
+    c.on(x, (s) => s.throwBall(tx, y, x.h, x.dur, x.apex, (ss) => { if (x.dead) ss.loose(c.dir * 2.6, 0, 3.2); }, { kick: true, to: x.dead ? null : R }));
+    if (x.dead) c.on({ t: tL }, () => { if (R) R.ready = false; }); else c.on({ t: tL - 0.32 }, (s) => { holdPose(s, R, 'basket', 0.44); s.when(s.t + 0.32, () => { R.ready = false; }); }); },
+  wave: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.id], 'faircatch', 0.5)),
   pose: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.id], x.name, x.hold)),
   plant: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) { a.plantAt = s.t; a.plantDur = x.dur; a.plantFoot = x.foot * c.dir; } }),
   jolt: (x, c) => c.on(x, (s) => { s.hit = { t: s.t, amp: x.amp }; }),
@@ -51,7 +57,8 @@ const ACT = {
   pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },
   handoff: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.qb], 'reach', 0.34), 0.14),
   fake: (x, c) => c.S.when(c.T0 + 0.38, (s) => { holdPose(s, c.qb, 'reach', 0.36); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.5); }),
-  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) s.knock(a, x.up, { back: !!x.back, dur: x.whiff ? 0.22 : 0.32 }); }); },
+  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back, dur: x.whiff ? 0.22 : 0.32 }); a.fall.flat = !!x.flat; } }); },
+  tuck: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) a.tucked = true; }),
   broken: (x, c) => stageMiss(x, c),
 };
 

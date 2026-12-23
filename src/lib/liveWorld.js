@@ -6,23 +6,23 @@ import { yps } from './sceneCore.js';
 
 export const DT = 1 / 20, WIDE = 26.65;   // half the width of the field
 // What a player is busy doing, frame by frame (the broadcast picks his pose from it).
-export const DOING = ['', 'block', 'drive', 'anchor', 'driven', 'swim', 'rush', 'backpedal', 'breakdown', 'stumble', 'press', 'shuffle'];
+export const DOING = ['', 'block', 'drive', 'anchor', 'driven', 'swim', 'rush', 'backpedal', 'breakdown', 'stumble', 'press', 'shuffle', 'set', 'bull', 'rip', 'seal'];
 const CODE = Object.fromEntries(DOING.map((k, i) => [k, i]));
 export const skill = (v, lo = 45, hi = 92) => clamp((v - lo) / (hi - lo), 0, 1);
 
 export class World {
-  constructor(G, play, spots) {
+  constructor(G, play, spots, men = { off: G.O, def: G.D }) {   // men: who's out there (the kicking teams bring their own)
     Object.assign(this, { G, R: G.R, play, call: play.call || {}, def: play.defCall || {}, jobs: spots.jobs, t: 0, n: 0, phase: 'pocket', list: [], O: {}, D: {}, acts: [], frames: [], codes: [], over: false,
-      toGoal: 100 - G.s.ballOn, back: -G.s.ballOn, dir: 1, carrier: null, out: {}, ball: { x: 0, y: 0, holder: null, fly: null } });
-    for (const [k, at] of Object.entries(spots.off)) this.O[k] = this.add(G.O[k], k, true, at);
-    for (const [k, at] of Object.entries(spots.def)) this.D[k] = this.add(G.D[k], k, false, at);
+      toGoal: spots.toGoal ?? 100 - G.s.ballOn, back: -G.s.ballOn, dir: 1, carrier: null, out: {}, ball: { x: 0, y: 0, holder: null, fly: null }, hold: 1, luck: 0.45 });
+    for (const [k, at] of Object.entries(spots.off)) if (men.off[k]) this.O[k] = this.add(men.off[k], k, true, at);
+    for (const [k, at] of Object.entries(spots.def)) if (men.def[k]) this.D[k] = this.add(men.def[k], k, false, at);
     this.off = Object.values(this.O); this.dee = Object.values(this.D);
   }
   add(p, key, off, [x, y]) {
     const G = this.G, spd = p.r.speed ?? 55, quick = p.r.acceleration ?? p.r.agility ?? p.r.release ?? spd, cut = skill(p.r.agility ?? p.r.elusiveness ?? p.r.route_running ?? spd, 40, 95);
     const day = (G.form?.[p.side] || 0) + (p.form || 0) - (p.mood === 'angry' ? 3 : p.mood === 'unhappy' ? 1.5 : 0);   // his day shows in his legs a little
     const b = { id: p.id, p, key, off, x, y, x0: x, y0: y, vx: 0, vy: 0, top: yps(p) * (1 + day * 0.0022), tau: 0.95 - 0.36 * skill(quick, 40, 97), brake: 10 + 9 * cut, turn: 9.5 + 8 * cut, cut, doing: '', down: 0, stun: 0, ran: 0, tie: null, brain: null, next: 0,
-      free: false, job: null, man: null, lag: 0, lev: 0, bite: 0, read: 0.3, slow: 0, turned: false, pressed: '', hitch: null, rest: 0, noBlock: 0, noTry: 0, route: null, hist: null, jam: null, aim: null, lane: null, dist: 0, see: 1, tk: 0, taken: null, iq: 0, wind: 0, sharp: true };   // every field up front keeps it fast
+      free: false, job: null, man: null, lag: 0, lev: 0, bite: 0, read: 0.3, slow: 0, turned: false, pressed: '', hitch: null, rest: 0, noBlock: 0, noTry: 0, route: null, hist: null, jam: null, aim: null, lane: null, dist: 0, see: 1, tk: 0, taken: null, iq: 0, wind: 0, sharp: true, cutAt: 0, mark: null, used: false, slideNo: 0, peek: 0, heading: 0, gone: false, moving: 0 };   // every field up front keeps it fast
     this.list.push(b); return b;
   }
   r(b, key, floor = 50) { return val(this.G, b.p, key, floor); }   // a rating as it plays right now (mood, momentum, his day)

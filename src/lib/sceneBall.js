@@ -24,8 +24,8 @@ function turned(step, spin) {
 const stepOf = (ang) => ((Math.round(ang / (Math.PI / 8)) % 16) + 16) % 16;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // Where the ball sits in his hands: between both hands for a two-handed catch, in his near hand otherwise.
-const TWO = new Set(['hands', 'shoulder', 'highpoint', 'scoop', 'catch']);
-const handsOf = (a) => (TWO.has(a.pose) && a.hand2At ? [(a.handAt[0] + a.hand2At[0]) / 2, (a.handAt[1] + a.hand2At[1]) / 2] : a.handAt);
+const TWO = new Set(['hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold']);
+const handsOf = (a) => (TWO.has(a.shown) && a.hand2At ? [(a.handAt[0] + a.hand2At[0]) / 2, (a.handAt[1] + a.hand2At[1]) / 2] : a.handAt);
 const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h0 + (f.h1 - f.h0) * u + f.apex * 4 * u * (1 - u)];
 
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
@@ -34,7 +34,7 @@ export function drawBall(ctx, S, v) {
   const put = (img, cx, cy) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size), Math.round(15 * size), Math.round(15 * size));
   if (b.holder) { // in his hand: points forward, cocked back by the ear for a quarterback
     const a = b.holder; if (!a.handAt) return;
-    const face = a.vis?.face || a.face, qb = a.qb && !a.down && /^qb/.test(a.shown || ''), [hx, hy] = handsOf(a);
+    const face = a.vis?.face || a.face, qb = a.qb && !a.down && /^(qb|dropback|escape)/.test(a.shown || ''), [hx, hy] = handsOf(a);
     put(turned(stepOf(face > 0 ? (qb ? -0.6 : 0) : Math.PI + (qb ? 0.6 : 0)), false), hx, hy);
     return;
   }

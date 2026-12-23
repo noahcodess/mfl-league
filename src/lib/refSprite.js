@@ -2,12 +2,13 @@
 // stride, or backpedaling to keep the play in front of him) and throwing the flag from the side view, bending at every
 // joint like a player (fieldRig); signals from the front view, facing the camera, with his arms swinging smoothly through
 // them (armsFor). Every picture is drawn once and reused.
-import { POSES, rigFrame, paint } from './fieldRig.js';
+import { POSES, rigFrame } from './fieldRig.js';
+import { sheet, stamp, num } from './pixelPiece.js';
 import { refSide, refFront } from './refArt.js';
 import { INK } from './uniformDraw.js';
 import { SKINS } from './portraitLooks.js';
 
-const RUN = POSES.run, rad = (d) => (d * Math.PI) / 180;
+const RUN = POSES.refrun8, rad = (d) => (d * Math.PI) / 180;
 const rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const scale = (f, k, tilt, fore) => [tilt, f[1] * k, f[2] * k + fore, f[3] * k, f[4] * k + fore, f[5] * k, f[6] * k, f[7] * k, f[8] * k];
 // The officials' own poses (added to the players' book so fieldRig can bend them).
@@ -17,8 +18,9 @@ Object.assign(POSES, {
   refjog: RUN.map((f) => scale(f, 0.6, 6, 8)),       // short choppy strides, elbows bent
   refrun: RUN.map((f) => scale(f, 0.8, 9, 4)),
   refstride: RUN.map((f) => scale(f, 0.95, 8, -4)),     // long, loping strides
-  refback: POSES.backpedal.map((f) => [6, ...f.slice(1)]),
+  refback: POSES.refback2.map((f) => [6, ...f.slice(1)]),
   refthrow: [[-4, -140, -175, 10, 20, 15, -5, -15, -20], [6, 155, 140, -10, 15, 20, -10, -20, -30], [12, 95, 80, -20, 10, 25, -15, -20, -35]],
+  refcatch: [[6, 62, 92, 56, 88, 10, -8, -8, -20], [2, 40, 100, 34, 96, 5, -2, -4, -4]],   // the ball's coming to him
   refarm: [[1, 160, 172, -4, 10, 3, 0, -3, -1]],   // arm up (tipped a little forward so it shows in front of his cap)
 });
 POSES.refarmjog = POSES.refjog.map((f) => [f[0] - 3, 160, 172, ...f.slice(3)]);   // still running, arm straight up after the flag
@@ -63,20 +65,16 @@ function remember(key, make) { let c = cache.get(key); if (!c) { if (cache.size 
 
 // The front view with the arms at these angles. The arms get their own dark edge where they cross in front of the shirt.
 function frontFrame(look, arms) {
-  const art = (look.frontArt ||= refFront(look)), pts = [];
-  paint(art.ll, 0, art.ll.pivot, pts, 'leg'); paint(art.rl, 0, art.rl.pivot, pts, 'leg'); paint(art.body, 0, art.body.pivot, pts, 'body');
-  const arm = (U, F, s, e, sg) => { const au = rad(s * sg), el = add(U.pivot, rot(sub(U.end, U.pivot), au)), af = rad((s + e) * sg); paint(U, au, U.pivot, pts, 'arm'); paint(F, af, el, pts, 'arm'); };
+  const art = (look.frontArt ||= refFront(look)), cw = 48, ch = 64, S = sheet(cw, ch, 8, ch - 3 - 55), ARM = 2;
+  for (const p of [art.ll, art.rl, art.body]) stamp(S, p, 0, p.pivot, 1);
+  const arm = (U, F, s, e, sg) => { const au = rad(s * sg), el = add(U.pivot, rot(sub(U.end, U.pivot), au)); stamp(S, U, au, U.pivot, ARM); stamp(S, F, rad((s + e) * sg), el, ARM); };
   arm(art.lu, art.lf, arms[0], arms[1], 1); arm(art.ru, art.rf, arms[2], arms[3], -1);
-  const cw = 48, ch = 64, ox = 8, oy = ch - 3 - 55, px = new Array(cw * ch).fill(null), tag = new Array(cw * ch).fill(null);
-  pts.forEach(([x, y, c, t]) => { const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < cw && Y < ch) { px[Y * cw + X] = c; tag[Y * cw + X] = t; } });
-  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const ctx = cv.getContext('2d');
-  const at = (x, y) => (x < 0 || y < 0 || x >= cw || y >= ch ? -1 : y * cw + x);
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const ctx = cv.getContext('2d'), im = ctx.createImageData(cw, ch), out = new Uint32Array(im.data.buffer), dark = num(INK), at = (x, y) => (x < 0 || y < 0 || x >= cw || y >= ch ? 0 : S.tag[y * cw + x]);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-    const k = y * cw + x, n = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter((i) => i >= 0);
-    if (px[k]) { const edge = tag[k] !== 'arm' && n.some((i) => tag[i] === 'arm') && tag[k] === 'body'; ctx.fillStyle = edge ? INK : px[k]; ctx.fillRect(x, y, 1, 1); continue; }
-    if (n.some((i) => px[i])) { ctx.fillStyle = INK; ctx.fillRect(x, y, 1, 1); }
+    const t = at(x, y), n = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)]; if (t ? t === 1 && n.includes(ARM) : n.some(Boolean)) out[y * cw + x] = dark; else if (t) out[y * cw + x] = S.px[y * cw + x];
   }
-  cv.footX = 24; cv.footY = ch - 3; cv.hand = [cw / 2, 20]; cv.hand2 = cv.hand;
+  ctx.putImageData(im, 0, 0);
+  cv.footX = 24; cv.footY = ch - 3; cv.hand = [cw / 2, 20]; cv.hand2 = cv.hand; cv.res = 1;
   return cv;
 }
 
@@ -89,6 +87,7 @@ export function refSprite(ref, t, over = null) {
   if (ref.sp > 0.9) ref.mv = true; else if (ref.sp < 0.35) ref.mv = false;   // a little give, so he doesn't flicker between standing and running
   let pose = 'refstand', frame = 0, face = ref.face || 1;
   if (sig === 'throw') { pose = 'refthrow'; frame = u < 0.16 ? 0 : u < 0.34 ? 1 : 2; face = ref.throwFace || face; }
+  else if (sig === 'take') { pose = 'refcatch'; frame = u < 0.8 ? 0 : 1; }
   else if (sig && sig !== 'flagArm' && !ref.mv) {   // a signal: he stops and turns to the camera
     const arms = blendArms([8, 0, 8, 0], armsFor(sig, u, ref.dir || 1), ease(u / 0.3)).map((a) => Math.round(a / 4) * 4);
     return remember(`${look.key}|F|${arms}`, () => frontFrame(look, arms));

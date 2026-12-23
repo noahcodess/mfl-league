@@ -4,7 +4,7 @@
 import { yardX, MID_Y, YD, VIEW_H } from './fieldLayout.js';
 
 export const INJ_LEN = 4.4;   // how long the INJURY takeover holds on him (seconds)
-export const REPORT_IN = 0.6, REPORT_LEN = 7.5;   // the injury report: when it slides in (seconds into the play) and how long it stays
+export const REPORT_IN = 0.6;   // the injury report: when it slides in (seconds into the play). It stays up until that play is over
 
 // lineups: { home, away } from useGameLineups. injuries: game.injuries (simInjury). n: the play's number.
 export function lineupsAt(lineups, injuries = [], n = 0) {

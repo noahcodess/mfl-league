@@ -16,7 +16,7 @@ export default function DripTab({ player }) {
   const team = getTeam(player.teamId);
   const jerseys = useJerseys(team);
   const [version, setVersion] = useState(0);
-  const saved = usePlayerDrip(player.id, version);
+  const saved = usePlayerDrip(player, version);
   const status = useDripStatus(player.id, version);
   const { profile } = useSession();
   const commish = profile?.role === 'commissioner' || !!profile?.site_owner; // site owner: TEMPORARY test access
