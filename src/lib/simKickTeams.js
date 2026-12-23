@@ -20,6 +20,7 @@ const SCORE = {
   protect: (p) => avg(p, ['pass_block', 'strength', 'anchor']),                // hold the line on punts and field goals
   rush: (p) => avg(p, ['speed', 'block_shed', 'jumping']),                     // come after the kick
   hands: (p) => avg(p, ['catching', 'awareness']),                             // hold for the kicker
+  recover: (p) => Math.max(...['catching', 'ball_skills', 'catch_traffic', 'play_rec'].map((k) => p.r?.[k] ?? 0)) + rate(p, 'speed') * 0.25,   // go get an onside kick
 };
 // Returning kicks is speed plus his best move (elusiveness, run after catch or agility), half and half: the same thing simKicks uses on every return.
 // returnerFit turns it into 0 to 100 for the picker. Linemen, quarterbacks and kickers don't return kicks.
@@ -28,7 +29,7 @@ export const returnSkill = (r = {}) => Math.max(...['elusiveness', 'run_after_ca
 export const returnerFit = (r) => Math.max(3, Math.min(99, Math.round((returnSkill(r) - 45) * 1.85)));
 const best = (pool, score, n, skip = new Set()) => pool.filter((p) => !skip.has(p.id)).sort((a, b) => score(b) - score(a)).slice(0, n);
 
-// lineup: from buildLineup. Returns six units, each { key: label, players: [...] } with any specialist named.
+// lineup: from buildLineup. Returns seven units, each { key: label, players: [...] } with any specialist named.
 // pick: the player id a coach chose to return kicks (ignored if he can't play).
 export function buildKickTeams(lineup, pick = null) {
   const K = teamKicker(lineup), P = K, pool = lineup.all.filter((p) => p.pos !== 'QB' && p.pos !== 'K' && p.id !== K?.id);
@@ -37,6 +38,7 @@ export function buildKickTeams(lineup, pick = null) {
   const gunners = best(pool, SCORE.cover, 2), noGun = new Set(gunners.map((p) => p.id));
   return {
     kickoff: { label: 'Kickoff', kicker: K, players: [K, ...best(pool, SCORE.cover, 9)].filter(Boolean) },
+    hands: { label: 'Hands team', players: best(pool.filter((p) => SKILL.includes(p.pos)), SCORE.recover, 10) },   // out there when an onside kick is coming: no linemen
     kickReturn: { label: 'Kick return', returner, players: [returner, ...best(pool, SCORE.block, 9, noRet)].filter(Boolean) },
     punt: { label: 'Punt', punter: P, players: [P, ...gunners, ...best(pool, SCORE.protect, 7, noGun)].filter(Boolean) },
     puntReturn: { label: 'Punt return', returner, players: [returner, ...best(pool, SCORE.rush, 4, noRet), ...best(pool, SCORE.block, 9, noRet)].filter(Boolean).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i).slice(0, 10) },

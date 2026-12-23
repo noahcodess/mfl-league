@@ -23,16 +23,16 @@ const AIR = new Set(['hop', 'pop', 'topspin']);   // ends with the ball in the a
 
 // S: the scene. lineups: both teams. e: the engine's onside event.
 export function buildOnside(S, lineups, e) {
-  const play = S.play, kick = lineups[play.off].kickTeams.kickoff, rec = lineups[play.def].kickTeams.kickReturn;
-  frame(S, play, play.off === 'away' ? 35 : 65); S.lines = null;
+  const play = S.play, kick = lineups[play.off].kickTeams.kickoff, rec = lineups[play.def].kickTeams.hands || lineups[play.def].kickTeams.kickReturn, from = e.from || 35;   // the hands team
+  frame(S, play, play.off === 'away' ? from : 100 - from); S.lines = null;
   const dir = S.dir, T0 = (S.T0 = 3.2), k = e.kind, side = k.endsWith('_r') ? 1 : k.endsWith('_l') ? -1 : e.lat >= 0 ? 1 : -1;
   S.tee = { x: S.los, y: 0, t1: T0 };
   // Where it ends up sideways: rollers and curves go toward a sideline, the poke goes straight, the hop wherever the engine says.
   const latR = k === 'chase' ? clamp(e.lat * 0.15, -1.5, 1.5) : ['squib'].includes(k) ? clamp(e.lat * 0.3, -3, 3) : pathOf(k) === 'dribble' || pathOf(k) === 'curve' ? side * (9 + Math.abs(e.lat) * 0.6) : e.lat;
   const coverLats = k === 'chase' ? [-24, -20, -16, -12, -8, 8, 12, 16, 20, 24]
-    : k === 'overload' || pathOf(k) !== 'dribble' && pathOf(k) !== 'curve' ? (k === 'overload' ? [2, 5, 8, 11, 14, 17, 20, -7, -14, -21].map((l) => l * side) : [-22, -17, -12, -7, -3, 3, 7, 12, 17, 22])
-      : [1, 4, 7, 10, 13, 16, 20, -8, -15, -22].map((l) => l * side);
-  const K = S.add(kick.kicker, play.off, ...S.at(k === 'fake' ? -6.5 : -7.5, k === 'fake' ? 4 * side : -1.2), dir);
+    : k === 'fake' ? [6.5, 9, 11.5, 14, 17, 20, -4, -9, -15, -22].map((l) => l * side) : k === 'overload' || pathOf(k) !== 'dribble' && pathOf(k) !== 'curve' ? (k === 'overload' ? [3.6, 6, 8.5, 11, 14, 17, 20, -7, -14, -21].map((l) => l * side) : [-22, -17, -12, -7, -3, 3, 7, 12, 17, 22])
+      : [3.6, 6, 8.5, 11, 14, 17, 20.5, -8, -15, -22].map((l) => l * side);   // nobody stands in the kicker's way
+  const K = S.add(kick.kicker, play.off, ...S.at(k === 'fake' ? -6.5 : -7.5, k === 'fake' ? 2.4 * side : -1.2), dir);
   const cover = kick.players.filter((p) => p && p !== kick.kicker).slice(0, 10).map((p, i) => S.add(p, play.off, ...S.at(-5.5, spread(coverLats)[i] ?? 0), dir)).filter(Boolean);
   const front = [-18, -11, -5, 0, 5, 11, 18], back = [-12, 0, 12];
   const hands = rec.players.filter(Boolean).map((p, i) => S.add(p, play.def, ...(i < 7 ? S.at(11, front[i]) : i < 10 ? S.at(18, back[i - 7]) : S.at(30, 0)), -dir, 'lbset')).filter(Boolean);
@@ -48,7 +48,9 @@ export function buildOnside(S, lineups, e) {
   // The kick: a chain of bounces, each one starting where the last came down.
   const legs = PATHS[pathOf(k)], air = AIR.has(k), lastH = air ? 1.5 : 0.12;
   const pts = legs.map(([fd, fl, ap, dur], i) => { const [x, y] = S.at(e.d * fd, latR * fl); return { x, y, ap, dur, h: i === legs.length - 1 ? lastH : 0.12 }; });
-  const tRec = T0 + pts.reduce((n, p) => n + p.dur, 0), end = pts[pts.length - 1];
+  const end = pts[pts.length - 1], hang = pts.reduce((n, p) => n + p.dur, 0), run = winner ? dist(winner === K ? S.los : winner.side === play.off ? S.los - dir * 0.8 : winner.x, winner === K ? 0 : winner.y, end.x, end.y) / (winner.max * 0.97) + (winner === K ? 0.17 : 0.1) : 0;
+  if (run > hang) for (const p of pts) { p.dur *= run / hang; p.ap *= Math.min(1.4, run / hang); }   // it stays alive until he can really get there: nobody outruns his own legs
+  const tRec = T0 + Math.max(hang, run);
   const hop = (i) => (s) => { const p = pts[i]; if (p) s.throwBall(p.x, p.y, p.h, p.dur, p.ap, i + 1 < pts.length ? hop(i + 1) : null, { kick: i === 0 }); };
   S.when(T0, hop(0));
 
@@ -57,8 +59,8 @@ export function buildOnside(S, lineups, e) {
   const divers = cover.filter((a) => a !== winner).sort((a, b) => dist(a.x, a.y, end.x, end.y) - dist(b.x, b.y, end.x, end.y)).slice(0, 3);
   S.when(T0 + 0.05, () => divers.forEach((a, n) => {
     const ang = Math.PI + (n - 1) * 0.55, r = 2.1 + n * 0.3, at = [end.x + dir * Math.cos(ang) * r, clamp(end.y + Math.sin(ang) * r, -25, 25)];
-    a.brain = B.meet(at[0], at[1], tRec - 0.3 + n * 0.14 + S.rand() * 0.08, a.max * 1.25, (d, s) => {
-      d.brain = B.to(end.x - dir * 0.4, end.y + (n - 1) * 0.5, d.max * 1.3); s.setPose(d, 'layout', 0.32); d.hop = { t0: s.t, dur: 0.3, h: 0.22 };   // airborne at the ball
+    a.brain = B.meet(at[0], at[1], tRec - 0.3 + n * 0.14 + S.rand() * 0.08, a.max, (d, s) => {
+      d.brain = B.to(end.x - dir * 0.4, end.y + (n - 1) * 0.5, d.max); s.setPose(d, 'layout', 0.32); d.hop = { t0: s.t, dur: 0.3, h: 0.22 };   // airborne at the ball
       s.when(s.t + 0.24, (s3) => s3.knock(d, 1.5, { dur: 0.2 }));
     });
   }));
@@ -68,7 +70,7 @@ export function buildOnside(S, lineups, e) {
     const near = dist(a.x, a.y, end.x, end.y) < 16, late = mine ? 0.05 : 0.25, slot = [end.x + dir * Math.cos(ang) * r, clamp(end.y + Math.sin(ang) * r, -25, 25)];
     a.brain = near ? B.meet(slot[0], slot[1], tRec + late + S.rand() * 0.45, a.max * 0.95) : B.to(end.x + (a.side === play.off ? -dir : dir) * 6, clamp(a.y * 0.7, -24, 24), a.max * 0.6);
   }));
-  if (winner) S.when(winner === K ? T0 + 0.15 : T0 + 0.05, () => { winner.brain = B.meet(end.x, end.y, tRec, winner.max * 1.35); });   // the kicker sprints after his own kick
+  if (winner) S.when(winner === K ? T0 + 0.15 : T0 + 0.05, () => { winner.brain = B.meet(end.x, end.y, tRec, winner.max); });   // the kicker sprints after his own kick
 
   S.when(tRec, (s) => {
     if (!winner) { s.loose(dir * 0.5, 0, 0); return; }
@@ -81,9 +83,9 @@ export function buildOnside(S, lineups, e) {
     if (!e.got && !e.illegal && air) {   // the receiving team has it: down he goes, by his own choice or theirs
       const stop = [end.x + go * (e.adv || 0.5), end.y];
       winner.brain = B.to(stop[0], stop[1], 4);
-      if (e.tackled && tackler) { tackler.down = false; tackler.brain = B.meet(stop[0], stop[1], s.t + 0.45, tackler.max * 1.3, (a, s3) => { s3.setPose(a, 'wrap', 0.3); s3.knock(winner, null, { dur: 0.3 }); s3.knock(a, 1.6, { dur: 0.32 }); }); }
+      if (e.tackled && tackler) { tackler.down = false; tackler.brain = B.meet(stop[0], stop[1], s.t + 0.45, tackler.max, (a, s3) => { s3.setPose(a, 'wrap', 0.3); s3.knock(winner, null, { dur: 0.3 }); s3.knock(a, 1.6, { dur: 0.32 }); }); }
       else s.when(s.t + 0.35, (s3) => { s3.setPose(winner, 'stumble', 0.2); s3.when(s3.t + 0.15, (s4) => s4.knock(winner, null, { back: true, dur: 0.24 })); });   // slides
-    } else if (!e.got && !e.illegal && e.tackled && tackler) { tackler.down = false; tackler.brain = B.meet(end.x, end.y, s.t + 0.35, tackler.max * 1.3, (a, s3) => s3.knock(a, 1.6, { dur: 0.2 })); }   // lands on top of him
+    } else if (!e.got && !e.illegal && e.tackled && tackler) { tackler.down = false; tackler.brain = B.meet(end.x, end.y, s.t + 0.35, tackler.max, (a, s3) => s3.knock(a, 1.6, { dur: 0.2 })); }   // lands on top of him
     else if (e.got) { if (air) s.when(s.t + 0.4, (s3) => s3.knock(winner, null, { dur: 0.25 })); s.when(s.t + 1.1, (s3) => cover.forEach((c) => { if (!c.down && dist(c.x, c.y, end.x, end.y) < 9) s3.setPose(c, 'cheer', 1.2); })); }
   });
   if (e.illegal) S.flag = { at: tRec + 0.12, x: end.x, y: end.y };   // he touched it short of 10: the nearest official throws his flag

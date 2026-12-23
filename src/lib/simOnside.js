@@ -30,7 +30,7 @@ const pickBy = (R, list, w) => { let x = R.r() * list.reduce((n, p) => n + w(p),
 
 // kicking: the side kicking it. from: its own yard line it kicks from (35, or 20 after a safety).
 export function onsideKick(G, play, kicking, from = 35) {
-  const { R } = G, rcv = kicking === 'home' ? 'away' : 'home', K = G.teams[kicking].kick.kickoff, H = G.teams[rcv].kick.kickReturn;
+  const { R } = G, rcv = kicking === 'home' ? 'away' : 'home', K = G.teams[kicking].kick.kickoff, H = G.teams[rcv].kick.hands;
   const kicker = K.kicker, cover = K.players.filter((p) => p && p !== kicker), team = H.players.filter(Boolean);
   let x = R.r() * W; const [kind, label, , edge, ill] = ONSIDE.find((k) => (x -= k[2]) < 0) || ONSIDE[0];
   const myHands = Math.max(...cover.map((p) => hands(G, p))), theirHands = Math.max(...team.map((p) => hands(G, p)));
@@ -42,7 +42,7 @@ export function onsideKick(G, play, kicking, from = 35) {
   const by = got ? (kind === 'chase' ? kicker : pickBy(R, cover, (p) => hands(G, p) ** 2)) : illegal ? (kind === 'chase' ? kicker : pickBy(R, cover, (p) => val(G, p, 'speed'))) : pickBy(R, team, (p) => hands(G, p) ** 2);
   const tackled = !got && !illegal && R.chance(0.4), adv = tackled ? R.int(0, 2) : 0;   // the receiving team: slides, or gets dropped right there
   const tackler = tackled ? pickBy(R, cover, (p) => val(G, p, 'speed')) : null;
-  addEvent(play, 'onside', 0, { kind, d, got, illegal, by: by?.id, kicker: kicker?.id, tackled, tackler: tackler?.id, adv, lat: R.int(-8, 8) });
+  addEvent(play, 'onside', 0, { kind, d, got, illegal, by: by?.id, kicker: kicker?.id, tackled, tackler: tackler?.id, adv, lat: R.int(-8, 8), from });
   play.kind = 'kickoff'; play.onside = kind;
   const who = (p) => `${p?.number != null ? `#${p.number} ` : ''}${p?.last || 'someone'}`;
   if (illegal) addEvent(play, 'flag', 1.6, { name: 'Illegal touching', on: by?.id, team: kicking, yards: 0, accepted: true, spotBall: true });
