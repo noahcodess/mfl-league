@@ -55,7 +55,7 @@ export function pulseNow(G, call) {
   if (!c) return { v: null, p: 0, away: false };
   const away = s.poss === 'away', e = G.crowdE ?? (G.crowdE = crowdEnergy(c)), mom = clamp(G.mom || 0, -1, 1), { b, run, state } = crowdBelief(G);
   G.puntLoud = false; const m = away ? moment(s, G, call) : 0, quietPunt = away && s.down === 4 && call?.type === 'punt' && !G.puntLoud;   // moment() flips the punt coin for this snap
-  const raw = away ? (e * (quietPunt ? 0.12 : 0.3 + 0.72 * m) + (G.heat || 0) + (mom > 0 ? mom * 0.16 : mom * 0.12)) * b : e * 0.18;   // momentum: a rolling home team gets louder, a visiting surge quiets the house; b: do they still believe   // their own offense: the crowd hushes
+  const raw = away ? (e * (quietPunt ? 0.12 : 0.3 + 0.72 * m) + (G.heat || 0) + (mom > 0 ? mom * 0.24 : mom * 0.18)) * b : e * 0.18;   // momentum: a rolling home team gets louder, a visiting surge quiets the house; b: do they still believe   // their own offense: the crowd hushes
   let v = Math.round(clamp(raw > 0.8 ? 0.8 + (raw - 0.8) * 0.5 : raw, 0, 1) * 100);   // the top end comes hard: 100 (130 dB) takes everything at once
   const carry = away ? G.crowdCarry : null; G.crowdCarry = null;   // they just forced a flag: the house smells blood
   if (carry != null && hash(G.seed || 1, G.plays.length * 13 + 5) < (b >= 0.3 ? 0.94 : 0.6)) v = Math.min(100, Math.max(v, carry + Math.floor(hash(G.plays.length, G.seed || 1) * 5)));

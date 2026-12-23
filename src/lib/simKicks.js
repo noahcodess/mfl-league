@@ -2,7 +2,7 @@
 // the team's kicker. kickMath says what his leg does (range, makes, touchbacks, punt distance, shanks); the coverage, the
 // fair catch and the return are played out live by the players (liveKick). This writes down what happened.
 import { addEvent } from './simReport.js';
-import { clamp, stat, swing } from './simCore.js';
+import { clamp, stat } from './simCore.js';
 import { liveKickoff, livePunt } from './liveKick.js';
 import { legRating as leg, longest, makeOdds, touchbackOdds, kickoffOobOdds, puntDistance, puntHang, shankOdds, pinOdds } from './kickMath.js';
 
@@ -14,7 +14,7 @@ export const kickRange = (G, side) => Math.min(68, Math.floor(longest(leg(G, kic
 function returned(G, play, ret, out, t, kr) {
   const [n, y, td] = kr ? ['kr', 'kryds', 'krtd'] : ['pr', 'pryds', 'prtd'];
   addEvent(play, 'ret', t, { by: ret.id, yards: out.yards, fair: false, touchback: false, tackler: out.tackler?.id ?? null, kickerSave: out.saved });
-  stat(play, ret, n); stat(play, ret, y, out.yards); if (out.td) { stat(play, ret, td); swing(G, ret.side, 0.3); play.headline = kr ? 'KICK RETURN TD' : 'PUNT RETURN TD'; }
+  stat(play, ret, n); stat(play, ret, y, out.yards); if (out.td) { stat(play, ret, td); play.headline = kr ? 'KICK RETURN TD' : 'PUNT RETURN TD'; }
 }
 const yds = (n) => `${n} yard${Math.abs(n) === 1 ? '' : 's'}`;
 
@@ -59,7 +59,6 @@ export function fieldGoal(G, play) {
   play.kind = 'fg'; stat(play, K, 'fga'); if (good) { stat(play, K, 'fgm'); stat(play, K, 'fglong', dist); }
   addEvent(play, 'kick', 1.2, { kind: 'fg', by: K.id, dist, good });
   play.text = good ? `The ${dist}-yard field goal is GOOD.` : `The ${dist}-yard field goal is NO GOOD.`; play.headline = good ? 'FIELD GOAL' : 'NO GOOD';
-  swing(G, s.poss, good ? 0.06 : -0.12);
   return { good, time: 5 };
 }
 export function extraPoint(G, play, side) {

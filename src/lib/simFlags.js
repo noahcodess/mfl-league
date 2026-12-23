@@ -29,7 +29,7 @@ export function delayOfGame(G, play, crowd) {   // on the offense, 5 yards; the 
   addEvent(play, 'flag', 0, { name: 'Delay of game', on: qb.id, team: s.poss, yards, accepted: true, crowd }); stat(play, qb, 'pen'); stat(play, qb, 'penyds', yards);
   play.kind = 'penalty'; play.headline = 'FLAG'; play.clock.playClockAtSnap = 0;
   play.text = crowd ? `FLAG: Delay of game on the offense, ${yards} yards. They couldn't hear the call over the crowd.` : `FLAG: Delay of game on the offense, ${yards} yards.`;
-  if (crowd) { play.crowdHit = true; G.mom = Math.min(1, G.mom + 0.05); }
+  if (crowd) play.crowdHit = true;
   return { name: 'Delay of game', on: qb, side: s.poss, yards, off: true };
 }
 const FS_RATE = 0.03;   // tuned so a sold-out house averages about one crowd false start a game
@@ -45,7 +45,7 @@ function crowdFlag(G, play) {
 function crowdFalseStart(G, play) {
   const { R, s } = G, who = sloppy(G, R), name = 'False start', yards = Math.min(5, Math.floor(s.ballOn / 2));
   addEvent(play, 'flag', 0, { name, on: who.id, team: s.poss, yards, accepted: true, crowd: true }); stat(play, who, 'pen'); stat(play, who, 'penyds', yards);
-  play.kind = 'penalty'; play.headline = 'FLAG'; play.crowdHit = true; G.mom = Math.min(1, G.mom + 0.05); G.crowdFS = (G.crowdFS || 0) + 1;   // the crowd caused it: momentum to the home team
+  play.kind = 'penalty'; play.headline = 'FLAG'; play.crowdHit = true; G.crowdFS = (G.crowdFS || 0) + 1;   // the crowd caused it
   play.text = `FLAG: False start on ${who.last}, ${yards} yards. The crowd got to him!`;
   return { name, on: who, side: s.poss, yards, off: true };
 }

@@ -1,27 +1,45 @@
-// Clock management for both coaches: what the offense wants from the clock right now (stop it or run it), how fast it
-// snaps, when either side burns a timeout, when a hurrying offense with no timeouts spikes it, and whether a ball carrier
-// gets out of bounds. The coach and his players always want the same thing: the play caller, the tempo and the runner
-// all read clockGoal, so a team racing the clock throws to the sideline AND its runners get out, and a team killing the
-// clock runs AND its runners stay in bounds. Smarter (Clutch) coaches manage the end of a half better.
-const secondsLeft = (s) => (s.ot ? 0 : (4 - s.quarter) * s.qlen + s.clock);
-const leadOf = (s, side) => s.score[side] - s.score[side === 'home' ? 'away' : 'home'];
+// Tempo: what the team with the ball wants from the clock, how fast it gets the next snap off, and whether a ball carrier
+// gets out of bounds. Nothing here is on a timer: the coach compares his chance to win if he hurries with his chance if he
+// lets it run (coachView), so it changes with the score, the clock, the spot, both teams' timeouts and who gets the ball
+// after halftime. The play caller, the tempo and the runners all read the same answer: a team racing the clock throws to the
+// sideline AND its runners get out; a team killing it runs AND its runners stay in bounds. Timeouts and spikes: clockStop.
+import { view, worth } from './coachView.js';
 
-// What the team with the ball wants from the clock: 'stop' (two-minute drill, behind late), 'run' (protecting a lead,
-// way ahead) or null (play normal football).
-export function clockGoal(G) {
-  const s = G.s, up = leadOf(s, s.poss), t = secondsLeft(s), late = s.quarter === 4 && !s.ot;
-  if ((s.quarter === 2 && s.clock < 75) || (late && up < 0 && t < 210) || (late && up < -8 && t < 420)) return 'stop';
-  if ((late && up > 0 && t < 330) || (s.quarter >= 3 && up >= 17) || up >= 24) return 'run';
-  return null;
+// The gear for this snap: { goal: 'stop' | 'run' | null, rush: 2 (no huddle, sprint to the line) | 1 (a quick huddle) | 0 }.
+export function gear(G) {
+  const s = G.s, key = `${s.quarter}|${s.clock}|${s.poss}|${s.down}|${s.ballOn}|${s.score.home}|${s.score.away}|${s.to.home}${s.to.away}`;
+  if (G.gearKey !== key) { G.gearKey = key; G.gearNow = pick(G); }
+  return G.gearNow;
 }
+function pick(G) {
+  const s = G.s, v = view(G), last = v.half === 2, up = v.lead;
+  if (s.ot) return { goal: null, rush: 0 };
+  if (last && up < -16 && v.t < 240) return { goal: null, rush: 0 };                     // out of reach: nobody burns timeouts down 24
+  if ((last && up >= 17) || up >= 24) return { goal: 'run', rush: 0 };                 // way ahead: get out of here
+  const now = worth(v), hurry = worth(v, v.t - 7) - worth(v, v.t - 23), size = hurry / Math.max(0.03, Math.min(now, 1 - now, 0.35));   // how much 16 seconds matters here
+  // a kick wins it (or he's stuck deep with the score level): nobody's in a hurry, the other side shouldn't get the ball back
+  if (last && v.t <= 75 && ((up <= 0 && up > -3 && v.y >= 75) || (up === 0 && v.y < 40 && v.t < 45))) return { goal: 'run', rush: 0 };
+  if (!last && v.t < 75 && v.y < 15 && up > -8 && hurry < 0.006) return { goal: 'run', rush: 0 };   // backed up before the half: don't hand them a short field
+  if (hurry > 0 && !(last && up > 0)) {
+    let rush = size > 0.075 ? 2 : size > 0.035 ? 1 : 0;
+    if (!last && v.t <= 110) rush = Math.max(rush, hurry > 0.008 ? 2 : hurry > 0.0025 ? 1 : 0);     // the two-minute drill before halftime
+    if (!last && v.t <= 85 && v.y >= 22 && up < 17) rush = Math.max(rush, 1);
+    if (last && up < 0 && up >= -16) rush = Math.max(rush, v.t < 45 ? 2 : v.t < 130 ? 1 : 0);
+    if (v.t > (last ? 180 : 110)) rush = Math.min(rush, 1);
+    return { goal: rush ? 'stop' : null, rush };
+  }
+  if (last && up < 0) return v.t < 100 ? { goal: 'stop', rush: 1 } : { goal: null, rush: 0 };   // behind with time to burn: play football, just don't dawdle
+  return { goal: size < (last ? -0.02 : -0.028) && v.t < (last ? 340 : 150) ? 'run' : null, rush: 0 };
+}
+export const clockGoal = (G) => gear(G).goal;
 
-// The play clock is 25 seconds and starts at the whistle.
+// The play clock is 24 seconds and starts at the whistle.
 export const PLAY_CLOCK = 24;
 // How many seconds run off before the next snap when the clock is moving: most snaps come with about 10 left on the play
-// clock (15 used), a hurry-up snaps with 15-18 left, a team killing the clock lets it run down to 1 or 2.
+// clock, no huddle gets everyone set in 6 to 8 seconds, and a team killing the clock lets it run down to 1.
 export function tempo(G) {
-  const goal = clockGoal(G), { R } = G;
-  return goal === 'stop' ? R.int(7, 10) : goal === 'run' ? R.int(23, 24) : R.int(13, 17);
+  const { goal, rush } = gear(G), { R } = G;
+  return rush === 2 ? R.int(6, 8) : rush === 1 ? R.int(10, 12) : goal === 'run' ? R.int(22, 23) : R.int(13, 17);
 }
 
 // Does the ball carrier end up out of bounds? base: how often this kind of play ends there in normal football (rare:
@@ -33,20 +51,4 @@ export function outOfBounds(G, carrier, base, gain) {
   if (goal === 'stop') { const oob = G.R.chance(Math.min(0.85, base * 4 + 0.16 + iq * 0.4)); return { oob, gain: oob && gain > 3 ? gain - 1 : gain }; }
   if (goal === 'run') return { oob: G.R.chance(base * 0.12), gain, forced: true };
   return { oob: G.R.chance(base), gain, forced: true };   // he didn't want out: a defender drove him out
-}
-
-// With the clock running before a snap: does someone stop it? Returns { side, kind: 'timeout' } or { kind: 'spike' } or null.
-export function clockStop(G) {
-  const { s, R } = G, o = s.poss, d = o === 'home' ? 'away' : 'home', late = s.quarter === 4 && !s.ot, half = s.quarter === 2;
-  const offUp = leadOf(s, o), t = secondsLeft(s), toGoal = 100 - s.ballOn;
-  const sharp = (side) => G.teams[side].plan?.clutch ?? 0.6;
-  // the defense, behind late, stops the clock to get the ball back (a sharp coach doesn't wait too long)
-  if (late && offUp > 0 && offUp <= 16 && s.to[d] > 0 && s.clock < 120 + sharp(d) * 60 && t > 0) return { side: d, kind: 'timeout' };
-  // the offense racing the clock: needs points before the half or the game ends
-  const racing = (half && s.clock < 40 && toGoal < 60) || (late && offUp <= 0 && offUp >= -16 && s.clock < 100);
-  if (racing) {
-    if (s.to[o] > 0 && (s.clock < 30 || toGoal < 40 || R.chance(sharp(o) * 0.6))) return { side: o, kind: 'timeout' };
-    if (s.to[o] === 0 && s.clock < 35 && s.down < 3 && s.clock > 3) return { kind: 'spike' };
-  }
-  return null;
 }

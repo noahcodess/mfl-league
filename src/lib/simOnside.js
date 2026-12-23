@@ -6,7 +6,7 @@
 // down, or gets tackled if a cover man is right on him: nobody tries to run one back.
 // Eleven ways to kick it; the kicker's kick-and-chase (he pokes it straight ahead and races everyone to it) is called the
 // least and works the most. Writes an 'onside' event for the animation (sceneOnside) and returns { side, ballOn, time }.
-import { clamp, top, val, swing } from './simCore.js';
+import { clamp, top, val } from './simCore.js';
 import { legRating as leg } from './kickMath.js';
 import { addEvent } from './simReport.js';
 
@@ -47,7 +47,7 @@ export function onsideKick(G, play, kicking, from = 35) {
   const who = (p) => `${p?.number != null ? `#${p.number} ` : ''}${p?.last || 'someone'}`;
   if (illegal) addEvent(play, 'flag', 1.6, { name: 'Illegal touching', on: by?.id, team: kicking, yards: 0, accepted: true, spotBall: true });
   if (illegal) { play.flagged = true; play.headline = 'FLAG'; }
-  if (got) { play.headline = 'ONSIDE RECOVERED'; swing(G, kicking, 0.35); }
+  if (got) play.headline = 'ONSIDE RECOVERED';
   play.text = got ? `Onside kick, ${label}... ${who(by)} comes up with it! The kicking team keeps the ball at the ${50 - Math.abs(50 - (from + d))}!`
     : illegal ? `Onside kick, ${label}... ${who(by)} touches it ${d} yards out, before it goes 10. FLAG: illegal touching. The receiving team takes over right there.`
       : `Onside kick, ${label}... ${who(by)} ${tackled ? 'secures it and is dropped' : 'secures it and slides down'}. No luck for the kicking team.`;

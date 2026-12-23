@@ -5,8 +5,9 @@ import { dice, other, val, mix } from './simCore.js';
 import { scrimmage, doKickoff, doPat } from './simDrive.js';
 import { crowdEnergy } from './stadiumPulse.js';
 import { injuryReturns } from './simInjury.js';
-import { momentumStart } from './momentum.js';
-import { tempo, clockStop, PLAY_CLOCK } from './simClock.js';
+import { momentumStart, cool } from './momentum.js';
+import { tempo, gear, PLAY_CLOCK } from './simClock.js';
+import { clockStop, canKneel } from './clockStop.js';
 import { makePlan } from './coachPlan.js';
 import { overtime } from './simOvertime.js';
 import { tally } from './simStats.js';
@@ -28,7 +29,7 @@ function team(lineup, side, R) {
 }
 
 function endQuarter(G) {
-  const s = G.s; s.running = false;
+  const s = G.s; s.running = false; cool(G, s.quarter === 2 ? 0.35 : 0.85);
   if (s.quarter === 2) { s.quarter = 3; s.clock = s.qlen; s.to = { home: 3, away: 3 }; s.phase = 'kickoff'; s.kicker = G.openingReceiver; s.freeKick = false; }
   else if (s.quarter >= 4) { if (s.score.home === s.score.away) overtime(G); s.over = true; }
   else { s.quarter += 1; s.clock = s.qlen; }
@@ -43,13 +44,16 @@ export function stepGame(G) {
   if (s.clock <= 0 && (s.phase !== 'pat' || forced)) return endQuarter(G);
   if (s.phase === 'kickoff') return doKickoff(G);
   if (s.phase === 'pat') return doPat(G);
-  if (s.running) { // the clock runs between plays; the team that's behind burns timeouts late to stop it
-    const stop = clockStop(G);
-    if (stop?.kind === 'timeout') { s.to[stop.side] -= 1; s.snapClock = G.R.int(10, 16); G.timeouts.push({ n: G.plays.length + 1, side: stop.side, quarter: s.quarter, clock: s.clock }); }
-    else if (stop?.kind === 'spike') { const run = Math.min(s.clock - 1, G.R.int(4, 7)); s.clock -= run; s.snapClock = PLAY_CLOCK - run; G.spikeNow = true; }   // hurry to the line and spike it
+  s.rush = 0;   // how they got to the line: 2 no huddle, 1 a quick one (simClock)
+  if (s.running) { // the clock runs between plays until somebody stops it (clockStop)
+    const stop = clockStop(G), g = gear(G), hurried = g.goal === 'stop';
+    if (stop?.kind === 'timeout') { s.clock -= stop.burn || 0; s.to[stop.side] -= 1; cool(G, 0.88); s.snapClock = G.R.int(10, 16); G.timeouts.push({ n: G.plays.length + 1, side: stop.side, quarter: s.quarter, clock: s.clock }); }
     else {
-      let run = tempo(G), warn = false; if ((s.quarter === 2 || s.quarter === 4) && s.clock > 120 && s.clock - run <= 120) { run = s.clock - 120; warn = true; }   // the clock stops at 2:00: the two-minute warning (the snap starts it again)
+      let run = stop ? Math.min(s.clock - 1, stop.burn || G.R.int(6, 8)) : canKneel(G) ? PLAY_CLOCK - 1 : tempo(G), warn = false;
+      if (hurried && run >= s.clock && s.clock >= 6) run = s.clock - 1;                 // out of time: everybody sprints and it's snapped with a second left
+      if ((s.quarter === 2 || s.quarter === 4) && s.clock > 120 && s.clock - run <= 120) { run = s.clock - 120; warn = true; }   // the clock stops at 2:00: the two-minute warning (the snap starts it again)
       s.snapClock = warn ? G.R.int(8, 13) : Math.max(1, PLAY_CLOCK - run); if (warn) G.tmw = true; if (run >= s.clock) { s.clock = 0; return endQuarter(G); } s.clock -= run;
+      if (!warn) { s.rush = stop ? (run < 10 ? 2 : 0) : g.rush; G.spikeNow = !!stop; }
     }
   } else s.snapClock = G.R.int(8, 13);   // after a stoppage the 24 starts fresh and most snaps come with about 10 left
   return scrimmage(G);

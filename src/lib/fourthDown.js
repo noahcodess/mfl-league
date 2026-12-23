@@ -1,46 +1,47 @@
-// Fourth down (and the end-of-half field goal): go for it, kick it, or punt. The coach weighs what each choice is worth in
-// points (where the next possession starts and who has it), the chance his offense converts against this defense, and
-// the kick odds for his own kicker. Then his personality and the score and clock move him off the math: underdogs and
-// aggressive coaches go more, a team protecting a late lead plays it safe, a team that must score goes.
-// The coach never knows how a play will turn out: only how confident he is. That comes from his players' ratings (the kicker's
-// leg and accuracy), how his offense has been moving the ball today, and whether his kicker has already missed one today.
+// Fourth down: go for it, kick it, or punt. The coach takes his chance to win after each one (coachView: where the ball ends
+// up, who has it, the score, the clock, the timeouts, who gets the ball after halftime), weighs how likely each is to work
+// with his own players against this defense, and takes the best. That's why nobody goes for it on 4th and 19 unless it's
+// the last chance they'll get. His personality (and a shaky coach's nerves) only decide the close ones.
+// The coach never knows how a play will turn out: only how confident he is.
 import { kickOdds, kickRange } from './simKicks.js';
 import { working } from './coachPlan.js';
+import { view, ours, theirs, afterScore, afterTouchdown, ifItEnded } from './coachView.js';
+import { convertChance } from './winChance.js';
 
-// Points a team can expect from having the ball at `yardLine` (its own 1 to the other 99).
-export const ep = (yardLine) => -1 + 0.064 * Math.max(1, Math.min(99, yardLine));
-// The chance an offense picks up `toGo` yards on one snap (a normal matchup), before team strength.
-const CONVERT = [0, 0.68, 0.58, 0.52, 0.47, 0.43, 0.39, 0.36, 0.32, 0.3, 0.28];
-export const convertOdds = (toGo, edge = 0) => Math.max(0.05, Math.min(0.9, (CONVERT[Math.min(10, toGo)] ?? 0.2) * (toGo > 10 ? 0.8 : 1) + edge * 0.08));
-
-const secondsLeft = (s) => (s.ot ? 0 : (4 - s.quarter) * s.qlen + s.clock);
-const leadOf = (s) => s.score[s.poss] - s.score[s.poss === 'home' ? 'away' : 'home'];
+// The chance his offense picks this up: the league's rate at this distance, his team against theirs, and how it's moving today.
+function convert(G) {
+  const s = G.s, plan = G.teams[s.poss].plan || {}, foe = G.teams[G.defSide].plan || {};
+  const today = plan.report ? (working(plan, 'inside') + working(plan, 'short') + working(plan, 'quick') + working(plan, 'medium')) / 4 : 1;
+  return Math.max(0.01, Math.min(0.9, convertChance(Math.min(s.toGo, 100 - s.ballOn), s.ballOn + s.toGo >= 100) * (1 + ((plan.edge || 0) - (foe.edge || 0)) * 0.08) * (0.8 + today * 0.2)));
+}
+// The chance his kicker makes it. A kicker who's missed one today gets a little less trust.
+export function kickChance(G) {
+  const s = G.s, dist = 100 - s.ballOn + 17; if (dist > kickRange(G, s.poss)) return 0;
+  const missed = G.plays.some((p) => p.off === s.poss && (p.kind === 'fg' || p.kind === 'xp') && p.events.some((e) => e.type === 'kick' && e.good === false));
+  return kickOdds(G, s.poss, dist) * (missed ? 0.92 : 1);
+}
+// What each choice is worth: { go, fg, punt } as chances to win. A choice he doesn't have is -1.
+export function fourthOptions(G) {
+  const s = G.s, v = view(G), pc = convert(G), pk = kickChance(G), y = s.ballOn, left = v.t - 6;
+  if (s.ot) return overtimeOptions(G, v, pc, pk);
+  const go = pc * (y + s.toGo >= 100 ? afterTouchdown(v, left) : ours(v, left, v.lead, Math.min(99, y + s.toGo + 3))) + (1 - pc) * theirs(v, left, v.lead, 100 - y);
+  const fg = pk ? pk * afterScore(v, left, v.lead + 3) + (1 - pk) * theirs(v, left, v.lead, Math.max(20, 107 - y)) : -1;
+  return { go, fg, punt: left <= 0 ? ifItEnded(v) : theirs(v, left, v.lead, Math.max(y > 55 ? 12 : 16, 62 - y)) };
+}
+// Overtime has no clock and no punts: each side gets the ball at the 30.
+function overtimeOptions(G, v, pc, pk) {
+  const need = -v.lead;   // going second: how far behind
+  if (!G.otSecond) return { go: pc * 0.55 + (1 - pc) * 0.17, fg: pk ? pk * 0.36 + (1 - pk) * 0.17 : -1, punt: -1 };
+  return { go: pc * (need > 3 ? 0.4 : need === 3 ? 0.74 : 0.93), fg: pk ? (need > 3 ? 0 : need === 3 ? pk * 0.5 : pk) : -1, punt: -1 };
+}
 
 // Returns 'go' | 'fg' | 'punt'.
 export function fourthDown(G) {
-  const { s, R } = G, plan = G.teams[s.poss].plan || {}, oppPlan = G.teams[G.defSide].plan || {};
-  const toGoal = 100 - s.ballOn, dist = toGoal + 17, up = leadOf(s), t = secondsLeft(s), late = s.quarter === 4 && !s.ot;
-  const missed = G.plays.filter((p) => p.off === s.poss && (p.kind === 'fg' || p.kind === 'xp') && p.events.some((e) => e.type === 'kick' && e.good === false)).length;
-  const canKick = dist <= kickRange(G, s.poss), pk = canKick ? kickOdds(G, s.poss, dist) * (missed ? 0.88 : 1) : 0;   // a kicker who's missed today gets less trust
-  const moving = plan.report ? (working(plan, 'inside') + working(plan, 'short') + working(plan, 'quick') + working(plan, 'medium')) / 4 : 1;   // how today's offense is going
-  const halfEnds = (s.quarter === 2 || late) && s.clock <= 12;
-  if (s.ot === 1 && !G.otSecond && s.toGo <= 2) return 'go';   // going first in OT: a short 4th down is worth the touchdown
-  if (s.ot) return canKick && pk > 0.55 && (up >= -3 && up <= 0) ? 'fg' : 'go';
-  if (halfEnds) return canKick && pk > 0.12 && (!late || (up >= -3 && up <= 0) || up > 0) ? 'fg' : late && up < 0 ? 'go' : canKick ? 'fg' : 'punt';
-  // must score: late and down more than a field goal, or down at all with almost no time
-  const k = (s.qlen || 360) / 900;   // time windows are NFL minutes scaled to this league's quarter length
-  if (late && up === -3 && canKick && pk > 0.5 && t < 480 * k && R.chance(0.28 + (plan.clutch ?? 0.6) * 0.25)) return 'fg';   // down 3 late with a makeable kick: about 4 in 10 tie it, the rest go for the win (fewer overtimes)
-  if (late && ((up < -3 && t < 300 * k) || (up < 0 && t < 120 * k) || (up < -8 && t < 480 * k))) return canKick && up >= -3 && t < 40 ? 'fg' : 'go';
-  const pc = Math.max(0.05, Math.min(0.92, convertOdds(s.toGo, ((plan.edge || 0) - (oppPlan.edge || 0)) / 2) * (0.75 + moving * 0.25)));   // rolling: more likely to trust it
-  const go = pc * (ep(s.ballOn + s.toGo) + (s.ballOn + s.toGo >= 100 ? 2.5 : 0)) - (1 - pc) * ep(100 - s.ballOn);
-  const fg = canKick ? pk * (3 - ep(25)) - (1 - pk) * ep(Math.max(20, 100 - (s.ballOn - 7))) : -9;
-  const punt = toGoal < 38 ? -9 : -ep(Math.max(20, 100 - (s.ballOn + 38)));
-  // real coaches are more careful than the math; personality, being the underdog, and the scoreboard move that
-  let lean = -0.85 + (plan.aggression || 0) * 2;
-  if (late && up > 0) lean -= up <= 8 ? 0.5 : 1;                       // protecting a late lead: don't hand them a short field
-  if (late && up < 0) lean += 0.5;
-  if (s.quarter === 4 && t < 600 * k && up >= 1 && up <= 3 && canKick) lean -= 0.3;   // a field goal makes it a two-score game
-  lean += (R.r() - 0.5) * 0.5 * (1.3 - (plan.clutch ?? 0.6));          // a shakier coach is less consistent
-  const best = Math.max(go + lean, fg, punt);
-  return best === go + lean ? 'go' : best === fg ? 'fg' : 'punt';
+  const { s, R } = G, plan = G.teams[s.poss].plan || {}, w = fourthOptions(G), v = view(G), kick = Math.max(w.fg, w.punt);
+  const nerves = R.gauss(0, 0.005) * (1.5 - (plan.clutch ?? 0.6)), taste = Math.max(-0.014, Math.min(0.014, (plan.aggression || 0) * 0.05)) - 0.009;   // most coaches lean a hair safe
+  if (!s.ot && v.half === 2 && v.lead < 0 && Math.max(w.go, kick) < 0.004 && s.clock < 150) return 'go';                  // nothing left to lose
+  const early = v.half === 1 || v.t > 150 || (v.lead >= -8 && (v.t > 150 || (v.to >= 2 && v.t > 75))), safe = early ? Math.max(0, 48 - s.ballOn) * 0.0028 + Math.max(0, s.toGo - 3) * 0.0065 : 0;   // plenty of game left: nobody gambles in his own end
+  const edge = ((s.toGo >= 8 ? Math.min(0, taste + nerves) - 0.006 : taste + nerves) - safe) * Math.min(1, Math.max(early ? 0.3 : 0, Math.max(w.go, kick) * 4));   // long yardage has to clearly be the best call
+  if (w.go + edge > kick) return 'go';
+  return w.fg >= w.punt ? 'fg' : 'punt';
 }

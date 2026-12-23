@@ -1,7 +1,7 @@
 // Pass plays: sends the snap to the live field (livePlay), then writes down what happened there: the stats, the text and the
 // result the game runs on. Nothing about how the play turns out is decided here.
 import { addEvent } from './simReport.js';
-import { stat, swing } from './simCore.js';
+import { stat } from './simCore.js';
 import { livePass } from './livePlay.js';
 import { blockerOf, rushMove } from './liveTrench.js';
 
@@ -21,7 +21,7 @@ export function passPlay(G, play, sub, def, call) {
   if (why === 'away') { play.text = `${qb.last} ${thr.pressured ? 'gets rid of it as the rush gets there' : 'can\'t find anybody and throws it away'}. Incomplete.`; return { gain: 0, incomplete: true, time: w.t + 1 }; }
   const tgt = play.events.find((e) => e.type === 'throw'), T = w.list.find((b) => b.id === tgt.target), c = w.cover?.p; play.target = T.id; play.targetSlot = T.key; stat(play, T.p, 'tgt'); if (c) stat(play, c, 'tgtd');
   if (w.int) {
-    const d = w.int.p; stat(play, qb, 'int'); stat(play, d, 'dint'); swing(G, d.side, 0.22); play.headline = 'INTERCEPTION';
+    const d = w.int.p; stat(play, qb, 'int'); stat(play, d, 'dint'); play.headline = 'INTERCEPTION';
     play.text = `${qb.last} throws for ${T.p.last}... INTERCEPTED by ${d.last}!`;
     return { gain: Math.round(w.intAt), time: w.t + 1.5, turnover: 'int', by: d, retEnd: w.spot ?? w.intAt, retTd: why === 'td', oob: false };
   }
@@ -33,7 +33,7 @@ export function passPlay(G, play, sub, def, call) {
   }
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot), type = w.catchType;
   stat(play, qb, 'cmp'); stat(play, qb, 'pyds', gain); stat(play, qb, 'plong', gain); stat(play, T.p, 'rec'); stat(play, T.p, 'recyds', gain); stat(play, T.p, 'reclong', gain); stat(play, T.p, 'yac', gain - Math.min(w.air, gain)); if (c) stat(play, c, 'cmpd');
-  if (o.td) { stat(play, qb, 'ptd'); stat(play, T.p, 'rectd'); } if (gain - w.air >= 20) swing(G, T.p.side, 0.08);
+  if (o.td) { stat(play, qb, 'ptd'); stat(play, T.p, 'rectd'); }
   play.carrier = T.id; play.catchType = type;
   play.text = o.td ? `${qb.last} ${deep ? 'deep ' : ''}to ${T.p.last}... ${SCORES[0]}` : `${qb.last} ${deep ? 'deep to' : 'to'} ${T.p.last}${type === 'one-handed' ? ' with one hand' : type === 'diving' ? ' on a diving catch' : ''} for ${gain}${by(w)}.`;
   return { gain, ...o };
@@ -42,7 +42,7 @@ export function passPlay(G, play, sub, def, call) {
 function sacked(G, play, w, qb) {
   const d = (w.tackler || w.out.by || w.pressed), loss = Math.max(1, -Math.round(w.spot)); if (!w.pressed && d) { w.pressed = d; pressure(w, play); }
   addEvent(play, 'pressure', w.t, { by: d?.id, kind: 'sack', move: d ? rushMove(d.p) : 'speed rush' }); stat(play, qb, 'sk'); stat(play, qb, 'skyds', loss);
-  if (d) { stat(play, d.p, 'sacks'); stat(play, d.p, 'tkl'); swing(G, d.p.side, 0.1); const o = blockerOf(w, d); if (o) stat(play, o.p, 'sa'); }
+  if (d) { stat(play, d.p, 'sacks'); stat(play, d.p, 'tkl'); const o = blockerOf(w, d); if (o) stat(play, o.p, 'sa'); }
   play.kind = 'sack'; play.headline = 'SACK'; play.text = `${qb.last} is SACKED${d ? ` by ${d.p.last}` : ''} for a loss of ${loss}.`;
   return { gain: -loss, time: w.t + 1.5, fumble: w.fum || null };
 }

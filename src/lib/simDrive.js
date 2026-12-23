@@ -1,36 +1,35 @@
 // One snap at a time: runs a scrimmage play, a kickoff or the try after a touchdown, then settles what it did to the game
 // (yards, downs, points, who has the ball, the clock). Regulation and overtime both run on these.
 import { newPlay } from './simReport.js';
-import { clamp, other, stat, swing } from './simCore.js';
+import { clamp, other, stat } from './simCore.js';
 import { runPlay } from './simRun.js';
 import { passPlay } from './simPass.js';
 import { kickoff, punt, fieldGoal, extraPoint } from './simKicks.js';
 import { onsideKick } from './simOnside.js';
-import { offenseCall, goForTwo } from './simCalls.js';
+import { offenseCall } from './simCalls.js';
+import { goForTwo, wantOnside } from './scoreCalls.js';
 import { defenseCall } from './defenseBrain.js';
 import { remember, pickPlay, callByKey } from './simPlaybook.js';
 import { scout } from './coachPlan.js';
 import { preSnapFlag, postPlayFlag, delayOfGame } from './simFlags.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { pulseNow, stampPulse } from './stadiumPulse.js';
-import { settle } from './momentum.js';
+import { feel } from './momentum.js';
 import { injuryCheck } from './simInjury.js';
 
 export function sides(G) { const s = G.s; G.defSide = other(s.poss); G.O = G.teams[s.poss].O; G.D = G.teams[G.defSide].D; }
-const start = (G) => { const p = newPlay({ ...G.s, hash: 'middle' }, G.plays.length + 1); p.stats = []; if (G.tmw) { p.tmwBefore = true; G.tmw = false; } return p; };   // tmwBefore: the clock ran down to 2:00 before this snap
+const start = (G) => { const p = newPlay({ ...G.s, hash: 'middle' }, G.plays.length + 1); p.stats = []; if (G.s.rush) p.rush = G.s.rush; if (G.tmw) { p.tmwBefore = true; G.tmw = false; } return p; };   // tmwBefore: the clock ran down to 2:00 before this snap. rush: no huddle (2) or a quick one (1)
 function log(G, play, secs) {
   const s = G.s, was = s.clock; play.clock.seconds = s.ot ? 0 : Math.min(Math.round(secs), s.clock);
   if (!s.ot) s.clock -= play.clock.seconds;
   if (!s.ot && (s.quarter === 2 || s.quarter === 4) && was > 120 && s.clock <= 120) { s.running = false; play.twoMinute = true; }   // two-minute warning
+  feel(G, play);   // momentum: judged once, now that the play has settled
   play.after = { score: { ...s.score }, poss: s.poss, ballOn: s.ballOn, down: s.down, toGo: s.toGo, quarter: s.quarter, clock: s.clock, mom: Math.round(G.mom * 100) / 100 };
-  injuryCheck(G, play); settle(G); G.plays.push(play);   // anyone hurt on it; momentum drifts back toward the home edge
-  const lead = s.score.home - s.score.away;   // a one-score game late: the trailing side finds a little extra (the rally)
-  if (s.quarter === 4 && !s.ot && s.clock < (s.qlen || 360) * 0.5 && lead !== 0 && Math.abs(lead) <= 8) swing(G, lead > 0 ? 'away' : 'home', 0.02);
+  injuryCheck(G, play); G.plays.push(play);   // anyone hurt on it
   return play;
 }
 export function score(G, play, side, pts, how) {
   G.s.score[side] += pts; play.result.points = { side, pts, how }; G.scoring.push({ n: G.plays.length + 1, side, pts, how, quarter: G.s.quarter, clock: G.s.clock });
-  swing(G, side, pts >= 6 ? 0.25 : 0.08);
 }
 // A key play: a fourth down that isn't an obvious punt, or a big down late in a close game.
 export function isKeyPlay(G) {
@@ -40,9 +39,8 @@ export function isKeyPlay(G) {
 const give = (G, side, ballOn) => { const s = G.s; s.poss = side; s.ballOn = clamp(Math.round(ballOn), 1, 99); s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); s.running = false; s.phase = 'play'; };
 
 export function doKickoff(G) {
-  const s = G.s, play = start(G), rcv = other(s.kicker); play.off = s.kicker; play.def = rcv;
-  const behind = s.score[rcv] - s.score[s.kicker];   // onside kicks: only when losing, and only tried late when it's the last hope
-  if (G.forceOnside || (!s.freeKick && behind > 0 && behind <= 16 && s.quarter === 4 && s.clock < 150)) {   // forceOnside: the commissioner's test button
+  const s = G.s; s.rush = 0; const play = start(G), rcv = other(s.kicker); play.off = s.kicker; play.def = rcv;
+  if (G.forceOnside || wantOnside(G)) {   // forceOnside: the commissioner's test button
     G.forceOnside = false; const o = onsideKick(G, play, s.kicker, s.freeKick ? 20 : 35); s.freeKick = false;
     give(G, o.side, o.ballOn); return log(G, play, o.time);
   }
@@ -71,7 +69,7 @@ export function twoPoint(G, side) {
   log(G, play, 0); return good;
 }
 export function doPat(G) {
-  const s = G.s, side = s.patSide, diff = s.score[side] - s.score[other(side)];
+  const s = G.s; s.rush = 0; const side = s.patSide, diff = s.score[side] - s.score[other(side)];
   if (goForTwo(G, diff)) twoPoint(G, side);
   else { const play = start(G); play.off = side; play.def = other(side); if (extraPoint(G, play, side).good) score(G, play, side, 1, 'extra point'); log(G, play, 0); }
   s.phase = 'kickoff'; s.kicker = side;
@@ -122,17 +120,16 @@ export function scrimmage(G) {
       const at = Math.round(100 - (s.ballOn + res.retEnd)), ret = Math.max(0, Math.round(res.gain - res.retEnd)); if (ret) stat(play, res.by, 'intyds', ret);   // he ran it back as far as he really got
       if (res.retTd) { touchdown(d, 'interception return'); play.headline = 'PICK SIX'; stat(play, res.by, 'dtd'); } else give(G, d, at <= 0 ? 20 : at);
     } else if (res.fumble?.lost) {
-      play.result.turnover = 'fumble'; play.headline = 'FUMBLE'; swing(G, d, 0.2); ended = 'fumble';
+      play.result.turnover = 'fumble'; play.headline = 'FUMBLE'; ended = 'fumble';
       const at = 100 - clamp(Math.round(s.ballOn + (res.fumble.at ?? res.gain)), 1, 99); play.text += ` FUMBLE! Recovered by ${res.fumble.recoveredBy.last}.`;
       if (at >= 100) touchdown(d, 'fumble return'); else give(G, d, at);
     } else if (res.td || spot >= 100) { play.result.gain = 100 - s.ballOn; if (!res.td) creditTd(play); touchdown(o, call.type === 'run' || play.scramble ? 'run' : 'pass'); }
     else if (spot <= 0) { score(G, play, d, 2, 'safety'); play.result.safety = true; play.headline = 'SAFETY'; s.phase = 'kickoff'; s.kicker = o; s.freeKick = true; ended = 'safety'; }
     else {
       s.ballOn = spot;
-      const fourth = s.down === 4;
-      if (res.gain >= s.toGo) { play.result.firstDown = true; s.down = 1; s.toGo = Math.min(10, 100 - spot); if (res.gain >= 20) play.big = true; if (fourth) swing(G, o, 0.12); if (res.gain >= 20 && call.type === 'pass') swing(G, o, 0.06); }   // momentum: a 4th-down conversion, a big strike
-      else { s.down += 1; s.toGo -= res.gain; if (s.down === 4) swing(G, d, 0.04); }   // a 3rd-down stop
-      if (s.down > 4) { give(G, d, 100 - spot); swing(G, d, 0.15); play.result.turnover = 'downs'; play.headline = 'TURNOVER ON DOWNS'; ended = 'downs'; }
+      if (res.gain >= s.toGo) { play.result.firstDown = true; s.down = 1; s.toGo = Math.min(10, 100 - spot); if (res.gain >= 20) play.big = true; }
+      else { s.down += 1; s.toGo -= res.gain; }
+      if (s.down > 4) { give(G, d, 100 - spot); play.result.turnover = 'downs'; play.headline = 'TURNOVER ON DOWNS'; ended = 'downs'; }
       else moving = !res.incomplete && !(res.oob && (s.quarter === 2 || s.quarter === 4) && s.clock < 120);
     }
   }
