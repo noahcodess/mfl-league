@@ -3,7 +3,7 @@
 // with his own players against this defense, and takes the best. That's why nobody goes for it on 4th and 19 unless it's
 // the last chance they'll get. His personality (and a shaky coach's nerves) only decide the close ones.
 // The coach never knows how a play will turn out: only how confident he is.
-import { kickOdds, kickRange } from './simKicks.js';
+import { kickGuess, kickRange } from './simKicks.js';
 import { working } from './coachPlan.js';
 import { view, ours, theirs, afterScore, afterTouchdown, ifItEnded } from './coachView.js';
 import { convertChance } from './winChance.js';
@@ -18,7 +18,7 @@ function convert(G) {
 export function kickChance(G) {
   const s = G.s, dist = 100 - s.ballOn + 17; if (dist > kickRange(G, s.poss)) return 0;
   const missed = G.plays.some((p) => p.off === s.poss && (p.kind === 'fg' || p.kind === 'xp') && p.events.some((e) => e.type === 'kick' && e.good === false));
-  return kickOdds(G, s.poss, dist) * (missed ? 0.92 : 1);
+  return kickGuess(G, s.poss, dist) * (missed ? 0.92 : 1);
 }
 // What each choice is worth: { go, fg, punt } as chances to win. A choice he doesn't have is -1.
 export function fourthOptions(G) {
@@ -39,9 +39,9 @@ function overtimeOptions(G, v, pc, pk) {
 export function fourthDown(G) {
   const { s, R } = G, plan = G.teams[s.poss].plan || {}, w = fourthOptions(G), v = view(G), kick = Math.max(w.fg, w.punt);
   const nerves = R.gauss(0, 0.005) * (1.5 - (plan.clutch ?? 0.6)), taste = Math.max(-0.014, Math.min(0.014, (plan.aggression || 0) * 0.05)) - 0.009;   // most coaches lean a hair safe
-  if (!s.ot && v.half === 2 && v.lead < 0 && Math.max(w.go, kick) < 0.004 && s.clock < 150) return 'go';                  // nothing left to lose
-  const early = v.half === 1 || v.t > 150 || (v.lead >= -8 && (v.t > 150 || (v.to >= 2 && v.t > 75))), safe = early ? Math.max(0, 48 - s.ballOn) * 0.0028 + Math.max(0, s.toGo - 3) * 0.0065 : 0;   // plenty of game left: nobody gambles in his own end
-  const edge = ((s.toGo >= 8 ? Math.min(0, taste + nerves) - 0.006 : taste + nerves) - safe) * Math.min(1, Math.max(early ? 0.3 : 0, Math.max(w.go, kick) * 4));   // long yardage has to clearly be the best call
+  if (!s.ot && v.half === 2 && v.lead < 0 && Math.max(w.go, kick) < 0.004 && v.t < 125) return 'go';                  // nothing left to lose
+  const early = v.half === 1 || v.t > 150 || (v.lead >= -8 && (v.t > 150 || (v.to >= 2 && v.t > 75))), safe = early ? Math.max(0, 48 - s.ballOn) * 0.0028 + Math.max(0, s.toGo - 3) * 0.0065 + (s.toGo >= 9 ? 0.03 : 0) : 0;   // plenty of game left: nobody gambles in his own end
+  const edge = ((s.toGo >= 8 ? Math.min(0, taste + nerves) - 0.006 : taste + nerves) - safe) * Math.min(1, Math.max(early ? 0.6 : 0, Math.max(w.go, kick) * 4));   // long yardage has to clearly be the best call
   if (w.go + edge > kick) return 'go';
   return w.fg >= w.punt ? 'fg' : 'punt';
 }

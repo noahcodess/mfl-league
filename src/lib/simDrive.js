@@ -105,7 +105,7 @@ export function scrimmage(G) {
     if (s.down > 4) { give(G, d, 100 - s.ballOn); ended = 'downs'; moving = false; }
   } else {
     res = call.type === 'run' ? runPlay(G, play, call.sub, call, def) : passPlay(G, play, call.sub, def, call);
-    scout(G, o, call, def, res); remember(G, o, call, play, res);
+    scout(G, o, call, def, res, play); remember(G, o, call, play, res);
     secs = res.time; play.result.gain = res.gain; play.result.oob = !!res.oob; if (res.incomplete) play.result.incomplete = true; if (res.forced) play.result.forced = true;
     const flag = postPlayFlag(G, play, res, call), spot = s.ballOn + res.gain;
     if (flag) { // the play doesn't count

@@ -5,6 +5,7 @@
 import { pickPlay } from './simPlaybook.js';
 import { fourthDown } from './fourthDown.js';
 import { working, schemePull, soften } from './coachPlan.js';
+import { underFire } from './coachEyes.js';
 import { SCHEME_LEAN } from './playbookFormations.js';
 import { clockGoal } from './simClock.js';
 import { canKneel, kickNow } from './clockStop.js';
@@ -37,7 +38,8 @@ function play(G, must) {
   const runWorks = (working(plan, 'inside') + working(plan, 'outside')) / 2, passWorks = (working(plan, 'short') + working(plan, 'medium') + working(plan, 'quick')) / 3;
   const lean = (SCHEME_LEAN[plan.off]?.pass || 0) * schemePull(G) - (plan.run || 0)     // scheme (a small boost) and personality
     + (G.O.passEdge || 0)                                                              // what his players do best (bigger)
-    + Math.max(-0.06, Math.min(0.06, (passWorks - runWorks) * 0.2))                    // keep doing what's working
+    + Math.max(-0.09, Math.min(0.09, (passWorks - runWorks) * 0.3))                    // keep doing what's working
+    - 0.05 * underFire(plan)                                                           // can't protect him: hand it off a little more
     + (hurry ? 0 : Math.max(-0.05, Math.min(0.05, (G.hot?.[side] || 0) * 0.015)));     // a hot quarterback keeps throwing
   pass += Math.max(-0.16, Math.min(0.16, lean));
   if (hurry) pass = Math.max(pass, 0.85);
@@ -68,6 +70,7 @@ function depth(G, plan, ctx, must, up, t) {
   if (ctx.clock) { w.deep *= 0.4; w.quick *= 1.4; }
   const lean = SCHEME_LEAN[plan.off]?.depth || {}, pull = schemePull(G);
   for (const k of Object.keys(w)) w[k] *= soften(lean[k], pull) * working(plan, k);
+  const fire = underFire(plan); w.quick *= 1 + 1.6 * fire; w.short *= 1 + 0.5 * fire; w.deep *= 1 - 0.4 * fire; w.medium *= 1 - 0.15 * fire;   // sacked a lot lately: get it out of his hands
   w.deep *= Math.exp((plan.risk || 0) * 1.5 + Math.max(0, mine) * 0.4) * (up < -10 ? 1.4 : 1);
   if (must || goalNow) { if (need > 6) w.quick = 0; if (need > 10) w.short *= 0.25; }   // it has to get there: throw it past the sticks
   if (!roomDeep) { w.deep = 0; w.medium *= 0.6; }

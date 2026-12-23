@@ -3,13 +3,13 @@
 // more, and kicks it onside only when there isn't time to kick deep, get a stop and get the ball back.
 import { view, afterScore, deepKick, onsideKickOff } from './coachView.js';
 import { TWO_POINT } from './winChance.js';
-import { kickOdds } from './simKicks.js';
+import { kickGuess } from './simKicks.js';
 
 // diff: the scoring team's lead right after the six points. True = go for two.
 export function goForTwo(G, diff) {
   const s = G.s, side = s.patSide || s.poss, plan = G.teams[side]?.plan || {};
   if (s.ot >= 2) return true;
-  const v = view(G, side), make = kickOdds(G, side, 33);
+  const v = view(G, side), make = kickGuess(G, side, 33);
   if (v.half === 2 && v.t <= 0 && diff > 0) return false;                               // already won
   const two = TWO_POINT * afterScore(v, v.t, diff + 2) + (1 - TWO_POINT) * afterScore(v, v.t, diff), one = make * afterScore(v, v.t, diff + 1) + (1 - make) * afterScore(v, v.t, diff);
   if (diff === -1 && v.half === 2 && v.t < 60) return G.R.chance(0.35 + (plan.aggression || 0));   // a coin flip either way: some coaches go for the win right now

@@ -3,6 +3,7 @@
 // and whether his team is the favorite or the underdog today. The report: what's working for his offense, what the other
 // defense keeps calling, and what the other offense likes on each down. Bot and human coaches use the same brain.
 import { autoScheme } from './schemes.js';
+import { watch } from './coachEyes.js';
 
 // aggression: going for it on 4th, deep shots, two-point tries. run: leans run (+) or pass (-). risk: shot plays.
 const STYLE = {
@@ -36,18 +37,21 @@ export const family = (call) => (call.type === 'run' ? (call.sub === 'outside' ?
 // fool him). A sharper coach trusts what he sees sooner. Returns a multiplier around 1.
 export function working(plan, fam) {
   const f = plan.report.fam[fam]; if (!f) return 1;
-  const prior = fam === 'inside' || fam === 'outside' ? 4.2 : fam === 'deep' ? 8.5 : 6, w = 3 / plan.sharp;
+  const prior = fam === 'inside' || fam === 'outside' ? 4.2 : fam === 'deep' ? 8.5 : 6, w = 6.5 / plan.sharp;   // three bad runs in a row is only three runs: he leans away from them, he doesn't quit on them
   const avg = (f.yds + prior * w) / (f.n + w);
-  return Math.max(0.6, Math.min(1.6, 1 + ((avg - prior) / prior) * 0.9 * plan.sharp));
+  return Math.max(0.6, Math.min(1.5, 1 + ((avg - prior) / prior) * 0.8 * plan.sharp));
 }
 
 // What each side remembers after a snap: the offense logs its own result, the defense logs what the offense called.
-export function scout(G, side, call, def, res) {
+export function scout(G, side, call, def, res, play) {
   const off = G.teams[side].plan, defn = G.teams[side === 'home' ? 'away' : 'home'].plan;
   if (!off || !defn || !call?.type || (call.type !== 'run' && call.type !== 'pass')) return;
+  if (play) watch(off, call, play, res);
   const fam = family(call), f = (off.report.fam[fam] ||= { yds: 0, n: 0 });
+  f.yds *= 0.95; f.n *= 0.95;   // newer plays count a little more than old ones
   f.yds += Math.max(-8, Math.min(30, res?.turnover ? -8 : res?.gain || 0)); f.n += 1;
   const od = off.report.oppDef; od.plays += 1; if (def?.blitz) od.blitz += 1; if (def?.cov === 'zone') od.zone += 1; if ((def?.deep || 0) < -0.3) od.deepHelp += 1;
+  if (def?.blitz && call.type === 'pass') { const b = (defn.report.myBlitz ||= { n: 0, home: 0 }); b.n += 1; if (play?.events.some((e) => e.type === 'pressure')) b.home += 1; }   // did his blitz get home?
   const s = G.s, dd = s.down === 1 ? '1st' : s.toGo <= 3 ? 'short' : s.toGo >= 8 ? 'long' : 'mid', k = (defn.report.oppOff[dd] ||= { pass: 0, n: 0 });
   k.n += 1; if (call.type === 'pass') k.pass += 1;
   if (call.form) {   // both sides remember what this offense runs out of each formation

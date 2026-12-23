@@ -8,7 +8,9 @@ import { legRating as leg, longest, makeOdds, touchbackOdds, kickoffOobOdds, pun
 
 export const kickerOf = (G, side) => G.teams[side].kick.fieldGoal.kicker;
 // The longest field goal this kicker would ever try (his comfortable range plus a couple of yards on a must-have kick).
-export const kickRange = (G, side) => Math.min(68, Math.floor(longest(leg(G, kickerOf(G, side), 'kick_power')) + 2));
+// What a coach believes, from his kicker's ratings alone: he doesn't know if today is one of the kicker's good days.
+export const kickRange = (G, side) => Math.min(68, Math.floor(longest(kickerOf(G, side)?.r?.kick_power ?? 40) + 2));
+export const kickGuess = (G, side, dist) => { const r = kickerOf(G, side)?.r || {}; return makeOdds(dist, r.kick_power ?? 40, r.kick_accuracy ?? 40); };
 
 // The return, written down: stats, the event the graphics read, a touchdown's lift.
 function returned(G, play, ret, out, t, kr) {

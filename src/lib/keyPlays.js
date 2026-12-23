@@ -109,8 +109,8 @@ export function optionOf(key, m) {
 export const keyPlayOptions = (m, keys = keyPlayKeys(m)) => keys.map((k) => optionOf(k, m)).filter(Boolean).map((o, i) => (i === 0 && m.advice ? { ...o, note: 'Staff pick' } : o));
 
 export const TEST_MOMENTS = [
-  { down: 4, togo: 4, ballOn: 66, quarter: 4, secs: 161, lead: -4 }, { down: 4, togo: 1, ballOn: 45, quarter: 3, secs: 310, lead: 3 }, { down: 3, togo: 9, ballOn: 58, quarter: 2, secs: 38, lead: 0 },
-  { down: 3, togo: 3, ballOn: 97, quarter: 4, secs: 12, lead: -5 }, { down: 4, togo: 8, ballOn: 30, quarter: 4, secs: 95, lead: -7 }, { down: 4, togo: 40, ballOn: 35, quarter: 3, secs: 200, lead: -3 },
+  { down: 4, togo: 4, ballOn: 66, quarter: 4, secs: 161, lead: -4, to: 2, advice: 'go' }, { down: 4, togo: 1, ballOn: 45, quarter: 3, secs: 310, lead: 3 }, { down: 3, togo: 9, ballOn: 58, quarter: 2, secs: 38, lead: 0 },
+  { down: 3, togo: 3, ballOn: 97, quarter: 4, secs: 12, lead: -5 }, { down: 4, togo: 8, ballOn: 30, quarter: 4, secs: 95, lead: -7, to: 3, advice: 'punt' }, { down: 4, togo: 40, ballOn: 35, quarter: 3, secs: 200, lead: -3, to: 3, advice: 'punt' },
   { down: 3, togo: 2, ballOn: 52, quarter: 1, secs: 240, lead: 0 }, { down: 2, togo: 8, ballOn: 60, quarter: 4, secs: 10, lead: -2 },
 ];
 

@@ -2,12 +2,13 @@
 // clock run down to kick the winner with nothing left on it, and when it can just take a knee. Same brain for bots and people's teams.
 import { view, worth, ifItEnded } from './coachView.js';
 import { gear, PLAY_CLOCK } from './simClock.js';
-import { kickOdds, kickRange } from './simKicks.js';
+import { fourthOptions } from './fourthDown.js';
+import { kickGuess, kickRange } from './simKicks.js';
 
 export const kickDist = (s) => 100 - s.ballOn + 17;
 // Would a field goal change who's winning (or tie it), or is it the end of the 2nd quarter, when any points help?
 export const fgHelps = (v) => v.half === 1 || (v.lead <= 0 && v.lead >= -3);
-export const makeIt = (G) => (kickDist(G.s) <= kickRange(G, G.s.poss) ? kickOdds(G, G.s.poss, kickDist(G.s)) : 0);
+export const makeIt = (G) => (kickDist(G.s) <= kickRange(G, G.s.poss) ? kickGuess(G, G.s.poss, kickDist(G.s)) : 0);
 const halfClock = (s) => !s.ot && (s.quarter === 2 || s.quarter === 4);
 
 // Taking a knee: only when the knees left really do run out the clock (each one burns about 25 seconds unless the other side has a
@@ -26,14 +27,14 @@ export function clockStop(G) {
   const v = view(G), g = gear(G), helps = fgHelps(v), pk = helps && s.clock <= 45 ? makeIt(G) : 0, last = G.plays[G.plays.length - 1];
   // in easy range with the winning (or half-ending) kick: let it run down, then stop it with 3 or 4 seconds left
   const wins = v.half === 2 && v.lead > -3 && pk > 0.6, easy = wins || (v.half === 1 && pk > 0.4 && s.clock <= (s.down === 4 ? 26 : pk > 0.7 ? 14 : 0)) || (pk > 0.8 && s.clock <= 11);
-  if (easy && s.clock <= PLAY_CLOCK + 2 && s.clock > 4 && (v.to || s.down < 4)) return v.to ? { side: o, kind: 'timeout', burn: s.clock - R.int(3, 4) } : { kind: 'spike', burn: Math.max(R.int(6, 8), s.clock - R.int(3, 5)) };
+  if (easy && s.clock <= PLAY_CLOCK + 2 && s.clock > 4 && (v.to || (s.down < 4 && s.clock >= 10))) return v.to ? { side: o, kind: 'timeout', burn: s.clock - R.int(3, 4) } : { kind: 'spike', burn: Math.max(R.int(6, 8), s.clock - R.int(3, 5)) };
   if (g.goal === 'stop' && !wins) {
     const slow = (last?.result?.gain || 0) >= 18 || (last?.result?.gain || 0) <= -5, saving = v.to === 1 && pk > 0.4;   // a long way to run back to the ball; the last one is for the kick
-    if (v.half === 1 && s.down === 4 && s.ballOn < 55) return null;                         // about to punt before the half: let it run
+    if (s.down === 4) { const w = fourthOptions(G); if (w.punt > Math.max(w.go, w.fg)) return null; }   // about to punt it: no sense stopping the clock for them
     const now = s.clock <= 9 || (!saving && s.clock <= (v.to === 1 ? 18 : 24)) || (v.to >= 2 && s.clock <= 48) || (v.to === 3 && s.clock <= 68) || (slow && v.to >= 2 && s.clock <= 85) || (s.down === 4 && s.clock <= 60);
     if (v.to > 0 && now) return { side: o, kind: 'timeout' };
     // no timeout to use: spike it to get the kicker on, or once to catch their breath (never on 4th down: it costs one)
-    if (s.clock >= 9 && v.to < 2 && (!v.to || s.clock <= 16 || R.chance(0.5)) && ((pk > 0.4 && s.down < 4 && s.clock <= 28) || (s.down < 3 && s.clock <= 42 && s.clock >= 14 && R.chance(0.6)))) return { kind: 'spike' };
+    if (s.clock >= 10 && v.to < 2 && !(v.to && s.ballOn >= 90) && (!v.to || s.clock <= 16 || R.chance(0.5)) && ((pk > 0.4 && s.down < 4 && s.clock <= 28) || (s.down < 3 && s.clock <= 42 && s.clock >= 14 && R.chance(0.6)))) return { kind: 'spike' };
     return null;
   }
   // the defense wants the ball back with time on it: a timeout now saves the whole play clock

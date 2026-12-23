@@ -9,6 +9,7 @@ import { momentumStart, cool } from './momentum.js';
 import { tempo, gear, PLAY_CLOCK } from './simClock.js';
 import { clockStop, canKneel } from './clockStop.js';
 import { makePlan } from './coachPlan.js';
+import { halftimeTalk } from './coachEyes.js';
 import { starTruth } from './starTruth.js';
 import { overtime } from './simOvertime.js';
 import { tally } from './simStats.js';
@@ -25,12 +26,12 @@ function team(lineup, side, R) {
   const wr = (p) => mix(G0, p, { route_running: 0.4, speed: 0.3, catching: 0.3 }, 50);
   O.star = wr(O.WR1) >= wr(O.WR2) ? 'WR1' : 'WR2';
   // an offense with a better passer than runner throws a little more, and the other way round
-  O.passEdge = Math.max(-0.13, Math.min(0.13, (val(G0, O.QB, 'short_acc', 55) - val(G0, O.RB, 'vision', 55)) / 170));
+  O.passEdge = Math.max(-0.13, Math.min(0.13, ((O.QB.r.short_acc ?? 55) - (O.RB.r.vision ?? 55)) / 260));
   return { id: lineup.teamId, O, D, kick, bench: lineup.bench.map(one) };
 }
 
 function endQuarter(G) {
-  const s = G.s; s.running = false; cool(G, s.quarter === 2 ? 0.35 : 0.85);
+  const s = G.s; s.running = false; cool(G, s.quarter === 2 ? 0.35 : 0.85); if (s.quarter === 2) { halftimeTalk(G.teams.home.plan); halftimeTalk(G.teams.away.plan); }
   if (s.quarter === 2) { s.quarter = 3; s.clock = s.qlen; s.to = { home: 3, away: 3 }; s.phase = 'kickoff'; s.kicker = G.openingReceiver; s.freeKick = false; }
   else if (s.quarter >= 4) { if (s.score.home === s.score.away) overtime(G); s.over = true; }
   else { s.quarter += 1; s.clock = s.qlen; }
@@ -50,7 +51,7 @@ export function stepGame(G) {
     const stop = clockStop(G), g = gear(G), hurried = g.goal === 'stop';
     if (stop?.kind === 'timeout') { s.clock -= stop.burn || 0; s.to[stop.side] -= 1; cool(G, 0.88); s.snapClock = G.R.int(10, 16); G.timeouts.push({ n: G.plays.length + 1, side: stop.side, quarter: s.quarter, clock: s.clock }); }
     else {
-      let run = stop ? Math.min(s.clock - 1, stop.burn || G.R.int(6, 8)) : canKneel(G) ? PLAY_CLOCK - 1 : tempo(G), warn = false;
+      let run = stop ? Math.min(Math.max(6, s.clock - 3), stop.burn || G.R.int(6, 8)) : canKneel(G) ? PLAY_CLOCK - 1 : tempo(G), warn = false;
       if (hurried && run >= s.clock && s.clock >= 6) run = s.clock - 1;                 // out of time: everybody sprints and it's snapped with a second left
       if ((s.quarter === 2 || s.quarter === 4) && s.clock > 120 && s.clock - run <= 120) { run = s.clock - 120; warn = true; }   // the clock stops at 2:00: the two-minute warning (the snap starts it again)
       s.snapClock = warn ? G.R.int(8, 13) : Math.max(1, PLAY_CLOCK - run); if (warn) G.tmw = true; if (run >= s.clock) { s.clock = 0; return endQuarter(G); } s.clock -= run;

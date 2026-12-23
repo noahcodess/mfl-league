@@ -2,17 +2,12 @@
 // the moment (short yardage, red zone, goal line, two-minute, killing clock, 3rd and long), his scheme's favorite plays and
 // formations (a small boost, smaller in clutch time), what has worked today, what the other defense keeps doing (blitzing,
 // sitting in zone, playing man), which receiver has the best matchup, and not running the same thing over and over.
-import { mix, val } from './simCore.js';
 import { RUNS } from './playbookRuns.js';
 import { PASSES } from './playbookPasses.js';
 import { FORMATIONS, SCHEME_FORMATIONS } from './playbookFormations.js';
+import { likes, underFire } from './coachEyes.js';
 import { working, family, myTendency, schemePull, soften } from './coachPlan.js';
 
-// How much better this receiver should beat his man today, roughly (positive = good matchup).
-function edge(G, slot) {
-  const p = G.O[slot], c = { WR1: G.D.CB1, WR2: G.D.CB2, TE: G.D.SS, RB: G.D.LB1 }[slot];
-  return mix(G, p, { route_running: 0.4, speed: 0.3, release: 0.15, catching: 0.15 }, 50) - mix(G, c, { man_cover: 0.35, zone_cover: 0.35, speed: 0.3 }, 45);
-}
 const CTX_TAGS = ['short', 'red', 'goal', 'clock', 'hurry', 'long'];
 const DEFAULT_PLAN = { off: 'balanced', sharp: 1, report: { fam: {}, oppDef: { plays: 0, blitz: 0, zone: 0, deepHelp: 0 }, sig: { off: 0, n: 0 } } };
 
@@ -23,7 +18,7 @@ export function pickPlay(G, type, sub, ctx) {
   const mem = (G.calls ||= { home: [], away: [] })[side], tg = (G.targets ||= { home: {}, away: {} })[side];
   const total = Object.values(tg).reduce((a, b) => a + b, 0) || 1, ranOk = (G.runGain?.[side] || 0) / Math.max(1, G.runs?.[side] || 1);
   const seen = Math.max(4, od.plays), blitzRate = od.blitz / seen, zoneRate = od.zone / seen, sigShare = rep.sig.n ? rep.sig.off / rep.sig.n : 0;
-  const forms = SCHEME_FORMATIONS[plan.off] || SCHEME_FORMATIONS.balanced, qbFast = val(G, G.O.QB, 'speed', 50) >= 74, pull = schemePull(G);
+  const forms = SCHEME_FORMATIONS[plan.off] || SCHEME_FORMATIONS.balanced, qbFast = (G.O.QB.r.speed ?? 50) >= 78, fire = underFire(plan), pull = schemePull(G);
   const list = type === 'run' ? (sub === 'sneak' ? RUNS.filter((p) => p.sub === 'sneak') : RUNS) : PASSES.filter((p) => p.sub === sub);
   const scored = list.map((pl) => {
     let w = soften(forms[pl.form] ?? 0.5, pull);                                   // his scheme's formations and plays: a small boost
@@ -40,20 +35,22 @@ export function pickPlay(G, type, sub, ctx) {
     if (ctx.clock && pl.tags.includes('hurry')) w *= 0.5;                          // killing clock: stay in bounds
     const m = pl.mods || {};
     if (type === 'run') {
+      if (fire && /Draw/.test(pl.concept || '')) w *= 1 + fire;
       w *= working(plan, pl.sub === 'outside' ? 'outside' : 'inside');
-      if (pl.sub === 'sneak') w = ctx.short ? (ctx.goal ? 3 : 2) * (val(G, G.O.QB, 'strength', 55) >= 60 ? 1.3 : 1) : 0;
+      if (pl.sub === 'sneak') w = ctx.short ? (ctx.goal ? 3 : 2) * ((G.O.QB.r.strength ?? 55) >= 60 ? 1.3 : 1) : 0;
       if (m.option) w *= qbFast ? 1.8 : 0.3;                                       // option runs need a quarterback who can run
       if (m.qb) w *= qbFast ? 0.45 : 0.06;                                         // designed quarterback runs: only for one who can move
       if (m.carrier) w *= 0.3;                                                     // jets and end arounds: a change-up now and then
       if (m.vsRush) w *= ctx.long ? 1 + blitzRate * 2 : 0.5;
     } else {
-      w *= working(plan, pl.mods.screen ? 'screen' : pl.mods.pa ? 'pa' : pl.sub);
+      if (fire) w *= m.screen ? 1 + fire : m.rollout || (m.protect || 0) > 0.1 ? 1 + 0.7 * fire : m.pa ? 1 - 0.35 * fire : 1;   // he's getting hit: screens, moving pockets, extra blockers, fewer slow fakes
+      w *= pl.mods.screen || pl.mods.pa ? working(plan, pl.mods.screen ? 'screen' : 'pa') : 1;   // how deep to throw already read what's working (simCalls)
       if (m.flea) w *= ranOk > 4 ? 0.15 : 0.05;                                    // a trick play, not a habit
       if (m.pa) w *= (m.screen ? 0.5 : 1) * (ranOk > 4.4 ? 1.8 : ranOk < 3.2 ? 0.6 : 1) * 1.4;              // play action works once the run is working
       if (m.rpo) w *= working(plan, 'inside') > 1.05 ? 1.5 : 1;
       w *= 1 + ((m.beatsZone || 0) * (zoneRate - 0.4) + (m.beatsMan || 0) * (0.6 - zoneRate) + (m.beatsBlitz || 0) * blitzRate) * 2 * plan.sharp;
       const first = pl.read[0];
-      w *= Math.exp(edge(G, first) / 14) * Math.max(0.5, 1.2 - ((tg[first] || 0) / total) * 0.8) * (first === G.O.star ? 1.4 : 1);   // feed the matchup, spread it around
+      w *= likes(G, first) * Math.max(0.5, 1.2 - ((tg[first] || 0) / total) * 0.8) * (first === G.O.star ? 1.4 : 1);   // feed the matchup, spread it around
     }
     if (mem.slice(-3).includes(pl.concept)) w *= 0.3;                             // don't keep running the same thing
     const tend = myTendency(plan, pl.form);                                         // break your own tendencies: the defense is watching

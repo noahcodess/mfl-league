@@ -7,8 +7,8 @@
 //  - the moment: down and distance, field zone, two-minute drill, a lead to protect.
 // He also keeps the offense guessing: the same coverage three times in a row gets rare.
 import { DEF_CALLS } from './playbookDefense.js';
-import { readOffense, schemePull, soften } from './coachPlan.js';
-import { val } from './simCore.js';
+import { readOffense, schemePull, soften, working } from './coachPlan.js';
+import { hurting } from './coachEyes.js';
 
 const secondsLeft = (s) => (s.ot ? 0 : (4 - s.quarter) * s.qlen + s.clock);
 const STACKED = ['gun_bunch', 'gun_trips', 'twins'];
@@ -22,8 +22,9 @@ export function defenseCall(G, call = {}) {
   if (late && offLead < 0 && offLead >= -16 && (t < 100 || (offLead >= -8 && t < 140)) && toGoal > 30) return pack(DEF_CALLS.find((c) => c.prevent));   // a one-score lead goes soft a little sooner (the prevent that lets teams tie it)
   const passLean = readOffense(plan, s, form), longDown = s.toGo >= 8 && s.down >= 2, shortDown = s.toGo <= 2, goal = toGoal <= 4;
   const hurry = (s.quarter === 2 && s.clock < 90) || (late && offLead < 0 && t < 180);
-  const qbRuns = (form === 'pistol' || form === 'shotgun' || form === 'gun_wing') && val(G, G.O.QB, 'speed', 50) >= 74;
+  const qbRuns = (form === 'pistol' || form === 'shotgun' || form === 'gun_wing') && (G.O.QB.r.speed ?? 50) >= 78;
   const sig = plan.report.sig, sigShare = sig.dn ? sig.def / sig.dn : 0, pull = schemePull(G);
+  const hurt = hurting(G.teams[s.poss].plan || plan, working), get = plan.report.myBlitz || { n: 0, home: 0 }, heat = get.n >= 3 ? Math.max(0.75, Math.min(1.35, 1 + (get.home / get.n - 0.3) * 0.9)) : 1;   // what they've been beating him with, and whether his blitz is getting home
   let total = 0;
   const scored = DEF_CALLS.filter((c) => !c.prevent).map((c) => {
     let w = 1;
@@ -41,7 +42,9 @@ export function defenseCall(G, call = {}) {
     // read the offense: run-heavy out of this look and down gets more men in the box, pass-heavy gets more coverage
     const lean = (passLean - 0.55) * plan.sharp;
     w *= Math.exp((c.box >= 0.1 ? -lean : c.box <= -0.1 ? lean : 0) * 2.2);
-    if (c.blitz) w *= (s.down === 3 && s.toGo >= 4 ? 1.6 : 1) * (hurry ? 0.6 : 1) * (toGoal <= 20 ? 1.3 : 1) * (look === 'heavy' ? 1.2 : 1);
+    w *= Math.exp((c.box >= 0.1 ? hurt.run - hurt.deep : c.box <= -0.1 ? hurt.deep - hurt.run : 0) * 0.7 * plan.sharp);   // stop what's working for them, a little
+    if ((c.deep || 0) < -0.3) w *= 1 + Math.max(-0.2, Math.min(0.4, hurt.deep)) * 0.8;
+    if (c.blitz) w *= heat * (s.down === 3 && s.toGo >= 4 ? 1.6 : 1) * (hurry ? 0.6 : 1) * (toGoal <= 20 ? 1.3 : 1) * (look === 'heavy' ? 1.2 : 1);
     if (hurry && (c.coverage === 'Cover 2 Roll' || c.coverage === 'Cover 3 Deep')) w *= 1.8;   // keep it in front late
     if (mem.slice(-2).filter((n) => n === c.coverage).length === 2) w *= 0.25;
     w = Math.max(0, w); total += w;
