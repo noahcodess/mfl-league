@@ -9,14 +9,7 @@
 .live-head small { display: block; color: var(--dim); font-family: var(--label); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 700; }
 .live-head h1 { margin: 4px 0 0; } .live-title small { display: inline; }
 .live-clock { text-align: right; } .live-clock b { display: block; font-size: 30px; font-family: var(--label); color: var(--gold); font-variant-numeric: tabular-nums; }
-.live-fa { border-left-color: var(--good); } .live-season { border-left-color: var(--bad); }
-
-/* Free agency rounds */
-.fa-rounds { margin-bottom: 14px; }
-.fa-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-bottom: 8px; }
-.fa-step { padding: 10px; background: #000; border: 2px solid var(--line); text-align: center; } .fa-step b { display: block; font-family: var(--label); }
-.fa-step small { color: var(--dim); } .fa-step.done { border-color: var(--good); opacity: .7; } .fa-step.done small { color: var(--good); }
-.fa-step.now { border-color: var(--gold); box-shadow: 0 0 0 2px #000, 0 0 14px #ffcf3a55; animation: tab-in .3s ease-out both; } .fa-step.now small { color: var(--gold); font-weight: 700; }
+.live-season { border-left-color: var(--bad); }
 
 /* Quiet stages */
 .live-simple { display: grid; gap: 8px; justify-items: start; } .live-simple p { margin: 0; }

@@ -7,6 +7,11 @@ alter table public.fa_offers add column if not exists raised_round int;
 create or replace function public.has_coach(p_team text) returns boolean language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.profiles where role = 'coach' and team_id = p_team) $$;
 
+-- How much he likes a bid, 0 to 100, from the bid against his price: 80 is where he'd sign, and it keeps climbing slower and slower after
+-- that, so the board always shows who's really ahead. The site draws the same curve (src/lib/bidFeel.js).
+create or replace function public.bid_feel(p_score numeric) returns int language sql immutable set search_path to '' as $$
+  select greatest(0, round(case when p_score <= 1 then 80 * p_score else 80 + 20 * (1 - exp(-4 * (p_score - 1))) end))::int $$;
+
 -- The chance he sits this round out with p_score (his best offer against his price: 1 = exactly what he wants). 25% over always gets it done.
 create or replace function public.fa_wait_chance(p public.players, p_round int, p_score numeric, p_bids int) returns numeric language sql stable security definer set search_path to '' as $$
   select case when p_round >= public.setting_int('fa_rounds') or p.stars < 3.5 or p_score >= 1.25 then 0 else
@@ -197,6 +202,15 @@ begin
     'mine', case when o.id is not null then jsonb_build_object('years', o.years, 'per_year', o.per_year) end);
 end $function$;
 
+create or replace function public.fa_board(p_player text) returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare p public.players; desp numeric := public.fa_desperation(public.setting_int('fa_round') + 1);
+begin
+  select * into p from public.players where id = p_player;
+  if p.id is null then return '[]'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('team_id', team_id, 'years', years, 'per_year', per_year, 'interest', public.bid_feel(score), 'mine', team_id = public.my_team_id()) order by score desc, per_year desc) from (
+    select o.*, o.per_year::numeric / nullif(public.required_price(p, o.team_id, o.years, o.role) * desp, 0) as score from public.fa_offers o where o.player_id = p.id and o.status = 'open') x), '[]');
+end $$;
+
 -- The market: every free agent with a bid on him or who's waiting, what he'd sign for with your team, your own bids and where they stand,
 -- and everyone who has signed in free agency this offseason. Bids are public, like the bidding board.
 create or replace function public.fa_market() returns jsonb language plpgsql stable security definer set search_path to '' as $$
@@ -206,7 +220,7 @@ begin
     'offers_max', case when my is not null then public.fa_offer_limit(my) end, 'cap_room', case when my is not null then public.setting_int('cap_limit') - public.team_cap_committed(my) end,
     'asks', (select jsonb_object_agg(p.id, public.round5k((case when my is null then public.ask_price(p) else public.required_price(p, my, public.preferred_years(p), null) end) * desp)) from public.players p where p.status = 'free_agent'),
     'bids', coalesce((select jsonb_object_agg(player_id, j) from (
-      select player_id, jsonb_agg(jsonb_build_object('team', team_id, 'years', years, 'per_year', per_year, 'interest', least(100, round(80 * score))::int, 'mine', team_id = my) order by score desc, per_year desc) j
+      select player_id, jsonb_agg(jsonb_build_object('team', team_id, 'years', years, 'per_year', per_year, 'interest', public.bid_feel(score), 'mine', team_id = my) order by score desc, per_year desc) j
       from (select o.*, o.per_year::numeric / nullif(public.required_price(p, o.team_id, o.years, o.role) * desp, 0) score from public.fa_offers o join public.players p on p.id = o.player_id where o.status = 'open') x group by 1) y), '{}'),
     'waiting', coalesce((select jsonb_agg(distinct e.player_id) from public.league_events e join public.players p on p.id = e.player_id and p.status = 'free_agent' where e.kind = 'fa_holdout' and e.season = yr and coalesce((e.data ->> 'round')::int, 0) = rnd and rnd > 0), '[]'),
     'signed', coalesce((select jsonb_agg(jsonb_build_object('id', o.player_id, 'team', o.team_id, 'years', o.years, 'per_year', o.per_year, 'round', o.round, 'pending', p.team_id is distinct from o.team_id) order by o.round desc, p.stars desc, o.per_year desc)
@@ -224,7 +238,7 @@ end $$;
 drop trigger if exists open_bidding on public.league_settings;
 create trigger open_bidding after update on public.league_settings for each row execute function public.open_bidding();
 
-revoke execute on function public.has_coach(text), public.fa_wait_chance(public.players, int, numeric, int), public.bot_raise(text), public.bot_star_bids(boolean), public.open_bidding() from public, anon, authenticated;
+revoke execute on function public.has_coach(text), public.fa_wait_chance(public.players, int, numeric, int), public.bot_raise(text), public.bid_feel(numeric), public.bot_star_bids(boolean), public.open_bidding() from public, anon, authenticated;
 grant execute on function public.fa_market() to anon, authenticated;
 
 -- free agency is already open right now: put the first bids up

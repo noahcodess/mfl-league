@@ -1,6 +1,6 @@
 import React from 'react';
 import PixelBar from './PixelBar.jsx';
-import { SIGN_LINE } from './InterestMeter.jsx';
+import { SIGN_LINE, bidFeel } from '../lib/bidFeel.js';
 
 // The two meters on every signing screen. Team: how much he likes your team. In re-signing talks each offer he turns down takes a piece of it, and at zero he
 // walks (left: the misses he has in him). Offer: how close the money on screen is to what he'd sign for.
@@ -14,7 +14,7 @@ export function TeamMeter({ value, left, joining }) {
   return <PixelBar label="Interest in team" value={value} word={teamWord(value ?? 0, joining)} tone={teamTone(value ?? 0)} note={note} />;
 }
 
-export function OfferMeter({ perYear, ask }) {
+export function OfferMeter({ perYear, ask, label = 'Interest in offer' }) {
   const r = perYear / Math.max(1, ask), word = r >= 1.15 ? 'Loves it' : r >= 1 ? 'He\'d sign this' : r >= 0.93 ? 'So close' : r >= 0.85 ? 'He\'ll talk' : r >= 0.7 ? 'Too low' : 'Insulting';
-  return <PixelBar label="Interest in offer" value={Math.round(SIGN_LINE * r)} word={word} tone={r >= 1 ? 'hot' : r >= 0.7 ? 'warm' : 'cold'} mark={{ at: SIGN_LINE, label: 'Signs here' }} />;
+  return <PixelBar label={label} value={Math.round(bidFeel(r))} word={word} tone={r >= 1 ? 'hot' : r >= 0.7 ? 'warm' : 'cold'} mark={{ at: SIGN_LINE, label: 'Signs here' }} />;
 }

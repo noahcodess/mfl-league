@@ -26,6 +26,7 @@ import './styles/draftStage.css';
 import './styles/draftReveal.css';
 import './styles/live.css';
 import './styles/resign.css';
+import './styles/freeAgency.css';
 import './styles/birthday.css';
 import './styles/birthdayWrap.css';
 import './styles/birthdayShow.css';

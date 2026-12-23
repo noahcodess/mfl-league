@@ -1,5 +1,4 @@
-// Free agency: this team's offers, a free agent's quote, making or pulling an offer, and the commissioner's round button.
-import { useEffect, useState } from 'react';
+// Free agency: a free agent's quote, bidding on him or pulling the bid, his bidding board, and the commissioner's round button. The whole market: faMarket.
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 import { store } from './store.js';
@@ -11,29 +10,16 @@ export const faRound = () => Number(store.league.meta.faRound ?? 0);
 export const faRounds = () => Number(store.league.meta.faRounds ?? 3);
 export const faOpen = () => store.league.meta.phase === 'offseason' && Number(store.league.meta.offseasonStep) === FA_WINDOW;
 
-// Offers this person may see (own team; the commissioner and owner see all). Newest first.
-export function useFaOffers(viewerKey, version) {
-  const [list, setList] = useState([]);
-  useEffect(() => {
-    let live = true;
-    if (!viewerKey || DEMO) { setList([]); return undefined; }
-    db.from('fa_offers').select('*').order('created_at', { ascending: false }).limit(500)
-      .then(({ data }) => { if (live) setList(data || []); });
-    return () => { live = false; };
-  }, [viewerKey, version]);
-  return list;
-}
-
 export async function getFaQuote(playerId) {
-  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Thinks he can win a ring here' }, { good: true, text: 'You\'ve been winning for years' }, { good: true, text: 'Loves this roster' }, { good: false, text: 'Wasn\'t impressed by Coach Noah' }], prices: [{ text: 'Players take less to win', pct: -14 }, { text: 'You already pay a lot of stars', pct: 11 }, { text: 'Good corners are hard to find right now', pct: 6 }] };
+  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', wait: 0.36, offers_max: 3, favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Thinks he can win a ring here' }, { good: true, text: 'You\'ve been winning for years' }, { good: true, text: 'Loves this roster' }, { good: false, text: 'Wasn\'t impressed by Coach Noah' }], prices: [{ text: 'Players take less to win', pct: -14 }, { text: 'You already pay a lot of stars', pct: 11 }, { text: 'Good corners are hard to find right now', pct: 6 }] };
   const { data, error } = await db.rpc('fa_quote', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data;
 }
 
-// Returns { read: strong | close | low }: how he feels about it heading into the next round.
+// Returns { read: strong | close | low, raised: [team ids that answered with more money] }.
 export async function makeFaOffer(playerId, years, perYear) {
-  if (DEMO) return { read: perYear >= 85000 ? 'strong' : perYear >= 72000 ? 'close' : 'low' };
+  if (DEMO) return { read: 'strong', raised: perYear >= 85000 ? ['crf'] : [] };
   const { data, error } = await db.rpc('make_fa_offer', { p_player: playerId, p_years: years, p_per_year: perYear });
   if (error) throw new Error(clean(error.message));
   return data;

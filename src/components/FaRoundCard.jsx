@@ -24,8 +24,8 @@ export default function FaRoundCard({ canControl, onDone }) {
       <h3>Free agency: round {Math.min(next, total)} of {total}</h3>
       <div className="fa-pips">{Array.from({ length: total }, (_, i) => <span key={i} className={i < done ? 'done' : i === done ? 'now' : ''} />)}</div>
       {next <= total ? (
-        <p>Give coaches time to make offers on the <a href={links.freeAgents}>Free Agents</a> page, then run the round. Bot teams bid first,
-          then every free agent with offers picks the best one he'll take. Coach signings land in your inbox to approve.</p>
+        <p>Give coaches time to bid (<a href={links.live}>see how it's going</a>), then run the round. Bot teams get one last push,
+          then every player with a bid decides. Some good ones may wait for the next round. Coaches' signings land in your inbox to approve.</p>
       ) : (
         <p>All {total} rounds are done. When you're ready, run the next step to close free agency (bots fill their empty spots).</p>
       )}
@@ -43,7 +43,7 @@ export default function FaRoundCard({ canControl, onDone }) {
         <Modal onClose={() => !busy && setConfirm(false)}>
           <h2>⚠️ Run free agency round {next}?</h2>
           <p>{inSandbox() ? <span className="step-live test">🧪 TEST MODE: this resets when you leave TEST</span> : <span className="step-live real">🔴 REAL LEAGUE: this counts</span>}</p>
-          <p>Bots make their offers, then players decide. Players get a little less picky every round{next === 1 ? ', and big names may wait this one out' : ''}.</p>
+          <p>Bot teams make their last bids, then players decide. Players get a little less picky every round{next === 1 ? ', and big names may wait this one out' : ''}.</p>
           <p className="dim">You can undo it right after if something looks wrong.</p>
           <div className="modal-actions">
             <button className="btn ghost" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>

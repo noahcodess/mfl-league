@@ -3,6 +3,8 @@ import GameIntro from '../components/GameIntro.jsx';
 import KickoffClock, { useNow } from '../components/KickoffClock.jsx';
 import StartGameButton from '../components/StartGameButton.jsx';
 import QuickSimButton from '../components/QuickSimButton.jsx';
+import FullScreenAsk from '../components/FullScreenAsk.jsx';
+import useFullScreen from '../components/useFullScreen.js';
 import GameFinal from '../components/GameFinal.jsx';
 import FinalHandoff from '../components/FinalHandoff.jsx';
 import { useWeekGate } from '../components/WeekGate.jsx';
@@ -34,6 +36,7 @@ export default function GamePage({ id, canControl, teamId }) {
   const [version, setVersion] = useState(0);
   const live = useGameState(id, version);
   const [local, setLocal] = useState(null), [run, setRun] = useState(0), [kick, setKick] = useState(null), [resumeAt, setResumeAt] = useState(null), [handoff, setHandoff] = useState(null);
+  const [ask, setAsk] = useState(false), [full, goFull, leaveFull] = useFullScreen(), show = () => (full ? setRun((n) => n + 1) : setAsk(true));   // full: already there, or this device can't
   const gate = useWeekGate(found?.game || { week: 0 }, found?.season), plan = useCraftBowlPlan(currentSeason());
   if (!found) return <p className="dim">Looking for that game...</p>;
   const { game, season } = found, { home, away } = broadcastTeams(game, season), bc = broadcastFor(game, home);   // gold logos in the Craft Bowl
@@ -43,11 +46,11 @@ export default function GamePage({ id, canControl, teamId }) {
   const bowl = game.kind === 'craft_bowl', host = bowl && plan?.stadium ? getTeam(plan.stadium) : home;
   const final = game.status === 'final', score = (side) => (final ? game[`${side}Score`] : st?.[`${side}_score`]);
   const paused = real && !final && st?.status === 'live';
-  const resume = async () => { const k = await startGame(id); setKick(k); setResumeAt(st?.play_index || 0); setRun((n) => n + 1); };
+  const resume = async () => { const k = await startGame(id); setKick(k); setResumeAt(st?.play_index || 0); show(); };
   const start = async () => {
     let k; setResumeAt(null);
     if (real) { k = await startGame(id); setVersion((v) => v + 1); } else { k = flipKickoff(game); setLocal({ ...PREGAME, status: 'live', ...k, possession: k.receiving, down: 1, togo: 10, ball_on: 25 }); }
-    setKick(k); setRun((n) => n + 1);
+    setKick(k); show();
   };
   const team = (t, side) => (
     <div className={`gp-team ${side}`} style={{ '--tc': t.color, '--ta': brightness(t.accent) < 0.35 ? '#ffffff' : t.accent }}>
@@ -80,7 +83,8 @@ export default function GamePage({ id, canControl, teamId }) {
       </section>
       {final && real && <GameFinal game={game} home={home} away={away} />}
       {gate.ui}
-      {run > 0 && <GameIntro key={run} game={game} season={season} kick={kick} st={st} resume={resumeAt} onClose={() => { setRun(0); setVersion((v) => v + 1); }} onReplay={() => setRun((n) => n + 1)}
+      {ask && <FullScreenAsk line={`${away.name} at ${home.name}`} onPick={(yes) => { if (yes) goFull(); setAsk(false); setRun((n) => n + 1); }} />}
+      {run > 0 && <GameIntro key={run} game={game} season={season} kick={kick} st={st} resume={resumeAt} onClose={() => { leaveFull(); setRun(0); setVersion((v) => v + 1); }} onReplay={() => setRun((n) => n + 1)}
         onFinal={(d) => { setHandoff(d); setTimeout(() => { setRun(0); setVersion((v) => v + 1); }, 450); }} />}   {/* the end-of-game show lands on this page */}
       {handoff && <FinalHandoff data={handoff} onDone={() => setHandoff(null)} />}
     </div>

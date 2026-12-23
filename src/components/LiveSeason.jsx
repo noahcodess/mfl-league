@@ -26,7 +26,7 @@ export default function LiveSeason({ preview, canControl, teamId }) {
   const count = (st) => week.games.filter((g) => g.status === st).length, live = count('live');
   return (
     <div className="live-season">
-      {season.sample && <p className="ls-sample">🧪 Sample season: scores and stats are made up until the game engine is in.</p>}
+      {season.sample && <p className="ls-sample">🧪 Sample season: these scores and stats are made up.</p>}
       <header className="ls-top">
         <small className="ls-live"><span className="live-pulse" /> Live · Season {currentSeason()}</small>
         <SeasonBadge week={n} />

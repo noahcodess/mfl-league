@@ -3,43 +3,55 @@ import PlayerTable from '../components/PlayerTable.jsx';
 import FaOfferModal, { FA_JERSEY } from '../components/FaOfferModal.jsx';
 import PlayerModal from '../components/PlayerModal.jsx';
 import ScoutButton from '../components/ScoutButton.jsx';
-import MyOffers from '../components/MyOffers.jsx';
+import StarRating from '../components/StarRating.jsx';
+import FaStages from '../components/FaStages.jsx';
+import FaClock from '../components/FaClock.jsx';
+import BidRows from '../components/BidRows.jsx';
+import BidTeams from '../components/BidTeams.jsx';
+import CheckLine from '../components/CheckLine.jsx';
 import PosFilter from '../components/PosFilter.jsx';
-import { getFreeAgents } from '../data/players.js';
+import { getFreeAgents, getPlayers } from '../data/players.js';
 import { getTeam } from '../data/teams.js';
 import { usePotentials } from '../data/potentials.js';
-import { useFaOffers, faOpen, faRound, faRounds } from '../data/freeAgency.js';
+import { useFaMarket, refreshMarket } from '../data/faMarket.js';
 import { useMyScouts } from '../data/scouting.js';
+import { OFFENSE_SLOTS, DEFENSE_SLOTS } from '../lib/simLineup.js';
+import { money } from '../lib/format.js';
 
-// The free agent market: your offers, then every unsigned player (a fresh random order each visit, so the order never hints at who's
-// good). Filter by position, tap a column to sort, tap a player for his card. Coaches make offers right from the list while it's open.
+const SPOTS = [...OFFENSE_SLOTS, ...DEFENSE_SLOTS, ['K', 1]];
+const holes = (teamId) => { const mine = getPlayers(teamId); return new Set(SPOTS.map(([p]) => p).filter((pos) => mine.filter((p) => p.position === pos).length < SPOTS.filter(([p]) => p === pos).length)); };
+
+// Every unsigned player (a fresh random order each visit, so the order never hints at who's good; tap a column to sort it). While free agency
+// is on this is the bidding room: the rounds, the coach's own bids and where they stand, then the market with what each player wants from
+// this team and who's after him. Potential is never a column: a coach only knows it for the few players he scouted.
 export default function FreeAgentsPage({ viewer }) {
-  const [pos, setPos] = useState('ALL'), [open, setOpen] = useState(null), [offer, setOffer] = useState(null), [version, setVersion] = useState(0);
-  const viewerKey = viewer ? `${viewer.user_id}-${viewer.team_id}-${viewer.role}` : null, potentials = usePotentials(viewerKey && `${viewerKey}-${version}`);
-  const scouts = useMyScouts(viewer?.role === 'coach' ? viewerKey : null, version), offers = useFaOffers(viewerKey, version), bump = () => setVersion((v) => v + 1);
-  const myTeam = viewer?.role === 'coach' && viewer.team_id ? getTeam(viewer.team_id) : null, myOffers = offers.filter((o) => o.team_id === myTeam?.id), out = new Set(myOffers.filter((o) => o.status === 'open').map((o) => o.player_id));
-  const all = getFreeAgents(), sees = all.some((p) => potentials.map[p.id] != null), shown = all.filter((p) => pos === 'ALL' || p.position === pos), market = faOpen(), done = faRound() >= faRounds();
-  const has = open && (scouts?.scouted || []).includes(open.id), pot = open ? potentials.map[open.id] : null;
+  const [pos, setPos] = useState('ALL'), [only, setOnly] = useState(false), [open, setOpen] = useState(null), [offer, setOffer] = useState(null), [version, setVersion] = useState(0);
+  const viewerKey = viewer ? `${viewer.user_id}-${viewer.team_id}-${viewer.role}` : null, potentials = usePotentials(viewerKey && `${viewerKey}-${version}`), market = useFaMarket();
+  const myTeam = viewer?.role === 'coach' && viewer.team_id ? getTeam(viewer.team_id) : null, scouts = useMyScouts(myTeam ? viewerKey : null, version), scouted = scouts?.scouted || [], live = market && !market.over;
+  const bump = () => { setVersion((v) => v + 1); refreshMarket().catch(() => null); };
+  const need = myTeam ? holes(myTeam.id) : new Set(), all = getFreeAgents(), shown = all.filter((p) => (pos === 'ALL' || p.position === pos) && (!only || need.has(p.position)));
+  const tap = (p) => (live && myTeam ? setOffer(p) : setOpen(p)), pot = open ? potentials.map[open.id] : null, bids = (p) => market.bids[p.id] || [], mine = new Set(market?.mine.map((b) => b.id));
+  const extra = live ? [
+    { key: 'ask', label: myTeam ? 'Wants from you' : 'Asking price', cls: 'num hide-sm', sort: (a, b) => (market.asks[a.id] || 0) - (market.asks[b.id] || 0), cell: (p) => (market.asks[p.id] >= 1e6 ? 'Won\'t sign' : money(market.asks[p.id] || 0)) },
+    { key: 'bids', label: 'Bidding', cls: 'hide-sm', sort: (a, b) => bids(b).length - bids(a).length || b.stars - a.stars, cell: (p) => <BidTeams bids={bids(p)} max={3} /> },
+  ] : [];
+  const sub = (p) => (market?.waits.has(p.id) ? 'Waiting for a better offer' : myTeam && scouted.includes(p.id) && potentials.map[p.id] != null ? <>Potential <StarRating value={potentials.map[p.id]} /></>
+    : p.previousTeamId ? `Was with the ${getTeam(p.previousTeamId)?.nickname || p.previousTeamId}` : p.nationality && p.nationality !== 'USA' ? `From ${p.nationality}` : '');
   return (
     <div className="mt market" style={myTeam ? { '--tc': myTeam.color, '--ta': myTeam.accent, '--team': myTeam.color, '--team-accent': myTeam.accent } : undefined}>
-      {myTeam && <MyOffers offers={myOffers} jersey={FA_JERSEY} onOpen={(id) => setOffer(all.find((p) => p.id === id) || null)} />}
+      {market && <div className="froom"><FaStages market={market} />{live && <FaClock market={market} />}</div>}
+      {market && myTeam && <BidRows market={market} team={myTeam} onOpen={setOffer} />}
       <section className="mt-sec">
-        <header><h2>Free agents</h2><p>{market ? (done ? 'All rounds are done' : `Round ${faRound() + 1} of ${faRounds()} is next`) : 'Offers open after re-signing'}{myTeam && scouts && <>, <b title="A scout shows you a player's potential. You get 5 a season for free agents.">{scouts.fa} scout{scouts.fa === 1 ? '' : 's'} left</b></>}</p></header>
-        <PosFilter players={all} value={pos} onChange={setPos} />
-        <PlayerTable key={pos} players={shown} jersey={FA_JERSEY} onOpen={setOpen} potentials={sees ? potentials.map : null} shuffle
-          sub={(p) => (p.previousTeamId ? `Was with the ${getTeam(p.previousTeamId)?.nickname || p.previousTeamId}` : p.nationality && p.nationality !== 'USA' ? `From ${p.nationality}` : '')}
-          tags={market && myTeam ? (p) => <button type="button" className={`row-btn${out.has(p.id) ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOffer(p); }}>{out.has(p.id) ? 'Your offer' : 'Offer'}</button> : null} />
+        <header><h2>Free agents</h2><p>{all.length} players{!market && ', bidding opens after re-signing'}{myTeam && scouts && <>, <b title="A scout shows you a player's potential. You get 5 for free agents each season.">{scouts.fa} scout{scouts.fa === 1 ? '' : 's'} left</b></>}</p></header>
+        <div className="fmarket-top"><PosFilter players={all} value={pos} onChange={setPos} />{need.size > 0 && <CheckLine checked={only} onChange={setOnly}>Only spots I need</CheckLine>}</div>
+        <PlayerTable key={`${pos}${only}`} players={shown} jersey={FA_JERSEY} onOpen={tap} shuffle size={!live} extra={extra} sub={sub}
+          tags={live && myTeam ? (p) => <button type="button" className={`row-btn${mine.has(p.id) ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOffer(p); }}>{mine.has(p.id) ? 'Your bid' : 'Bid'}</button> : null} />
       </section>
       {open && (
         <PlayerModal player={open} team={{ ...FA_JERSEY, name: 'Free agent' }} myTeamId={myTeam?.id} canSeePotential={pot != null} potential={pot ?? null} onClose={() => setOpen(null)}
-          extra={myTeam && (
-            <div className="fa-card-acts">
-              {scouts && <ScoutButton player={open} left={scouts.fa} scouted={has} known={pot != null} onScouted={bump} />}
-              {market && <button className="btn" onClick={() => { setOffer(open); setOpen(null); }}>{out.has(open.id) ? 'Your offer' : 'Make an offer'}</button>}
-            </div>
-          )} />
+          extra={myTeam && scouts && <div className="fa-card-acts"><ScoutButton player={open} left={scouts.fa} scouted={scouted.includes(open.id)} known={pot != null} onScouted={bump} /></div>} />
       )}
-      {offer && <FaOfferModal player={offer} myTeam={myTeam} canOffer={!!myTeam} potential={potentials.map[offer.id] ?? null} scouts={scouts} scouted={(scouts?.scouted || []).includes(offer.id)} onClose={() => setOffer(null)} onChanged={bump} />}
+      {offer && <FaOfferModal player={offer} myTeam={myTeam} canOffer={!!myTeam} potential={potentials.map[offer.id] ?? null} scouts={scouts} scouted={scouted.includes(offer.id)} waits={market?.waits.has(offer.id)} onClose={() => setOffer(null)} onChanged={bump} />}
     </div>
   );
 }

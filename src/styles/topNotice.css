@@ -9,6 +9,10 @@
 .tn :focus-visible, .tn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 640px) { .tn { width: calc(100% - 20px); } .tn > * { padding: 11px 12px; font-size: 14px; } .tn > .tn-num { min-width: 46px; font-size: 19px; } .tn-key { width: 28px; } }
 
+/* Watch full screen? (FullScreenAsk): the same bar over a dimmed page */
+.fsask { position: fixed; inset: 0; z-index: 310; background: #000000b8; animation: tab-in .2s ease-out both; } .fsask .tn { top: 0; width: min(760px, calc(100% - 32px)); margin: min(20vh, 170px) auto 0; box-shadow: 0 24px 70px #000; } .fsask .tn > button { justify-content: center; white-space: nowrap; font-weight: 700; cursor: pointer; } .fsask .tn > button:not(.tn-do):hover { background: color-mix(in srgb, var(--tc, var(--brand)) 28%, #17110e); }
+@media (max-width: 640px) { .fsask .tn { flex-wrap: wrap; } .fsask .tn-say { flex: 1 0 100%; border-radius: 10px 10px 3px 3px; } .fsask .tn > button { flex: 1; } .fsask .tn > button:nth-child(2) { border-radius: 3px 3px 3px 10px; } .fsask .tn > .tn-do { border-radius: 3px 3px 10px 3px; } }
+
 /* A checkbox line (CheckLine) */
 .ckl { display: inline-flex; align-items: center; gap: 11px; padding: 6px 0; color: #f6f1ea; font: 600 15px/1.3 var(--label); cursor: pointer; } .ckl input { position: absolute; opacity: 0; pointer-events: none; } .ckl.off { opacity: .45; cursor: default; }
 .ckl i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff40; transition: background .14s; } .ckl:not(.off):hover i { background: #ffffff26; }
