@@ -32,21 +32,20 @@ export default function CoachingRoomPage({ id, teamId, canControl, keyState }) {
   const gameId = found?.game?.id, live = useGameState(gameId, version);
   const rec = useMemo(() => (found ? records(found.season.weeks.slice(0, found.game.week - 1)) : {}), [found]);
   if (!teamId && !canControl) return <p className="dim">The coaching room is for the two coaches in a game.</p>;
-  if (!found) return <section className="card cr-wait"><h2>🎧 Coaching room</h2><p className="dim">You don't have a game this week. The room opens on game day.</p></section>;
+  if (!found) return <section className="mt cr-wait"><h2>Coaching room</h2><p>You don't have a game this week. The room opens on game day.</p></section>;
   const { game } = found, home = getTeam(game.home), away = getTeam(game.away), bc = broadcastFor(game, home), real = isRealGame(game.id);
   const me = [home.id, away.id].includes(teamId) ? teamId : home.id;
   if (real && !canControl && ![home.id, away.id].includes(teamId)) return <p className="dim">This room is for the {away.name} and {home.name} coaches.</p>;
   const startsAt = game.startsAt ? Date.parse(game.startsAt) : null, opensAt = startsAt && startsAt - OPENS_BEFORE;
   if (real && (!startsAt || now < opensAt)) {
     return (
-      <section className="card cr-wait">
-        <h2>🎧 Coaching room</h2>
-        <div className="gp-teams"><TeamBadge team={away} size="lg" /><b>at</b><TeamBadge team={home} size="lg" /></div>
-        <p>Week {game.week} · {bc.title}</p>
+      <section className="mt cr-wait">
+        <h2>Coaching room</h2>
+        <div className="cr-teams"><TeamBadge team={away} size="lg" /><span>at</span><TeamBadge team={home} size="lg" /></div>
         {startsAt ? <>
           <p className="cr-count">{until(opensAt - now)}</p>
-          <p className="dim">until the room opens (5 minutes before kickoff at {new Date(startsAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}).</p>
-        </> : <p className="dim">The commissioner hasn't set a kickoff time yet. The room opens 5 minutes before kickoff.</p>}
+          <p>Opens 5 minutes before kickoff, {new Date(startsAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })} on {bc.title}</p>
+        </> : <p>No kickoff time yet. The room opens 5 minutes before the game.</p>}
       </section>
     );
   }
@@ -58,7 +57,7 @@ export default function CoachingRoomPage({ id, teamId, canControl, keyState }) {
   };
   return (
     <>
-      {!real && <p className="ls-sample">🧪 Sample game preview: the timeout works here, but the live clock only runs on real games.</p>}
+      {!real && <p className="cr-sample">This is a sample game, so the clock doesn't run.</p>}
       <CoachRoom bc={bc} game={game} home={home} away={away} me={me} coach={coaches?.[me] || { team_id: me, name: 'Head coach' }}
         st={!real && !local ? SAMPLE_LIVE(game) : st} rec={rec} onTimeout={onTimeout} canTest={canControl || !real} keyState={keyState} />
     </>

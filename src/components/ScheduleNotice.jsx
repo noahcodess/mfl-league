@@ -14,10 +14,9 @@ export default function ScheduleNotice() {
     setLast(fresh[0].id);
   };
   return (
-    <div className="sched-notice">
-      <span className="sched-bell">🔔</span>
-      <span><b>Schedule update:</b> {fresh[0].summary.replace(/^📅\s*/, '')}{fresh.length > 1 && <small> (+{fresh.length - 1} more)</small>}</span>
-      <button className="btn small ghost" onClick={dismiss}>Got it</button>
+    <div className="tn">
+      <p className="tn-say"><b>Schedule update</b><span>{fresh[0].summary.replace(/^📅\s*/, '')}{fresh.length > 1 && ` (+${fresh.length - 1} more)`}</span></p>
+      <button type="button" className="tn-do" onClick={dismiss}>Got it</button>
     </div>
   );
 }

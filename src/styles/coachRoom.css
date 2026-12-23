@@ -1,56 +1,26 @@
-/* The coaching room: countdown before it opens, then the built-in scoreboard (coachBoard.css), the Discord reminder, the coach,
-   key plays and the clock-shaped timeout button. */
-.cr-wait { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 30px; max-width: 640px; margin: 0 auto; }
-.cr-wait h2 { margin: 0; }
-.cr-count { margin: 6px 0 0; font: 700 44px var(--pixel); color: var(--gold); text-shadow: 3px 3px 0 #000; }
-.coach-room { display: grid; gap: 16px; }
-.cr-discord { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border: 2px solid #000; border-radius: 14px;
-  background: linear-gradient(90deg, #3b46c9, #5865f2 50%, #3b46c9); color: #fff; box-shadow: 3px 3px 0 #000; font: 600 14px var(--label); text-align: center; }
-.cr-discord b { font: 700 15px var(--pixel); }
-.cr-discord span { opacity: .85; }
-.cr-grid { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.7fr) minmax(220px, 1fr); gap: 14px; align-items: stretch; }
-@media (max-width: 900px) { .cr-grid { grid-template-columns: 1fr; } }
-.cr-card { display: grid; gap: 10px; align-content: start; padding: 14px; border: 3px solid #000; border-radius: 16px; box-shadow: var(--shadow);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 22%, var(--panel)) 0%, var(--panel) 120px); }
-.cr-card > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.cr-card > header b { font: 700 16px var(--pixel); }
-.cr-coach { justify-items: center; text-align: center; }
-.cr-stage { width: 100%; display: grid; place-items: end center; height: 210px; border-radius: 12px; border: 2px solid #000;
-  background: radial-gradient(ellipse at 50% 92%, #0006 0 18%, transparent 19%), linear-gradient(180deg, color-mix(in srgb, var(--tc) 50%, #000) 0%, #0b0d12 100%); }
-.cr-coach b { font: 700 20px var(--pixel); }
-.cr-coach > span { font: 700 14px var(--label); }
-.cr-keyplay { align-content: stretch; }
-.kpp-wait { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 18px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; min-height: 190px; }
-.kpp-wait p { margin: 0; color: var(--dim); max-width: 380px; }
-.kpp-wait p b { color: var(--text); }
-.kpp-wait.off .kpp-key { filter: grayscale(1); animation: none; }
-.kpp-key { width: 110px; opacity: .6; animation: kpp-float 2.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd23f55); }
-@keyframes kpp-float { 50% { transform: translateY(-6px) rotate(-4deg); opacity: .8; } }
-.kpp-last { margin: 0; font-size: 14px; }
-.cr-timeout { justify-items: center; text-align: center; }
-.cr-pips { display: flex; gap: 5px; }
-.cr-pips i { width: 22px; height: 8px; border-radius: 3px; background: #ffffff22; border: 1px solid #000; }
-.cr-pips i.on { background: var(--gold); }
-.sw { position: relative; width: 168px; height: 186px; padding: 26px 0 0; border: 0; background: none; cursor: pointer; }
-.sw-crown { position: absolute; left: 50%; top: 4px; width: 34px; height: 22px; margin-left: -17px; border: 3px solid #000; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #e8453b, #a8150d); }
-.sw-crown::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 10px; height: 8px; margin-left: -5px; background: #000; }
-.sw-face { position: relative; display: grid; place-items: center; width: 156px; height: 156px; margin: 0 auto; border-radius: 50%; background: #f4f4f0; color: #c8180f;
-  border: 6px solid #111; box-shadow: 0 0 0 4px #c8180f, 5px 6px 0 4px #000, inset 0 -6px 0 #0002; transition: transform .15s; }
-.sw-hand { position: absolute; left: 50%; bottom: 50%; width: 4px; height: 52px; margin-left: -2px; transform-origin: 50% 100%; background: #c8180f; border-radius: 2px; transition: opacity .15s; }
-.sw-face::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #111; }
-.sw.run .sw-hand { animation: ct-sweep 6s linear infinite; }
-@keyframes ct-sweep { to { transform: rotate(360deg); } }
-.sw-t, .sw-word { position: absolute; font-family: var(--pixel); color: #c8180f; opacity: 0; transition: opacity .15s, transform .15s; text-transform: uppercase; }
-.sw-t { font-size: 70px; transform: scale(.6); }
-.sw-word { font-size: 22px; }
-.sw:hover:not(:disabled) .sw-face { transform: scale(1.04); }
-.sw:hover:not(:disabled):not(.called) .sw-t { opacity: 1; transform: scale(1); }
-.sw:hover:not(:disabled):not(.called) .sw-hand, .sw:hover:not(:disabled):not(.called) .sw-face::after, .sw.called .sw-hand, .sw.called .sw-face::after { opacity: 0; }
-.sw.called .sw-face { animation: sw-shake .5s; background: #c8180f; }
-.sw.called .sw-word { opacity: 1; color: #fff; }
-@keyframes sw-shake { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-12deg); } 35% { transform: rotate(10deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(4deg); } }
-.sw:disabled { filter: grayscale(.9); opacity: .5; cursor: not-allowed; }
-.sw-dont { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-weight: 600; cursor: pointer; }
-.link-btn { background: none; border: 0; color: var(--link); font: 600 12px var(--label); cursor: pointer; text-decoration: underline; }
-.ct-left { margin: 0; font: 700 14px var(--label); }
-.cr-to-flash { margin: 0; padding: 8px 10px; border-radius: 10px; background: #7a1010; color: #ffe0e0; font-weight: 700; text-align: center; animation: in-pop .35s both; }
+/* The coaching room, in the My Team style (inside .mt): the scoreboard (coachBoard.css), one line about the call, then the coach with his key plays and the
+   timeout stopwatch. Radii: 24 for the panels, 10 for controls. */
+.coach-room { display: grid; gap: 18px; } .cr-line { margin: 0; color: var(--soft); font: 500 15px/1.4 var(--label); text-align: center; } .cr-line b { color: var(--ink); } .cr-sample { max-width: 1040px; margin: 0 auto 14px; color: #bcb0a6; font-size: 14px; }
+.cr-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; }
+
+/* The coach and his key plays */
+.crk { position: relative; display: flex; justify-content: space-between; gap: 18px; min-height: 268px; padding: 24px 26px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(100deg, color-mix(in srgb, var(--tc) 66%, #0d0a08), color-mix(in srgb, var(--tc) 26%, #0d0a08) 70%, #14100d); }
+.crk-main { display: grid; align-content: start; justify-items: start; gap: 6px; padding-bottom: 20px; min-width: 0; } .mt .crk h2 { font-size: 15px; font-weight: 700; color: #ffffffc4; } .crk-now { margin: 0; font: 800 30px/1.1 var(--label); letter-spacing: -.015em; color: #fff; text-wrap: balance; } .crk-sub { margin: 0 0 22px; max-width: 34ch; color: #ffffffc4; font-size: 15px; line-height: 1.4; } .crk .mt-link { color: #fff; padding: 8px 0; }
+.crk-coach { flex: none; align-self: end; display: grid; justify-items: center; color: #fff; } .crk-coach .coach-sprite { display: block; image-rendering: pixelated; } .crk-coach span { width: 132px; padding: 9px 6px 11px; background: #0009; font: 700 13.5px/1.1 var(--label); text-align: center; }
+
+/* Timeouts: a stopwatch. Hovering shows the T, calling one shakes it. */
+.crt { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 20px 20px; border-radius: 24px; background: #ffffff10; text-align: center; } .mt .crt h2 { font-size: 15px; font-weight: 700; color: var(--soft); } .crt p { margin: 0; color: var(--soft); font-size: 14.5px; }
+.crt-pips { display: flex; gap: 6px; } .crt-pips i { width: 26px; height: 6px; border-radius: 3px; background: #ffffff20; } .crt-pips i.on { background: var(--ink); }
+.sw { position: relative; width: 140px; height: 154px; padding: 14px 0 0; border: 0; background: none; cursor: pointer; } .sw-crown { position: absolute; left: 50%; top: 0; width: 26px; height: 18px; margin-left: -13px; border-radius: 6px 6px 0 0; background: color-mix(in srgb, var(--tc) 80%, #fff); }
+.sw-face { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 140px; height: 140px; border-radius: 50%; border: 8px solid color-mix(in srgb, var(--tc) 80%, #fff); background: #f6f1ea; color: #1c120c; transition: transform .15s; }
+.sw-hand { position: absolute; left: 50%; bottom: 50%; width: 4px; height: 46px; margin-left: -2px; transform-origin: 50% 100%; background: #1c120c; border-radius: 2px; transition: opacity .15s; } .sw-face::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #1c120c; transition: opacity .15s; } .sw.run .sw-hand { animation: ct-sweep 6s linear infinite; } @keyframes ct-sweep { to { transform: rotate(360deg); } }
+.sw-t, .sw-word { position: absolute; opacity: 0; font: 800 58px/1 var(--label); transition: opacity .15s, transform .15s; } .sw-t { transform: scale(.7); } .sw-word { font-size: 21px; }
+.sw:hover:not(:disabled) .sw-face { transform: scale(1.04); } .sw:hover:not(:disabled):not(.called) .sw-t { opacity: 1; transform: none; } .sw:hover:not(:disabled):not(.called) .sw-hand, .sw:hover:not(:disabled):not(.called) .sw-face::after, .sw.called .sw-hand, .sw.called .sw-face::after { opacity: 0; }
+.sw.called .sw-face { animation: sw-shake .5s; } .sw.called .sw-word { opacity: 1; } @keyframes sw-shake { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-12deg); } 35% { transform: rotate(10deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(4deg); } } .sw:disabled { opacity: .4; cursor: default; }
+.modal.cr-ask { --ink: #f6f1ea; width: min(400px, 100%); padding: 24px; border: 0; outline: 0; border-radius: 24px; background: #1b130f; box-shadow: 0 30px 80px #000d; color: var(--ink); font-family: var(--label); } .cr-ask h2 { margin: 0 0 6px; font: 800 21px/1.2 var(--label); } .cr-ask p { color: #bcb0a6; } .cr-ask > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .cr-no { padding: 12px 16px; border: 0; border-radius: 10px; background: #ffffff17; color: #fff; font: 700 14px/1 var(--label); cursor: pointer; } .cr-no:hover { background: #ffffff28; }
+
+/* Before it opens */
+.cr-wait { display: grid; justify-items: center; gap: 12px; padding: 34px 16px; text-align: center; } .cr-wait p { margin: 0; color: var(--soft); font-size: 15px; } .cr-wait .cr-count { color: var(--ink); font: 800 44px/1 var(--label); font-variant-numeric: tabular-nums; } .cr-teams { display: flex; align-items: center; gap: 22px; margin: 8px 0; color: var(--soft); }
+
+@media (max-width: 860px) { .cr-grid { grid-template-columns: 1fr; } .crk { min-height: 236px; padding: 20px 18px 0; } .crk-now { font-size: 25px; } .crk-coach .coach-sprite { height: 138px; width: auto; } .crk-coach span { width: 104px; font-size: 12.5px; } }
+@media (max-width: 480px) { .crk { gap: 6px; } .crk-coach .coach-sprite { height: 112px; } .crk-coach span { width: 88px; } }

@@ -12,7 +12,7 @@ export default function CoachBoard({ bc, home, away, st, rec = {} }) {
   const side = (t, s) => (
     <div className={`cb-team ${s}${has === t.id ? ' ball' : ''}`} style={{ '--tc': t.color, '--ta': t.accent }}>
       <img className="cb-logo" src={t.logo} alt="" />
-      <div className="cb-name"><small>{s === 'home' ? 'Home' : 'Away'}</small><b>{t.name}</b><span>{recordText(rec[t.id])}{has === t.id ? ' · 🏈 Ball' : ''}</span>
+      <div className="cb-name"><b>{t.name}</b><span>{recordText(rec[t.id])}{has === t.id ? <em>Ball</em> : null}</span>
         <span className="cb-tos">{toSlots(st?.quarter).map((i) => <i key={i} className={i < (st?.[`${s}_timeouts`] ?? 3) ? 'on' : ''} />)}</span></div>
       <ScoreNum className="cb-score" value={st?.[`${s}_score`] ?? 0} />
     </div>

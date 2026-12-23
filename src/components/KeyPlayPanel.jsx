@@ -1,20 +1,22 @@
 import React from 'react';
-import { PixelKey } from './KeyPlayOverlay.jsx';
+import CheckLine from './CheckLine.jsx';
+import CoachSprite from './CoachSprite.jsx';
 
-// Coaching room, middle: key plays. Says if they're on for this game (and turns them back on), shows the last call, and a
-// practice button for the commissioner. st: from KeyPlayWatch ({ live, off, misses, opt, last }).
-export default function KeyPlayPanel({ st = {}, last, canTest, onTest }) {
-  const paused = st.misses >= 2, off = st.live && (st.off || paused), call = last || st.last;
+// Coaching room: the coach and his key plays, in his team's colors. Says where things stand in a line, his last call, and the
+// checkbox that turns key plays off for this game (any time except while one is waiting on him). st: from KeyPlayWatch
+// ({ off, wish, misses, up, last, setOff }). onTest: a practice one, when it's allowed.
+export default function KeyPlayPanel({ st = {}, gameId, last, coach, team, onTest }) {
+  const mine = !!st.off || st.wish === String(gameId), paused = st.misses >= 2, off = mine || paused, call = last || st.last;
   return (
-    <section className="cr-card cr-keyplay">
-      <header><b>🔑 Key plays</b>{canTest && <button className="btn small ghost" onClick={onTest}>▶ Practice one</button>}</header>
-      <div className={`kpp-wait${off ? ' off' : ''}`}>
-        <PixelKey className="kpp-key" />
-        {off ? <><p><b>{st.off ? 'Key plays are off for this game.' : 'You missed two in a row, so the bot is calling them.'}</b></p><button className="btn small" onClick={() => st.opt(false)}>Turn them back on</button></>
-          : <p><b>Waiting for a key play.</b> You get 10 plays and the whole play clock (24 seconds) to pick one. If it hits 0, it's a delay of game. You can be anywhere on the site: a bar pops up at the top.</p>}
+    <section className="crk">
+      <div className="crk-main">
+        <h2>Key plays</h2>
+        <p className="crk-now">{mine ? 'Off for this game' : paused ? 'The bot is calling them' : 'Waiting for one'}</p>
+        <p className="crk-sub">{paused && !mine ? 'You missed two in a row. Uncheck the box to take over again.' : call ? <>Last call: {call.name}</> : off ? 'The bot calls every play.' : 'You get the whole play clock to pick.'}</p>
+        <CheckLine checked={off} disabled={st.up || !st.setOff} onChange={(on) => st.setOff(on, gameId)}>No key plays this game</CheckLine>
+        {onTest && <button type="button" className="mt-link" onClick={onTest}>Practice one</button>}
       </div>
-      {call && <p className="kpp-last">Last call: <b>{call.name}</b> <span className="dim">({call.moment})</span></p>}
-      {st.live && !off && <button className="link-btn" onClick={() => st.opt(true)}>No key plays this game</button>}
+      <div className="crk-coach"><CoachSprite coach={coach} team={team} height={176} /><span>Coach {coach.name?.replace(/^coach\s+/i, '') || team.nickname || team.name}</span></div>
     </section>
   );
 }

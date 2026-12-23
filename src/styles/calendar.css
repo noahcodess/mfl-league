@@ -17,9 +17,6 @@
 .cu-name { flex: 1; display: flex; flex-direction: column; } .cu-name small { color: var(--dim); }
 .cu-clock { font-family: var(--label); font-weight: 900; font-size: 20px; color: var(--gold); }
 .cu-clock.soon { color: #ff6b4a; animation: blink 1.4s ease-in-out infinite; }
-.sched-notice { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; background: #1d2a12; border-bottom: 2px solid #000; color: #dff5c4; font-family: var(--label); }
-.sched-bell { animation: ring-bell 1.2s ease-in-out 3; display: inline-block; }
-@keyframes ring-bell { 20% { transform: rotate(18deg); } 40% { transform: rotate(-14deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 .career-draft { padding: 10px 12px; margin-bottom: 10px; background: #1d1a08; border: 2px solid var(--gold); color: var(--text); }
 .career-draft small { color: var(--dim); }
 .career-list { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid var(--line); display: grid; gap: 10px; }

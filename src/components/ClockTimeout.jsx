@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Modal from './Modal.jsx';
+import CheckLine from './CheckLine.jsx';
 import { getTeam } from '../data/teams.js';
 import { toSlots } from '../data/gameState.js';
 
@@ -22,23 +23,23 @@ export default function ClockTimeout({ st, side, onTimeout }) {
   };
   const tap = () => { if (why) return; if (ask) { setDontAsk(false); setConfirm(true); } else fire(); };
   const yes = () => { if (dontAsk) { saveAsk(false); setAsk(false); } setConfirm(false); fire(); };
+  const period = st?.quarter >= 5 ? 'overtime' : 'half', team = recent && getTeam(st.last_timeout);
   return (
-    <section className="cr-card cr-timeout">
-      <header><b>⏱ Timeouts</b><span className="cr-pips">{toSlots(st?.quarter).map((i) => <i key={i} className={i < left ? 'on' : ''} />)}</span></header>
-      <button key={called} className={`sw${called ? ' called' : ''}${st?.clock_running ? ' run' : ''}`} disabled={!!why} onClick={tap} aria-label="Call timeout">
+    <section className="crt">
+      <h2>Timeouts</h2>
+      <button key={called} type="button" className={`sw${called ? ' called' : ''}${st?.clock_running ? ' run' : ''}`} disabled={!!why} onClick={tap} aria-label="Call timeout">
         <span className="sw-crown" /><span className="sw-face"><i className="sw-hand" /><b className="sw-t">T</b><b className="sw-word">Timeout</b></span>
       </button>
-      <p className="ct-left">{left} left this {st?.quarter >= 5 ? 'overtime' : 'half'}</p>
-      {why && <p className="dim">{why}</p>}
-      {!ask && <button className="link-btn" onClick={() => { saveAsk(true); setAsk(true); }}>Ask before timeouts again</button>}
-      {recent && <p className="cr-to-flash">⏸ Timeout, {getTeam(st.last_timeout)?.name}. Clock stopped.</p>}
-      {err && <p className="form-error">{err}</p>}
+      <span className="crt-pips" aria-hidden="true">{toSlots(st?.quarter).map((i) => <i key={i} className={i < left ? 'on' : ''} />)}</span>
+      <p>{team ? `Timeout, ${team.name}` : why || `${left} left this ${period}`}</p>
+      {!ask && <button type="button" className="mt-link" onClick={() => { saveAsk(true); setAsk(true); }}>Ask me first again</button>}
+      {err && <p className="bad">{err}</p>}
       {confirm && (
-        <Modal onClose={() => setConfirm(false)} className="confirm-modal">
-          <h2>⏱ Call a timeout?</h2>
-          <p>Are you sure you'd like to call a timeout? The clock stops right away for everyone.</p>
-          <label className="sw-dont"><input type="checkbox" checked={dontAsk} onChange={(e) => setDontAsk(e.target.checked)} /> Don't ask me again</label>
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setConfirm(false)}>Cancel</button><button className="btn" onClick={yes}>Yes, timeout</button></div>
+        <Modal onClose={() => setConfirm(false)} className="cr-ask">
+          <h2>Call a timeout?</h2>
+          <p>The clock stops right away for everyone.</p>
+          <CheckLine checked={dontAsk} onChange={setDontAsk}>Don't ask me again</CheckLine>
+          <div><button type="button" className="cr-no" onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="mt-go" onClick={yes}>Call timeout</button></div>
         </Modal>
       )}
     </section>

@@ -5,7 +5,12 @@ import { links } from '../lib/router.js';
 import { clockText } from '../lib/draftClock.js';
 import { useSchedule, useLeagueNumbers, untilText } from '../data/schedule.js';
 
-// A banner on every page around the draft: "The draft room is open" (from 15 minutes before), then "You pick in 2" and
+// The whole notice is one link to the draft room.
+const Bar = ({ say, more, num, low, go }) => (
+  <a className="tn draft-alert" href={links.draft}><span className="tn-say"><b>{say}</b><span>{more}</span></span>{num && <b className={`tn-num${low ? ' low' : ''}`}>{num}</b>}<span className="tn-do">{go}</span></a>
+);
+
+// A notice on every page around the draft: "The draft room is open" (from 15 minutes before), then "You pick in 2" and
 // "You're on the clock" with the time left. Taps through to the draft room.
 export default function DraftAlert({ teamId, page }) {
   const turn = useMyDraftTurn(teamId, currentSeason());
@@ -28,13 +33,13 @@ export default function DraftAlert({ teamId, page }) {
     const start = Date.parse(draftAt);
     const doors = start - (opens?.draft_room_opens_minutes ?? 15) * 60000;
     if (now >= doors && now < start + 3600e3) {
-      return <a className="draft-alert" href={links.draft}>🚪 <b>The draft room is open.</b> {now < start ? `Draft night starts in ${untilText(start - now)}` : 'Starting any minute'} <span>Enter the draft room →</span></a>;
+      return <Bar say="The draft room is open" more={now < start ? `Starts in ${untilText(start - now)}` : 'Starting any minute'} go="Go in" />;
     }
   }
   if (!turn || page === 'draft' || turn.picksAway > 3 || (turn.picksAway === 0 && !turn.onClock)) return null;
   if (turn.onClock) {
     const left = turn.endsAt ? Math.max(0, Math.ceil((Date.parse(turn.endsAt) - now) / 1000)) : 0;
-    return <a className="draft-alert hot" href={links.draft}>⏰ <b>You're on the clock!</b> Pick #{turn.pickNo} · {clockText(left)} left <span>Make your pick →</span></a>;
+    return <Bar say="You're on the clock" more={`Pick #${turn.pickNo}`} num={clockText(left)} low={left <= 30} go="Make your pick" />;
   }
-  return <a className="draft-alert" href={links.draft}>🏈 Season {currentSeason()} Draft: you pick in {turn.picksAway} {turn.picksAway === 1 ? 'pick' : 'picks'} (#{turn.pickNo}) <span>Go to the draft room →</span></a>;
+  return <Bar say={`You pick in ${turn.picksAway}`} more={`#${turn.pickNo} in the Season ${currentSeason()} draft`} go="Go in" />;
 }

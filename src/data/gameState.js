@@ -14,7 +14,7 @@ async function rpc(fn, args) {
 export const isRealGame = (id) => /^\d+$/.test(String(id)) && !DEMO;
 
 // A fresh state for a game that hasn't kicked off (also the local state for sample games).
-export const PREGAME = { status: 'pregame', quarter: 1, quarter_seconds: 900, clock_left: 900, clock_running: false, clock_since: null,
+export const PREGAME = { status: 'pregame', quarter: 1, quarter_seconds: 360, clock_left: 360, clock_running: false, clock_since: null,
   home_score: 0, away_score: 0, home_timeouts: 3, away_timeouts: 3, possession: null, receiving: null, home_dir: null, last_timeout: null };
 
 // A coin flip for sample games: who receives and which way the home team goes.

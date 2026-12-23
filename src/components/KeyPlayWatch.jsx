@@ -3,31 +3,33 @@ import KeyPlayOverlay, { PixelKey, useLeft } from './KeyPlayOverlay.jsx';
 import { useMyKeyPlay } from '../data/keyPlayCalls.js';
 import { downLine, momentText } from '../lib/keyPlays.js';
 import { links } from '../lib/router.js';
+import { DEMO } from '../data/demo.js';
 
-// The slim bar at the top of any page when a key play is waiting: the key flies in, the moment, the play clock, and two choices.
-function Banner({ k, onPick, onOff }) {
-  const left = useLeft(k.ends), [sure, setSure] = useState(false);
+const WISH = 'mfl-no-key-plays', readWish = () => { try { return localStorage.getItem(WISH); } catch { return null; } };
+
+// The notice at the top of any page when a key play is waiting: what it is, the play clock, and the button that opens it.
+function Notice({ k, onPick }) {
+  const left = useLeft(k.ends);
   useEffect(() => { const old = document.title; let flip = false; const t = setInterval(() => { flip = !flip; document.title = flip ? '🔑 KEY PLAY!' : old; }, 900); return () => { clearInterval(t); document.title = old; }; }, []);
   return (
-    <div className={`kpb${left <= 5 ? ' low' : ''}`} role="alert">
-      <PixelKey className="kpb-key" />
-      <p><b>You have a key play right now</b><span>{downLine(k.moment)} · {momentText(k.moment).split(' · ').slice(1).join(' · ')}</span></p>
-      <span className="kpb-clock" aria-label={`${left} seconds left`}>{left}</span>
-      <button className="btn" onClick={onPick}>Pick the play</button>
-      <button className="kpb-off" onClick={() => (sure ? onOff() : setSure(true))}>{sure ? 'Sure? Tap again' : 'No key plays this game'}</button>
-      <i style={{ '--k': left / 24 }} />
+    <div className="tn" role="alert">
+      <p className="tn-say"><PixelKey className="tn-key" /><b>Key play</b><span>{downLine(k.moment)}</span></p>
+      <b className={`tn-num${left <= 5 ? ' low' : ''}`} aria-label={`${left} seconds left`}>{left}</b>
+      <button type="button" className="tn-do" onClick={onPick}>Pick the play</button>
     </div>
   );
 }
 
-// Watches for a coach's key plays on every page of the site. Anywhere but his coaching room it's the bar; picking takes him to
+// Watches for a coach's key plays on every page of the site. Anywhere but his coaching room it's the notice; picking takes him to
 // the room with the plays open. In the room the key flies in and the plays open by themselves. onState: tells the room how it stands.
 export default function KeyPlayWatch({ team, route, onState }) {
-  const kp = useMyKeyPlay(!!team), k = kp.key, inRoom = route.page === 'coaching', [open, setOpen] = useState(null);   // open: the key play he opened from the bar
-  const id = k ? `${kp.game}-${k.n}` : null;
-  useEffect(() => { onState?.({ live: kp.live, game: kp.game, off: kp.off, misses: kp.misses, opt: kp.opt }); }, [kp.live, kp.game, kp.off, kp.misses]); // eslint-disable-line react-hooks/exhaustive-deps
+  const kp = useMyKeyPlay(!!team), k = kp.key, inRoom = route.page === 'coaching', [open, setOpen] = useState(null);   // open: the key play he opened from the notice
+  const id = k ? `${kp.game}-${k.n}` : null, [wish, setWish] = useState(readWish);   // wish: the game he turned them off for before it started. It's sent the moment that game is on
+  const want = (gameId) => { setWish(gameId); try { if (gameId) localStorage.setItem(WISH, gameId); else localStorage.removeItem(WISH); } catch { /* private mode: it lasts until he leaves the page */ } };
+  useEffect(() => { if (kp.live && wish && wish === String(kp.game)) { want(null); if (!kp.off) kp.opt(true).catch(() => null); } }, [wish, kp.live, kp.game]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setOff = (on, gameId) => (DEMO || (kp.live && String(kp.game) === String(gameId)) ? kp.opt(on).catch(() => null) : want(on ? String(gameId) : null));
+  useEffect(() => { onState?.({ live: kp.live, game: kp.game, off: kp.off, wish, misses: kp.misses, up: !!k, setOff }); }, [kp.live, kp.game, kp.off, kp.misses, wish, !!k]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!k || !team) return null;
-  const off = () => kp.opt(true).catch(() => null);
-  if (!inRoom && open !== id) return k.ends < Date.now() ? null : <Banner key={id} k={k} onPick={() => { setOpen(id); window.location.hash = links.coaching(kp.game); }} onOff={off} />;
-  return <KeyPlayOverlay key={id} moment={k.moment} keys={k.options} team={team} ends={k.ends} quick={open === id} onPick={(o) => kp.pick(o ? o.key : 'bot').then(() => { if (o) onState?.({ last: { name: o.name, moment: momentText(k.moment) } }); })} onOff={off} onClose={kp.clear} />;
+  if (!inRoom && open !== id) return k.ends < Date.now() ? null : <Notice key={id} k={k} onPick={() => { setOpen(id); window.location.hash = links.coaching(kp.game); }} />;
+  return <KeyPlayOverlay key={id} moment={k.moment} keys={k.options} team={team} ends={k.ends} quick={open === id} onPick={(o) => kp.pick(o ? o.key : 'bot').then(() => { if (o) onState?.({ last: { name: o.name, moment: momentText(k.moment) } }); })} onClose={kp.clear} />;
 }

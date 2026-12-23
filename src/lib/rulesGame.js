@@ -117,12 +117,12 @@ export const gameRules = (S) => [
   { icon: '🔑', title: 'Key Plays', rules: [
     'On a key play, the coach of the team with the ball calls the play himself. The bot calls everything else. Defense never gets key plays.',
     'They come on the snaps with the most riding on them: how much the chance to win changes if it works or doesn\'t. That\'s most real 4th down choices, the 3rd downs that matter, a lot of a close 4th quarter, and most of overtime. Never in garbage time or in the no-huddle.',
-    'When his staff is sure about the call (kick it, punt it, go for it), the first option says Staff pick.',
+    'The options are listed best first, the way his own staff sees it.',
     'Only player coaches get them, and only if the coach was on the MFL site during the game or the 10 minutes before it. The commissioner can switch them on or off for a team.',
     `The coach gets 10 options and the whole play clock (${PLAY_CLOCK} seconds). There are always at least 2 runs and 2 passes.`,
     'If the play clock hits 0, it\'s a delay of game: 5 yards, and the bot calls the next play. Miss two in a row and the bot takes over until the coach turns key plays back on.',
     'Punts are an option on 4th down only. A field goal is an option from 69 yards or closer, on 4th down or the last seconds of a half.',
-    'A coach can turn key plays off for a game, or let the bot call just one.',
+    'A coach can turn key plays off for the whole game with the checkbox in his coaching room (not while one is waiting on him), or let the bot call just one.',
   ] },
   { icon: '🏃', title: 'How a Play Is Decided', rules: [
     'Nothing is scripted. All 20 players play the snap out with their own ratings, and whatever happens on the field is the result. Watching and Quick Sim use the same engine.',

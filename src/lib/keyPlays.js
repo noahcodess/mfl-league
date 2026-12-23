@@ -93,11 +93,11 @@ export function keyPlayKeys(m) {
 }
 
 const SPECIAL = { fg: ['Field Goal', 'Kick'], punt: ['Punt', 'Kick'], kneel: ['Take a Knee', 'Clock'], spike: ['Spike It', 'Clock'] };
-const SPECIAL_TAG = { punt: 'Flip the field', kneel: 'Run out the clock', spike: 'Stop the clock' };
+const SPECIAL_TAG = { fg: 'Three points', punt: 'Flip the field', kneel: 'Run out the clock', spike: 'Stop the clock' };
 const beats = (md) => [['beatsMan', 'man'], ['beatsZone', 'zone'], ['beatsBlitz', 'the blitz']].filter(([k]) => (md[k] || 0) >= 0.2).sort((a, b) => md[b[0]] - md[a[0]])[0]?.[1];
 // One option as the coach sees it: { key, name, form, group (Run | Pass | Kick | Clock), tag, note }.
 export function optionOf(key, m) {
-  if (SPECIAL[key]) return { key, name: SPECIAL[key][0], group: SPECIAL[key][1], tag: key === 'fg' ? `${kickDistance(m.ballOn)}-yard try` : SPECIAL_TAG[key], note: key === 'fg' && kickDistance(m.ballOn) > 58 ? 'Long shot' : null };
+  if (SPECIAL[key]) return { key, name: key === 'fg' ? `${kickDistance(m.ballOn)}-yard Field Goal` : SPECIAL[key][0], group: SPECIAL[key][1], tag: SPECIAL_TAG[key], note: key === 'fg' && kickDistance(m.ballOn) > 58 ? 'Long shot' : null };
   const p = playByKey(key); if (!p) return null;
   const md = p.mods || {}, name = p.concept || p.name, formation = p.concept ? p.name.replace(p.concept, '').trim() : 'Under center';
   const tag = p.type === 'run' ? (md.carrier ? 'Receiver run' : md.qb || p.sub === 'sneak' ? 'QB run' : md.option ? 'Option run' : p.sub === 'outside' ? 'Outside run' : 'Inside run')
@@ -105,8 +105,8 @@ export function optionOf(key, m) {
   const b = beats(md);
   return { key, name, form: formation, group: p.type === 'run' ? 'Run' : 'Pass', tag, note: b ? `Beats ${b}` : null };
 }
-// Best first; the first one is marked as the staff's pick when they're sure (advice).
-export const keyPlayOptions = (m, keys = keyPlayKeys(m)) => keys.map((k) => optionOf(k, m)).filter(Boolean).map((o, i) => (i === 0 && m.advice ? { ...o, note: 'Staff pick' } : o));
+// Best first. What the staff would do (advice) only decides the order.
+export const keyPlayOptions = (m, keys = keyPlayKeys(m)) => keys.map((k) => optionOf(k, m)).filter(Boolean);
 
 export const TEST_MOMENTS = [
   { down: 4, togo: 4, ballOn: 66, quarter: 4, secs: 161, lead: -4, to: 2, advice: 'go' }, { down: 4, togo: 1, ballOn: 45, quarter: 3, secs: 310, lead: 3 }, { down: 3, togo: 9, ballOn: 58, quarter: 2, secs: 38, lead: 0 },
