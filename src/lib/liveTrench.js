@@ -21,17 +21,17 @@ export function setRush(w) {
   const pair = (o, d, extra = 0) => {
     const edge = rushSkill(G, d.p) - mix(G, o.p, PROTECT) + (o.key === 'RB' ? 4 : 0), move = rushMove(d.p), bull = move === 'bull rush';
     const x = { o, d, move, won: 0, on: false, beat: false, side: Math.abs(d.y - o.y) > 0.5 ? Math.sign(d.y - o.y) : Math.sign(d.y) || (R.chance(0.5) ? 1 : -1),
-      rate: 0.217 * Math.exp(edge / 25 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
+      rate: 0.176 * Math.exp(edge / 25 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
     duels.push(x); return x;
   };
   PAIRS.forEach(([ok, dk]) => { if (jobs[dk].rush) pair(O[ok], D[dk]); else free.push(O[ok]); });
-  const extra = ['LB1', 'LB2', 'SS'].filter((k) => jobs[k].rush).map((k) => D[k]);
+  const extra = ['LB1', 'LB2', 'SS', 'CB2'].filter((k) => jobs[k].rush).map((k) => D[k]);
   for (const b of extra) {
     const helper = free.shift() || (w.rbBlocks ? O.RB : null);   // a lineman with nobody to block, or the back, picks up the blitz
     if (helper) pair(helper, b, helper.key === 'RB' ? -0.12 : 0); else { b.free = true; b.brain = (a) => chaseQb(w, a); }
   }
   free.forEach((o) => { const d = duels.reduce((m, x) => (!m || Math.abs(x.o.y - o.y) < Math.abs(m.o.y - o.y) ? x : m), null); if (d) { d.rate *= 0.62; d.push *= 0.6; } o.brain = () => { o.doing = 'anchor'; steer(o, d.d.x - 0.9, (d.d.y + o.y0) / 2, 0.6, true); }; });   // a double team
-  if (w.rbBlocks && !duels.some((x) => x.o === O.RB)) O.RB.brain = () => { O.RB.doing = 'anchor'; const t = nearestFree(w); if (t) steer(O.RB, (t.x + w.O.QB.x) / 2, (t.y + w.O.QB.y) / 2, 0.8, true); else steer(O.RB, w.O.QB.x + 2, w.O.QB.y + 1.4, 0.5, true); };
+  if (w.rbBlocks && !duels.some((x) => x.o === O.RB)) O.RB.brain = () => { O.RB.doing = 'anchor'; const t = nearestFree(w); if (t) steer(O.RB, (t.x + w.O.QB.x) / 2, (t.y + w.O.QB.y) / 2, 0.8, true); else steer(O.RB, w.O.QB.x + 1.9, w.O.QB.y + (O.RB.side || 1) * 1.5, 0.5, true); };
   duels.forEach((x) => { x.o.brain = () => {}; x.d.brain = () => duel(w, x); });
 }
 const nearestFree = (w) => w.dee.filter((d) => d.free && d.down <= w.t).sort((a, b) => gap(a, w.O.QB) - gap(b, w.O.QB))[0];

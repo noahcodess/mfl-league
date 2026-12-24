@@ -33,6 +33,9 @@ const CONCEPTS = [
   ['Zone Counter', 'inside', '', { yds: -0.05, var: 1.25, fool: 0.5 }, ['pistol', 'shotgun', 'gun_trips'], { zone_run: 1.4 }],
   ['Belly', 'inside', 'short', { yds: 0.15, var: 0.85 }, ['singleback', 'hback', 'pistol', 'tight'], { ground_pound: 1.4, balanced: 1.1 }],
   ['Sprint Draw', 'outside', 'long', { yds: -0.1, var: 1.35, vsRush: 0.7 }, ['singleback', 'pistol', 'twins'], { west_coast: 1.2, vertical: 1.2 }],
+  ['Crunch', 'inside', 'short goal', { yds: 0.25, var: 0.8, fool: 0.2 }, ['hback', 'tight', 'singleback', 'jumbo'], { ground_pound: 1.6 }],
+  ['Dart', 'inside', '', { yds: 0.05, var: 1.15, fool: 0.3 }, ['shotgun', 'pistol', 'gun_trips', 'gun_wing'], { air_raid: 1.3, zone_run: 1.2, balanced: 1.1 }],
+  ['Power Read', 'outside', 'red', { yds: 0.05, var: 1.35, fool: 0.4, option: true }, ['shotgun', 'pistol', 'gun_wing'], { zone_run: 1.5, ground_pound: 1.2 }],
   // the quarterback carries it (qb) or a receiver does, coming across in motion before the snap (carrier): a change-up, not a staple
   ['QB Draw', 'inside', 'long', { yds: -0.1, var: 1.35, vsRush: 0.9, qb: true }, ['shotgun', 'gun_trips', 'gun_bunch'], { air_raid: 1.3 }],
   ['QB Power', 'inside', 'short red goal', { yds: 0.15, var: 0.95, qb: true }, ['shotgun', 'gun_wing', 'pistol'], { ground_pound: 1.2 }],

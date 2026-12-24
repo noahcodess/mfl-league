@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
 import Switch from './Switch.jsx';
-import FieldLineup from './FieldLineup.jsx';
 import ReturnerPick from './ReturnerPick.jsx';
 import MoodTag from './MoodTag.jsx';
 import MedicalCross from './MedicalCross.jsx';
@@ -12,8 +11,8 @@ import { useHoldouts } from '../data/holdouts.js';
 import { useReturner } from '../data/specialists.js';
 import { potentialLeft } from '../lib/potentialLeft.js';
 
-// The roster, one side of the ball at a time: the starters on the field, then the depth chart (a group per position, best starter
-// on top, backups under him) with each player's age and mood. Insiders also see potential. Injured players say so, and holdouts sit at the bottom. Special teams
+// The roster, one side of the ball at a time: the depth chart, a block per position with the best starter
+// on top and his backups under him, and each player's age and mood. Insiders also see potential. Injured players say so, and holdouts sit at the bottom. Special teams
 // is the kicker and the returner (canPick: the coach can choose him).
 const best = (a, b) => b.stars - a.stars || (a.slot || 0) - (b.slot || 0) || (a.age || 0) - (b.age || 0);
 const SIDES = { offense: ['Offense', OFFENSE], defense: ['Defense', DEFENSE], special: ['Special teams', SPECIAL] };
@@ -35,18 +34,19 @@ export default function Roster({ players, team, onOpen, insider, vacancies = [],
   return (
     <section className="lineup">
       <header><Switch label="Side of the ball" value={side} onChange={setSide} options={Object.entries(SIDES).map(([k, [label]]) => [k, label, k === 'special' ? null : count(k)])} />
-        {depth && <button type="button" className="mt-link" onClick={() => setBackups(!backups)}>{backups ? 'Starters only' : 'Show backups'}</button>}</header>
-      {depth && <FieldLineup key={side} side={side} players={players} team={team} onOpen={onOpen} hurt={hurt} />}
+        {depth && <div className="swt"><button type="button" className={backups ? 'on' : ''} aria-pressed={backups} onClick={() => setBackups(!backups)}>{backups ? 'Hide backups' : 'Show backups'}</button></div>}</header>
       <div className={`dch ${side}`}>
         {positions.map((pos) => {
           const list = players.filter((p) => p.position === pos && !held[p.id]).sort(best), first = list.filter((p) => p.depth === 'starter'), rest = list.filter((p) => p.depth !== 'starter'), out = players.filter((p) => p.position === pos && held[p.id]), open = vacancies.filter((v) => v.position === pos).length;
           return (
             <div key={pos} className="dch-pos">
               <h3>{POSITION_NAMES[pos]}{!backups && depth && rest.length > 0 && <small>{rest.length} behind {first.length > 1 ? 'them' : 'him'}</small>}</h3>
-              {first.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} />)}
-              {(backups || !depth) && rest.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} backup />)}
-              {out.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} held backup />)}
-              {(open > 0 || !first.length) && <p className="mt-none">{pos === 'K' ? 'No kicker. Sign one in free agency.' : `${Math.max(1, open)} open spot${open > 1 ? 's' : ''}`}</p>}
+              <div className="dch-list">
+                {first.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} />)}
+                {(backups || !depth) && rest.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} backup />)}
+                {out.map((p) => <Row key={p.id} p={p} team={team} onOpen={onOpen} insider={insider} hurt={hurt[p.id]} held backup />)}
+                {(open > 0 || !first.length) && <p className="dch-open">{pos === 'K' ? 'No kicker. Sign one in free agency.' : `${Math.max(1, open)} open spot${open > 1 ? 's' : ''}`}</p>}
+              </div>
             </div>
           );
         })}

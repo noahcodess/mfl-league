@@ -12,7 +12,7 @@ import { useCoaches } from '../data/coaches.js';
 import { useCoachedTeams } from '../data/coached.js';
 import { ordinal } from '../lib/format.js';
 
-// The top of a team: logo, name, its ranks and star ratings, its fans, the cap and its coach (tap him for his profile). slim: one line, for
+// The top of a team: logo, name, its ranks and star ratings, its fans, the cap, and its coach on a button of his own (his profile). slim: one line, for
 // every My Team tab after Home.
 export default function TeamHead({ team, mine, slim }) {
   const [version, setVersion] = useState(0), [open, setOpen] = useState(false);
@@ -25,14 +25,18 @@ export default function TeamHead({ team, mine, slim }) {
       <div className="th-name">
         <h1>{team.name}</h1>
         <TeamTrophies teamId={team.id} />
-        <dl>
-          {ranks.map(([label, r]) => <div key={label}><dt>{label}</dt><dd>{ordinal(r.rank)}</dd><StarRating value={r.stars} /></div>)}
-          {fans && <div><dt>Fan support</dt><dd>{fans.value}%</dd><small>{fans.mood}</small></div>}
-        </dl>
       </div>
+      <dl>
+        {ranks.map(([label, r]) => <div key={label}><dt>{label}</dt><dd>{ordinal(r.rank)}</dd><StarRating value={r.stars} /></div>)}
+        {fans && <div><dt>Fan support</dt><dd>{fans.value}%</dd><small>{fans.mood}</small></div>}
+      </dl>
       {cap}
-      {coach && !empty ? <button type="button" className="th-coach" onClick={() => setOpen(true)}><CoachSprite coach={coach} team={team} height={150} /><span>Coach {coach.name}</span></button>
-        : empty && <span className="th-coach none">No coach yet</span>}
+      {coach && !empty ? (
+        <button type="button" className="th-coach" onClick={() => setOpen(true)} aria-label={`Open Coach ${coach.name}'s profile`}>
+          <span className="th-stand"><CoachSprite coach={coach} team={team} height={132} /></span>
+          <span className="th-who"><b>Coach {coach.name}</b><small>View profile</small></span>
+        </button>
+      ) : empty && <span className="th-coach none">No coach yet</span>}
       {open && <CoachModal coach={coach} team={team} mine={mine} onClose={() => setOpen(false)} onSaved={() => setVersion((v) => v + 1)} />}
     </header>
   );

@@ -10,6 +10,7 @@ import Tabs from './Tabs.jsx';
 import PastTeams from './PastTeams.jsx';
 import SignReasons from './SignReasons.jsx';
 import { TeamMeter, OfferMeter } from './SignMeters.jsx';
+import { useFaMarket } from '../data/faMarket.js';
 import { getFaQuote, getFaBoard, makeFaOffer, withdrawFaOffer, faOpen, faRound, faRounds } from '../data/freeAgency.js';
 import { getTeam } from '../data/teams.js';
 import { PERSONALITIES } from '../lib/personalities.js';
@@ -18,10 +19,11 @@ import { bidFeel } from '../lib/bidFeel.js';
 export const FA_JERSEY = { color: '#3a3f47', accent: '#9aa4b2' };
 
 // Bid on one free agent: how much he likes your team (the reasons are one tap away), your money, and the board, where your row moves as you change the bid. Other
-// teams can answer the moment you send it. He decides when the round ends, and some players wait for the next one. waits: he sat out the last round.
+// teams can answer the moment you send it, until the last hour. He decides when the round ends, and some players wait for the next one. waits: he sat out the last round.
 export default function FaOfferModal({ player, myTeam, canOffer, potential, scouts, scouted, waits, onClose, onChanged }) {
   const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000);
   const [board, setBoard] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [up, setUp] = useState([]);   // up: teams that raised after the last bid
+  const last = useFaMarket()?.last_call;   // the bot teams are done bidding this round
   const look = () => getFaBoard(player.id).then(setBoard).catch(() => setBoard((b) => b || []));
   useEffect(() => {
     getFaQuote(player.id).then((q) => {
@@ -54,7 +56,7 @@ export default function FaOfferModal({ player, myTeam, canOffer, potential, scou
       )}
       {ready && sent && <button type="button" className="sn-pull" disabled={busy} onClick={() => act(() => withdrawFaOffer(player.id), null)}>Pull my bid</button>}
       <BiddingBoard board={board} mine={me} hot={up} />
-      {ready && <p className="sn-dim">{less ? 'Lowering a bid or switching years more than once annoys him.' : round === faRounds() ? 'Last round. He picks when it ends.' : waits || (quote.wait ?? 0) >= 0.3 ? `He might wait for round ${round + 1}.` : `He picks when round ${round} ends.`}</p>}
+      {ready && <p className="sn-dim">{less ? 'Lowering a bid or switching years more than once annoys him.' : last ? `Bot teams are done bidding. He picks when round ${round} ends.` : round === faRounds() ? 'Last round. He picks when it ends.' : waits || (quote.wait ?? 0) >= 0.3 ? `He might wait for round ${round + 1}.` : `He picks when round ${round} ends.`}</p>}
     </>
   );
   return (

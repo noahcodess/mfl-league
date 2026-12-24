@@ -7,6 +7,7 @@ import { setRush, setRunBlocks, downfield } from './liveTrench.js';
 import { setRoutes } from './liveRoutes.js';
 import { setCover, presses } from './liveCover.js';
 import { setQb } from './liveQb.js';
+import { setBackfield } from './liveBackfield.js';
 import { flight } from './liveThrow.js';
 import { take, pursue } from './liveCarry.js';
 import { contact } from './liveTackle.js';
@@ -36,10 +37,9 @@ function pocket(w) {
 
 export function livePass(G, play, call, def) {
   const { R } = G, md = call.mods || {}, w = build(G, play, call, def, false); w.passing = true;
-  const blitz = ['LB1', 'LB2', 'SS'].some((k) => w.jobs[k].rush), wanted = (call.read || []).slice(0, 2).includes('RB') || call.screen;
+  const blitz = ['LB1', 'LB2', 'SS', 'CB2'].some((k) => w.jobs[k].rush), wanted = (call.read || []).slice(0, 2).includes('RB') || call.screen;
   w.rbBlocks = !!md.maxProtect || (!wanted && (blitz ? R.chance(0.85) : call.pa ? R.chance(0.5) : R.chance(0.16)));
-  setRoutes(w); setRush(w); setCover(w, w.press); setQb(w);
-  if (call.pa) w.act('fake', { id: w.O.RB.id });
+  setRoutes(w); setRush(w); setCover(w, w.press); setQb(w); setBackfield(w);
   return go(w);
 }
 

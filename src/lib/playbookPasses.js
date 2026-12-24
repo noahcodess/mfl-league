@@ -76,6 +76,14 @@ const CONCEPTS = [
   ['Sluggo', 'deep', ['WR1', 'WR2', 'TE'], 'shot', { beatsMan: 0.35, beatsBlitz: -0.3 }, null, ALL, { vertical: 1.4, air_raid: 1.1 }],
   ['Corner-Post', 'deep', ['WR2', 'WR1', 'TE'], 'shot', { beatsZone: 0.3 }, null, ALL, { vertical: 1.4, balanced: 1.1 }],
   ['Seam', 'deep', ['TE', 'WR2', 'WR1'], '', { beatsZone: 0.25 }, { TE: 19 }, ['singleback', 'twins', 'shotgun', 'pistol', 'gun_trips'], { balanced: 1.3, west_coast: 1.1 }],
+  ['Rub Flat', 'quick', ['WR2', 'WR1', 'TE'], 'short red goal', { rub: 0.45, beatsMan: 0.25 }, { WR2: 2 }, ['gun_bunch', 'gun_trips', 'twins', 'jumbo'], { west_coast: 1.4, balanced: 1.2 }],
+  ['Hot Seam', 'quick', ['TE', 'WR1', 'WR2'], 'short', { beatsBlitz: 0.5, beatsMan: 0.1 }, { TE: 8 }, ['shotgun', 'singleback', 'empty', 'gun_wing'], { west_coast: 1.3, vertical: 1.2 }],
+  ['Ohio', 'quick', ['TE', 'WR1', 'RB'], 'short hurry', { beatsMan: 0.2, beatsZone: 0.1 }, { WR1: 14, TE: 5 }, ['shotgun', 'gun_trips', 'singleback', 'pistol'], { vertical: 1.3, balanced: 1.2 }],
+  ['Return', 'short', ['TE', 'WR1', 'RB'], 'short red', { beatsMan: 0.4 }, null, ['shotgun', 'gun_wing', 'singleback', 'empty'], { west_coast: 1.4, balanced: 1.1 }],
+  ['Shallow Wheel', 'medium', ['RB', 'WR2', 'WR1'], 'long', { beatsMan: 0.35, rub: 0.15 }, { RB: 15, WR2: 4 }, ['shotgun', 'gun_trips', 'pistol', 'twins'], { air_raid: 1.4, vertical: 1.2 }],
+  ['Deep Curls', 'medium', ['WR1', 'WR2', 'RB'], 'long hurry', { beatsZone: 0.2 }, { WR1: 13, WR2: 13 }, ['shotgun', 'singleback', 'twins', 'empty', 'pistol'], { west_coast: 1.2, balanced: 1.2 }],
+  ['PA Drift', 'medium', ['WR1', 'TE', 'WR2'], '', { pa: true, beatsZone: 0.2 }, { WR1: 12 }, PA, { zone_run: 1.8, west_coast: 1.3 }],
+  ['Divide', 'deep', ['WR2', 'TE', 'WR1'], 'long shot', { beatsZone: 0.3 }, { TE: 18, WR2: 22 }, ['shotgun', 'gun_trips', 'singleback', 'gun_wing'], { vertical: 1.5, air_raid: 1.2 }],
   ['Hail Mary', 'deep', ['WR1', 'WR2', 'TE'], 'hail', { protect: 0.3 }, { WR1: 42, WR2: 42, TE: 40 }, ['shotgun'], {}],
 ];
 

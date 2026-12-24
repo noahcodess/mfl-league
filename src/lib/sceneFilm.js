@@ -57,7 +57,7 @@ const ACT = {
   windup: (x, c) => c.on(x, (s) => holdPose(s, c.qb, 'throw', 0.6), 0.09),
   pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },
   handoff: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.qb], 'reach', 0.34), 0.14),
-  fake: (x, c) => c.S.when(c.T0 + 0.38, (s) => { holdPose(s, c.qb, 'reach', 0.36); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.5); }),
+  fake: (x, c) => c.on(x, (s) => { holdPose(s, c.qb, 'reach', 0.34); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.45); }, 0.12),
   fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back || !!x.over, over: !!x.over, low: !!x.low, dur: x.over ? 0.3 : x.whiff ? 0.22 : 0.32 }); a.fall.flat = !!x.flat; } }); },
   tuck: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) a.tucked = true; }),
   broken: (x, c) => stageMiss(x, c),

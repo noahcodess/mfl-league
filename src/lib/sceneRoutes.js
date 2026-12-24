@@ -53,6 +53,9 @@ const CONCEPTS = {
   'Slip Screen': { RB: 'screen', WR1: 'cross', WR2: 'go', TE: 'drag' }, Pivot: { WR2: 'whip', TE: 'dig', RB: 'flat', WR1: 'go' }, 'Sprint Out': { WR2: 'out', TE: 'flat', RB: 'flat', WR1: 'post' },
   Follow: { TE: 'drag', WR1: 'dig', WR2: 'go', RB: 'flat' }, Scissors: { TE: 'corner', WR2: 'post', WR1: 'hitch', RB: 'flat' }, Comebacks: { WR1: 'comeback', WR2: 'comeback', TE: 'drag', RB: 'flat' },
   'Deep Outs': { WR1: 'out', WR2: 'out', TE: 'seam', RB: 'flat' }, 'PA Leak': { TE: 'leak', WR1: 'post', WR2: 'cross' }, 'PA Deep Cross': { WR2: 'cross', WR1: 'post', TE: 'flat' },
+  'Rub Flat': { WR1: 'slant', WR2: 'flat', TE: 'stick', RB: 'flat' }, 'Hot Seam': { TE: 'seam', WR1: 'slant', WR2: 'hitch', RB: 'flat' }, Ohio: { WR1: 'fade', TE: 'out', WR2: 'hitch', RB: 'flat' },
+  Return: { TE: 'whip', WR1: 'drag', WR2: 'dig', RB: 'flat' }, 'Shallow Wheel': { WR2: 'drag', RB: 'wheel', WR1: 'post', TE: 'dig' }, 'Deep Curls': { WR1: 'hitch', WR2: 'hitch', TE: 'seam', RB: 'flat' },
+  'PA Drift': { WR1: 'dig', TE: 'flat', WR2: 'go' }, Divide: { WR2: 'post', TE: 'seam', WR1: 'corner', RB: 'flat' },
   'Flea Flicker': { WR1: 'go', WR2: 'post', TE: 'drag' }, 'Switch Verticals': { WR1: 'wheel', WR2: 'post', TE: 'seam', RB: 'flat' }, 'Fade and Seam': { TE: 'seam', WR1: 'fade', WR2: 'fade', RB: 'flat' },
 };
 

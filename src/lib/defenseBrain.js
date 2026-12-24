@@ -1,7 +1,7 @@
 // The defensive coordinator: picks a front and coverage for every snap AFTER seeing the offense line up. It starts from
 // his scheme (its favorite calls, never more than about half the snaps), then reads what's in front of him:
 //  - the formation: heavy sets (Jumbo, H-Back, Tight) get a loaded box, spread sets (Empty, Trips, Bunch) get the Spread
-//    front, stacked receivers (Bunch, Trips, Twins) get zone instead of man so they can't rub his corners off,
+//    front, stacked receivers (Bunch, Trips, Twins) get a little more zone so they can't rub his corners off,
 //    a running quarterback in the Pistol or Shotgun gets a robber spying him;
 //  - his scouting report: what this offense has run out of this formation, and on this kind of down, today;
 //  - the moment: down and distance, field zone, two-minute drill, a lead to protect.
@@ -11,6 +11,7 @@ import { readOffense, schemePull, soften, working } from './coachPlan.js';
 import { hurting } from './coachEyes.js';
 
 const secondsLeft = (s) => (s.ot ? 0 : (4 - s.quarter) * s.qlen + s.clock);
+const ZONE_SHARE = { lockdown_man: 0.1, blitz: 0.11, balanced: 0.19, cover3: 0.32, cover2: 0.32, bend: 0.32 };   // how much of his calls are zone on a normal down
 const STACKED = ['gun_bunch', 'gun_trips', 'twins'];
 
 // call: the offense's play (only its formation is visible to the defense).
@@ -32,8 +33,8 @@ export function defenseCall(G, call = {}) {
     w *= sigShare > 0.4 && fit >= 1.4 ? 1 : soften(fit, pull);                     // his scheme's calls: a small boost
     w *= (c.vs?.[look] ?? 1) ** plan.sharp;                                       // line up to what the offense shows
     if (form === 'empty' && c.front === 'Spread') w *= 1.6;
-    if (STACKED.includes(form)) w *= c.cov === 'zone' ? 1 + 0.5 * plan.sharp : 1 - 0.3 * plan.sharp;   // don't get picked off in man
-    if (c.robber) w *= qbRuns ? 2.2 : 0.7;
+    if (c.coverage === 'QB Spy') w *= qbRuns ? 2.4 : 0.25; else if (c.robber) w *= 0.8;
+    if (c.coverage === 'Double Blitz' || c.coverage === 'Safety Blitz' || c.coverage === 'Corner Blitz') w *= 0.5;   // the wild ones are a change-up
     if (goal) w *= c.front === 'Goal Line' || c.front === 'Bear' ? 6 : c.box >= 0.15 ? 1.4 : 0.25;
     else if (c.front === 'Goal Line') w *= 0.02;
     if (shortDown && !goal) w *= c.box >= 0.15 ? 2 : c.box < -0.1 ? 0.4 : 1;
@@ -45,11 +46,14 @@ export function defenseCall(G, call = {}) {
     w *= Math.exp((c.box >= 0.1 ? hurt.run - hurt.deep : c.box <= -0.1 ? hurt.deep - hurt.run : 0) * 0.7 * plan.sharp);   // stop what's working for them, a little
     if ((c.deep || 0) < -0.3) w *= 1 + Math.max(-0.2, Math.min(0.4, hurt.deep)) * 0.8;
     if (c.blitz) w *= heat * (s.down === 3 && s.toGo >= 4 ? 1.6 : 1) * (hurry ? 0.6 : 1) * (toGoal <= 20 ? 1.3 : 1) * (look === 'heavy' ? 1.2 : 1);
-    if (hurry && (c.coverage === 'Cover 2 Roll' || c.coverage === 'Cover 3 Deep')) w *= 1.8;   // keep it in front late
+    if (hurry && ['Cover 2 Roll', 'Cover 3 Deep', 'Cover 4', 'Cover 1 Bracket'].includes(c.coverage)) w *= 1.8;   // keep it in front late
     if (mem.slice(-2).filter((n) => n === c.coverage).length === 2) w *= 0.25;
-    w = Math.max(0, w); total += w;
-    return { c, w };
+    w = Math.max(0, w); return { c, w };
   });
+  // man or zone: man most of the time for everybody, a little less for the zone schemes, on long downs and against stacked receivers
+  const share = Math.max(0.05, Math.min(0.44, (ZONE_SHARE[plan.def] ?? 0.2) + (longDown ? 0.05 : 0) + (STACKED.includes(form) ? 0.05 * plan.sharp : 0) + (hurry ? 0.05 : 0) - (shortDown ? 0.08 : 0) - (goal ? 0.12 : 0)));
+  const sum = { man: 0, zone: 0 }; for (const o of scored) sum[o.c.cov] += o.w;
+  for (const o of scored) { o.w *= (o.c.cov === 'zone' ? share : 1 - share) / (sum[o.c.cov] || 1); total += o.w; }
   let roll = R.r() * total, pick = scored[0].c;
   for (const o of scored) { roll -= o.w; if (roll <= 0) { pick = o.c; break; } }
   mem.push(pick.coverage); if (mem.length > 5) mem.shift();

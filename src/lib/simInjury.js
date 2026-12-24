@@ -30,10 +30,10 @@ function swapOut(G, p) {
   const T = G.teams[p.side], out = G.out, pos = p.pos;
   const sub = T.bench.filter((b) => !out.has(b.id) && b.pos === pos).sort((a, b) => overall(b) - overall(a))[0]
     || T.bench.filter((b) => !out.has(b.id) && (b.pos || '').slice(0, 1) === (pos || '').slice(0, 1)).sort((a, b) => overall(b) - overall(a))[0];
-  const moves = [];
+  const moves = [], spare = (u) => [...T.bench, ...Object.values(T.D), ...Object.values(T.O)].find((x) => x?.id && x.id !== p.id && x.pos !== 'QB' && x.pos !== 'K' && !out.has(x.id) && !u.includes(x)) || sub;   // he's already on that kick team: somebody else fills the spot
   for (const unit of [T.O, T.D]) for (const [key, who] of Object.entries(unit)) if (who?.id === p.id && sub) { unit[key] = sub; moves.push([unit, key]); }
   for (const u of Object.values(T.kick)) {
-    u.players.forEach((x, i) => { if (x?.id === p.id && sub) { u.players[i] = sub; moves.push([u.players, i]); } });
+    u.players.forEach((x, i) => { if (x?.id === p.id && sub) { const man = u.players.includes(sub) ? spare(u.players) : sub; u.players[i] = man; moves.push([u.players, i, man]); } });
     for (const k of ['kicker', 'punter', 'returner', 'holder']) if (u[k]?.id === p.id && sub) { u[k] = sub; moves.push([u, k]); }
   }
   if (sub) T.bench = T.bench.filter((b) => b.id !== sub.id);
@@ -47,7 +47,7 @@ export function injuryReturns(G) {
     if (x.back == null || x.returned || G.plays.length + 1 < x.back) continue;
     const sw = G.swaps?.[x.id], p = byId(G, x.id); x.returned = true; G.out.delete(x.id);
     if (!sw || !p) continue;
-    for (const [obj, key] of sw.moves) if (obj[key]?.id === sw.sub?.id) obj[key] = p;
+    for (const [obj, key, man = sw.sub] of sw.moves) if (obj[key]?.id === man?.id) obj[key] = p;
     if (sw.sub) G.teams[p.side].bench.push(sw.sub);
     (G.backNow ||= []).push(x.id);
   }

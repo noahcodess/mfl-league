@@ -30,7 +30,7 @@ export function room(w, r, wait = 0.18, blind = false) {   // wait: the time his
   let sep = 9, near = 0; const lx = p[0] - q.x, ly = p[1] - q.y, L = Math.hypot(lx, ly) || 1;
   for (const d of w.dee) {
     if (d.down > w.t || d.job == null || d.job.rush) continue;
-    const c = Math.min(tf, 0.3), dx = d.x + d.vx * c, dy = d.y + d.vy * c, s = Math.hypot(p[0] - dx, p[1] - dy) - d.top * 0.86 * Math.max(0, tf + wait - 0.34);
+    const c = Math.min(tf, 0.3), dx = d.x + d.vx * c, dy = d.y + d.vy * c, s = Math.hypot(p[0] - dx, p[1] - dy) - d.top * (0.86 + 0.045 * clamp(tf - 1, 0, 2)) * Math.max(0, tf + wait - 0.34);   // a long ball gives them time to run under it too
     if (s < sep) sep = s; if (s < 2.4) near++;
     const al = ((dx - q.x) * lx + (dy - q.y) * ly) / L, off = Math.abs((dx - q.x) * ly - (dy - q.y) * lx) / L;   // someone sitting in the throwing lane
     if (!blind && al > 2 && al < L - 2.2 && off < 1.5 && L < 24) sep = Math.min(sep, off * 1.1 - 0.5);
@@ -58,11 +58,11 @@ function think(q, w) {
   const wait = r.route.ripe || q.lap ? 0 : 0.7; if (wait && t - q.at < wait) return;
   if (t - q.at < q.look * 0.55 && t > q.first + 0.1) return;
   const look = (q.seen[r.id + (q.lap || 0)] ??= { off: w.R.gauss(0, q.noise), blind: w.R.chance((1 - q.eyes) ** 1.7) }), x = room(w, r, 0.18, look.blind), looks = x.sep + look.off;
-  const bar = 1.1 - q.eyes * 0.034 * clamp(x.x - 4, 0, 22) - q.bold * 0.5 - (q.lap || 0) * 0.35 - Math.max(0, t - 2.2) * 0.95 + (x.d > 24 ? (w.call.shot ? 0.1 : 0.8) : 0) + (r.key === 'RB' ? 1.05 : r.key === 'TE' ? 0.3 : r.key === 'WR1' ? -0.8 : -0.45) + (w.G.s.toGo > 6 && w.G.s.down >= 3 && x.x < w.G.s.toGo - 3 ? 0.5 : 0);
+  const bar = 0.95 - q.eyes * 0.034 * clamp(x.x - 4, 0, 22) - q.bold * 0.5 - (q.lap || 0) * 0.35 - Math.max(0, t - 1.9) * 1.1 + (x.d > 24 ? (w.call.shot ? 0.5 : 1.5) : x.d > 19 ? 0.45 : 0) + (r.key === 'RB' ? 0.75 : r.key === 'TE' ? 0.2 : r.key === 'WR1' ? -0.8 : -0.45) + (w.G.s.toGo > 6 && w.G.s.down >= 3 && x.x < w.G.s.toGo - 3 ? 0.5 : 0);
   if (looks > bar && !noWay(w, q, x)) return fire(q, w, r, x);
   if (t - q.at > q.look) { q.k++; q.at = t; const u = w.R.r(); if (u < 0.36 && Math.hypot(q.vx, q.vy) < 2.2) w.pose(q, u < 0.25 ? 'qbpat' : 'qbhitch', 0.3); }   // on to the next one: he pats the ball, or starts to bring it up and doesn't
   if (t > 2.8 && !w.scramble && w.R.chance(0.11)) flush(q, w, threat);   // it's been too long: he starts to move
-  if (t > 3.2 && (w.R.chance((Math.abs(q.y) > 4 ? 0.045 : 0.012) + Math.max(0, t - 3.7) * 0.06) || t > 5.4)) toss(q, w);   // the clock in his head: past four seconds it's time to get rid of it
+  if (t > 3.2 && (w.R.chance((Math.abs(q.y) > 4 ? 0.03 : 0.006) + Math.max(0, t - 3.8) * 0.06) || t > 5.4)) toss(q, w);   // the clock in his head: past four seconds it's time to get rid of it
 }
 
 // How many yards the best throw he's got looks like it's worth.
@@ -77,10 +77,10 @@ function fire(q, w, r, x, hurried = false, bait = false) {   // bait: thrown up 
 
 function underFire(q, w, threat) {
   const { R } = w, can = w.runners.filter((r) => r.route.ripe || r.x > 2 || r.key === 'RB').map((r) => ({ r, x: room(w, r) })).filter((o) => !noWay(w, q, o.x)).map((o) => ({ ...o, s: o.x.sep + R.gauss(0, q.noise * 1.15) - Math.max(0, o.x.d - 18) * 0.09 - (o.r.key === 'RB' ? 0.6 : 0) })).sort((a, b) => b.s - a.s)[0];
-  if (can && can.s > 0.55 - q.bold * 0.7 - R.r() * 0.6) return fire(q, w, can.r, can.x, true);
+  if (can && can.s > 0.25 - q.bold * 0.7 - R.r() * 0.6) return fire(q, w, can.r, can.x, true);
   const run = clamp((q.legs - 44) / 60 + (q.p.style === 'scrambler' ? 0.22 : 0), 0.05, 0.6);
   if (!w.scramble && R.chance(run)) return flush(q, w, threat);
-  const out = Math.abs(q.y) > 4.6; if (R.chance(out ? 0.6 : 0.18 + skill(w.r(q, 'vision', 55)) * 0.14)) return toss(q, w);
+  const out = Math.abs(q.y) > 4.6; if (R.chance(out ? 0.45 : 0.12 + skill(w.r(q, 'vision', 55)) * 0.14)) return toss(q, w);
   if (can && R.chance(0.13 + q.bold * 0.16)) fire(q, w, can.r, can.x, true);   // he forces one he shouldn't
 }
 
@@ -98,10 +98,10 @@ function move(q, w, threat) {
     if (q.release?.r && Math.sign(q.release.r.y - q.y) !== Math.sign(q.vy)) { steer(q, q.x, q.y, 0.3, true); return; }   // sets his feet to throw it
     steer(q, Math.min(q.x + (w.scramble ? 0.8 : 0.4), -2), clamp(q.y + q.roll * 5, -23, 23), w.scramble ? 0.86 : 0.78); return;
   }
-  if (t < q.first - 0.15) { steer(q, q.depth, 0, 0.62, true); return; }
+  if (t < q.first - 0.15) { steer(q, q.depth, q.lane, 0.62, true); return; }
   if (near && !q.release) {   // he feels it: steps up under the edge, or slides away from pressure up the middle
     const edge = Math.abs(near.y - q.y) > Math.abs(near.x - q.x) * 0.8 || near.x < q.x; q.slid ??= (addEvent(w.play, 'pocket', t, { qb: q.id, move: edge ? 'step up' : 'slide' }), true);
     if (edge) steer(q, Math.min(-3.6, q.x + 2), q.y - Math.sign(near.y - q.y) * 0.5, 0.55, true); else steer(q, q.x - 0.7, q.y - (Math.sign(near.y - q.y) || 1) * 3, 0.6, true); return;
   }
-  steer(q, q.depth + Math.min(1, (t - q.first) * 0.35), Math.sin(t * 1.4) * 0.4, 0.25, true);
+  steer(q, q.depth + Math.min(1, (t - q.first) * 0.35), q.lane + Math.sin(t * 1.4) * 0.4, 0.25, true);
 }

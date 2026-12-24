@@ -22,7 +22,7 @@ export function handFight(r, w) {
   const el = t - j.t0; j.won += j.rate * DT * (1 + w.R.gauss(0, 0.6));
   if (j.won >= 1 || el > 1.7) return breakOff(r, w, j, el);
   r.vx = r.vx * 0.6 + j.push * (0.4 + j.won) * 0.4; r.vy = Math.sin(t * 8 + j.wob) * 0.7; r.doing = Math.sin(t * 5 + j.wob) > 0.2 ? 'chop' : 'press';
-  const past = c.x - LINE; if (past > 0 || el > 0.95) foul(w, 'hold', c, r, (0.3 + Math.max(0, past) * 1.1 + Math.max(0, el - 0.95) * 0.8) * DT, 0.5);
+  const past = c.x - LINE; if (past > 0 || el > 0.95) foul(w, 'hold', c, r, (0.17 + Math.max(0, past) * 0.6 + Math.max(0, el - 0.95) * 0.45) * DT, 0.5);
   return true;
 }
 function breakOff(r, w, j, el) {
@@ -49,7 +49,7 @@ export function dropped(w, r) { if (r.grabbed && w.t >= r.grabTo) { w.act('letgo
 export function tempted(w, d, r) {
   if (r.grabbed) { if (dropped(w, r) && r.grabbed === d) { d.doing = 'jersey'; steer(d, r.x - 0.3, r.y + d.lev * 0.5, 1); r.vx *= 0.955; r.vy *= 0.955; return true; } return false; }
   if (w.t < 1.1 || r.x < 4 || r.x < d.x - 0.5 || gap(d, r) > 1.5) return false;
-  if (!w.R.chance(0.19 * loose(w, d) * (d.x - r.x < -0.7 ? 1.8 : 1) * DT)) return false;
+  if (!w.R.chance(0.09 * loose(w, d) * (d.x - r.x < -0.7 ? 1.8 : 1) * DT)) return false;
   hold(w, d, r, 0.3 + w.R.r() * 0.4); foul(w, 'hold', d, r, 1, 0.62); return true;
 }
 // The ball's on the way: getting there early. Called every step of the flight.
@@ -57,7 +57,7 @@ export function early(w, f, u) {
   const r = f.to; if (!r) return; if (r.grabbed) { dropped(w, r); if (r.grabbed) { r.vx *= 0.95; r.vy *= 0.95; f.hit = true; if (!f.dpi && f.d > 6) { f.dpi = true; w.foul = { kind: 'dpi', by: r.grabbed, on: r, t: w.t, x: f.x, seen: w.R.chance(f.bait ? 0.78 : 0.66) }; } } return; }
   if (f.dpi || u < 0.45 || u > 0.96 || f.d < 7) return;
   for (const d of w.dee) if (d.down <= w.t && !d.tie && d.job && !d.job.rush && gap(d, r) < 1.15) {
-    const late = Math.hypot(d.x - f.x, d.y - f.y) > Math.hypot(r.x - f.x, r.y - f.y); if (!w.R.chance(0.34 * loose(w, d) * (late ? 1.6 : 0.6) * DT)) continue;
+    const late = Math.hypot(d.x - f.x, d.y - f.y) > Math.hypot(r.x - f.x, r.y - f.y); if (!w.R.chance(0.17 * loose(w, d) * (late ? 1.6 : 0.6) * DT)) continue;
     f.dpi = f.hit = true; hold(w, d, r, 0.35); w.foul = { kind: 'dpi', by: d, on: r, t: w.t, x: f.x, seen: w.R.chance(0.66) }; r.vx *= 0.75; r.vy *= 0.75; return;
   }
 }
