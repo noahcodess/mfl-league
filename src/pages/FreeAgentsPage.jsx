@@ -45,7 +45,7 @@ export default function FreeAgentsPage({ viewer }) {
         <header><h2>Free agents</h2><p>{all.length} players{!market && ', bidding opens after re-signing'}{myTeam && scouts && <>, <b title="A scout shows you a player's potential. You get 5 for free agents each season.">{scouts.fa} scout{scouts.fa === 1 ? '' : 's'} left</b></>}</p></header>
         <div className="fmarket-top"><PosFilter players={all} value={pos} onChange={setPos} />{need.size > 0 && <CheckLine checked={only} onChange={setOnly}>Only spots I need</CheckLine>}</div>
         <PlayerTable key={`${pos}${only}`} players={shown} jersey={FA_JERSEY} onOpen={tap} shuffle size={!live} extra={extra} sub={sub}
-          tags={live && myTeam ? (p) => <button type="button" className={`row-btn${mine.has(p.id) ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOffer(p); }}>{mine.has(p.id) ? 'Your bid' : 'Bid'}</button> : null} />
+          tags={live && myTeam ? (p) => <button type="button" className={`row-btn${mine.has(p.id) ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOffer(p); }}>{market.shut(p.id) ? 'Closed' : mine.has(p.id) ? 'Your bid' : 'Bid'}</button> : null} />
       </section>
       {open && (
         <PlayerModal player={open} team={{ ...FA_JERSEY, name: 'Free agent' }} myTeamId={myTeam?.id} canSeePotential={pot != null} potential={pot ?? null} onClose={() => setOpen(null)}

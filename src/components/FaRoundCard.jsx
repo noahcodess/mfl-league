@@ -3,10 +3,12 @@ import Modal from './Modal.jsx';
 import { runFaRound, faRound, faRounds } from '../data/freeAgency.js';
 import { links } from '../lib/router.js';
 import { plural } from '../lib/format.js';
+import { useFaMarket } from '../data/faMarket.js';
 import { inSandbox } from '../data/sandbox.js';
 
 // Commissioner's Desk during free agency: run the next round (every free agent with a bid picks), with confirm and a recap.
 export default function FaRoundCard({ canControl, onDone }) {
+  const fresh = useFaMarket()?.fresh || 0;   // players a coach bid on in the last 10 minutes
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
@@ -44,6 +46,7 @@ export default function FaRoundCard({ canControl, onDone }) {
           <h2>⚠️ Run free agency round {next}?</h2>
           <p>{inSandbox() ? <span className="step-live test">🧪 TEST MODE: this resets when you leave TEST</span> : <span className="step-live real">🔴 REAL LEAGUE: this counts</span>}</p>
           <p>Nobody can bid after this. The players pick. They get a little less picky every round{next === 1 ? ', and big names may wait this one out' : ''}.</p>
+          {fresh > 0 && <p className="notice">Coaches bid on {plural(fresh, 'player')} in the last 10 minutes. Waiting a bit lets everybody answer.</p>}
           <p className="dim">You can undo it right after if something looks wrong.</p>
           <div className="modal-actions">
             <button className="btn ghost" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>

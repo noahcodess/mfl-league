@@ -18,10 +18,11 @@ export async function refreshMarket() {
   if (data.round !== faRound() || (market && data.signed.length !== market.signed.length)) await loadLeague();   // a round just ran: players have moved
   market = tidy(data); tell();
 }
-// Adds the easy-to-read parts: mine (this coach's open bids, where each one stands) and list helpers by player id.
+// Adds the easy-to-read parts: mine (this coach's open bids, where each one stands) and list helpers by player id. extra(id): when a late bid
+// keeps this player open until (ms). shut(id): bidding on him has closed.
 function tidy(m) {
   const mine = Object.entries(m.bids).flatMap(([id, bids]) => { const at = bids.findIndex((b) => b.mine); return at < 0 ? [] : [{ id, ...bids[at], rank: at + 1, of: bids.length, lead: bids[0] }]; });
-  return { ...m, mine, waits: new Set(m.waiting), over: m.round >= m.rounds };
+  return { ...m, mine, waits: new Set(m.waiting), extra: (id) => Date.parse(m.overtime?.[id]) || 0, shut(id) { return !!m.ends_at && Date.now() >= Math.max(Date.parse(m.ends_at), this.extra(id)); }, over: m.round >= m.rounds };
 }
 
 // Null outside free agency and while it loads.

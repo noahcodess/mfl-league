@@ -11,7 +11,7 @@ export const faRounds = () => Number(store.league.meta.faRounds ?? 3);
 export const faOpen = () => store.league.meta.phase === 'offseason' && Number(store.league.meta.offseasonStep) === FA_WINDOW;
 
 export async function getFaQuote(playerId) {
-  if (DEMO) return { ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', wait: 0.36, offers_max: 3, favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Wants a ring, and you can win one' }, { good: false, text: 'You already have a lot of stars' }, { good: false, text: 'Not a fan of Coach Noah' }], prices: [{ text: 'Players take less to win with you', pct: -14 }, { text: 'You already have a lot of stars', pct: 11 }, { text: 'Good corners are hard to find', pct: 6 }] };
+  if (DEMO) return { ...(window.location.search.includes('late') ? { late: true, lead: [105000, 100000, 105000] } : {}), ask: 85000, years: 2, max_years: 3, market: 80000, round: 0, rounds: 3, cap_room: 1500000, offers_out: 1, interest: 3, mine: null, need: [80000, 75000, 80000], type: 'ring_chaser', wait: 0.36, offers_max: 3, favorite_team: 'snm', grudge: 1, team: 74, why: [{ good: true, text: 'Wants a ring, and you can win one' }, { good: false, text: 'You already have a lot of stars' }, { good: false, text: 'Not a fan of Coach Noah' }], prices: [{ text: 'Players take less to win with you', pct: -14 }, { text: 'You already have a lot of stars', pct: 11 }, { text: 'Good corners are hard to find', pct: 6 }] };
   const { data, error } = await db.rpc('fa_quote', { p_player: playerId });
   if (error) throw new Error(clean(error.message));
   return data;

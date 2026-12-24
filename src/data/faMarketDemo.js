@@ -13,5 +13,6 @@ export function demoMarket() {
     if (me && [0, 3, 6].includes(k)) list.push({ team: me, years: 2, per_year: Math.round((ask(p) * [1.12, 1.3, 0.92][k / 3]) / 5000) * 5000, interest: Math.round(bidFeel([1.12, 1.3, 0.92][k / 3])), mine: true });
     bids[p.id] = list.sort((a, b) => b.interest - a.interest);
   });
-  return { round, rounds: 3, drop: [0, 9, 18, 18][round], offers_max: me ? [3, 10, 14, 0][round] : null, cap_room: 1480000, asks: Object.fromEntries(all.map((p) => [p.id, ask(p)])), bids, waiting: round ? Object.keys(bids).slice(0, 2) : [], signed: signed.reverse() };
+  const late = new URLSearchParams(window.location.search).has('late') ? { last_call: true, fresh: 1, ends_at: new Date(Date.now() - 120000).toISOString(), overtime: { [Object.keys(bids)[0]]: new Date(Date.now() + 492000).toISOString() } } : {};   // &late=1: the round is in overtime
+  return { ...late, round, rounds: 3, drop: [0, 9, 18, 18][round], offers_max: me ? [3, 10, 14, 0][round] : null, cap_room: 1480000, asks: Object.fromEntries(all.map((p) => [p.id, ask(p)])), bids, waiting: round ? Object.keys(bids).slice(0, 2) : [], signed: signed.reverse() };
 }
