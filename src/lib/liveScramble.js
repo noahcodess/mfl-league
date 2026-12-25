@@ -10,7 +10,7 @@ const FAN = [-1.25, -0.9, -0.55, -0.25, 0, 0.25, 0.55, 0.9, 1.25], TIMES = [0.25
 // How many yards past the line he'd get, and which way: { yards, h (heading) }.
 export function grass(w, q) {
   const v = Math.max(4.5, q.top * 0.9), men = [];
-  for (const d of w.dee) { if (d.down > w.t) continue; men.push({ d, wait: d.tie || (w.duels || []).some((x) => x.d === d && x.on && !x.beat) ? 0.95 : d.man && d.x > 3 ? 0.55 : 0.2 }); }   // someone being blocked, or running with a receiver, is late to it
+  for (const d of w.dee) { if (d.down > w.t) continue; const x = (w.duels || []).find((o) => o.d === d && o.on && !o.beat); men.push({ d, wait: x ? clamp((1 - x.won) / x.rate, 0.15, 0.95) : d.tie ? 0.95 : d.man && d.x > 3 ? 0.55 : 0.2 }); }   // someone being blocked (until he's about to win), or running with a receiver, is late to it
   let best = { yards: -9, h: 0 };
   for (const h of FAN) {
     const ux = Math.cos(h), uy = Math.sin(h); let far = q.x;
@@ -34,11 +34,12 @@ export function takeOff(w, q, best) {
   if (w.t < (q.peek || 0)) return false; q.peek = w.t + 0.1;
   const g = grass(w, q), see = g.yards + w.R.gauss(0, 0.6 + (1 - q.eyes) * 1.8), legs = skill(q.legs, 45, 88) + (q.p.style === 'scrambler' ? 0.2 : 0), s = w.G.s;
   const need = s.down >= 3 && see < s.toGo && s.toGo > 5 ? 0.55 : 1, worth = Math.min(see, 22) * (0.72 + 0.4 * legs) * need + (see >= s.toGo ? 1.8 : 0) - 1.6 * (1 - legs);
-  if (see < 1.5 || worth < best + (w.scramble ? 0 : 4.5)) return false;
+  const wait = w.scramble ? -1.4 * clamp(w.t - (w.flushed ?? w.t) - 0.5, 0, 1.5) : 4.5 - 4.5 * (q.heat || 0);   // a clean pocket is worth staying in. The longer he's on the run, the sooner he just goes
+  if (see < 1.5 || worth < best + wait) return false;
   return go(w, q, g);
 }
 function go(w, q, g) {
-  if (!w.scramble) addEvent(w.play, 'pocket', w.t, { qb: q.id, move: 'escape' });
+  if (!w.scramble) addEvent(w.play, 'pocket', w.t, { qb: q.id, move: 'take off' });
   q.gone = true; w.scramble = 'run'; q.heading = g.h; w.act('tuck', { id: q.id }); return true;
 }
 // About to throw on the run into a crowd with a field of grass in front of him? He runs instead.

@@ -15,13 +15,16 @@ const rushSkill = (G, p) => top(G, p, ['speed_rush', 'power_moves', 'finesse_mov
 const avgMove = (G, p) => { const k = ['speed_rush', 'power_moves', 'finesse_moves', 'blitzing'].filter((x) => p.r[x] != null); return k.length ? mix(G, p, Object.fromEntries(k.map((x) => [x, 1 / k.length]))) : 50; };   // more than one good move is harder to block
 
 // ---- pass protection ----
+// The rusher wins in the end. What the ratings decide is when: about three and a half seconds against an equal, seven or so when a star has
+// somebody two stars worse. The quarterback only has as long as the first man to lose, so a clean pocket takes the whole line.
+const BEAT = 0.25;
 export function setRush(w) {
   const { G, R, O, D, jobs, def, call } = w, duels = [], md = call.mods || {}, free = [];
   w.duels = duels;
   const pair = (o, d, extra = 0) => {
     const edge = rushSkill(G, d.p) - mix(G, o.p, PROTECT) + (o.key === 'RB' ? 4 : 0), move = rushMove(d.p), bull = move === 'bull rush';
     const x = { o, d, move, won: 0, on: false, beat: false, side: Math.abs(d.y - o.y) > 0.5 ? Math.sign(d.y - o.y) : Math.sign(d.y) || (R.chance(0.5) ? 1 : -1),
-      rate: 0.176 * Math.exp(edge / 25 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
+      rate: BEAT * Math.exp(edge / 27 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
     duels.push(x); return x;
   };
   PAIRS.forEach(([ok, dk]) => { if (jobs[dk].rush) pair(O[ok], D[dk]); else free.push(O[ok]); });
@@ -51,7 +54,7 @@ function duel(w, x) {
   }
   // locked up: he works for his edge, the blocker gives ground and keeps himself between his man and the quarterback
   const roll = Math.abs(qb.y - o.y0) > 6 || qb.x > -2.5 ? 1.8 : 1;   // the quarterback left the pocket: the angles are gone
-  const late = 1 + Math.max(0, t - 2.5) * 0.7;   // nobody blocks forever: past two and a half seconds even a great line starts to give
+  const late = 1 + Math.max(0, t - 2.5) * 0.5;   // nobody blocks forever: past two and a half seconds even a great blocker starts to give
   x.won += x.rate * roll * late * DT * (0.75 + 0.5 * Math.sin(t * 2.1 + x.wob) ** 2) * (1 + w.R.gauss(0, 0.5));
   const ux = o.x - qb.x, uy = o.y - qb.y, m = Math.hypot(ux, uy) || 1, th = x.side * clamp(x.won, 0, 1) * 1.35, c = Math.cos(th), s = Math.sin(th), nx = ux / m, ny = uy / m;
   const back = m > (x.won > 0.6 ? 2 : 3.6) ? x.push * (0.8 + clamp(x.won, 0, 1) * 0.7) : 0;   // he won't be walked all the way into his quarterback's lap
@@ -67,6 +70,13 @@ function win(w, x) {   // he's past him
 }
 const drive2 = (b, tx, ty, max) => { const dx = (tx - b.x) / DT, dy = (ty - b.y) / DT, v = Math.hypot(dx, dy), k = v > max ? max / v : 1; b.vx = dx * k; b.vy = dy * k; };   // hand fighting: small, strong steps
 export function chaseQb(w, d) { const q = w.O.QB, t = Math.min(0.5, gap(d, q) / d.top); steer(d, q.x + q.vx * t, q.y + q.vy * t, 1); }
+// Seconds until the pocket caves in, as it looks from the middle of it: the rusher who's closest to winning, plus how far he still has to go.
+export function pocketTime(w) {
+  const q = w.O.QB; let s = 9;
+  for (const d of w.dee) if (d.free && d.down <= w.t) s = Math.min(s, gap(d, q) / d.top);
+  for (const x of w.duels || []) if (x.on && !x.beat && x.d.down <= w.t) s = Math.min(s, (1 - x.won) / (x.rate * (1 + Math.max(0, w.t - 2.5) * 0.5)) + Math.max(0, gap(x.d, q) - 1) / x.d.top);
+  return s;
+}
 export const blockerOf = (w, d) => w.duels?.find((x) => x.d === d)?.o || null;
 
 // ---- run blocking ----

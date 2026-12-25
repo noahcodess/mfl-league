@@ -6,8 +6,8 @@ import { tally } from '../lib/simStats.js';
 // The broadcast side of the Broadcast Booth: sends the booth what's happening (4 times a second, plus the box score when a
 // play ends) and carries out its commands. Returns what the broadcast needs to honour: graphics the commissioner denied, a
 // stat card he put up, whether he's holding the snap (the play clock) and a play clock he set (pc).
-// game, i: the game and the play on screen. read(): a snapshot of the broadcast right now. act: { setPaused, setSpeed, setI,
-// jumpTo(kind), onInput(input), preview(kind) }. people: id -> player. sideOf: id -> side.
+// game, i: the game and the play on screen. read(): a snapshot of the broadcast right now. act: { setPaused, setSpeed,
+// go(play), jumpTo(kind), onInput(input), preview(kind) }. people: id -> player. sideOf: id -> side.
 export default function useBoothRemote({ gameId, game, i, read, act, people, sideOf }) {
   const [denied, setDenied] = useState(() => new Set()), [manual, setManual] = useState(null), [hold, setHold] = useState(false), [pc, setPc] = useState(null);
   const ch = useRef(null), sender = useRef(null), live = useRef({}); live.current = { read, act, game, i, people, sideOf, denied, manual, hold, pc };
@@ -20,8 +20,8 @@ export default function useBoothRemote({ gameId, game, i, read, act, people, sid
       const a = L.act;
       if (m.cmd === 'pause') a.setPaused(true); else if (m.cmd === 'play') a.setPaused(false);
       else if (m.cmd === 'speed') a.setSpeed(m.v);
-      else if (m.cmd === 'next') a.setI((n) => Math.min(L.game.plays.length, n + 1));
-      else if (m.cmd === 'back') a.setI((n) => Math.max(0, n - 1));
+      else if (m.cmd === 'next') a.go(L.i + 1);
+      else if (m.cmd === 'back') a.go(L.i - 1);
       else if (m.cmd === 'jump') a.jumpTo(m.v);
       else if (m.cmd === 'deny') setDenied((d) => new Set(d).add(m.v));
       else if (m.cmd === 'hold') { setHold(!!m.v); if (!m.v) setPc(null); }

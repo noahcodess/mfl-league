@@ -3,7 +3,7 @@ import PlayArt from './PlayArt.jsx';
 import { PixelKey } from './KeyPlayOverlay.jsx';
 import { keyPlayOptions, momentText, leadText } from '../lib/keyPlays.js';
 import { keyPlaySwitch } from '../data/keyPlayCalls.js';
-import { getTeam, isTestMode } from '../data/teams.js';
+import { getTeam } from '../data/teams.js';
 
 const ago = (t) => { const m = t ? Math.round((Date.now() - Date.parse(t)) / 60000) : null; return m == null ? 'never been on' : m < 2 ? 'on the site now' : m < 60 ? `last on ${m} min ago` : m < 1440 ? `last on ${Math.round(m / 60)} h ago` : `last on ${Math.round(m / 1440)} d ago`; };
 // Why a team's coach does or doesn't get key plays right now.
@@ -12,7 +12,6 @@ function reason(w) {
   if (!w.human) return ['bot', 'Bot coach: no key plays'];
   if (w.switch === 'off') return ['off', 'Switched off by you'];
   if (w.ask) return ['on', w.switch === 'on' ? `Switched on by you · ${ago(w.seen)}` : `Gets key plays · ${ago(w.seen)}`];
-  if (isTestMode()) return ['off', 'Test mode: bots call everything. Switch him on to try it'];
   if (w.off) return ['off', 'He turned them off for this game'];
   if (w.misses >= 2) return ['off', 'Missed two in a row: the bot took over'];
   return ['off', `Not on the site (${ago(w.seen)}): the bot calls them`];

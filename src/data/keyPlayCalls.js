@@ -3,14 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
+import { KEY_DEMO, demoRpc } from './keyPlayDemo.js';
+import { steady } from '../lib/steadyTimer.js';
 import { keyPlayKeys, TEST_MOMENTS } from '../lib/keyPlays.js';
 
+const LIVE = !DEMO || KEY_DEMO;
 async function rpc(fn, args) {
+  if (KEY_DEMO) return demoRpc(fn, args || {});
   const { data, error } = await db.rpc(fn, args);
   if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ''));
   return data;
 }
-const G = (id) => ({ p_game: Number(id) });
+const G = (id) => ({ p_game: KEY_DEMO ? id : Number(id) });
 // The commissioner's broadcast and booth.
 export const keyPlayState = (id, n = null) => rpc('key_play_state', { ...G(id), p_n: n });   // { pick, teams: { id: { human, seen, switch, off, misses, ask } } }
 export const keyPlayOpen = (id, k, seconds) => rpc('key_play_open', { ...G(id), p_n: k.n, p_team: k.team, p_moment: k.moment, p_options: k.options, p_seconds: seconds });
@@ -30,15 +34,16 @@ export function useMyKeyPlay(on) {
   }, []);
   useEffect(() => {
     if (!on) { setSt({ live: false }); return undefined; }
-    if (DEMO) { if (demoKey != null) take(demoState()); return undefined; }
-    let live = true, timer;
-    const load = async () => { clearTimeout(timer); let d = null; try { d = await rpc('my_key_play'); } catch { /* try again below */ } if (!live) return; if (d) take(d); timer = setTimeout(load, d?.live ? 1800 : 15000); };
+    if (!LIVE) { if (demoKey != null) take(demoState()); return undefined; }
+    let live = true, busy = false, air = false, n = 0;
+    const load = async () => { if (busy) return; busy = true; let d = null; try { d = await rpc('my_key_play'); } catch { /* the next tick tries again */ } busy = false; if (!live) return; if (d) { air = !!d.live; take(d); } };
+    const stop = steady(() => { n += 1; if (air || n % 4 === 0) load(); }, 1500);   // every second and a half while his game is on, every six when it isn't
     const back = () => { if (document.visibilityState === 'visible') load(); };   // the moment he comes back to the tab
     kick.current = load; load(); document.addEventListener('visibilitychange', back);
-    return () => { live = false; clearTimeout(timer); document.removeEventListener('visibilitychange', back); };
+    return () => { live = false; stop(); document.removeEventListener('visibilitychange', back); };
   }, [on, take]);
   const clear = () => { if (st.key) done.current.add(`${st.game}-${st.key.n}`); setSt((s) => ({ ...s, key: null })); };
   return { ...st, clear,
-    pick: async (play) => { if (!DEMO) await rpc('key_play_pick', { ...G(st.game), p_n: st.key.n, p_play: play }); setSt((s) => ({ ...s, key: s.key && { ...s.key, sent: true } })); },
-    opt: async (off) => { if (!DEMO) await rpc('key_play_opt', { ...G(st.game), p_off: off }); if (off) clear(); setSt((s) => ({ ...s, off })); kick.current?.(); } };
+    pick: async (play) => { if (LIVE) await rpc('key_play_pick', { ...G(st.game), p_n: st.key.n, p_play: play }); setSt((s) => ({ ...s, key: s.key && { ...s.key, sent: true } })); },
+    opt: async (off) => { if (LIVE) await rpc('key_play_opt', { ...G(st.game), p_off: off }); if (off) clear(); setSt((s) => ({ ...s, off })); kick.current?.(); } };
 }

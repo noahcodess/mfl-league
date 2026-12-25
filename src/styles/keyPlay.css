@@ -21,3 +21,6 @@
 /* On the broadcast: the tag up top while a coach is picking. */
 .pg-key.pg-key-coach { left: 27%; display: flex; align-items: center; gap: .9cqw; padding: .5cqw 1.4cqw; background: #14110cf0; border: .16cqw solid #000; border-bottom: .3cqw solid var(--tc); animation: in-pop .35s both; letter-spacing: 0; }
 .pg-key-icon { width: 4.2cqw; animation: kp-turn 2.2s ease-in-out infinite; } .pg-key-coach span { display: grid; } .pg-key-coach b { color: #ffd23f; font: 900 1.25cqw/1.1 var(--label); letter-spacing: .08em; } .pg-key-coach small { font: 700 .95cqw/1.2 var(--label); color: #fff; }
+/* The notice when this window is running the broadcast: on top of it, instead of hidden behind. */
+body[data-air] .kpn { position: fixed; inset: 14px 0 auto; margin: 0 auto; z-index: 320; box-shadow: 0 18px 50px #000c; }
+body[data-air]:has(.kpn) .pg-key-coach { opacity: 0; }

@@ -11,10 +11,17 @@ const testOn = (inputs, plays, play) => inputs.findLast((x) => x.kind === 'sit' 
 // The broadcast side of a key play. When a snap should go to a player coach (keyPlays decides the moment, the server says if he
 // can be asked), the huddle holds while he has the whole play clock to pick. His call becomes a live input and the game plays
 // on from it; at 0 it's a delay of game and the bot calls the next snap. gameId: a real game (null for a sample or test sim).
-// ready: this play is on screen, before the snap. Returns { on, hold, rate, faces(beat), info, pick(key), who, refresh, held }.
+// ready: this play is on screen, before the snap. Nobody can skip one: lock is true from the moment it's on screen until the call is in, and
+// stop(from, to) says how far a skip from one play to another may really go. Returns { on, hold, lock, stop, rate, faces(beat), info, pick(key), who, refresh, held }.
 export default function useKeyPlay({ gameId, game, i, ready, teams, onInput }) {
   const [kp, setKp] = useState(null), [who, setWho] = useState(null), seen = useRef(new Set()), live = useRef({});
-  const play = game.plays[i], inputs = game.inputs || [], cur = kp?.i === i ? kp : null; live.current = { onInput, cur };
+  const play = game.plays[i], inputs = game.inputs || [], cur = kp?.i === i ? kp : null, front = useRef(i); front.current = Math.max(front.current, i);   // front: the furthest play shown. What's already been seen never changes
+  const due = (n) => {   // does play n go to a coach, and hasn't yet? Returns the tester's set-up, or true
+    const p = game.plays[n]; if (!p || n < front.current || seen.current.has(p.n) || (gameId && !who) || inputs.some((x) => (x.kind === 'call' || x.kind === 'delay') && x.n === p.n)) return null;   // the last one: a resumed game, he already called it
+    return testOn(inputs, game.plays, p) || (who?.[teams[p.off].id]?.ask && isCoachMoment(p) && !game.plays[n - 1]?.coachDelay ? true : null);
+  };
+  const lock = cur?.status === 'wait' || !!due(i);
+  live.current = { onInput, cur, lock, due, i };
   const refresh = () => (gameId ? keyPlayState(gameId).then((d) => setWho(d.teams)).catch(() => null) : null);
   useEffect(() => { if (!gameId) return undefined; refresh(); const t = setInterval(refresh, 8000); return () => clearInterval(t); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -29,14 +36,12 @@ export default function useKeyPlay({ gameId, game, i, ready, teams, onInput }) {
 
   useEffect(() => {   // does this snap go to a coach?
     if (!ready || !play || seen.current.has(play.n) || (gameId && !who)) return;
-    seen.current.add(play.n);
-    if (inputs.some((x) => (x.kind === 'call' || x.kind === 'delay') && x.n === play.n)) return;   // a resumed game: he already called it
-    const test = testOn(inputs, game.plays, play), team = teams[play.off].id;
-    if (!test && !(who?.[team]?.ask && isCoachMoment(play) && !game.plays[i - 1]?.coachDelay)) return;
+    const d = due(i), test = d?.kind ? d : null, team = teams[play.off].id;
+    seen.current.add(play.n); if (!d) return;
     const moment = momentOf(play), k = { n: play.n, i, side: play.off, team, moment, options: keyPlayKeys(moment), by: test && test.ask !== 'coach' ? 'me' : 'coach', test: !!test, status: 'wait', at: performance.now() };
     if (k.by === 'me') { setKp(k); return; }
     setKp(k); keyPlayOpen(gameId, k, DEAD + PLAY_CLOCK).catch(() => settle(k, null, 'bot'));
-  }, [ready, play?.n, !!who]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, play?.n, !!who, lock]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {   // while he's picking: look for the call, and run the clock
     if (cur?.status !== 'wait') return undefined;
@@ -54,7 +59,8 @@ export default function useKeyPlay({ gameId, game, i, ready, teams, onInput }) {
 
   const pcAt = (k, t) => Math.max(0, Math.min(PLAY_CLOCK, Math.ceil(PLAY_CLOCK - Math.max(0, t - DEAD)))), doneFor = cur?.doneAt ? (cur.doneAt - cur.at) / 1000 : null;
   const left = cur ? pcAt(cur, doneFor ?? secs(cur.at)) : null;
-  return { on: !!cur, hold: cur?.status === 'wait', held: cur ? doneFor ?? secs(cur.at) : 0, who, refresh,
+  const stop = (from, to) => { const L = live.current; for (let n = from; n < to; n++) if ((n === L.i && L.lock) || L.due(n)) return n; return to; };
+  return { on: !!cur, hold: lock, lock, stop, held: cur ? doneFor ?? secs(cur.at) : 0, who, refresh,
     rate: cur && cur.status !== 'wait' ? Math.max(1, Math.min(2.2, 5.5 / Math.max(1.5, left - 1))) : 1,   // a late call: they hurry to the line to beat the clock
     faces: (beat, before, T0) => {   // the scorebug's clocks while he picks: the real play clock, and the game clock running down to the snap
       if (!cur || beat.post || beat.phase !== 'live' || (beat.t ?? 0) >= T0) return beat;

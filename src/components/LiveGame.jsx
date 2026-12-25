@@ -27,6 +27,7 @@ export default function LiveGame({ game, home, away, kick, resume = 0, st = null
   useEffect(() => { let on = true; loadCrowd(game).then((c) => on && setCrowd(c || null)); return () => { on = false; }; }, [game.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { let on = true; isRivalGame(home.id, away.id).then((r) => on && setRivalry(r)).catch(() => on && setRivalry(false)); return () => { on = false; }; }, [home.id, away.id]);
   const k = useMemo(() => (kick?.seed ? kick : { ...kick, seed: seedOf(game.id) }), [kick, game.id]);
+  useEffect(() => { document.body.dataset.air = '1'; return () => { delete document.body.dataset.air; }; }, []);   // the broadcast is in this window: a key play's notice goes on top of it, and picking never leaves the page
   const [saved, setSavedRun] = useState(real && kick?.already ? undefined : null);   // a paused game's saved run (undefined = still looking)
   useEffect(() => { if (saved === undefined) loadReplay(game.id, kick.seed).then((r) => setSavedRun(r || null), () => setSavedRun(null)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const useSaved = saved && sameInputs(saved.inputs, inputs);

@@ -16,6 +16,7 @@ import { useCoaches } from '../data/coaches.js';
 import { useCoachedTeams } from '../data/coached.js';
 import { getTeam, isTestMode } from '../data/teams.js';
 import { isRealGame } from '../data/gameState.js';
+import { KEY_DEMO } from '../data/keyPlayDemo.js';
 
 // Commissioner Window: Broadcast Booth. Its own browser window for his second monitor while the broadcast is screen-shared.
 // Everything only he sees: playback controls and jumps, both coaches (online, last seen, or Bot) and their timeouts, who gets key
@@ -41,7 +42,7 @@ export default function GameBoothPage({ id, viewer }) {
       {s && (
         <div className="booth-cols">
           <div><BoothControls s={s} send={feed.send} /><BoothCoaches s={s} ids={ids} coaches={coaches} presence={presence} coached={coached} send={feed.send} onRoster={setRoster} /></div>
-          <div><BoothKeyPlay s={s} ids={ids} send={feed.send} gameId={id} real={isRealGame(id)} />{testing && <BoothKeyTest s={s} ids={ids} send={feed.send} real={isRealGame(id)} />}<BoothGraphics s={s} send={feed.send} />{s.play && <BoothLastPlay s={s} ids={ids} />}</div>
+          <div><BoothKeyPlay s={s} ids={ids} send={feed.send} gameId={id} real={isRealGame(id) || KEY_DEMO} />{testing && <BoothKeyTest s={s} ids={ids} send={feed.send} real={isRealGame(id)} />}<BoothGraphics s={s} send={feed.send} />{s.play && <BoothLastPlay s={s} ids={ids} />}</div>
           <div><BoothStats roster={feed.roster} stats={feed.stats} ids={ids} send={feed.send} />{testing && <BoothTest s={s} ids={ids} send={feed.send} />}</div>
         </div>
       )}

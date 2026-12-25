@@ -36,6 +36,7 @@ import QuarterRecap from './QuarterRecap.jsx';
 import useBoothRemote from './useBoothRemote.js';
 import useCrowdSound from './useCrowdSound.js';
 import useKeyPlay from './useKeyPlay.js';
+import { KEY_DEMO } from '../data/keyPlayDemo.js';
 import KeyPlayTag from './KeyPlayTag.jsx';
 import GameControls from './GameControls.jsx';
 import LineupShowcase from './LineupShowcase.jsx';
@@ -82,10 +83,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { if (!ending) return undefined; const t = setTimeout(() => setBrk({ kind: 'final', live: true }), 3000); return () => clearTimeout(t); }, [ending]);   // 0:00: the camera eases out to midfield, holds 2 s with the clock flashing, then the transition // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const kind = i === marks.half ? 'half' : i === marks.ot ? 'ot' : i === marks.q1 ? 'q1' : i === marks.q3 ? 'q3' : null; if (kind && i > 0 && !shownBrk.current.has(i)) { shownBrk.current.add(i); setBrk({ kind, live: true }); } }, [i, marks]);
   const fresh = i === 0 || i === marks.half || i === marks.ot;   // the scorebug builds in again for these kickoffs
-  const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'ot' ? marks.ot : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; setI(at > i ? at : game.plays.length); };
-  const key = useKeyPlay({ gameId: boothId && isRealGame(boothId) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
-  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, act: { setPaused, setSpeed, setI, jumpTo, onInput, keyPick: key.pick, keyRefresh: key.refresh, preview: (kind) => setBrk({ kind, live: true, at: i }) },
-    read: () => ({ i, total: game.plays.length, paused, speed, phase: beat.phase, post: beat.post, t: beat.t ?? 0, T0: S?.T0, tEnd: S?.tEnd, dead: pace?.dead, clock: faces.clock, playClock: faces.playClock, brk: brk?.kind || null, key: key.info, who: key.who,
+  const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'ot' ? marks.ot : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
+  const go = (to) => setI((n) => (to < n ? (key.lock ? n : Math.max(0, to)) : key.stop(n, Math.min(to, game.plays.length))));   // next, back and every skip: a key play that's a coach's to call can't be skipped
+  const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
+  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, act: { setPaused, setSpeed, go, jumpTo, onInput, keyPick: key.pick, keyRefresh: key.refresh, preview: (kind) => setBrk({ kind, live: true, at: i }) },
+    read: () => ({ i, total: game.plays.length, paused, speed, phase: beat.phase, post: beat.post, t: beat.t ?? 0, T0: S?.T0, tEnd: S?.tEnd, dead: pace?.dead, clock: faces.clock, playClock: faces.playClock, brk: brk?.kind || null, key: key.info, lock: key.lock, who: key.who,
       play: play && { n: play.n, kind: play.kind, off: play.off, keyPlay: !!play.keyPlay, call: play.call?.name || null, pulse: play.pulse || null, before: play.before, text: beat.post ? play.text : null },
       pre: g.pre ? { id: `pre-${i}`, type: g.pre.type, label: g.pre.type === 'card' ? `${playerOf(g.pre.id)?.name} stat card` : g.pre.type === 'drive' ? 'Drive summary' : g.pre.type === 'fg' ? `Field goal bar (${g.pre.dist} yds)` : 'Ball on tag', window: slotWindow(g.pre, pace) } : null,
       intro: introNow, marks, timeouts: game.timeouts || [], score: (beat.post ? play?.after?.score : play?.before.score) || game.score }) });
@@ -187,7 +189,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {bugUp && <div className={`pg-bug${scoreUp || (beat.phase === 'inj' && inj) ? ' taken' : ''}${beat.phase === 'sting' || beat.phase === 'replay' ? ' snap' : ''}${beat.phase === 'replay' || beat.phase === 'call' ? ' replay' : ''}${toutUp && !scoreUp ? ' to-grow' : ''}${toutUp && bt < 1.3 ? ' to-blink' : ''}${toutBar && !scoreUp ? ' taken' : ''}`} data-to={toutUp ? tout.side : undefined}><Scorebug bc={bc} home={teams.home} away={teams.away} st={st} rec={rec} card={card} className={`${fresh ? 'sb-enter' : ''}${ending ? ' sb-ending' : ''}`} />{beat.phase === 'inj' && inj && <InjuryTakeover key={`ij${i}`} player={playerOf(inj.id)} team={teams[inj.side]} bug={bc.bug} />}{scoreUp && <ScoreTakeover key={`sc${i}`} score={g.score} team={teams[g.score.side]} people={g.score.ids.map(playerOf)} bug={bc.bug} />}{toutBar && !scoreUp && <TimeoutTakeover key={`to${i}`} team={teams[tout.side]} left={tos(tout.side)} pc={beat.playClock} bug={bc.bug} closing={bt > 3.2} />}</div>}
       </div>
       {!full && <p className="pg-text">{done ? 'That’s the game.' : beat.post ? play.text : play?.call?.name ? `${teams[play.off].code} · ${play.call.name}` : ' '}</p>}
-      <GameControls paused={paused} setPaused={setPaused} speed={speed} setSpeed={setSpeed} i={i} setI={setI} total={game.plays.length} done={done} sound={sound} snd={snd} onClose={onClose} intro={introNow} />
+      <GameControls paused={paused} setPaused={setPaused} speed={speed} setSpeed={setSpeed} i={i} go={go} lock={key.lock} done={done} sound={sound} snd={snd} onClose={onClose} intro={introNow} />
     </div>
   );
 }
