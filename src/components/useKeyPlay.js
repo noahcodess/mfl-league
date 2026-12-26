@@ -12,7 +12,7 @@ const testOn = (inputs, plays, play) => inputs.findLast((x) => x.kind === 'sit' 
 // can be asked), the huddle holds while he has the whole play clock to pick. His call becomes a live input and the game plays
 // on from it; at 0 it's a delay of game and the bot calls the next snap. gameId: a real game (null for a sample or test sim).
 // ready: this play is on screen, before the snap. Nobody can skip one: lock is true from the moment it's on screen until the call is in, and
-// stop(from, to) says how far a skip from one play to another may really go. Returns { on, hold, lock, stop, rate, faces(beat), info, pick(key), who, refresh, held }.
+// stop(from, to) says how far a skip from one play to another may really go. Returns { on, hold, lock, stop, snapIn, faces(beat), info, pick(key), who, refresh, held }.
 export default function useKeyPlay({ gameId, game, i, ready, teams, onInput }) {
   const [kp, setKp] = useState(null), [who, setWho] = useState(null), seen = useRef(new Set()), live = useRef({});
   const play = game.plays[i], inputs = game.inputs || [], cur = kp?.i === i ? kp : null, front = useRef(i); front.current = Math.max(front.current, i);   // front: the furthest play shown. What's already been seen never changes
@@ -61,11 +61,12 @@ export default function useKeyPlay({ gameId, game, i, ready, teams, onInput }) {
   const left = cur ? pcAt(cur, doneFor ?? secs(cur.at)) : null;
   const stop = (from, to) => { const L = live.current; for (let n = from; n < to; n++) if ((n === L.i && L.lock) || L.due(n)) return n; return to; };
   return { on: !!cur, hold: lock, lock, stop, held: cur ? doneFor ?? secs(cur.at) : 0, who, refresh,
-    rate: cur && cur.status !== 'wait' ? Math.max(1, Math.min(2.2, 5.5 / Math.max(1.5, left - 1))) : 1,   // a late call: they hurry to the line to beat the clock
+    snapIn: cur && ['called', 'bot'].includes(cur.status) ? Math.max(0.8, left - 0.5) : null,   // seconds the play clock leaves them. A late call cuts straight to the line, so nobody runs around at double speed and the clock never waits
     faces: (beat, before, T0) => {   // the scorebug's clocks while he picks: the real play clock, and the game clock running down to the snap
-      if (!cur || beat.post || beat.phase !== 'live' || (beat.t ?? 0) >= T0) return beat;
+      if (!cur || beat.post || beat.phase !== 'live') return beat;
+      if ((beat.t ?? 0) >= T0) return cur.snapAt == null ? beat : { ...beat, playClock: cur.snapAt };   // it stops where it was when the ball was snapped
       const e = secs(cur.at), pc = cur.status === 'wait' ? left : cur.status === 'delay' ? 0 : Math.max(1, Math.min(beat.playClock ?? 24, pcAt(cur, e)));
-      return { ...beat, playClock: pc, clock: beat.clock == null ? beat.clock : Math.max(before, Math.min(beat.clock, (cur.c0 ??= beat.clock) - (beat.running ? e : 0))) };
+      cur.snapAt = pc; return { ...beat, playClock: pc, clock: beat.clock == null ? beat.clock : Math.max(before, Math.min(beat.clock, (cur.c0 ??= beat.clock) - (beat.running ? e : 0))) };
     },
     info: cur && { n: cur.n, side: cur.side, team: cur.team, moment: cur.moment, options: cur.options, by: cur.by, test: cur.test, status: cur.status, name: cur.name || null, left },
     pick: (key) => { const k = live.current.cur; if (k?.status === 'wait' && k.by === 'me') take(k, key); } };

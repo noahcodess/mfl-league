@@ -13,7 +13,7 @@ import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawScene } from '../lib/sceneDraw.js';
 import { yardX, MID_Y } from '../lib/fieldLayout.js';
-import { paceFor, shotsFor, slowAt } from '../lib/pacing.js';
+import { paceFor, shotsFor } from '../lib/pacing.js';
 import { whereTheyWere, rushTime } from '../lib/sceneRush.js';
 import { clockFace } from '../lib/broadcastClock.js';
 import { camTarget } from '../lib/broadcastCam.js';
@@ -91,8 +91,8 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       play: play && { n: play.n, kind: play.kind, off: play.off, keyPlay: !!play.keyPlay, call: play.call?.name || null, pulse: play.pulse || null, before: play.before, text: beat.post ? play.text : null },
       pre: g.pre ? { id: `pre-${i}`, type: g.pre.type, label: g.pre.type === 'card' ? `${playerOf(g.pre.id)?.name} stat card` : g.pre.type === 'drive' ? 'Drive summary' : g.pre.type === 'fg' ? `Field goal bar (${g.pre.dist} yds)` : 'Ball on tag', window: slotWindow(g.pre, pace) } : null,
       intro: introNow, marks, timeouts: game.timeouts || [], score: (beat.post ? play?.after?.score : play?.before.score) || game.score }) });
-  const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kr: key.rate, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
-  useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
+  const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kl: key.snapIn, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
+  useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false, cutAt: 0 }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
     if (cuts[i] && !shownCut.current.has(i)) { shownCut.current.add(i); cutRun.current = { i, kind: cuts[i] }; clock.current.phase = 'cut'; setSting((n) => n + 1); }   // cut away
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
@@ -105,7 +105,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       const { S: s, shots: sh } = ctl.current, c = clock.current; if (!s) return { x: yardX(50), y: MID_Y, zoom: 0.7 };
       const cp = c.phase === 'call' && live0.current?.callPose; if (cp) return callCam(cp);
       const hc = c.phase === 'cut' && HUDDLE_CUTS.has(cutRun.current?.kind) && huddleCam(live0.current || s); if (hc) return hc; const ic = /inj$/.test(c.phase) && injuryCam(live0.current, ctl.current.inj?.id); if (ic) return ic;   // the whiteout: tight on the visitors' huddle   // the close-up: the referee in the middle of the screen
-      return camTarget(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, slow: slowAt(sh, c.t) < 1, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay });
+      return camTarget(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay });
     },
     shake() {   // a loud house shakes the camera before the snap (the graphics don't shake, only the pulse meter)
       const { S: s, pz } = ctl.current, c = clock.current, hit = live0.current?.hit, n0 = performance.now();
@@ -121,7 +121,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0) && !(ctl.current.kh && c.phase === 'live' && c.t >= 0.45 && c.t < s.T0 - 0.3)) {   // the booth can hold the snap (the play clock stops); a key play holds the huddle
         if ((c.phase === 'sting' || c.phase === 'replay') && !sh.replay) c.phase = 'live';   // jumped to a new play mid-replay (booth skip): pick the new one up live
         const toReplay = () => { c.phase = 'sting'; c.hold = 0; setSting((n) => n + 1); };   // the network transition covers the cut to the replay
-        if (c.phase === 'live') { c.t += dt * slowAt(sh, c.t) * (c.t < s.T0 ? ctl.current.kr : 1); if (c.t > Math.max(s.tEnd + pc.dead, live0.current?.partyEnd ?? 0) && (c.tdAt == null || (c.tdReal && now - c.tdReal > (sc?.type === 'fg' ? 3300 : 3700)))) {   // the scoring takeover runs its full length at any speed
+        if (c.phase === 'live') { c.t += dt; const kl = ctl.current.kl; if (kl != null && c.t < s.T0 - kl - 0.3) { if (!c.cutAt) { c.cutAt = now; setSting((n) => n + 1); } else if (now - c.cutAt > STING_MID) { c.t = s.T0 - Math.max(0.35, kl - STING_MID / 1000); c.cutAt = 0; } } if (c.t > Math.max(s.tEnd + pc.dead, live0.current?.partyEnd ?? 0) && (c.tdAt == null || (c.tdReal && now - c.tdReal > (sc?.type === 'fg' ? 3300 : 3700)))) {   // the scoring takeover runs its full length at any speed
           if (sh.flag && ctl.current.call) { c.phase = 'tocall'; c.hold = 0; setSting((n) => n + 1); } else if (sh.replay) toReplay(); else next(); } }   // a flag: transition to the referee's call
         else if (c.phase === 'cut') { const K = CUT[cutRun.current?.kind] || CUT.tmw, h0 = c.hold; c.hold += dt / sp; if (h0 < K.back && c.hold >= K.back) setSting((n) => n + 1); if (c.hold > K.len) { c.phase = 'live'; c.hold = 0; } }   // stadium shot, back to the huddle
         else if (c.phase === 'toinj' || c.phase === 'inj') { c.hold += dt / sp; c.t += dt; if (c.phase === 'toinj' && c.hold > STING_MID / 1000) { c.phase = 'inj'; c.hold = 0; } else if (c.phase === 'inj' && c.hold > INJ_LEN) { setSting((n) => n + 1); next(true); } }   // on him while he's down

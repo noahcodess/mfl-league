@@ -1,6 +1,6 @@
 // The book of poses: how far every joint is bent in each one. fieldRig bends the player art to match. Angles are in degrees: the
 // body tilts forward when positive; a limb hanging straight down is 0 and swings forward (toward where he faces) when positive.
-// [tilt, near upper arm, near forearm, far upper arm, far forearm, near thigh, near shin, far thigh, far shin, lift]
+// [tilt, near upper arm, near forearm, far upper arm, far forearm, near thigh, near shin, far thigh, far shin, lift, ext (reaching up over his head)]
 // Running is made from a real stride (footstrike, push, toe off, heel to the hip, knee drive), 16 pictures to a cycle, and
 // different men run differently: a back stays low and churns, a big man lumbers, a quarterback runs tall, receivers stride out.
 import { CONTACT } from './contactPoses.js';
@@ -71,6 +71,12 @@ export const POSES = {
   scoop: [P(40, 32, 16, 26, 12, 62, -10, -35, -70)],                                                  // a low ball, scooped off his shoe tops
   contest: [P(0, 138, 156, 70, 92, 45, -25, 5, -40)],                                              // a defender going up with him, arm in
   swat: [P(-2, 140, 162, 60, 80, 42, -25, 5, -40, 3), P(14, 92, 48, 60, 80, 42, -25, 5, -40, 2)],      // knocking it away: arm up, then chopping down through it
+  // a pass batted at the line: sinks and goes up with one hand, goes up with both, winds up and chops down through it, or just sticks an arm up. handsup: in the way, hoping
+  batjump: [P(20, 20, 96, 34, 96, 58, -44, 34, -58), P(-4, 158, 166, 44, 74, 34, -44, 4, -62, 2, 10), P(12, 104, 66, 40, 72, 38, -28, 0, -44)],
+  battwo: [P(20, 30, 110, 26, 106, 58, -44, 34, -58), P(-6, 164, 172, 146, 156, 26, -34, -2, -54, 2, 9), P(12, 104, 88, 98, 82, 40, -30, 2, -42)],
+  batswat: [P(-8, 196, 214, 62, 92, 46, -34, 4, -44, 0, 6), P(6, 146, 140, 40, 70, 34, -40, -4, -56, 2, 9), P(36, 56, 24, -26, 14, 52, -28, -12, -52)],
+  batreach: [P(12, 152, 162, 26, 84, 48, -14, -26, -46, 0, 9), P(8, 158, 168, 26, 84, 44, -14, -24, -44, 0, 10), P(14, 124, 104, 30, 86, 40, -18, -20, -44)],
+  handsup: [P(6, 160, 170, 142, 154, 44, -20, -20, -48, 0, 7), P(6, 166, 174, 148, 160, 22, -44, 14, -30, 0, 7)],
   stretch: [P(55, 96, 92, 40, 70, 70, 20, -40, -70)],
   // a cut: the near foot (frame 0) or the far foot (frame 1) planted wide out in front, body sunk and leaning into it
   plant: [P(-10, -50, -6, 40, 88, 60, 40, -30, -70), P(20, -20, 30, 50, 90, -44, -60, 60, 34)],                                                 // going down, the ball stretched out over the line
@@ -119,6 +125,6 @@ for (const k of ['plant']) POSES[`${k}c`] = POSES[k].map(tuck);   // the same cu
 export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'juke', 'slide', 'held', 'heldB', 'trip', 'shed', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun']));   // the ball is in his front arm
 export const GROUND_HANDS = new Set(['olset', 'dlset']), SEATED = new Set(['slide']);   // hands down, or his seat on the grass
 // How he carries the ball in each pose: both hands on it, in his near hand (throwing), or tucked in his near arm because the far one is busy. Everything else: tucked in his front arm.
-export const TWO_HANDS = new Set(['hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch']);
+export const TWO_HANDS = new Set(['battwo', 'hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch']);
 const NEAR_HAND = new Set(['throw', 'pump', 'qbhitch', 'onehand', 'spikeOver', 'spikeChop', 'spikeTwo', 'spikeSide', 'spikeDrop']), NEAR_ARM = new Set(['stiff', 'stiffrun']);
 export const carryOf = (pose) => (TWO_HANDS.has(pose) ? 'two' : NEAR_HAND.has(pose) ? 'hand' : NEAR_ARM.has(pose) ? 'near' : 'tuck');

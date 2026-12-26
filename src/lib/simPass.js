@@ -4,6 +4,7 @@ import { addEvent } from './simReport.js';
 import { stat } from './simCore.js';
 import { livePass } from './livePlay.js';
 import { blockerOf, rushMove } from './liveTrench.js';
+import { batText } from './liveBat.js';
 
 const SCORES = ['TOUCHDOWN!'];
 const by = (w) => (w.tackler ? `. Tackle by ${w.tackler.p.last}` : w.out.why === 'oob' ? ', out of bounds' : '');
@@ -19,16 +20,16 @@ export function passPlay(G, play, sub, def, call) {
   if (w.scramble === 'run' && w.phase === 'run' && !w.caught && !w.int) return scramble(play, w, qb);
   play.kind = 'pass'; stat(play, qb, 'att'); const thr = play.events.find((e) => e.type === 'throw'), deep = (thr?.air ?? 0) > 20;
   if (why === 'away') { play.text = `${qb.last} ${thr.pressured ? 'gets rid of it as the rush gets there' : 'can\'t find anybody and throws it away'}. Incomplete.`; return { gain: 0, incomplete: true, time: w.t + 1 }; }
-  const tgt = play.events.find((e) => e.type === 'throw'), T = w.list.find((b) => b.id === tgt.target), c = w.cover?.p; play.target = T.id; play.targetSlot = T.key; stat(play, T.p, 'tgt'); if (c) stat(play, c, 'tgtd');
+  const tgt = play.events.find((e) => e.type === 'throw'), T = w.list.find((b) => b.id === tgt.target), c = w.cover?.p; play.target = T.id; play.targetSlot = T.key; stat(play, T.p, 'tgt'); if (c && !w.bat) stat(play, c, 'tgtd');
   if (w.int) {
     const d = w.int.p; stat(play, qb, 'int'); stat(play, d, 'dint'); play.headline = 'INTERCEPTION';
-    play.text = `${qb.last} throws for ${T.p.last}... INTERCEPTED by ${d.last}!`;
+    play.text = `${qb.last} throws for ${T.p.last}... ${w.bat ? `TIPPED at the line by ${w.bat.d.p.last}, and ` : ''}INTERCEPTED by ${d.last}!`;
     return { gain: Math.round(w.intAt), time: w.t + 1.5, turnover: 'int', by: d, retEnd: w.spot ?? w.intAt, retTd: why === 'td', oob: false };
   }
   if (!w.caught) {
     const contact = play.foul?.kind === 'dpi' && !play.foul.seen ? ' There was contact, but no flag.' : '';
     const go = `${qb.last} ${deep ? 'goes deep' : 'throws'} for ${T.p.last}...`;
-    if (why === 'breakup') { stat(play, c, 'pd'); play.text = `${go} broken up by ${c.last}.`; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
+    if (why === 'breakup') { stat(play, c, 'pd'); play.text = w.bat ? batText(go, c, w.bat.how) : `${go} broken up by ${c.last}.`; if (w.bat) play.headline = w.bat.how === 'up' || w.bat.how === 'glance' ? 'TIPPED AT THE LINE' : 'BATTED DOWN'; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
     else play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${play.events.find((e) => e.type === 'catch')?.why || 'incomplete'}.`;
     play.text += contact; return { gain: 0, incomplete: true, time: w.t + 1 };
   }

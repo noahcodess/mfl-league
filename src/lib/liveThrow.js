@@ -8,6 +8,8 @@ import { pace, room } from './liveQb.js';
 import { breakOnBall } from './liveCover.js';
 import { across } from './liveScramble.js';
 import { early } from './liveJam.js';
+import { bat, handsUp, upFront } from './liveBat.js';
+import { touched } from './liveBounds.js';
 
 export function throwBall(w, r, o = {}) {
   const { G, R, play } = w, q = w.O.QB, near = w.dee.filter((d) => d.free && d.down <= w.t).sort((a, b) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(b.x - q.x, b.y - q.y))[0];
@@ -28,7 +30,7 @@ export function throwBall(w, r, o = {}) {
   const f = w.ball.fly = { x, y, h, t0: w.t, t1: w.t + tf, x0: q.x, y0: q.y, to: r, d, down, apex, sep0: a.sep, bait: !!o.bait, tried: new Set(), wantX: a.x, wantY: a.y }; w.ball.holder = null;
   w.act('throw', { id: q.id, x, y, h, dur: tf, apex, to: r.id, wob: hit < 1.4, bait: !!o.bait });
   const seen = w.t + 0.1; r.brain = (b) => { if (w.t < seen) { b.route && steer(b, b.x + b.vx, b.y + b.vy, 1); return; } const u = (w.t - f.t0) / (f.t1 - f.t0), k = clamp((u - (f.d > 15 ? 0.42 : 0.3)) / 0.5, 0, 1), left = f.t1 - w.t, tx = f.wantX + (f.x - f.wantX) * k, ty = f.wantY + (f.y - f.wantY) * k, dist = Math.hypot(tx - b.x, ty - b.y), need = dist / Math.max(0.04, left); steer(b, tx, ty, clamp((need / b.top) * 1.06, 0.12, 1.04)); };
-  breakOnBall(w, f);
+  breakOnBall(w, f); handsUp(w, q, f);
 }
 
 // Every step while it's up: a defender in the lane can get a hand on it, then it comes down.
@@ -38,15 +40,16 @@ export function flight(w) {
   const bx = f.x0 + (f.x - f.x0) * u, by = f.y0 + (f.y - f.y0) * u, bh = 1.9 + (f.h - 1.9) * u + f.apex * 4 * u * (1 - u); w.ball.x = bx; w.ball.y = by;
   early(w, f, u);
   if (u > 0.12 && u < 0.82 && bh < 2.75) for (const d of w.dee) {
-    if (d.down > w.t || f.tried.has(d) || d.tie || (d.job?.rush && (u > 0.4 || bh > 2.4)) || Math.hypot(d.x - bx, d.y - by) > (d.job?.rush ? 0.5 : 0.85)) continue;
-    f.tried.add(d); const bs = skill(w.r(d, 'ball_skills', 48), 45, 92), p = d.job?.rush ? 0.025 : 0.1 + bs * 0.2;
-    if (R.chance(p)) return R.chance(d.job?.rush ? 0.03 : 0.07 + bs * 0.13) ? picked(w, d, f) : broken(w, d, f, bx, by);
+    if (d.down > w.t || f.tried.has(d) || d.tie || Math.hypot(d.x - bx, d.y - by) > 0.85) continue;
+    f.tried.add(d); if (upFront(d)) { if (u < 0.5 && bat(w, d, f, bx, by, bh)) return; continue; }   // one of the big men, at the line (liveBat)
+    const bs = skill(w.r(d, 'ball_skills', 48), 45, 92);
+    if (R.chance(0.1 + bs * 0.2)) return R.chance(0.07 + bs * 0.13) ? picked(w, d, f) : broken(w, d, f, bx, by);
   }
   if (u >= 1) arrive(w, f);
 }
 
 function arrive(w, f) {
-  const { G, R, play } = w, r = f.to, dr = Math.hypot(r.x - f.x, r.y - f.y), out = Math.abs(f.y) > WIDE - 0.25 || f.x > w.toGoal + 9.8;
+  const { G, R, play } = w, r = f.to, dr = Math.hypot(r.x - f.x, r.y - f.y), out = Math.abs(f.y) > WIDE - 0.25 || Math.abs(r.y) > WIDE || f.x > w.toGoal + 9.8;
   const spec = w.r(r, 'spectacular_catch', 45), jump = w.r(r, 'jumping', 58), high = f.h > 2.1, low = f.h < 0.55;
   const reach = 0.98 + skill(jump) * 0.18 + skill(w.r(r, 'catching', 55)) * 0.26 + (high ? -(f.h - 2.1) * (0.75 - skill(jump) * 0.3) : 0) - (f.hit ? 0.3 : 0), dive = reach + 0.75 + skill(spec, 50, 95) * 0.35;
   const foes = w.dee.filter((d) => d.down <= w.t && !d.tie).map((d) => ({ d, s: Math.hypot(d.x - f.x, d.y - f.y) })).sort((a, b) => a.s - b.s), one = foes[0], cover = f.to && w.dee.find((d) => d.man === f.to) || one?.d;
@@ -73,7 +76,7 @@ function arrive(w, f) {
   }
   const type = laid ? 'diving' : tight ? (spec > 80 && R.chance(0.4) ? 'one-handed' : 'contested') : f.d > 22 ? 'over the shoulder' : 'in stride';
   w.catchType = type; w.air = clamp(Math.round(f.x), -9, w.toGoal); addEvent(play, 'catch', w.t, { ...info, result: 'catch', catchType: type });
-  w.act('catch', { id: r.id, type, h: f.h, d: tight ? one.d.id : null }); w.caught = r;
+  w.act('catch', { id: r.id, type, h: f.h, d: tight ? one.d.id : null }); w.caught = r; touched(w, r);
   if (laid) { r.x = f.x; r.y = f.y; w.fall(r, 1.3, { dive: true }); w.give(r); w.spot = r.x; return w.finish(r.x >= w.toGoal ? 'td' : 'down', { by: null }); }
   if (tight) { r.vx *= 0.55; r.vy *= 0.55; } else if (low || high) { r.vx *= 0.7; r.vy *= 0.7; }
   w.take(r); r.tk = (tight ? 0.1 : 0.2) + w.t;   // a beat to secure it before anybody can wrap him up clean
@@ -82,7 +85,7 @@ function arrive(w, f) {
 function broken(w, d, f, x, y) {
   addEvent(w.play, 'catch', w.t, { target: f.to.id, def: d.id, result: 'breakup', contested: true, sep: 0 }); w.act('breakup', { id: d.id, r: f.to.id, x, y }); w.cover = d; w.finish('breakup', { by: d });
 }
-function picked(w, d, f) {
+export function picked(w, d, f) {
   addEvent(w.play, 'catch', w.t, { target: f.to.id, def: d.id, result: 'int', contested: true, sep: 0 }); w.act('pick', { id: d.id, r: f.to.id }); w.cover = d; w.int = d; w.intAt = d.x; w.dir = -1;
   if (d.x > w.toGoal + 1.5) { w.give(d); w.spot = d.x; w.tackler = null; return w.finish('kneel'); }   // deep in the end zone: he takes the touchback
   w.take(d); d.tk = w.t + 0.35;

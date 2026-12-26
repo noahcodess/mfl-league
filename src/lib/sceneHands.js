@@ -1,6 +1,7 @@
 // The ball in the air on the broadcast, and how it ends, straight from the film: in stride, over the shoulder, high-pointed,
 // scooped off the grass, one-handed, laid out for, dropped, knocked away, picked off or out of reach the way it really was.
 import { holdPose } from './sceneFilm.js';
+import { stageBat } from './sceneBat.js';
 
 const HOW = { 'in stride': 'hands', 'over the shoulder': 'shoulder', contested: 'highpoint', 'one-handed': 'onehand', diving: 'layout' };
 export function stageHands(c) {
@@ -8,6 +9,7 @@ export function stageHands(c) {
   const end = F.acts.find((x) => x.t > thr.t && ['catch', 'miss', 'drop', 'breakup', 'pick'].includes(x.kind)), to = by[thr.to], tT = c.T0 + thr.t, tC = end ? c.T0 + end.t : tT + thr.dur;
   S.tThrow = tT; if (!thr.away) S.tCatch = tC; const [x, y] = S.at(thr.x, 0), yy = thr.y; S.catchAt = [x, yy];
   const who = !end || end.kind === 'miss' ? null : ['breakup', 'pick'].includes(end.kind) ? by[end.id] : to;
+  const bat = F.acts.find((q) => q.kind === 'bat'); if (bat) return stageBat(c, thr, bat);   // knocked down at the line (sceneBat)
   S.when(tT, (s) => s.throwBall(x, yy, thr.h, Math.max(0.1, thr.dur), thr.apex, (ss) => { if (thr.away || !end) ss.loose(dir * 4, Math.sign(yy) * 2, 2); else if (ss.ball.holder == null) ss.ball.wait = true; }, { to: who, wobble: !!thr.wob }));
   if (!end) return;
   const hop = (a, h, d = 0.5) => { if (a) a.hop = { t0: tC - d / 2, dur: d, h }; };

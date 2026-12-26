@@ -15,5 +15,7 @@ export function penaltyCall(play, people, teams) {
     const rcv = teams[play.def];
     return { name: f.name, lines: [f.name.toUpperCase(), line2.toUpperCase(), `${rcv?.name || 'Receiving team'}'s ball at the spot`.toUpperCase()], signal: f.name, first: false, off: true };
   }
+  if (f.lossDown) return { name: f.name, lines: [f.name.toUpperCase(), line2.toUpperCase(), `Loss of down · ${play.result.turnover === 'downs' ? 'Turnover on downs' : `${ORD[a.down]} down`}`.toUpperCase()], signal: f.name, first: false, off: true };   // he'd been out of bounds
+  if (play.kind === 'punt') return { name: f.name, lines: [f.name.toUpperCase(), line2.toUpperCase(), `${yards} · ${teams[play.def]?.name || 'Receiving team'}'s ball`.toUpperCase()], signal: f.name, first: false, off: true };
   return { name: f.name, lines: [f.name.toUpperCase(), line2.toUpperCase(), `${yards} · ${down}`.toUpperCase()], signal: f.name, first: !onO && down.startsWith('Automatic'), off: onO };
 }

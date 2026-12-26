@@ -14,7 +14,7 @@ export const EVENTS = {
   reach: 'Going down just short, the carrier stretches the ball over the line to gain or the goal line',  // { by, for: 'first' | 'goal' }
   read: 'The quarterback picks his target, and how open every receiver was',                        // { qb, target, open: [{ id, sep }] }
   throw: 'The ball leaves his hand',                                                                 // { qb, target, air, accuracy, pressured, onRun }
-  catch: 'The ball arrives',                                                                         // { target, def, result: 'catch' | 'drop' | 'breakup' | 'int', type, sep, contested }
+  catch: 'The ball arrives',                                                                         // { target, def, result: 'catch' | 'drop' | 'breakup' | 'int', type, sep, contested, line (batted at the line, and how) }
   handoff: 'The back takes it',                                                                      // { qb, to, gap }
   tackle: 'One tackle attempt',                                                                      // { def, carrier, result: 'made' | 'broken' | 'missed', move, at }
   speed: 'The fastest a player ran on this play',                                                    // { id, mph, yards }
@@ -22,7 +22,7 @@ export const EVENTS = {
   kick: 'A kickoff, punt, field goal or extra point',                                                // { kind, by, dist, hang, good, landOn }
   ret: 'A kick or punt return',                                                                      // { by, from, yards, fair, touchback }
   onside: 'An onside kick: how it was kicked, how far it went, who came up with it',                  // { kind, d, got, illegal, by, kicker, tackled, tackler, adv, lat }
-  flag: 'A penalty',                                                                                 // { name, on, team, yards, accepted, auto1st }
+  flag: 'A penalty',                                                                                 // { name, on, team, yards, accepted, auto1st, lossDown }
   injury: 'A player is hurt',                                                                        // { id, kind, part, weeks, sub (the backup going in) }
   injuryReturn: 'A hurt player comes back in',                                                       // { id }
   celebrate: 'After a big play',                                                                     // { id, kind }

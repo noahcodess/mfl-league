@@ -48,10 +48,13 @@ const ACT = {
   give: (x, c) => c.on(x, (s) => s.give(c.by[x.id])),
   snap: (x, c) => { const P = c.by[x.id]; c.on(x, (s) => s.throwBall(P.x, P.y, 0.62, x.dur, 0.3, null, { to: P })); c.on({ t: x.dur - 0.2 }, (s) => holdPose(s, P, 'punthold', 0.7)); c.on({ t: c.F.tKick - 0.5 }, (s) => holdPose(s, P, 'approach', 0.32)); c.on({ t: c.F.tKick - 0.17 }, (s) => holdPose(s, P, 'kick', 0.62)); },
   boot: (x, c) => { const [tx, ty] = c.S.at(x.x, 0), R = c.S.actors.find((a) => a.key === 'RET'), y = x.y, tL = x.t + x.dur;   // the kick, and the man waiting under it
-    c.on(x, (s) => s.throwBall(tx, y, x.h, x.dur, x.apex, (ss) => { if (x.dead) ss.loose(c.dir * 2.6, 0, 3.2); }, { kick: true, to: x.dead ? null : R }));
+    c.on(x, (s) => s.throwBall(tx, y, x.h, x.dur, x.apex, (ss) => { if (x.dead) ss.loose(c.dir * 1.7 * (x.roll ?? 1.5), 0, 3.2); }, { kick: true, to: x.dead ? null : R }));
     if (x.dead) c.on({ t: tL }, () => { if (R) R.ready = false; }); else c.on({ t: tL - 0.32 }, (s) => { holdPose(s, R, 'basket', 0.44); s.when(s.t + 0.32, () => { R.ready = false; }); }); },
   wave: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.id], 'faircatch', 0.5)),
-  pose: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.id], x.name, x.hold)),
+  waveoff: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) a.ready = false; holdPose(s, a, 'waveoff', 1.9); }),   // let it go, let it go
+  stepout: (x, c) => c.on(x, (s) => { s.hat = { x: s.at(x.x, 0)[0], y: Math.sign(x.y) * 25.7, t: s.t + 0.3 }; }),
+  downed: (x, c) => c.on(x, (s) => { holdPose(s, c.by[x.id], 'scoop', 0.7); if (s.ball.loose) s.loose(0, 0, 0); }, 0.05),
+  pose: (x, c) => (x.name === 'handsup' || x.name === 'batreach') && c.F.acts.some((b) => b.kind === 'bat' && b.id === x.id) ? null : c.on(x, (s) => holdPose(s, c.by[x.id], x.name, x.hold)),
   plant: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) { a.plantAt = s.t; a.plantDur = x.dur; a.plantFoot = x.foot * c.dir; } }),
   jolt: (x, c) => c.on(x, (s) => { s.hit = { t: s.t, amp: x.amp }; }),
   windup: (x, c) => c.on(x, (s) => holdPose(s, c.qb, 'throw', 0.6), 0.09),

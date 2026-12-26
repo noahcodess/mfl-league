@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PlayArt from './PlayArt.jsx';
+import ClockRing from './ClockRing.jsx';
 import { keyPlayOptions, downLine, momentText, leadText } from '../lib/keyPlays.js';
 
 const KEY = ['..####..........', '.######.........', '###..############', '###..############', '.######.....##.##', '..####......##.##'];
@@ -40,7 +41,7 @@ export default function KeyPlayOverlay({ moment, keys, team, ends, quick = false
         <div className={`kp-pick${busy ? ' sending' : ''}`}>
           <header className="kp-head">
             <div><h2>{downLine(moment)}</h2><p>{momentText(moment).split(' · ').slice(1).join(' · ')} · {leadText(moment)}</p></div>
-            <b className={`kp-left${left <= 5 ? ' low' : ''}`} aria-label={`${left} seconds left`}>{left}</b>
+            <ClockRing play left={left} full={PLAY_CLOCK} size={92} />
           </header>
           {err && <p className="kp-err">{err}</p>}
           <div className="kp-options">

@@ -9,7 +9,7 @@ import { act, easeTo } from './sceneScore.js';
 import { lerpTo } from './sceneFalls.js';
 
 const EVERYDAY = ['fdPoint', 'fdBall', 'fdHelmet', 'fdChop', 'fdDust', 'fdCool', 'five'], HYPED = ['fdFlex', 'fdRoar', 'fdJump', 'chestBump'], CLINCH = ['griddy', 'flex', 'handsUp', 'moonwalk', 'chestBump'];
-const SACK = ['stomp', 'crab', 'nightNight', 'hammer', 'flex', 'selfie', 'selfie', 'pound'], STOP = ['strap', 'pound', 'outOfHere', 'stomp', 'noGood', 'wag'], COVER = ['strap', 'strap', 'noFly', 'lockUp', 'noGood', 'wag'], PICK = ['ballUp', 'cradle', 'bow'], ZOOM = [1.2, 1.5, 1.8];   // how far the camera goes in: a quick one, a bigger one, a huge one
+const SACK = ['stomp', 'crab', 'nightNight', 'hammer', 'flex', 'selfie', 'selfie', 'pound'], STOP = ['strap', 'pound', 'outOfHere', 'stomp', 'noGood', 'wag'], COVER = ['strap', 'strap', 'noFly', 'lockUp', 'noGood', 'wag'], BATTED = ['wag', 'noFly', 'noGood', 'flex', 'pound'], PICK = ['ballUp', 'cradle', 'bow'], ZOOM = [1.2, 1.5, 1.8];   // how far the camera goes in: a quick one, a bigger one, a huge one
 const lenOf = (name) => MOVES[name].keys.reduce((t, [d]) => t + d, 0);
 
 // How much a first down means: 0 everyday, 1 big, 2 it wins the game.
@@ -38,6 +38,7 @@ function moment(S, pace) {
     const size = firstDownSize(play), id = cat?.result === 'catch' ? cat.target : play.carrier;
     return { who: () => S.by[id], list: [EVERYDAY, HYPED, CLINCH][size], size, crew: [0, 1, 6][size], first: true, chance: size === 2 ? 1 : size ? 0.86 : fast ? 0.32 : 0.74, at: T + 0.1 };
   }
+  if (cat?.line) return { who: () => S.by[cat.def], list: BATTED, size: 0, crew: 0, chance: b.down === 3 ? 0.85 : 0.6, at: T + 0.5 };
   if (cat?.result === 'breakup') return { who: () => S.by[cat.def], list: COVER, size: 0, crew: 0, chance: b.down === 3 ? 0.76 : 0.44, at: T + 0.1 };
   if (b.down === 3 && !fast && ev('tackle')) return { who: () => S.star?.a, list: cat ? COVER : STOP, size: 0, crew: 0, chance: 0.32, at: T + 0.5 };
   if (play.kind === 'run' && r.gain <= 0 && !fast && ev('tackle')) return { who: () => S.star?.a, list: STOP, size: 0, crew: 0, chance: 0.26, at: T + 0.5 };   // a run stuffed for nothing

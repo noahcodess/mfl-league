@@ -1,4 +1,4 @@
-// The Rulebook's penalties: every flag the game engine throws (simFlags, simOnside) and how it's enforced. Keep it in
+// The Rulebook's penalties: every flag the game engine throws (simFlags, simKicks, simOnside) and how it's enforced. Keep it in
 // step with the engine. Each penalty: { name, on, yards, rule }.
 export const PENALTY_BASICS = [
   'A flagged play doesn\'t count: its yards and stats are wiped, and the penalty is enforced instead.',
@@ -16,5 +16,7 @@ export const PENALTIES = [
   { name: 'Offensive Pass Interference', on: 'Offense', yards: '10', rule: 'A receiver pushes off on a pass of 8 or more air yards. Back 10 yards from the previous spot, replay the down.' },
   { name: 'Defensive Pass Interference', on: 'Defense', yards: 'Spot', rule: 'A defender grabs or hits a receiver while the ball is on its way, downfield. A spot foul: the ball moves to where it happened, and it\'s an automatic 1st down. It wipes out an interception, and it\'s declined if the play gained more. Officials don\'t see all of them.' },
   { name: 'Defensive Holding', on: 'Defense', yards: '5', rule: 'A defender hangs on to a receiver past the line, before the ball is thrown to him. Forward 5 yards and an automatic 1st down. Only enforced when the play gained less (otherwise it\'s declined).' },
+  { name: 'Illegal Touching (Pass)', on: 'Offense', yards: 'Down', rule: 'A receiver who has been out of bounds, even if he was pushed, is the first to touch the pass. The catch doesn\'t count and the down is lost. The ball stays at the previous spot. Super rare.' },
+  { name: 'Illegal Touching (Punt)', on: 'Kicking team', yards: '5', rule: 'A cover man who has been out of bounds is the first to touch the punt. The receiving team gets 5 yards from where he touched it.' },
   { name: 'Illegal Touching (Onside Kick)', on: 'Kicking team', yards: 'Spot', rule: 'The kicking team touches an onside kick before it goes 10 yards. The receiving team gets the ball at that spot.' },
 ];

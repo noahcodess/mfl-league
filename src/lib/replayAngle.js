@@ -13,6 +13,7 @@ export function replayAngle(S, play, key) {
   const r = roll(play.n, 7), cat = ev(play, 'catch')[0], thr = ev(play, 'throw')[0], sack = ev(play, 'pressure').find((e) => e.kind === 'sack');
   const tackles = ev(play, 'tackle'), broken = tackles.filter((e) => e.result === 'broken').length, made = tackles.find((e) => e.result === 'made');
   const pick = (focus, who, from) => ({ focus, who, from, zoom: ZOOM[focus] });
+  if (cat?.line) return pick('defender', cat.def, key - 1.5);   // batted at the line: the man who got his hands up
   if (cat?.result === 'int' || cat?.result === 'breakup') return r < 0.75 ? pick('defender', cat.def, key - 2.4) : pick('ball', null);
   if (sack) return r < 0.7 ? pick('defender', sack.by, S.T0 + 0.2) : pick('ball', null);
   if (made && play.result.gain < 0 && play.kind === 'run') return r < 0.6 ? pick('defender', made.def, key - 2.2) : pick('ball', null);

@@ -102,6 +102,9 @@ export const B = {
 // How high a hopping player is off the ground right now (yards).
 export const hopAt = (a, t) => { const h = a.hop; if (!h || t < h.t0 || t > h.t0 + h.dur) return 0; const u = (t - h.t0) / h.dur; return 4 * h.h * u * (1 - u); };
 
+// The ball starts from his hand (up as high as he's jumped).
+export const fromHand = (S, a) => { if (!a) return; S.ball.x = a.x + (a.vis?.face || a.face) * 0.35; S.ball.y = a.y; S.ball.h = 2.6 + hopAt(a, S.t); };
+
 export class Scene {
   constructor(play, seed) {
     Object.assign(this, { play, actors: [], by: {}, t: 0, timers: [], rand: rng(seed), T0: 2.8, tEnd: 4, dur: 6, flag: null, tee: null, lines: null });
@@ -141,15 +144,15 @@ export class Scene {
     if (this.tick) this.tick(this, dt);   // the officials (sceneRefs)
     if (b.loose && !b.flight && !b.holder) { // bounces, then rolls to a stop
       const L = b.loose; L.vh -= 26 * dt; b.x += L.vx * dt; b.y += L.vy * dt; b.h += L.vh * dt;
-      if (b.h <= 0.12) { b.h = 0.12; if (Math.abs(L.vh) > 1.5) { L.vh = -L.vh * 0.45; L.vx *= 0.65; L.vy *= 0.65; L.wild = !L.wild; } else { L.vh = 0; L.vx *= 1 - dt * 3; L.vy *= 1 - dt * 3; } }
+      if (b.h <= 0.12) { b.h = 0.12; if (Math.abs(L.vh) > 1.5) { L.vh = -L.vh * L.k; L.vx *= 0.65; L.vy *= 0.65; L.wild = !L.wild; } else { L.vh = 0; L.vx *= 1 - dt * 3; L.vy *= 1 - dt * 3; } }
     }
   }
   // The ball in the air from where it is now to (x1, y1) at height h1, taking `dur` seconds and peaking `apex` yards higher.
-  // opts: { wobble, kick, to (the player whose hands it goes into, so it's drawn arriving in them) }.
+  // opts: { wobble, twist (batted: tumbling every which way, 0 to 1), kick, to (the player whose hands it goes into, so it's drawn arriving in them) }.
   throwBall(x1, y1, h1, dur, apex, land, opts = {}) {
-    const b = this.ball; b.holder = null; b.loose = null; b.spin = true; b.wobble = !!opts.wobble; b.kick = !!opts.kick;
+    const b = this.ball; b.holder = null; b.loose = null; b.spin = true; b.wobble = !!opts.wobble; b.twist = opts.twist || 0; b.kick = !!opts.kick;
     b.flight = { x0: b.x, y0: b.y, h0: b.h, x1, y1, h1, t0: this.t, t1: this.t + dur, apex, land, to: opts.to || null };   // to: whose hands it ends up in
   }
-  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.spin = false; b.wobble = false; }
-  loose(vx, vy, vh) { const b = this.ball; b.holder = null; b.flight = null; b.spin = false; b.loose = { vx, vy, vh }; }
+  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.spin = false; b.wobble = false; b.twist = 0; }
+  loose(vx, vy, vh, k = 0.45) { const b = this.ball; b.holder = null; b.flight = null; b.spin = false; b.twist = 0; b.loose = { vx, vy, vh, k }; }   // k: how lively it bounces
 }

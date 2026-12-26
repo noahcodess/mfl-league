@@ -28,12 +28,18 @@ export function kickoff(G, play, kicking, from = 35) {
   play.kind = 'kickoff'; addEvent(play, 'kick', 0, { kind: 'kickoff', by: kicker?.id, dist: toGoal, oob });
   const out = liveKickoff(G, play, K, Rcv, { x: toGoal - land, y, hang, toGoal, from, dead: oob ? 'oob' : long ? 'touchback' : null });
   if (oob) { play.text = `${kicker?.last || 'The kick'} sends it out of bounds. Ball at the 40.`; return { ballOn: 40, time: 0 }; }
-  if (long) { play.text = 'Kickoff through the end zone. Touchback, ball at the 25.'; return { ballOn: 25, time: 0 }; }
+  if (long) { play.text = `Deep kickoff. ${ret.last} lets it go. Touchback, ball at the 25.`; return { ballOn: 25, time: 0 }; }
   returned(G, play, ret, out, hang, true);
   play.text = out.td ? `${ret.last} takes the kickoff... ALL THE WAY! TOUCHDOWN!` : `${ret.last} returns the kickoff ${yds(out.yards)} to the ${out.ballOn > 50 ? 100 - out.ballOn : out.ballOn}.${out.saved ? ` The kicker ${out.tackler.last} saves a touchdown!` : out.tackler ? ` Tackle by ${out.tackler.last}.` : ''}`;
   return { ballOn: Math.max(1, out.ballOn), td: out.td, time: 5 + Math.max(0, out.yards) / 8 };
 }
 
+// The first man down there had been out of bounds: 5 yards, tacked on to where he touched it.
+function touching(G, play, at) {
+  const id = play.foul?.by, p = id && Object.values(G.teams[play.off].kick.punt.players).find((x) => x?.id === id); if (!p) return null; const yards = Math.min(5, 50 - at);
+  addEvent(play, 'flag', play.foul.t, { name: 'Illegal touching', on: p.id, team: play.off, yards, accepted: true, at: play.foul.t }); stat(play, p, 'pen'); stat(play, p, 'penyds', yards);
+  play.headline = 'FLAG'; play.text += ` FLAG: Illegal touching on ${p.last}, ${yards} yards. He'd been out of bounds.`; return { ballOn: at + yards, time: 6 };
+}
 // Returns { ballOn (for the receiving team), td, time }.
 export function punt(G, play) {
   const { R, s } = G, me = G.teams[s.poss].kick.punt, them = G.teams[G.defSide].kick.puntReturn, P = me.punter, ret = them.returner, toGoal = 100 - s.ballOn;
@@ -43,8 +49,8 @@ export function punt(G, play) {
   const hang = clamp(puntHang(pp) + R.gauss(0, 0.22), 3, 5.2) * (shank ? 0.6 : 1), deep = !pinned && !shank && spot < 100 && spot > 93;   // inside the 7 he lets it bounce and hopes
   const roll = deep ? Math.max(0, Math.round(R.gauss(4, 3.5))) : 0, dead = shank || pinned || spot >= 100 || deep, y = shank ? (R.chance(0.5) ? -28 : 28) : clamp(R.gauss(0, 7), -18, 18);
   play.kind = 'punt'; stat(play, P, 'punts'); stat(play, P, 'puntyds', Math.min(gross, toGoal)); addEvent(play, 'kick', 1.95, { kind: 'punt', by: P.id, dist: gross, hang, shank });
-  const out = livePunt(G, play, me, them, { x: gross, y, hang, toGoal, dead, roll: shank ? 0.5 : 1.3 });
-  if (pinned || (deep && spot + roll < 100)) { const at = 100 - spot - roll; stat(play, P, 'in20'); play.text = `${pinned ? 'Beautiful punt' : 'Punt'} by ${P.last}, downed at the ${at}.`; return { ballOn: at, time: 6 }; }
+  const out = livePunt(G, play, me, them, { x: gross, y, hang, toGoal, dead, roll: shank ? 0.5 : 1.3, down: !shank && spot + roll < 100 && dead ? { roll } : null });
+  if (pinned || (deep && spot + roll < 100)) { const at = 100 - spot - roll; stat(play, P, 'in20'); play.text = `${pinned ? 'Beautiful punt' : 'Punt'} by ${P.last}, downed at the ${at}.`; return touching(G, play, at) || { ballOn: at, time: 6 }; }
   if (spot + roll >= 100) { play.text = `Punt of ${Math.min(gross, toGoal)} into the end zone. Touchback.`; return { ballOn: 20, time: 6 }; }
   if (shank) { play.text = `${P.last} shanks it! Only ${gross} yards, out of bounds at the ${spot > 50 ? 100 - spot : spot}.`; return { ballOn: 100 - spot, time: 4 }; }
   if (100 - spot <= 20) stat(play, P, 'in20');

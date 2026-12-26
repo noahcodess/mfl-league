@@ -29,6 +29,7 @@ const seated = (img, deg) => { const c = spun(img, deg, img.mid[0], img.mid[1]);
 
 const rig = (l, pose, f, s, o) => rigFrame(l, pose, f, s, false, pose, o);
 const HANDS_UP = [{ rU: 160, rF: 174, lU: 160, lF: 174 }, { rU: 150, rF: 168, lU: 150, lF: 168, rK: 2, lK: 2 }];   // hands up (frontRig)
+const LET_GO = [-34, 8, 54, 92];   // both arms crossing low in front of him and sweeping out wide
 const TURNED = {
   down: (l, f, s, o) => lying(rig(l, o.ball ? 'glance' : 'stand', 0, s, o), 90 * s),
   downB: (l, f, s, o) => lying(rig(l, 'kneel', 0, s, o), -90 * s),                                  // flat on his back, a knee up
@@ -45,6 +46,7 @@ const TURNED = {
   spear: (l, f, s, o) => tipped(rig(l, 'spear', 0, s, o), 52 * s, 0.7),                                // diving at his legs
   layout: (l, f, s, o) => tipped(rig(l, 'layout', 0, s, o), 66 * s, 0.9),                            // flying through the air
   pancake: (l, f, s) => lying(rigFrame(l, 'pancake', f, s), 30 * s),                                // on top of the man he just flattened
+  waveoff: (l, f) => frontRig(l, { rU: LET_GO[f], rF: LET_GO[f], lU: LET_GO[f], lF: LET_GO[f] }),
   cheer: (l, f) => frontRig(l, HANDS_UP[f % 2]),
 };
 const cache = new Map(); let held = 0;

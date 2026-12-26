@@ -1,16 +1,16 @@
 // The broadcast camera operator. He follows the ball like a real camera: a beat behind (the field camera glides toward
 // what he aims at), leading the play in the direction it's going, panning out to the sideline when the ball goes there
 // (as far as the field lets him), keeping the action up out of the scorebug at the bottom of the screen, widening while
-// the ball is in the air, tightening for slow motion, zooming in for replays and flags, and biting a little on a pump fake.
+// the ball is in the air, zooming in for replays, flags and a pass batted at the line, and biting a little on a pump fake.
 import { yardX, MID_Y, YD, VIEW_H } from './fieldLayout.js';
 
 const LIVE = 0.9, AIR = 0.76,   // pulled back a touch so you see more of the field around the play
-      TACKLE = 1.14, SLOW = 1.35, REPLAY = 1.6, FLAG = 1.9, PARTY = 1.95;
+      TACKLE = 1.14, BAT = 1.6, REPLAY = 1.6, FLAG = 1.9, PARTY = 1.95;
 
-// S: the scene. cur: the scene stepped to now. phase: live | replay | flag. t: seconds into the play. slow: slow motion now.
+// S: the scene. cur: the scene stepped to now. phase: live | replay | flag. t: seconds into the play.
 // first: the opening kickoff (starts wide and pushes in). flag: { x, y } for the flag close-up. replay: the replay's angle
 // ({ who, zoom }): it stays on that player (a receiver from his route, the defender, the runner) instead of the ball.
-export function camTarget(S, cur, { phase, t, slow, first, flag, replay }) {
+export function camTarget(S, cur, { phase, t, first, flag, replay }) {
   if (phase === 'flag' && flag) return { x: yardX(flag.x), y: MID_Y + flag.y * YD, zoom: FLAG };
   const pc = phase !== 'flag' && [cur.postCam, cur.postCall].find((c) => c && cur.t >= c.from && cur.t < c.to); if (pc) return { x: yardX(pc.x), y: MID_Y + pc.y * YD, zoom: pc.zoom };   // a kick: in on the posts as it gets there, then on the two officials making the call
   const b = cur.ball, holder = b.holder, star = phase === 'replay' && replay?.who ? cur.by[replay.who] : null;
@@ -21,7 +21,9 @@ export function camTarget(S, cur, { phase, t, slow, first, flag, replay }) {
   const party = phase === 'live' && cur.party; if (party) { ax = party.x; ay = party.y; }   // a touchdown: he goes in on the celebration
   const hot = phase === 'live' && !party && cur.hot && cur.t >= cur.hot.at ? cur.hot : null; if (hot) { ax = hot.who.x; ay = hot.who.y; }   // a player celebrating after the play
   const grabbed = holder && (cur.holds?.some((h) => h.c === holder) || (cur.tackleKind && cur.t > cur.tEnd - 0.1 && cur.t < cur.tEnd + 0.9));   // somebody has him: he leans in to see the tackle
-  let zoom = party ? PARTY : hot ? hot.zoom : phase === 'replay' ? (replay?.zoom || REPLAY) : slow ? SLOW : grabbed ? TACKLE: b.flight && b.h > 3 ? AIR : LIVE;
+  const batted = cur.tipAt && cur.t < cur.tipAt + 1.9;   // a ball batted at the line: in tight on it, all the way to the grass
+  if (batted) ay -= 2.6;   // his hands are up high, and the words go across the top
+  let zoom = party ? PARTY : hot ? hot.zoom : phase === 'replay' ? (replay?.zoom || REPLAY) : batted ? BAT : grabbed ? TACKLE : b.flight && b.h > 3 ? AIR : LIVE;
   if (first && phase === 'live') { const k = Math.min(1, t / (S.T0 + 0.6)), e = k * k * (3 - 2 * k); zoom = 0.62 + (zoom - 0.62) * e; ay *= e; }
   const bugLift = (VIEW_H * 0.09) / zoom;   // the scorebug sits at the bottom: aim a little below the ball so it rides higher
   let x = yardX(ax), y = MID_Y + ay * YD * 0.92 + bugLift;

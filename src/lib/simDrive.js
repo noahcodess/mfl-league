@@ -60,8 +60,8 @@ export function twoPoint(G, side) {
   const ctx = { short: true, red: true, goal: true }, call = G.R.chance(0.55) ? pickPlay(G, 'pass', G.R.chance(0.6) ? 'quick' : 'short', ctx) : pickPlay(G, 'run', 'any', ctx), def = defenseCall(G, call);
   play.call = call; play.defCall = def;
   const res = call.type === 'pass' ? passPlay(G, play, call.sub, def, call) : runPlay(G, play, call.sub, call, def);
-  const good = !res.turnover && !res.fumble?.lost && !res.incomplete && (res.td || res.gain >= 3);
-  play.kind = 'two'; play.text = `Two-point try: ${play.text} ${good ? 'GOOD!' : 'No good.'}`; play.headline = good ? '2-PT GOOD' : '2-PT FAILED';
+  const touch = play.foul?.kind === 'touch', good = !touch && !res.turnover && !res.fumble?.lost && !res.incomplete && (res.td || res.gain >= 3);
+  play.kind = 'two'; play.text = `Two-point try: ${play.text} ${touch ? 'He was out of bounds first: illegal touching. ' : ''}${good ? 'GOOD!' : 'No good.'}`; play.headline = good ? '2-PT GOOD' : '2-PT FAILED';
   if (good) score(G, play, side, 2, 'two-point try');
   log(G, play, 0); return good;
 }
@@ -110,7 +110,8 @@ export function scrimmage(G) {
     const flag = postPlayFlag(G, play, res, call), spot = s.ballOn + res.gain;
     if (flag) { // the play doesn't count
       play.result.played = res.gain;   // what the play gained before the flag (the broadcast shows the play as it happened)
-      if (flag.off) { s.ballOn -= flag.yards; s.toGo += flag.yards; play.result.gain = -flag.yards; }
+      if (flag.lossDown) { play.result.gain = 0; s.down += 1; if (s.down > 4) { give(G, d, 100 - s.ballOn); play.result.turnover = 'downs'; ended = 'downs'; } }
+      else if (flag.off) { s.ballOn -= flag.yards; s.toGo += flag.yards; play.result.gain = -flag.yards; }
       else { s.ballOn += flag.yards; s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); play.result.gain = flag.yards; play.result.firstDown = true; }
     } else if (res.turnover === 'int') {
       play.result.turnover = 'int'; ended = 'int';

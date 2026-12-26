@@ -6,6 +6,7 @@ import { sprite } from './fieldSprite.js';
 import { actSprite } from './actSprite.js';
 import { lookAt } from './scenePose.js';
 import { drawBall } from './sceneBall.js';
+import { drawPop } from './sceneBat.js';
 import { drawRing } from './sceneRing.js';
 import { hopAt } from './sceneCore.js';
 import { refSprite } from './refSprite.js';
@@ -29,6 +30,7 @@ export function drawScene(ctx, S, cam, looks) {
     ctx.globalAlpha = 1;
   }
   drawNet(ctx, S, cam, px, sp); uprightsOver(ctx, S, cam, px, true);   // the kicking net, behind the posts and everyone
+  if (S.hat && t >= S.hat.t) { const u = Math.min(1, (t - S.hat.t) / 0.45), hy = sy(S.hat.y) - Math.round(26 * sp * (1 - u * u)); ctx.fillStyle = '#15161a'; ctx.fillRect(sx(S.hat.x) - Math.round(3 * sp), hy - Math.round(3 * sp), Math.round(6 * sp), Math.round(3 * sp)); ctx.fillRect(sx(S.hat.x) + Math.round(2 * sp), hy - Math.round(sp), Math.round(4 * sp), Math.max(1, Math.round(sp))); }   // an official drops his cap where a man stepped out
   if (S.tee && t < S.tee.t1 + 0.6) { ctx.fillStyle = '#ff7a1a'; ctx.fillRect(sx(S.tee.x) - Math.round(1.5 * sp), sy(S.tee.y) - Math.round(4 * sp), Math.round(3 * sp), Math.round(4 * sp)); }
   const cp = S.callPose, refs = (S.refs || []).map((r) => (cp && r.code === cp.code ? { ...r, x: cp.x, y: cp.y, sp: 0 } : r));   // the close-up moves the referee clear of the pile
   const list = backToFront(S, S.actors.concat(refs)), holder = S.ball.holder, v = { sx, sy, px, sp, yd: YD };   // players and officials, back to front (sceneLayers)
@@ -49,7 +51,7 @@ export function drawScene(ctx, S, cam, looks) {
     if (holder === a) { ballDone = true; if (!a.ballIn) { ctx.imageSmoothingEnabled = false; drawBall(ctx, S, v); } }
     for (const d of armsAround(S, a)) { const L = d.drawn; if (L && !L.act && looks[d.id]) place(sprite(looks[d.id], L.pose, L.frame, L.face, L.from, { arm: true }), d, L.lift || 0, L.x || 0); }   // the arm he has around him
   }
-  ctx.imageSmoothingEnabled = false; if (!ballDone) drawBall(ctx, S, v); uprightsOver(ctx, S, cam, px);
+  ctx.imageSmoothingEnabled = false; if (!ballDone) drawBall(ctx, S, v); drawPop(ctx, S, v); uprightsOver(ctx, S, cam, px);
   tag?.();
   const fl = flagAt(S);
   if (fl) { if (!fl.landed) drawFlagShadow(ctx, sx(fl.x), sy(fl.y), sp, fl.h); drawFlag(ctx, sx(fl.x), sy(fl.y) - fl.h * YD * px, sp, fl); }   // thrown by the official, floating down to the spot

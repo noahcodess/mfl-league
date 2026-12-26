@@ -15,7 +15,7 @@ const ARM = new Set([NARM, NHAND]);   // the arm that goes around the man in fro
 const poseOf = (name, frame) => { if (Array.isArray(name)) return name; const list = POSES[name] || POSES.stand; return list[frame % list.length]; };
 
 // A pose partway between two others (k: 0 to 1), so he moves from one to the next instead of popping.
-export const between = (a, fa, b, fb, k) => { const p = poseOf(a, fa), q = poseOf(b, fb); return Array.from({ length: 10 }, (_, i) => (p[i] || 0) + ((q[i] || 0) - (p[i] || 0)) * k); };
+export const between = (a, fa, b, fb, k) => { const p = poseOf(a, fa), q = poseOf(b, fb); return Array.from({ length: 11 }, (_, i) => (p[i] || 0) + ((q[i] || 0) - (p[i] || 0)) * k); };
 
 // Builds one frame (poseName: a name in POSES, or the numbers themselves; sit: he's sitting or lying, so the lowest part of
 // him is on the ground, not just his feet; as: whose hands hold the ball when the numbers are in between two poses).
@@ -25,12 +25,13 @@ export const between = (a, fa, b, fb, k) => { const p = poseOf(a, fa), q = poseO
 // drawn again over the man he's tackling, so he really has his arms around him).
 export function rigFrame(look, poseName, frame, face, sit = false, as = poseName, opt = {}) {
   const rigs = (look.rig ||= {}), art = rigs[face] || (rigs[face] = playerArt(look, face)), res = art.res || 1, big = 1 / res;
-  let [tilt, nu, nf, fu, ff, nt, ns, ft, fs, lift = 0] = poseOf(poseName, frame); const carry = opt.ball ? carryOf(as) : null;
+  let [tilt, nu, nf, fu, ff, nt, ns, ft, fs, lift = 0, ext = 0] = poseOf(poseName, frame); const carry = opt.ball ? carryOf(as) : null;
   if (carry === 'tuck' && !TUCKED.has(as)) { fu = 22; ff = 122; } else if (carry === 'near') { nu = -36; nf = 96; }
   const hip = art.body.pivot, ab = rad(tilt), limb = (deg) => rad(-deg);
   const S = sheet(Math.round(112 * big), Math.round(116 * big), Math.round(56 * big - hip[0]), Math.round(66 * big - hip[1])), onBody = (p) => add2(hip, rot(sub2(p, hip), ab));
   const elbow = (U, du, at) => add2(at, rot(sub2(U.end, U.pivot), limb(du))), handOf = (F, df, el) => add2(el, rot(sub2(F.end, F.pivot), limb(df)));
-  const armAt = (U, F, du, df, at, t1, t2, before) => { stamp(S, U, limb(du), at, t1); const el = elbow(U, du, at); before?.(el); stamp(S, F, limb(df), el, t2); return handOf(F, df, el); };
+  const armAt = (U, F, du, df, at, t1, t2, before) => { stamp(S, U, limb(du), at, t1); const el = elbow(U, du, at); before?.(el); stamp(S, F, limb(df), el, t2); if (!ext || df < 125) return handOf(F, df, el);
+    const a = limb(df), out = add2(el, [-Math.sin(a) * ext * big, Math.cos(a) * ext * big]); stamp(S, F, a, out, t2); return handOf(F, df, out); };   // ext: reaching as high as he can, up over his helmet
   const ball = (at, deg) => stamp(S, ballPiece(), rad(deg), at, BALL), inArm = (el, h, df) => { const a = limb(df), n = 4.6 * Math.min(1, art.res ? 1 : 0.67); ball([el[0] * 0.55 + h[0] * 0.45 - Math.cos(a) * n, el[1] * 0.55 + h[1] * 0.45 - Math.sin(a) * n], 90 - df); };   // tucked: along his forearm, the arm over it
   const legAt = (T, C, dt, ds, at, t1, t2) => { stamp(S, T, limb(dt), at, t1); stamp(S, C, limb(ds), add2(at, rot(sub2(T.end, T.pivot), limb(dt))), t2); };
   const shoulder = onBody(art.nu.pivot), farAt = art.chest ? onBody(art.fu.pivot) : add2(shoulder, [-1, 0]), hand2 = armAt(art.fu, art.ff, fu, ff, farAt, FARM, FHAND);

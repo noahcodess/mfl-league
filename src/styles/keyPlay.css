@@ -7,7 +7,12 @@
 
 .kp-pick { display: grid; gap: 20px; box-sizing: border-box; width: min(1120px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 0 26px 20px; border-radius: 24px; background: #1b130f; box-shadow: 0 30px 80px #000d; animation: in-pop .3s both; }
 .kp-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -26px; padding: 20px 26px 18px; background: linear-gradient(100deg, color-mix(in srgb, var(--tc) 72%, #0d0a08), color-mix(in srgb, var(--tc) 30%, #140e0b)); }
-.kp-head h2 { margin: 0; font: 800 28px/1.1 var(--label); letter-spacing: -.015em; color: #fff; } .kp-head p { margin: 5px 0 0; color: #ffffffcc; font-size: 15px; } .kp-left { min-width: 62px; font: 800 44px/1 var(--label); font-variant-numeric: tabular-nums; text-align: right; color: #fff; } .kp-left.low { color: #ffb0a4; } .kp-err { margin: 0; color: #ff9384; }
+.kp-head h2 { margin: 0; font: 800 28px/1.1 var(--label); letter-spacing: -.015em; color: #fff; } .kp-head p { margin: 5px 0 0; color: #ffffffcc; font-size: 15px; } .kp-err { margin: 0; color: #ff9384; }
+/* The play clock: the ring from My Team's cap, draining. */
+.snap-ring { position: relative; flex: none; display: grid; place-items: center; color: #fff; } .snap-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); } .snap-ring circle { fill: none; stroke-width: 11; }
+.snap-track { stroke: #0009; transition: opacity 1s linear; } .snap-fill { stroke: #fff; transition: stroke-dasharray 1s linear, stroke-width 1s linear, stroke .3s; } .snap-ring b { position: relative; font: 800 32px/1 var(--label); font-variant-numeric: tabular-nums; }
+.snap-ring.red b { color: #ff5a4d; } .snap-ring.red .snap-fill { stroke: #ff3b30; } .snap-ring.blink b, .snap-ring.blink .snap-fill { animation: snap-blink .5s ease-in-out infinite alternate; } @keyframes snap-blink { from { opacity: 1; } to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .snap-ring.blink b, .snap-ring.blink .snap-fill { animation: none; } }
 .kp-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 16px; }
 .kp-play { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .kp-play > span { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; } .kp-play b { min-width: 0; font: 700 15.5px/1.25 var(--label); overflow-wrap: break-word; }
 .play-art { display: block; width: 100%; aspect-ratio: 100 / 64; border-radius: 10px; } .kp-play .play-art { transition: box-shadow .12s, transform .12s; } .kp-play:hover .play-art { transform: translateY(-3px); box-shadow: 0 0 0 3px #f6f1ea; } .kp-play:focus-visible { outline: 0; } .kp-play:focus-visible .play-art { box-shadow: 0 0 0 3px #f6f1ea; }
@@ -15,7 +20,7 @@
 .kp-bot { justify-self: center; padding: 12px 18px; border: 0; border-radius: 10px; background: #ffffff17; color: #fff; font: 700 14px/1 var(--label); cursor: pointer; } .kp-bot:hover { background: #ffffff28; } .kp-bot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .kp-pick.sending { opacity: .6; pointer-events: none; }
 .kp-called { margin: 0; padding: 20px 28px; border-radius: 16px; background: #1b130f; color: #cfc4ba; font: 600 19px/1.3 var(--label); text-align: center; animation: in-pop .3s both; } .kp-called b { color: #fff; font-weight: 800; }
 @media (max-width: 900px) { .kp-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .kp-pick { gap: 16px; padding: 0 16px 16px; border-radius: 20px; } .kp-head { margin: 0 -16px; padding: 14px 16px; } .kp-head h2 { font-size: 22px; } .kp-head p { font-size: 13.5px; } .kp-left { font-size: 36px; } .kp-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .kp-play b { font-size: 14.5px; } }
+@media (max-width: 640px) { .kp-pick { gap: 16px; padding: 0 16px 16px; border-radius: 20px; } .kp-head { margin: 0 -16px; padding: 14px 16px; } .kp-head h2 { font-size: 22px; } .kp-head p { font-size: 13.5px; } .snap-ring { zoom: .78; } .kp-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .kp-play b { font-size: 14.5px; } }
 
 @keyframes kp-turn { 50% { transform: rotate(-6deg); } }
 /* On the broadcast: the tag up top while a coach is picking. */

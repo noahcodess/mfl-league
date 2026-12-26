@@ -67,6 +67,13 @@ export const gameRules = (S) => [
     'Both coaches can call their own timeouts live during a game from the game page. Bot coaches call theirs on their own.',
     'A coach in range for the winning kick lets the clock run down first, then uses one with 3 or 4 seconds left.',
   ] },
+  { icon: '📏', title: 'Out of Bounds', rules: [
+    'Only the man with the ball runs out of bounds. Receivers and cover men pull up inside the white line.',
+    'A catch counts only if he comes down in bounds.',
+    'A defender running shoulder to shoulder with a receiver can ride him out by a step. It\'s rare. He can come right back in, but an official drops his cap where he stepped out, and he can\'t be the first to touch the ball after that.',
+    'If he does, it\'s illegal touching, like in the NFL: the catch doesn\'t count and the down is lost. It\'s always called, even when he got pushed out. The one way out: he was held or interfered with, and the official called that instead.',
+    'The same goes for the kicking team on a punt.',
+  ] },
   { icon: '🙌', title: 'Spikes and Kneel-Downs', rules: [
     'Spike: the quarterback throws it into the ground to stop the clock. It counts as an incomplete pass and uses a down, so nobody spikes it on 4th down.',
     'Kneel-down: the quarterback takes a knee to run the clock. It loses 1 yard and the clock keeps running. A team with the lead only does it when the knees it has left really do run out the clock.',
@@ -76,8 +83,9 @@ export const gameRules = (S) => [
   { icon: '🦶', title: 'Kickoffs', rules: [
     'Kickoffs are from the kicking team\'s 35 (after a safety, a free kick from the 20).',
     'After a touchdown (and its try) or a field goal, the scoring team kicks off.',
-    'A kickoff through the end zone is a touchback: ball at the 25.',
-    'A kickoff that goes out of bounds: ball at the 40.',
+    'A kickoff into or through the end zone that the returner lets go is a touchback: ball at the 25.',
+    'A kickoff that goes out over the sideline before the goal line: ball at the 40.',
+    'A returner never steps out of bounds to field a kick. If it\'s going out, or it\'s too deep, he pulls up inside the line and waves it off with both arms.',
     'Everyone runs on kickoffs (college style). The coverage stays in its lanes, the return team picks them up man by man, and the returner is down wherever they really get him.',
     'The kicker is the last man back. He can save a touchdown, but he\'s not much of a tackler.',
   ] },
@@ -94,7 +102,7 @@ export const gameRules = (S) => [
     'The returner can fair catch it (no return, ball where he caught it) or return it. He waves for it when the coverage is about to be on top of him.',
     'More hang time gives the coverage longer to get there. The two gunners outside go against men trying to hold them up at the line.',
     'A punt coming down inside the 7 is left alone: it might bounce into the end zone for a touchback, or get downed right there.',
-    'A good punt can be downed inside the 20 by the coverage team.',
+    'A good punt can be downed inside the 20 by the coverage team. The first man there downs it, unless he\'s been out of bounds: then it\'s illegal touching, 5 yards.',
     'A shanked punt goes short and out of bounds.',
     'The team\'s kicker punts too. There is no separate punter.',
   ] },
@@ -148,6 +156,8 @@ export const gameRules = (S) => [
     'He feels the pocket closing, and a smarter one feels it sooner. He gets the ball out faster, rolls out to throw on the run, or takes off if he sees a lane.',
     'Up front, the pass rusher\'s moves go against the blocker\'s Pass Block, Footwork, Anchor and Strength. On runs it\'s Run Block against Run Stopping and Block Shedding.',
     'A runner looks for the lane with the most open grass. Better Vision finds it sooner. Tackling and the angle decide whether a tackler brings him down.',
+    'A big man up front who isn\'t getting home gets his hands up when the ball comes out. About 2 of every 100 passes get batted at the line. Height, jumping and a low throw decide it. Some go straight into the ground, some pop up in the air, and whoever gets under one of those can pick it off.',
+    'Plays always run at real speed. How close the game is only changes the time between plays. Only a replay is ever slowed down.',
     'Play action freezes linebackers and safeties. Good Play Recognition gets them out of it faster.',
   ] },
   { icon: '💥', title: 'Tackling and Contact', rules: [

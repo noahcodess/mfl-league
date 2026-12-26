@@ -3,12 +3,13 @@
 // are measured from the line of scrimmage (x: downfield, y: across). The film it records is what the broadcast shows.
 import { clamp, val } from './simCore.js';
 import { yps } from './sceneCore.js';
+import { keepIn } from './liveBounds.js';
 
 export const DT = 1 / 20, WIDE = 26.65;   // half the width of the field
 // What a player is busy doing, frame by frame (the broadcast picks his pose from it).
 export const DOING = ['', 'block', 'drive', 'anchor', 'driven', 'swim', 'rush', 'backpedal', 'breakdown', 'stumble', 'press', 'shuffle', 'set', 'bull', 'rip', 'seal', 'held', 'heldB', 'hug', 'hugB', 'hugLow', 'trip', 'jersey', 'chop'];
 const CODE = Object.fromEntries(DOING.map((k, i) => [k, i]));
-// hold: who has his arms around him (liveHold). grabbed: the defender holding on to a receiver (liveJam).
+// shoved, out: bumped toward the sideline, and he's been over it (liveBounds). hold: who has his arms around him (liveHold). grabbed: the defender holding on to a receiver (liveJam).
 export const skill = (v, lo = 45, hi = 92) => clamp((v - lo) / (hi - lo), 0, 1);
 
 export class World {
@@ -23,7 +24,7 @@ export class World {
     const G = this.G, spd = p.r.speed ?? 55, quick = p.r.acceleration ?? p.r.agility ?? p.r.release ?? spd, cut = skill(p.r.agility ?? p.r.elusiveness ?? p.r.route_running ?? spd, 40, 95);
     const day = (G.form?.[p.side] || 0) + (p.form || 0) - (p.mood === 'angry' ? 3 : p.mood === 'unhappy' ? 1.5 : 0);   // his day shows in his legs a little
     const b = { id: p.id, p, key, off, x, y, x0: x, y0: y, vx: 0, vy: 0, top: yps(p) * (1 + day * 0.0022), tau: 0.95 - 0.36 * skill(quick, 40, 97), brake: 10 + 9 * cut, turn: 9.5 + 8 * cut, cut, doing: '', down: 0, stun: 0, ran: 0, tie: null, brain: null, next: 0,
-      free: false, job: null, man: null, lag: 0, lev: 0, bite: 0, read: 0.3, slow: 0, side: 0, mate: null, turned: false, pressed: '', hitch: null, rest: 0, noBlock: 0, noTry: 0, route: null, hist: null, jam: null, aim: null, lane: null, dist: 0, see: 1, tk: 0, taken: null, iq: 0, wind: 0, sharp: true, cutAt: 0, mark: null, used: false, slideNo: 0, peek: 0, heading: 0, gone: false, moving: 0, hold: null, tripped: 0, shook: false, grabbed: null };   // every field up front keeps it fast
+      free: false, job: null, man: null, lag: 0, lev: 0, bite: 0, read: 0.3, slow: 0, side: 0, mate: null, turned: false, pressed: '', hitch: null, rest: 0, noBlock: 0, noTry: 0, route: null, hist: null, jam: null, aim: null, lane: null, dist: 0, see: 1, tk: 0, taken: null, iq: 0, wind: 0, sharp: true, cutAt: 0, mark: null, used: false, slideNo: 0, peek: 0, heading: 0, gone: false, moving: 0, hold: null, tripped: 0, shook: false, grabbed: null, shoved: 0, ride: 0, out: false };   // every field up front keeps it fast
     this.list.push(b); return b;
   }
   r(b, key, floor = 50) { return val(this.G, b.p, key, floor); }   // a rating as it plays right now (mood, momentum, his day)
@@ -40,7 +41,7 @@ export class World {
       if (b.down > this.t) { b.vx *= 0.72; b.vy *= 0.72; b.doing = ''; } else if (b.stun > this.t) { b.vx *= 0.85; b.vy *= 0.85; } else { b.doing = ''; b.brain?.(b, this); }
     }
     const L = this.list;
-    for (const b of L) { b.x += b.vx * DT; b.y += b.vy * DT; if (b !== this.carrier) b.y = clamp(b.y, -WIDE - 1.2, WIDE + 1.2); }
+    for (const b of L) { b.x += b.vx * DT; b.y += b.vy * DT; if (b === this.ball.holder && b !== this.carrier) b.y = clamp(b.y, -WIDE - 1.2, WIDE + 1.2); else if (b !== this.carrier) keepIn(this, b); }
     for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length; k++) {   // two men can't stand in the same spot
       const a = L[i], b = L[k], dx = b.x - a.x; if (dx > 0.85 || dx < -0.85) continue;
       const dy = b.y - a.y; if (dy > 0.85 || dy < -0.85) continue;

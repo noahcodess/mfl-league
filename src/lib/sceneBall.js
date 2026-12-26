@@ -1,5 +1,5 @@
 // The football: pointed ends, laces and a highlight, turned to point the way it's flying. Passes spiral (the laces flash),
-// kicks tumble end over end, deflections and throws made while getting hit wobble like a duck, a loose ball tumbles as it
+// kicks tumble end over end, a batted ball twists every which way, deflections and throws made while getting hit wobble like a duck, a loose ball tumbles as it
 // bounces, a shadow on the grass shows where it is over the field, and a short trail shows the path of a throw.
 import { TWO_HANDS } from './fieldPoses.js';
 import { ART, ballColors, ballStyle } from './ballArt.js';
@@ -27,7 +27,7 @@ const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
 export function drawBall(ctx, S, v) {
   const b = S.ball, t = S.t, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts
-  const put = (img, cx, cy) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size), Math.round(15 * size), Math.round(15 * size));
+  const put = (img, cx, cy, flat = 1) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size * flat), Math.round(15 * size), Math.max(1, Math.round(15 * size * flat)));   // flat: how much of it he sees as it turns over
   if (b.holder) {   // a player with the ball has it drawn right into his arms (fieldRig); this is for the moments he's showing it off or an official has it
     const a = b.holder; if (!a.handAt || a.ballIn) return; const face = a.vis?.face || a.face, [hx, hy] = handsOf(a);
     put(turned(stepOf(face > 0 ? 0 : Math.PI), false), hx, hy); return;
@@ -49,11 +49,13 @@ export function drawBall(ctx, S, v) {
     bx = gx + (hx - gx) * e; by = hy + (hy2 - hy) * e;
   }
   let ang = 0;
-  if (f && b.kick) ang = t * 14;                                                         // end over end
+  if (b.twist && (f || b.loose?.vh !== 0)) ang = t * 17 + Math.sin(t * 9) * 1.1;             // batted: spinning, turning over and wobbling all at once
+  else if (f && b.kick) ang = t * 14;                                                         // end over end
   else if (f && b.wobble) ang = t * 9 + Math.sin(t * 23) * 0.8;                          // a duck: tumbling, not a spiral
   else if (f) { const [nx, ny, nh] = along(f, Math.min(1, (t + 0.03 - f.t0) / (f.t1 - f.t0))); ang = Math.atan2(v.sy(ny) - lift(nh) - hy, v.sx(nx) - gx); }
   else if (b.loose && b.top) ang = Math.PI / 2 + Math.sin(t * 13) * 0.22;                  // spinning on its point like a top
   else if (b.loose) ang = b.loose.vh !== 0 ? t * 11 : Math.atan2(b.loose.vy, b.loose.vx || 0.01);   // tumbling while it bounces
   else if (S.tee && t < S.tee.t1 + 0.05) ang = Math.PI / 2;                              // standing up on the tee
-  put(turned(stepOf(ang), (!!f && !b.kick && !b.wobble && Math.floor(t * 18) % 2 === 0) || (!!b.top && Math.floor(t * 24) % 2 === 0)), bx, by);
+  const over = b.twist && (f || b.loose?.vh !== 0) ? 0.5 + 0.5 * Math.abs(Math.cos(t * 12)) : 1;
+  put(turned(stepOf(ang), (!!f && !b.kick && !b.wobble && Math.floor(t * 18) % 2 === 0) || (!!b.top && Math.floor(t * 24) % 2 === 0)), bx, by, over);
 }

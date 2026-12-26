@@ -15,7 +15,7 @@ export default function PenaltyTable({ query = '' }) {
           <div className="rb-pens">
             {list.map((p) => (
               <article key={p.name} className="rb-pen">
-                <header><b>{p.name}</b><span className={`rb-on ${p.on === 'Defense' ? 'def' : 'off'}`}>{p.on}</span><span className="rb-yds">{p.yards === 'Spot' ? 'Spot foul' : `${p.yards} yards`}</span></header>
+                <header><b>{p.name}</b><span className={`rb-on ${p.on === 'Defense' ? 'def' : 'off'}`}>{p.on}</span><span className="rb-yds">{p.yards === 'Spot' ? 'Spot foul' : p.yards === 'Down' ? 'Loss of down' : `${p.yards} yards`}</span></header>
                 <p>{p.rule}</p>
               </article>
             ))}
