@@ -4,7 +4,7 @@
 import { DT, WIDE, gap } from './liveWorld.js';
 import { top } from './simCore.js';
 
-const INSIDE = 0.45, NEAR = 5.6, ODDS = 1.6;   // INSIDE: yards inside the line he pulls up. NEAR: how close to it he can get ridden out. ODDS: how often, a second, hip to hip with an equal man
+const INSIDE = 0.45, NEAR = 5.6, ODDS = 5;   // INSIDE: yards inside the line he pulls up. NEAR: how close to it he can get ridden out. ODDS: how often, a second, hip to hip with an equal man
 
 // Every step, for everybody without the ball.
 export function keepIn(w, b) {

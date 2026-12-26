@@ -103,7 +103,7 @@ export function livePunt(G, play, off, def, { x, y, hang, toGoal, dead = null, r
   });
   let kicked = false, read = false;
   w.after = () => {
-    if (w.phase !== 'run' && w.t > at) squeeze(w, [w.O.GUN1, w.O.GUN2].filter(Boolean), w.dee, 8);
+    if (w.phase !== 'run' && w.t > at) squeeze(w, [w.O.GUN1, w.O.GUN2].filter(Boolean), w.dee, 6);
     if (w.t >= 0.6 && !w.held) { w.held = true; w.give(P); }
     if (!kicked && w.t >= at - 0.001) { kicked = true; if (dead) w.phase = 'dead'; w.ball.holder = null; boot(w, P); }
     if (kicked && !read && !dead && soon(w) < 0.85) {   // who's going to be on him when it gets here?
