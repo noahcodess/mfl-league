@@ -1,6 +1,7 @@
 // Test-only pretend draft so the draft room can be screenshotted offline.
-// ?draft=closed|pre|live|reveal|mine|pending|accepted|round2|done|timeup
+// ?draft=closed|pre|live|reveal|big|walk|screen|mine|pending|accepted|round2|done|timeup
 import { demoClass } from './draft.js';
+import { revealSeconds } from '../lib/draftClock.js';
 
 const ORDER = ['dst', 'wrf', 'drf', 'ocn', 'pln', 'ocm', 'wsl', 'ddc', 'ntw', 'edc', 'flf', 'snm', 'void', 'tga', 'crf', 'lsc'];
 const mode = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('draft') || 'live' : 'live';
@@ -34,7 +35,7 @@ function announce(countdown) {
   demo.picks = [...demo.picks, s]; demo.pending = null;
   if (demo.room.pick_no >= demo.slots.length) { demo.room = { ...demo.room, status: 'done' }; return; }
   demo.room = { ...demo.room, pick_no: demo.room.pick_no + 1 };
-  setClock(countdown + (s.round === 1 ? 12 : 5));
+  setClock(countdown + revealSeconds(s));
 }
 
 // A pick comes in (accepted); first round waits for the announcement, later rounds go straight up.
@@ -50,13 +51,13 @@ export function runDemoRoom(season, setState) {
   push = setState;
   if (!demo) {
     demo = { season, slots: slotsFor(), pool: demoClass(season).sort((a, b) => b.stars - a.stars), picks: [], pending: null, room: null };
-    const made = { live: 3, reveal: 3, mine: 11, pending: 11, accepted: 4, round2: 19, done: 48, timeup: 11 }[mode];
+    const made = { live: 3, reveal: 3, big: 12, walk: 18, screen: 25, mine: 11, pending: 11, accepted: 4, round2: 19, done: 48, timeup: 11 }[mode];
     if (made != null) {
       demo.room = { season, status: 'live', pick_no: 1, pick_state: 'clock' };
       for (let i = 0; i < made; i += 1) pickIn(null, 'bot', true);
       demo.picks = demo.picks.map((p) => ({ ...p, reveal_at: iso(-60000) }));
       if (mode !== 'done') setClock(0);
-      if (mode === 'reveal') { pickIn(null, 'bot'); announce(0); }
+      if (['reveal', 'big', 'walk', 'screen'].includes(mode)) { pickIn(null, 'bot'); if (demo.pending) announce(0); }
       if (mode === 'accepted') pickIn(null, 'bot');
       if (mode === 'timeup') demo.room = { ...demo.room, clock_ends_at: iso(-1000) };
       if (mode === 'pending') { demo.pending = selection(slotNow(), demo.pool[14], 'coach', 'pending'); demo.room = { ...demo.room, pick_state: 'in', clock_ends_at: null }; }

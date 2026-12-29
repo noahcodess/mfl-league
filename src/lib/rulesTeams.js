@@ -71,6 +71,7 @@ export const teamRules = (S) => [
     `The draft class has ${S('draft_class_size', 80)} prospects.`,
     'College grades can fool everyone: every class has a few busts who look like stars and a few steals who don\'t. A scout shows his real potential.',
     'Pick clock: 4 minutes for the top 5 picks, 3 minutes for the rest of round 1, 2 minutes after that. If a coach runs out of time, the commissioner picks for him or lets auto pick take the best player on his watch list.',
+    'The show speeds up as it goes: round 1 picks walk the stage and hold up their jersey, the first 6 picks of round 2 walk out quickly, and everybody after that is shown on the big screen. The next clock starts when the show is done.',
     'Draft picks can be traded until they are used or on the clock.',
   ] },
   { icon: '🔄', title: 'Trades', rules: [

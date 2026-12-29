@@ -13,11 +13,14 @@ export function useNow(offset = 0) {
 
 export const clockText = (secs) => `${Math.floor(secs / 60)}:${String(Math.max(0, Math.floor(secs % 60))).padStart(2, '0')}`;
 export const ANNOUNCE_ROUNDS = 1; // first-round picks get announced by the commissioner and the slow reveal
-// Picks 1-10 get the full show with the grade breakdown; the rest of round 1 a shorter reveal; rounds 2-3 a quick banner.
-export const revealSeconds = (pick) => (pick.pick_no <= 10 ? 14 : pick.round <= ANNOUNCE_ROUNDS ? 9 : 5);
-export const revealStyle = (pick) => (pick.pick_no <= 10 ? 'full' : pick.round <= ANNOUNCE_ROUNDS ? 'big' : 'quick');
+const WALK_SLOTS = 6;             // this far into round 2 players still come out
+// The show gets faster as it goes. full (picks 1-10): walks out, cap, jersey, grade breakdown. big (rest of round 1): the same, quicker. walk (first 6 of round 2):
+// a quick walk out in his cap. screen (everybody after that): he's shown on the LED wall. The league server waits just as long (migration 152): change both.
+export const revealStyle = (pick) => (pick.pick_no <= 10 ? 'full' : pick.round <= ANNOUNCE_ROUNDS ? 'big' : pick.round === ANNOUNCE_ROUNDS + 1 && pick.slot <= WALK_SLOTS ? 'walk' : 'screen');
+const SECONDS = { full: 14, big: 9, walk: 7, screen: 5 };
+export const revealSeconds = (pick) => (pick.round > ANNOUNCE_ROUNDS + 1 ? 4 : SECONDS[revealStyle(pick)]);
 // Everybody else finds out once he's standing on the stage (and Discord has caught up), so no phone spoils the show.
-const HOLD = { full: 6.5, big: 5, quick: 1.5 };
+const HOLD = { full: 6.5, big: 5, walk: 2.6, screen: 1.5 };
 export const outYet = (pick, now) => !pick?.reveal_at || now >= Date.parse(pick.reveal_at) + HOLD[revealStyle(pick)] * 1000;
 
 // phase: 'pre', 'live', 'paused' or 'done'. pickState: 'clock' (thinking), 'in' (waiting on the commissioner), 'accepted' (waiting to be announced).

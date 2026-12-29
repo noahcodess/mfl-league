@@ -61,6 +61,15 @@ export function drawHair(g, L, head) {
       fill(2, (x, y) => (y === 2 + lift && x % 2 ? null : (x * 3 + y * 5) % 4 === 0 ? hi : (x + y * 2) % 5 === 0 ? sh : h));
       sideburns(2);
       return;
+    case 'mop': {   // a big head of loose curls that falls over his forehead
+      const up = mix(h, '#a07a5c', 0.34), md = mix(h, '#a07a5c', 0.13), dk = shade(h, 0.5), ring = [[h, up, up, h], [md, dk, dk, md], [dk, md, h, dk]];   // one curl: light on top, dark in the middle
+      const curl = (x, y) => { const j = Math.floor((y + 30) / 3); return ring[(y + 30) % 3][(x + (j % 2) * 2 + j) % 4]; };
+      const edge = { 1: [4, 3], 2: [1, 2], 3: [-1, 0], 4: [-1, -1], 5: [-2, -1], 6: [-1, -2], 7: [-2, -2], 8: [-2, -1], 9: [-2, -2], 10: [-1, -2], 11: [-2, -1] };
+      for (let y = 1; y <= 8; y++) for (let x = a + edge[y][0]; x <= b - edge[y][1]; x++) if (y > 1 || x % 4) g.set(x, y + (y < 3 ? lift : 0), curl(x, y));
+      for (let y = 9; y <= 11; y++) { g.row(y, a + edge[y][0], a - 1, y % 2 ? md : h); g.row(y, b + 1, b - edge[y][1], y % 2 ? dk : h); }
+      for (let x = a; x <= b; x++) for (let y = 9; y < 9 + [2, 2, 1, 1, 2, 1, 0, 1, 2, 2, 1, 2][(x - a) % 12]; y++) g.set(x, y, curl(x, y));
+      return;
+    }
     case 'flattop':
       for (let y = 1 + lift; y <= 8; y++) for (let x = a + 1; x <= b - 1; x++) g.set(x, y, y === 1 + lift ? hi : x % 4 === 0 ? sh : h);
       for (let y = 6; y <= 11; y++) if (y % 2) { g.set(a - 1, y, soft); g.set(b + 1, y, soft); }
