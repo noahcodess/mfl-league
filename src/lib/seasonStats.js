@@ -44,7 +44,7 @@ export function weekStars(week) {
   const lines = week.games.filter((g) => g.status === 'final').flatMap((g) => g.lines || []);
   return STAR_KINDS.map(([key, label, val, text]) => {
     const best = lines.reduce((a, l) => (val(l) > (a ? val(a) : 0) ? l : a), null);
-    return best && { key, label, id: best.id, team: best.team, text: text(best) };
+    return best && { key, label, val: val(best), id: best.id, team: best.team, text: text(best) };
   }).filter(Boolean);
 }
 

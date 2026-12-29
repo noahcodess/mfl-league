@@ -6,7 +6,7 @@ export function teamStats(weeks) {
   const get = (id) => (s[id] ||= { id, gp: 0, pf: 0, pa: 0, yds: 0, ydsA: 0, sacks: 0, take: 0 });
   weeks.forEach(({ games }) => games.filter((g) => g.status === 'final').forEach((g) => {
     const yd = { [g.home]: 0, [g.away]: 0 }, sk = { [g.home]: 0, [g.away]: 0 }, tk = { [g.home]: 0, [g.away]: 0 };
-    (g.lines || []).forEach((l) => { yd[l.team] += (l.passYds || 0) + (l.rushYds || 0); sk[l.team] += l.sacks || 0; tk[l.team] += l.defInt || 0; });
+    (g.lines || []).forEach((l) => { yd[l.team] += (l.passYds || 0) + (l.rushYds || 0); sk[l.team] += l.sacks || 0; tk[l.team] += (l.defInt || 0) + (l.fumRec || 0); });
     [[g.home, g.away, g.homeScore, g.awayScore], [g.away, g.home, g.awayScore, g.homeScore]].forEach(([me, op, f, a]) => {
       const t = get(me); t.gp += 1; t.pf += f; t.pa += a; t.yds += yd[me]; t.ydsA += yd[op]; t.sacks += sk[me]; t.take += tk[me];
     });
@@ -23,9 +23,8 @@ export const POSITION_BOARDS = [
   ['RB', 'Running backs', ['RB'], 'rushYds', (l) => `${l.rushYds} yds · ${l.rushTD || 0} TD`],
   ['WR', 'Receivers', ['WR'], 'recYds', rec],
   ['TE', 'Tight ends', ['TE'], 'recYds', rec],
-  ['DL', 'Pass rushers', ['DE', 'DL', 'DT', 'LB'], 'sacks', (l) => `${l.sacks} sack${l.sacks === 1 ? '' : 's'}`],
-  ['CB', 'Cornerbacks', ['CB'], 'defInt', (l) => `${l.defInt} INT`],
-  ['S', 'Safeties', ['SS', 'FS'], 'defInt', (l) => `${l.defInt} INT`],
+  ['Pass rush', 'Pass rushers', ['DE', 'DL', 'DT', 'LB'], 'sacks', (l) => `${l.sacks} sack${l.sacks === 1 ? '' : 's'}`],
+  ['DB', 'Corners and safeties', ['CB', 'SS', 'FS'], 'defInt', (l) => `${l.defInt} INT`],
 ];
 
 // totals: from seasonTotals. playerOf(teamId, id) → the player (for his position and name).

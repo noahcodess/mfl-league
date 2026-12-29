@@ -1,31 +1,27 @@
+// Live, a week: the best passer, runner, receiver and defender from the games already finished. Tap one for his player card.
 import React from 'react';
-import TeamBadge from './TeamBadge.jsx';
+import Headshot from './Headshot.jsx';
 import { getTeam } from '../data/teams.js';
-import { getPlayers } from '../data/players.js';
+import { getAllPlayers } from '../data/players.js';
+import { openPlayerCard } from '../lib/playerCard.js';
 import { weekStars } from '../lib/seasonStats.js';
 
-const ICON = { pass: '🎯', rush: '💨', rec: '🙌', def: '🛡️' };
-
-// Live → a week: the best passer, rusher, receiver and defender from the games already finished.
 export default function WeekStars({ week }) {
-  const stars = weekStars(week);
+  const stars = weekStars(week).map((s) => ({ ...s, p: getAllPlayers().find((x) => x.id === s.id), t: getTeam(s.team) })).filter((s) => s.p && s.t);
+  if (!stars.length) return null;
   return (
-    <article className="lv-card">
-      <header><span>⭐</span><div><b>Players of the week</b><small>Week {week.week}{stars.length ? '' : ' · after the first game ends'}</small></div></header>
-      {!stars.length ? <p className="dim">Nobody has played yet this week.</p> : (
-        <ul className="lv-rank ws-list">
-          {stars.map((s) => {
-            const p = getPlayers(s.team).find((x) => x.id === s.id);
-            return (
-              <li key={s.key}>
-                <span className="ws-icon" title={s.label}>{ICON[s.key]}</span>
-                <TeamBadge team={getTeam(s.team)} size="sm" />
-                <div><b>{p?.name || 'Unknown'}</b> <small className="dim">{p?.position} · {s.label}</small><small>{s.text}</small></div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </article>
+    <section className="mt-sec">
+      <header><h2>Players of the week</h2></header>
+      <ul className="wks">
+        {stars.map(({ key, label, text, p, t }) => (
+          <li key={key} style={{ '--c': t.color }}>
+            <button onClick={() => openPlayerCard(p)}>
+              <Headshot player={p} team={t} size={64} /><img className="wks-logo" src={t.logo} alt={t.name} />
+              <small>{label}</small><b>{p.name}</b><span>{text}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

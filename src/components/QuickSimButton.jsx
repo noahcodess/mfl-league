@@ -27,7 +27,7 @@ export default function QuickSimButton({ game, home, away, gate }) {
   const g = result?.game, won = g && (g.score.home > g.score.away ? home : away);
   return (
     <>
-      <button className="btn ghost gp-quick" onClick={() => (gate ? gate(() => setStep(1)) : setStep(1))}>⚡ Quick sim</button>
+      <button className="btn ghost gp-quick" onClick={() => (gate ? gate(() => setStep(1)) : setStep(1))}>Quick sim</button>
       {step === 1 && (
         <Modal onClose={() => setStep(0)} className="confirm-modal">
           <h2>⚠️ Quick sim this game?</h2>

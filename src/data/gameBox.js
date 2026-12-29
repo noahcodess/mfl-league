@@ -5,10 +5,11 @@ import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 
 // Returns { result, rows } once loaded, null while loading, or { result: null, rows: [] } when nothing was saved.
-export function useGameBox(gameId, final, preseason = false) {
+export function useGameBox(gameId, final, preseason = false, home = null, away = null) {
   const [box, setBox] = useState(null);
   useEffect(() => {
     let live = true;
+    if (final && DEMO && import.meta.env.DEV) { import('./demoBox.js').then((m) => m.demoBox(gameId, home, away)).then((b) => { if (live) setBox(b); }); return () => { live = false; }; }
     if (!final || DEMO) { setBox({ result: null, rows: [] }); return undefined; }
     if (preseason) { db.from('preseason_results').select('*').eq('game_id', Number(gameId)).maybeSingle().then(({ data }) => { if (live) setBox({ result: data || null, rows: data?.stats || [] }); }); return () => { live = false; }; }
     Promise.all([
@@ -16,6 +17,6 @@ export function useGameBox(gameId, final, preseason = false) {
       db.from('player_game_stats').select('player_id, team_id, stats').eq('game_id', Number(gameId)),
     ]).then(([a, b]) => { if (live) setBox({ result: a.data || null, rows: b.data || [] }); });
     return () => { live = false; };
-  }, [gameId, final, preseason]);
+  }, [gameId, final, preseason]); // eslint-disable-line react-hooks/exhaustive-deps
   return box;
 }

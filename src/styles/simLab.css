@@ -44,16 +44,8 @@
 .gc-log li { padding: 5px 8px; background: #0c0705; } .gc-log li.hl { border-left: 3px solid var(--gold); }
 .gc-log span { color: var(--dim); margin-right: 8px; font-size: 11px; }
 .gc-inj { color: #ffb36b; font-size: 13px; margin: 0; }
-.bx { display: grid; gap: 12px; }
-.bx-team { width: 100%; max-width: 460px; margin: 0 auto; border-collapse: collapse; font-size: 13px; text-align: center; }
-.bx-team th { color: var(--dim); font-weight: 400; padding: 3px 10px; } .bx-team td { font-weight: 700; padding: 3px 10px; border-top: 1px solid var(--line); width: 28%; }
-.bx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.bx-table th { text-align: right; color: var(--dim); font-size: 11px; padding: 4px 6px; cursor: pointer; white-space: nowrap; } .bx-table th:first-child { text-align: left; color: var(--gold); cursor: default; }
-.bx-table th.on { color: var(--text); text-decoration: underline; }
-.bx-table td { text-align: right; padding: 4px 6px; border-top: 1px solid var(--line); white-space: nowrap; } .bx-table td:first-child { text-align: left; }
 
 /* Quick Sim: the loading screen and the result that pops in. */
-.gp-quick { margin-top: 8px; }
 .qs-load, .qs-result { position: fixed; inset: 0; z-index: 400; background: #050302f2; display: grid; place-items: center; align-content: center; gap: 10px; text-align: center; }
 .qs-load b { font-size: 28px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); } .qs-load span { font-size: 18px; } .qs-load small { color: var(--dim); }
 .qs-bar { width: min(420px, 70vw); height: 12px; border: 2px solid var(--line); background: #0c0705; overflow: hidden; }

@@ -1,30 +1,34 @@
+// The season's top five at each position: quarterbacks by passing yards, backs by rushing, receivers, pass rushers by sacks, defensive backs by picks.
 import React, { useState } from 'react';
-import TeamBadge from './TeamBadge.jsx';
+import Headshot from './Headshot.jsx';
 import { getTeam } from '../data/teams.js';
-import { getPlayers } from '../data/players.js';
+import { getAllPlayers } from '../data/players.js';
+import { openPlayerCard } from '../lib/playerCard.js';
 import { POSITION_BOARDS, positionLeaders } from '../lib/teamRanks.js';
 
-const playerOf = (team, id) => getPlayers(team).find((p) => p.id === id);
-
-// Live: the season's top five at each position (QBs by passing yards, RBs by rushing, receivers, pass rushers by sacks, DBs by INTs).
 export default function PositionLeaders({ totals, through }) {
-  const [pos, setPos] = useState('QB');
-  const board = POSITION_BOARDS.find((b) => b[0] === pos), list = positionLeaders(totals, board, playerOf);
+  const [pos, setPos] = useState('QB'), board = POSITION_BOARDS.find((b) => b[0] === pos), list = positionLeaders(totals, board, (_, id) => getAllPlayers().find((p) => p.id === id));
+  const also = (x) => (/Yds/.test(board[3]) ? board[4](x).split(' · ').filter((s) => !/yds/.test(s)).join(', ') : '');   // everything but the yards, which get the big number
   return (
-    <article className="lv-card">
-      <header><span>🏅</span><div><b>Top {board[1].toLowerCase()}</b><small>Through Week {through}</small></div></header>
-      <div className="lv-tabs">{POSITION_BOARDS.map(([k]) => <button key={k} className={k === pos ? 'on' : ''} onClick={() => setPos(k)}>{k}</button>)}</div>
-      {!list.length ? <p className="dim">Nobody yet.</p> : (
-        <ol className="lv-rank">
-          {list.map((t, i) => (
-            <li key={t.id}>
-              <span className="lv-n">{i + 1}</span><TeamBadge team={getTeam(t.team)} size="sm" />
-              <div><b>{t.player.name}</b><small>{t.player.position} · {getTeam(t.team)?.code} · {t.gp} games</small></div>
-              <span className="lv-line">{board[4](t)}</span>
-            </li>
-          ))}
+    <section className="mt-sec">
+      <header><h2>Season leaders</h2><p>Through Week {through}</p></header>
+      <div className="swt">{POSITION_BOARDS.map(([k, name]) => <button key={k} title={name} className={k === pos ? 'on' : ''} onClick={() => setPos(k)}>{k}</button>)}</div>
+      {!list.length ? <p className="mt-none">Nobody yet.</p> : (
+        <ol className="ldr">
+          {list.map((x, i) => {
+            const t = getTeam(x.team);
+            return (
+              <li key={x.id} style={{ '--c': t?.color }}>
+                <button onClick={() => openPlayerCard(x.player)}>
+                  <i>{i + 1}</i><Headshot player={x.player} team={t} size={46} />
+                  <span><b>{x.player.name}</b><small>{board[2].length > 1 ? `${x.player.position}, ` : ''}{t?.name}</small></span>
+                  <em>{x[board[3]].toLocaleString()}{also(x) && ' yds'}<small>{also(x) || (board[3] === 'sacks' ? 'sacks' : 'interceptions')}</small></em>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       )}
-    </article>
+    </section>
   );
 }

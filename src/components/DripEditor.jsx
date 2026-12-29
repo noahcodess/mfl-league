@@ -24,7 +24,7 @@ function Colors({ label, value, colors, onChange, allowNone }) {
   );
 }
 
-// Every drip option with buttons: the four helmets (with a mini close-up each), undershirt, arm sleeves, gloves,
+// Every drip option with buttons: the four helmets (with a mini close-up each), undershirt, arm sleeves (full or half), gloves, wristbands,
 // QB play sheet, pants, compression shorts and leg sleeves. Colors come from the uniform so drip matches every jersey.
 export default function DripEditor({ drip, onChange, team, colors, position }) {
   const set = (k) => (v) => onChange({ ...drip, [k]: v });
@@ -41,12 +41,15 @@ export default function DripEditor({ drip, onChange, team, colors, position }) {
       {drip.undershirt !== 'none' && <Colors label="Undershirt color" value={drip.undershirtColor} colors={colors} onChange={set('undershirtColor')} />}
       <Choice label="Arm sleeves" value={drip.sleeves} options={SIDES} onChange={set('sleeves')} />
       {drip.sleeves !== 'none' && <>
+        <Choice label="Sleeve length" value={drip.sleeveLength || 'full'} options={[['full', 'Full'], ['half', 'Half (elbow down)']]} onChange={set('sleeveLength')} />
         <Choice label="Sleeve style" value={drip.sleeveStyle} options={[['solid', 'Solid'], ['stripe', 'Stripe'], ['two_tone', 'Two-tone']]} onChange={set('sleeveStyle')} />
         <Colors label="Sleeve color" value={drip.sleeveColor} colors={colors} onChange={set('sleeveColor')} />
         {drip.sleeveStyle !== 'solid' && <Colors label="Second color" value={drip.sleeveColor2} colors={colors} onChange={set('sleeveColor2')} />}
       </>}
       <Choice label="Gloves" value={drip.gloves} options={SIDES} onChange={set('gloves')} />
       {drip.gloves !== 'none' && <Colors label="Glove color" value={drip.gloveColor} colors={colors} onChange={set('gloveColor')} />}
+      <Choice label="Wristbands" value={drip.wristbands || 'none'} options={SIDES} onChange={set('wristbands')} />
+      {(drip.wristbands || 'none') !== 'none' && <Colors label="Wristband color" value={drip.wristColor} colors={colors} onChange={set('wristColor')} />}
       {position === 'QB' && <Choice label="Play sheet" value={drip.playsheet ? 'yes' : 'no'} options={[['no', 'None'], ['yes', 'On his left wrist']]} onChange={(v) => set('playsheet')(v === 'yes')} />}
       <Choice label="Pants" value={drip.pants} options={[['classic', 'Classic (to the knee)'], ['short', 'Short']]} onChange={set('pants')} />
       {drip.pants === 'short' && <Colors label="Compression shorts" value={drip.compression} colors={colors} onChange={set('compression')} allowNone />}

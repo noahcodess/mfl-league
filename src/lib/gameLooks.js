@@ -3,7 +3,7 @@
 import { helmetDesign } from '../data/drip.js';
 import { looksFor } from './portraitLooks.js';
 import { frameOf } from './playerArt.js';
-import { starterDrip } from './uniformGear.js';
+import { smartDrip } from './smartDrip.js';
 
 export const everyone = (lineups, side) => [...lineups[side].all, ...Object.values(lineups[side].kickTeams).flatMap((u) => u.players)].filter(Boolean);
 
@@ -27,7 +27,7 @@ export function helmetLogo(img, W = 12, H = 10) {
 
 // One player's look. id: anything that makes the key unique to this uniform.
 export function lookOf(p, { id, colors, design, logo = null, drip = null }) {
-  const d = drip || starterDrip(p); return { key: `${p.id}|${id}|${Object.values(d).join()}|${logo ? 1 : 0}`, colors, face: looksFor(p), number: p.number ?? 1, drip: d, design, logo, frame: frameOf(p) };
+  const d = drip || smartDrip(p); return { key: `${p.id}|${id}|${Object.values(d).join()}|${logo ? 1 : 0}`, colors, face: looksFor(p), number: p.number ?? 1, drip: d, design, logo, frame: frameOf(p) };
 }
 // drips: { playerId: what's saved on his Drip tab } (null until it's loaded). logos: { home, away } images (null until loaded).
 export function makeLooks(lineups, kits, teams, drips, logos = {}) {

@@ -53,35 +53,34 @@ export default function GamePage({ id, canControl, teamId }) {
     setKick(k); show();
   };
   const team = (t, side) => (
-    <div className={`gp-team ${side}`} style={{ '--tc': t.color, '--ta': brightness(t.accent) < 0.35 ? '#ffffff' : t.accent }}>
+    <div className={`gp-team ${side}${final && score(side) < score(side === 'home' ? 'away' : 'home') ? ' lost' : ''}`} style={{ '--tc': t.color, '--ta': brightness(t.accent) < 0.35 ? '#ffffff' : t.accent }}>
       <img src={t.logo} alt="" />
-      <small>{side === 'home' ? 'Home' : 'Away'}</small><b>{t.name}</b><span>{recordText(rec[t.id])}</span>
+      <b>{t.name}</b><small>{game.kind === 'preseason' ? '' : `${recordText(rec[t.id])}, `}{side}</small>
       {(final || st?.status === 'live') && <strong className="gp-score">{score(side)}</strong>}
     </div>
   );
   return (
-    <div className="game-page">
-      <a href={links.live} className="dim">← Live</a>
+    <div className="mt game-page" style={{ '--tc': teamId ? getTeam(teamId)?.color : undefined }}>
+      <a href={links.live} className="mt-link gp-back">Back to Live</a>
       <section className="gp-hero" style={{ '--ac': away.color, '--hc': home.color }}>
         {bowl && <img className="gp-bowl" src={logoSrc(plan?.logo) || `${import.meta.env.BASE_URL}img/craft-bowl.png`} alt="Craft Bowl" />}
         <img className="gp-net" src={bc.logo} alt={bc.title} />
-        <div className="gp-match">{team(away, 'away')}<span className="gp-at">at</span>{team(home, 'home')}</div>
-        <p className="gp-where">🏟️ {stadiums[host.id]?.name || host.name} · {gameWhen(game)} · {bc.title}{isRivalry(game, rivals) && <span className="rival-badge">⚔️ Rivalry</span>}<ConfMatch home={home} away={away} /></p>
-        {final ? <p className="gp-final">{finalText(st?.quarter).toUpperCase()}</p> : paused ? (
-          <p className="gp-paused"><b>⏸ PAUSED</b><span>{quarterText(st.quarter)}{st.quarter >= 5 ? '' : ` · ${clockText(st.clock_left ?? 0)} left`}</span></p>
-        ) : <KickoffClock startsAt={game.startsAt} status={st?.status} />}
+        <div className="gp-match">{team(away, 'away')}
+          <div className="gp-mid">{final ? <b className="gp-final">{finalText(st?.quarter)}</b> : paused ? <b className="gp-paused">Paused<small>{quarterText(st.quarter)}{st.quarter >= 5 ? '' : `, ${clockText(st.clock_left ?? 0)} left`}</small></b> : <KickoffClock startsAt={game.startsAt} status={st?.status} />}</div>
+          {team(home, 'home')}</div>
+        <p className="gp-where"><span>{stadiums[host.id]?.name || host.name}</span><span>{gameWhen(game)}</span><span>{bc.title}</span><ConfMatch home={home} away={away} />{isRivalry(game, rivals) && <span className="rival-badge">Rivalry</span>}</p>
         <div className="gp-actions">
-          {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
+          {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>Resume</button>}
           {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} />}
-          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => openGameBooth(id)} title="Your private window: controls, coaches, key plays, graphics, stats, test tools">🎛️ Open broadcast booth</button>}
+          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => openGameBooth(id)} title="Your private window: controls, coaches, key plays, graphics, stats, test tools">Open the booth</button>}
           {canControl && !final && <QuickSimButton game={game} home={home} away={away} gate={gate.run} />}
-          {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>↩ Unplay (test)</button>}
-          {mine && !final && (roomOpen ? <a className="btn gp-room" href={links.coaching(game.id)}>🎧 Enter coaching room</a>
-            : <button className="btn gp-room" disabled>🎧 Coaching room {at ? `opens in ${mmss(at - ROOM_OPENS - now)}` : 'opens 5 min before kickoff'}</button>)}
-          {!canControl && !mine && !final && <span className="gp-discord">🎧 Watch the game on Discord</span>}
+          {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>Unplay (test)</button>}
+          {mine && !final && (roomOpen ? <a className="btn gp-room" href={links.coaching(game.id)}>Enter the coaching room</a>
+            : <button className="btn gp-room" disabled>Coaching room {at ? `opens in ${mmss(at - ROOM_OPENS - now)}` : 'opens 5 min before kickoff'}</button>)}
+          {!canControl && !mine && !final && <span className="gp-discord">Watch the game on Discord</span>}
         </div>
       </section>
-      {final && real && <GameFinal game={game} home={home} away={away} />}
+      {final && (real || import.meta.env.DEV) && <GameFinal key={version} game={game} home={home} away={away} />}
       {gate.ui}
       {ask && <FullScreenAsk line={`${away.name} at ${home.name}`} onPick={(yes) => { if (yes) goFull(); setAsk(false); setRun((n) => n + 1); }} />}
       {run > 0 && <GameIntro key={run} game={game} season={season} kick={kick} st={st} resume={resumeAt} onClose={() => { leaveFull(); setRun(0); setVersion((v) => v + 1); }} onReplay={() => setRun((n) => n + 1)}

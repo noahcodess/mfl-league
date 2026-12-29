@@ -1,8 +1,9 @@
-// The season the Live tab and League leaders show. Until the game engine exists this is the sample season (made from the real
-// rosters); once real games are scheduled their matchups, TV windows, times and scores are used. Replace here when games are built.
+// The season the Live tab shows: the real games, with every finished game's player lines (seasonLines). Outside the season, and in the commissioner's
+// preview, it's a sample season made from the real rosters.
 import { useEffect, useMemo, useState } from 'react';
 import { sampleSeason } from '../lib/sampleSeason.js';
 import { useSeasonGames, rivalPairs } from './games.js';
+import { useSeasonLines } from './seasonLines.js';
 import { getTeams, currentSeason, currentWeek, currentPhase } from './teams.js';
 import { getPlayers } from './players.js';
 import { ROUNDS } from '../lib/playoffRounds.js';
@@ -32,9 +33,9 @@ const card = (g) => ({
 export const preseasonWeek = (games) => ({ week: 0, games: (games || []).filter((g) => g.kind === 'preseason').sort((a, b) => (Date.parse(a.starts_at) || 9e15) - (Date.parse(b.starts_at) || 9e15) || a.id - b.id).map(card) });   // in kickoff order
 
 // weeks: the 12 regular-season weeks (records and standings only ever count these). playoffs: each round once it's set. preseason: games that never count.
-function fromGames(games) {
+function fromGames(games, lines = {}) {
   const weeks = Array.from({ length: 12 }, (_, i) => ({ week: i + 1, games: [] }));
-  games.filter((g) => g.kind === 'regular' && g.week >= 1 && g.week <= 12).forEach((g) => weeks[g.week - 1].games.push(card(g)));
+  games.filter((g) => g.kind === 'regular' && g.week >= 1 && g.week <= 12).forEach((g) => weeks[g.week - 1].games.push({ ...card(g), lines: lines[g.id] || [] }));
   const playoffs = ROUNDS.map((r) => ({ ...r, games: games.filter((g) => g.kind === r.kind).map(card) })).filter((r) => r.games.length);
   return { sample: false, current: weekNow(games), weeks, playoffs, preseason: preseasonWeek(games) };
 }
@@ -65,10 +66,10 @@ export function useGame(id) {
 
 // preview: show the sample season even outside the regular season (owner and commissioner).
 export function useLiveSeason(preview = false) {
-  const games = useSeasonGames(currentSeason());
+  const games = useSeasonGames(currentSeason()), lines = useSeasonLines(currentSeason());
   return useMemo(() => {
     const real = (currentPhase() === 'regular_season' || DEMO_PLAY) && games?.some((g) => g.kind === 'regular');   // (dev: the playoff preview)
-    if (real && !preview) return fromGames(games);
+    if (real && !preview) return fromGames(games, lines);
     return getSampleSeason();
-  }, [games, preview]);
+  }, [games, lines, preview]);
 }

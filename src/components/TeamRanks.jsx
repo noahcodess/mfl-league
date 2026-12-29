@@ -1,30 +1,31 @@
-import React from 'react';
+// The five best offenses (points and yards a game) or defenses (fewest points and yards allowed, sacks, takeaways) this season.
+import React, { useState } from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { getTeam } from '../data/teams.js';
 import { topOffenses, topDefenses } from '../lib/teamRanks.js';
+import { links } from '../lib/router.js';
 
 const f1 = (n) => n.toFixed(1);
 
-// Live: the five best offenses (points and yards per game) or defenses (fewest points and yards allowed, sacks, takeaways).
-export default function TeamRanks({ stats, kind, through }) {
-  const off = kind === 'offense', list = off ? topOffenses(stats) : topDefenses(stats);
+export default function TeamRanks({ stats, teamId }) {
+  const [kind, setKind] = useState('offense'), off = kind === 'offense', list = off ? topOffenses(stats) : topDefenses(stats);
   return (
-    <article className="lv-card">
-      <header><span>{off ? '🔥' : '🧱'}</span><div><b>Top {off ? 'offenses' : 'defenses'}</b><small>Through Week {through}</small></div></header>
-      {!list.length ? <p className="dim">No games finished yet.</p> : (
-        <ol className="lv-rank">
-          {list.map((t, i) => {
-            const team = getTeam(t.id);
-            return (
-              <li key={t.id}>
-                <span className="lv-n">{i + 1}</span><TeamBadge team={team} size="sm" />
-                <div><b>{team?.name}</b><small>{off ? `${f1(t.ypg)} yds/game` : `${f1(t.yapg)} yds allowed · ${t.sacks} sacks · ${t.take} INT`}</small></div>
-                <span className="lv-big">{f1(off ? t.ppg : t.papg)}<small>{off ? 'pts/g' : 'allowed/g'}</small></span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </article>
+    <section className="mt-sec">
+      <header><h2>Best teams</h2><div className="swt">{[['offense', 'Offense'], ['defense', 'Defense']].map(([k, l]) => <button key={k} className={k === kind ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}</div></header>
+      <ol className="ldr">
+        {list.map((x, i) => {
+          const t = getTeam(x.id);
+          return (
+            <li key={x.id} className={x.id === teamId ? 'mine' : ''}>
+              <a href={links.team(x.id)}>
+                <i>{i + 1}</i><TeamBadge team={t} size="sm" />
+                <span><b>{t?.name}</b><small>{off ? `${f1(x.ypg)} yards a game` : `${f1(x.yapg)} yards allowed, ${x.sacks} sacks, ${x.take} takeaways`}</small></span>
+                <em>{f1(off ? x.ppg : x.papg)}<small>{off ? 'points' : 'allowed'}</small></em>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

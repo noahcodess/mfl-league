@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
-import { starterDrip } from '../lib/uniformGear.js';
+import { smartDrip } from '../lib/smartDrip.js';
 
 export const HELMETS = [
   ['axiom', 'Axiom', 'Riddell. The newest, most futuristic shell. Running backs love it.'],
@@ -15,15 +15,15 @@ const DEMO_DESIGNS = { crf: 'logo', ddc: 'logo_stripe', drf: 'logo', dst: 'strip
 export const helmetDesign = (team) => team?.helmetDesign || DEMO_DESIGNS[team?.id] || 'stripe';
 export const helmetName = (id) => (HELMETS.find((h) => h[0] === id) || HELMETS[1])[1];
 
-// One player's drip: what's saved, or what he started with (starterDrip). `version` reloads it after an edit.
+// One player's drip: what's saved, or what he started with (smartDrip). `version` reloads it after an edit.
 export function usePlayerDrip(player, version = 0) {
   const [drip, setDrip] = useState(null), playerId = player?.id;
   useEffect(() => {
     let live = true;
     if (!playerId) return undefined;
-    if (DEMO) { setDrip(starterDrip(player)); return undefined; }
+    if (DEMO) { setDrip(smartDrip(player)); return undefined; }
     db.from('player_drip').select('drip').eq('player_id', playerId).maybeSingle()
-      .then(({ data }) => { if (live) setDrip(data?.drip || starterDrip(player)); });
+      .then(({ data }) => { if (live) setDrip(data?.drip || smartDrip(player)); });
     return () => { live = false; };
   }, [playerId, version]); // eslint-disable-line react-hooks/exhaustive-deps
   return drip;
@@ -55,8 +55,8 @@ export const setDrip = (playerId, drip) => rpc('commish_set_drip', { p_player: p
 export const setHelmetDesign = (teamId, design) => rpc('commish_set_helmet_design', { p_team: teamId, p_design: design });
 
 // Request system: one customization per request, one approved change per player every few league periods (weeks or offseason steps).
-const GROUPS = [['Helmet', ['helmet']], ['Undershirt', ['undershirt', 'undershirtColor']], ['Arm sleeves', ['sleeves', 'sleeveStyle', 'sleeveColor', 'sleeveColor2']],
-  ['Gloves', ['gloves', 'gloveColor']], ['Play sheet', ['playsheet']], ['Pants', ['pants']], ['Compression shorts', ['compression']], ['Leg sleeves', ['legSleeves', 'legColor']]];
+const GROUPS = [['Helmet', ['helmet']], ['Undershirt', ['undershirt', 'undershirtColor']], ['Arm sleeves', ['sleeves', 'sleeveLength', 'sleeveStyle', 'sleeveColor', 'sleeveColor2']],
+  ['Gloves', ['gloves', 'gloveColor']], ['Wristbands', ['wristbands', 'wristColor']], ['Play sheet', ['playsheet']], ['Pants', ['pants']], ['Compression shorts', ['compression']], ['Leg sleeves', ['legSleeves', 'legColor']]];
 // What changed between two drips (and numbers), by customization group. Matches the server's check.
 export function dripChanges(a, b, n1, n2) {
   const out = GROUPS.filter(([, ks]) => ks.some((k) => JSON.stringify(a?.[k] ?? null) !== JSON.stringify(b?.[k] ?? null))).map(([g]) => g);

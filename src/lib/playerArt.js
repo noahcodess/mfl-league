@@ -47,7 +47,7 @@ function body(look, z) {
 function arm(look, which, t, x, z) {
   const C = look.colors, d = look.drip || {}, skin = tone(look.face?.skin || '#c48a5f', t), j = tone(C.jersey, t), w = z.arm, L = R(z.armLen), y0 = 23, a = x - (w >> 1), b = a + w - 1, U = piece([x + 0.5, y0 + 2], [x + 0.5, y0 + 2 + L]), F = piece([x + 0.5, y0 + 2 + L], [x + 0.5, y0 + 1 + 2 * L]);
   const under = d.undershirt && d.undershirt !== 'none' ? tone(dripColor(d.undershirtColor, C, '#1c1d21'), t) : null, sl = on(d.sleeves, which) ? [tone(dripColor(d.sleeveColor, C, '#1c1d21'), t), tone(dripColor(d.sleeveColor2, C, '#f1f3f5'), t)] : null, elbow = y0 + 2 + L;
-  const cloth = (y) => (sl ? (d.sleeveStyle === 'two_tone' && y >= elbow + 1 ? sl[1] : d.sleeveStyle === 'stripe' && (y === elbow - 1 || y === elbow) ? sl[1] : sl[0]) : under && (d.undershirt === 'long' || y <= y0 + 9) ? under : null);
+  const half = d.sleeveLength === 'half', cloth = (y) => (sl && !(half && y < elbow - 1) ? (d.sleeveStyle === 'two_tone' && y >= elbow + (half ? 3 : 1) ? sl[1] : d.sleeveStyle === 'stripe' && (y === elbow - 1 + (half ? 2 : 0) || y === elbow + (half ? 2 : 0)) ? sl[1] : sl[0]) : under && (d.undershirt === 'long' || y <= y0 + 9) ? under : null);
   const paint = (P, y, k0, k1) => { const c = cloth(y) || skin; for (let q = a + k0; q <= b - k1; q++) P.set(q, y, tone(c, q <= a + k0 ? 0.68 : q <= a + k0 + 1 ? 0.86 : q === b - k1 - 1 ? 1.12 : 1)); };
   for (let y = y0 - 2; y <= y0 + 6; y++) for (let q = a - 1; q <= b + 1; q++) { if (y === y0 - 2 && (q < a + 1 || q > b - 1)) continue; U.set(q, y, y === y0 + 4 ? tone(C.trim, t) : y === y0 + 5 ? tone(C.numbers, t) : y === y0 + 6 ? tone(j, 0.7) : tone(j, y < y0 ? 1.2 : q <= a ? 0.7 : q === b ? 1.08 : 1)); }
   for (let y = y0 + 7; y <= elbow; y++) paint(U, y, 0, 0);
@@ -56,6 +56,7 @@ function arm(look, which, t, x, z) {
   const g = on(d.gloves ?? 'both', which) ? tone(dripColor(d.gloveColor || 'trim', C, C.trim), t) : null, gy = elbow + L - 3;
   for (let y = gy; y <= gy + 4; y++) for (let q = a + (y > gy + 3 ? 2 : 1); q <= b + (y > gy && y < gy + 4 ? 1 : 0); q++) F.set(q, y, tone(g || skin, y === gy && g ? 0.7 : q === a + 1 ? 0.8 : y === gy + 4 ? 0.82 : 1));
   if (g) F.set(b - 1, gy + 1, tone(g, 1.35));
+  if (on(d.wristbands, which)) { const w = tone(dripColor(d.wristColor, C, '#f1f3f5'), t); for (let y = gy - 3; y < gy; y++) for (let q = a + 1; q <= b; q++) F.set(q, y, tone(w, y === gy - 1 ? 0.78 : q === a + 1 ? 0.8 : 1)); }
   if (d.playsheet && which === 'left') for (let y = elbow + 1; y <= elbow + 5; y++) for (let q = a; q <= b; q++) F.set(q, y, tone(y % 2 ? '#f4f4f0' : q % 3 ? '#5a6270' : '#d23b3b', t));
   return [U, F];
 }

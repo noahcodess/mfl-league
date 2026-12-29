@@ -11,7 +11,7 @@ export default function StartGameButton({ startsAt, now, onStart, gate }) {
   const go = async () => { setBusy(true); setErr(''); try { await onStart(); setStep(0); } catch (e) { setErr(e.message); } finally { setBusy(false); } };
   return (
     <>
-      <button className={`btn gp-start ${ready ? 'ready' : 'early'}`} onClick={() => (gate ? gate(() => setStep(ready ? 2 : 1)) : setStep(ready ? 2 : 1))}>▶ Start game</button>
+      <button className={`btn gp-start ${ready ? 'ready' : 'early'}`} onClick={() => (gate ? gate(() => setStep(ready ? 2 : 1)) : setStep(ready ? 2 : 1))}>Start game</button>
       {step === 1 && (
         <Modal onClose={() => setStep(0)} className="confirm-modal">
           <h2>⚠️ Start the game early?</h2>
