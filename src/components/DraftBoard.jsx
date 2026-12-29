@@ -15,14 +15,14 @@ export default function DraftBoard({ prospects, potentials, flags, scouted, canF
   const tags = (p) => (
     <>
       {scouted.has(p.id) && <span className="offer-tag">Scouted</span>}
-      {canFlag && <button className={`flag-btn${flags.has(p.id) ? ' on' : ''}`} title={flags.has(p.id) ? 'Take off your watch list' : 'Add to your watch list'} onClick={(e) => { e.stopPropagation(); onFlag(p.id); }}>👀</button>}
-      {onClock && <button className="btn small draft-btn" onClick={(e) => { e.stopPropagation(); onDraft(p); }}>Draft</button>}
+      {canFlag && <button className={`flag-btn${flags.has(p.id) ? ' on' : ''}`} title={flags.has(p.id) ? 'Take off your watch list' : 'Add to your watch list'} onClick={(e) => { e.stopPropagation(); onFlag(p.id); }}>{flags.has(p.id) ? 'Watching' : 'Watch'}</button>}
+      {onClock && <button className="draft-btn" onClick={(e) => { e.stopPropagation(); onDraft(p); }}>Draft</button>}
     </>
   );
   return (
     <div className="dboard">
       <div className="dboard-top">
-        {canFlag && onDraft && <div className="seg">
+        {canFlag && onDraft && <div className="swt">
           <button className={view === 'all' ? 'on' : ''} onClick={() => setView('all')}>Everyone <small>{prospects.length}</small></button>
           {canFlag && <button className={view === 'flags' ? 'on' : ''} onClick={() => setView('flags')}>Watch list <small>{prospects.filter((p) => flags.has(p.id)).length}</small></button>}
           {canFlag && <button className={view === 'scouted' ? 'on' : ''} onClick={() => setView('scouted')}>Scouted <small>{prospects.filter((p) => scouted.has(p.id)).length}</small></button>}
@@ -33,7 +33,7 @@ export default function DraftBoard({ prospects, potentials, flags, scouted, canF
       {shown.length ? (
         <PlayerTable players={shown} jersey={FA_JERSEY} onOpen={onOpen} potentials={potentials} tags={tags} ranks={ranks}
           sub={(p) => `${p.college} · ${p.collegeStats?.class || 'Senior'}`} />
-      ) : <p className="dim board-empty">{view === 'flags' ? 'Tap 👀 on players to build your watch list.' : view === 'scouted' ? 'You haven\'t scouted anyone still on the board.' : 'Nobody matches.'}</p>}
+      ) : <p className="dim board-empty">{view === 'flags' ? 'Tap Watch on players to build your list.' : view === 'scouted' ? 'You haven\'t scouted anyone still on the board.' : 'Nobody matches.'}</p>}
     </div>
   );
 }

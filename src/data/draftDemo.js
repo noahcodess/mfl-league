@@ -1,5 +1,5 @@
 // Test-only pretend draft so the draft room can be screenshotted offline.
-// ?draft=pre|live|reveal|mine|pending|accepted|round2|done|timeup
+// ?draft=closed|pre|live|reveal|mine|pending|accepted|round2|done|timeup
 import { demoClass } from './draft.js';
 
 const ORDER = ['dst', 'wrf', 'drf', 'ocn', 'pln', 'ocm', 'wsl', 'ddc', 'ntw', 'edc', 'flf', 'snm', 'void', 'tga', 'crf', 'lsc'];
@@ -7,6 +7,8 @@ const mode = typeof window !== 'undefined' ? new URLSearchParams(window.location
 const GRADES = [['A', ['Best player left on the board', 'Fills a hole: they were short a starting LB', 'Rebuilding team lands a high-ceiling prospect']],
   ['B-', ['Good value at this pick', 'Depth piece: their WR room was already full', 'Scouts love his upside']],
   ['D+', ['Big reach: 9 higher-rated players were still on the board', 'Win-now team, but he won\'t help much this season']]];
+let onLive = mode !== 'pre' && mode !== 'closed';   // &draft=closed: not on the Live tab yet
+export const demoLive = () => ({ open: onLive || mode === 'open', opened: onLive || mode === 'open', status: demo?.room?.status || null, pickNo: demo?.room?.pick_no });
 let demo = null; let push = () => {};
 
 const slotsFor = () => [1, 2, 3].flatMap((round) => ORDER.map((team, i) => ({ pick_no: (round - 1) * 16 + i + 1, round, slot: i + 1, original_team_id: team, team_id: round === 1 && team === 'drf' ? 'void' : team })));
@@ -70,6 +72,7 @@ export function runDemoRoom(season, setState) {
 
 export async function demoAction(fn, args = {}) {
   if (fn === 'toggle_draft_flag') return true;
+  if (fn === 'draft_open') { onLive = args.p_open; window.dispatchEvent(new Event('demo-draft')); return demoLive(); }
   if (fn === 'draft_start') { demo.room = { season: demo.season, status: 'live', pick_no: 1 }; setClock(10); }
   if (fn === 'draft_make_pick') { demo.pending = selection(slotNow(), demo.pool.find((p) => p.id === args.p_player), 'coach', 'pending'); demo.room = { ...demo.room, pick_state: 'in', clock_ends_at: null }; }
   if (fn === 'draft_decide') { if (args.p_approve) pickIn(demo.pending.player, 'coach'); else { demo.pending = null; setClock(0); } }
@@ -78,6 +81,7 @@ export async function demoAction(fn, args = {}) {
   if (fn === 'draft_skip') pickIn(null, 'auto');
   if (fn === 'draft_pick_for') pickIn(demo.pool.find((p) => p.id === args.p_player), 'commish');
   if (fn === 'draft_pause') demo.room = { ...demo.room, status: args.p_pause ? 'paused' : 'live', paused_left: 42 };
+  if (fn === 'draft_add_time') demo.room = { ...demo.room, clock_ends_at: iso(Math.max(0, Date.parse(demo.room.clock_ends_at) - Date.now()) + args.p_secs * 1000) };
   if (fn === 'draft_sim_to_end') { if (demo.pending) announce(0); while (demo.room.status !== 'done') pickIn(null, 'auto', true); }
   emit();
   return {};

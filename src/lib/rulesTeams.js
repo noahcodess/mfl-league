@@ -70,7 +70,7 @@ export const teamRules = (S) => [
     'Order: teams that missed the playoffs first (fewest wins first, then point differential), then Quarterfinal losers, Semifinal losers, the Craft Bowl loser, and the champion last.',
     `The draft class has ${S('draft_class_size', 80)} prospects.`,
     'College grades can fool everyone: every class has a few busts who look like stars and a few steals who don\'t. A scout shows his real potential.',
-    'Pick clock: 4 minutes for the top 5 picks, 3 minutes for the rest of round 1, 2 minutes after that. If time runs out, the commissioner makes the pick.',
+    'Pick clock: 4 minutes for the top 5 picks, 3 minutes for the rest of round 1, 2 minutes after that. If a coach runs out of time, the commissioner picks for him or lets auto pick take the best player on his watch list.',
     'Draft picks can be traded until they are used or on the clock.',
   ] },
   { icon: '🔄', title: 'Trades', rules: [

@@ -38,16 +38,3 @@ export function useDraftClass(season) {
   }, [season]);
   return list;
 }
-
-// The draft order (slot 1 picks first, same order every round) and who owns each pick now.
-export function useDraftOrder(season) {
-  const [order, setOrder] = useState(null);
-  useEffect(() => {
-    let live = true;
-    if (DEMO) { setOrder(['dst', 'wrf', 'drf', 'ocn', 'pln', 'ocm', 'wsl', 'ddc', 'ntw', 'edc', 'flf', 'snm', 'void', 'tga', 'crf', 'lsc']); return undefined; }
-    db.from('draft_order').select('slot, team_id').eq('season', season).order('slot')
-      .then(({ data }) => { if (live) setOrder((data || []).map((r) => r.team_id)); });
-    return () => { live = false; };
-  }, [season]);
-  return order;
-}

@@ -11,8 +11,8 @@ export default function TradeWire({ wire, isCoach }) {
   return (
     <div className="trade-wire">
       <div className="tw-head">
-        <p className="dim">🔒 Only you see this. Offers show up here and pop up as breaking news the moment they're sent; announce the ones you want on stage.</p>
-        {isCoach && <button className="btn" onClick={() => openTradeBuilder({})}>🔁 Make a trade</button>}
+        <p className="dim">Only you see this. Offers show up here and pop up the moment they're sent, and you choose which ones to announce on the show.</p>
+        {isCoach && <button className="mt-go" onClick={() => openTradeBuilder({})}>Make a trade</button>}
       </div>
       {!wire.length ? <p className="dim">No trade talk yet tonight.</p> : (
         <ul>

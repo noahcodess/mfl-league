@@ -9,8 +9,7 @@ import CeremonyLive from '../components/CeremonyLive.jsx';
 import LivePlayoffs from '../components/LivePlayoffs.jsx';
 import LiveHistoryView from '../components/LiveHistoryView.jsx';
 import DraftPage from './DraftPage.jsx';
-import { useSchedule } from '../data/schedule.js';
-import { useDraftStatus } from '../data/draftRoom.js';
+import { useDraftLive } from '../data/draftRoom.js';
 import { currentSeason, currentPhase, currentWeek, offseasonStep } from '../data/teams.js';
 import { liveStage } from '../lib/liveStage.js';
 
@@ -18,14 +17,13 @@ import { liveStage } from '../lib/liveStage.js';
 // draft night (the full draft room), preseason games, or the season (week tabs, games, top players, standings), always with a
 // countdown to what's next. After Week 12, the award ceremony (its stage and nominees, nothing else), then the playoffs. The owner and commissioner can preview the season view any time.
 export default function LivePage({ viewer, canControl, reload }) {
-  const draft = useDraftStatus(currentSeason());
-  const rows = useSchedule(currentSeason()) || [];
-  const draftAt = rows.find((r) => r.kind === 'draft')?.at;
+  const draft = useDraftLive(0, 6000);
   const demoCer = import.meta.env.DEV && /democer/.test(window.location.search);   // dev: preview the ceremony
   const demoHist = import.meta.env.DEV && /demohist/.test(window.location.search);   // dev: preview History updates
   const demoPlay = import.meta.env.DEV && /demoplay=1[456]/.test(window.location.search);   // dev: preview the playoffs
-  const stage = demoHist ? 'history' : demoPlay ? 'playoffs' : demoCer ? 'awards' : liveStage({ phase: currentPhase(), step: offseasonStep(), draft, draftAt, week: currentWeek() });
+  const stage = demoHist ? 'history' : demoPlay ? 'playoffs' : demoCer ? 'awards' : liveStage({ phase: currentPhase(), step: offseasonStep(), draft, week: currentWeek() });
   const [preview, setPreview] = useState(false);
+  if (draft === undefined) return null;   // a moment, so it never flashes free agency on draft night
   if (stage === 'draft') return <DraftPage viewer={viewer} canControl={canControl} />;
   if (stage === 'awards') return <div className="live"><CeremonyLive season={currentSeason()} canControl={canControl} /></div>;   // after Week 12: its own moment
   if (stage === 'playoffs') return <div className="live"><LivePlayoffs canControl={canControl} teamId={viewer?.team_id} /></div>;   // after the ceremony: round by round

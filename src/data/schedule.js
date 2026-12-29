@@ -56,7 +56,7 @@ export function useLeagueNumbers(keys, version = 0) {
   const id = keys.join(',');
   useEffect(() => {
     let live = true;
-    if (DEMO) { setMap({ draft_room_opens_minutes: 15, game_room_opens_minutes: 5, draft_pick_seconds_top5: 240, draft_pick_seconds_r1: 180, draft_pick_seconds: 120, draft_pick_seconds_r3: 90 }); return undefined; }
+    if (DEMO) { setMap({ draft_room_opens_minutes: 15, game_room_opens_minutes: 5, draft_pick_seconds_top5: 240, draft_pick_seconds_r1: 180, draft_pick_seconds: 120, draft_pick_seconds_r3: 90, draft_auto_reveal: 1, draft_auto_accept: 0, draft_auto_timeout: 0, draft_pause_rounds: 1, draft_bot_min_seconds: 6, draft_bot_max_seconds: 25 }); return undefined; }
     db.from('league_settings').select('key, value').in('key', keys)
       .then(({ data }) => { if (live) setMap(Object.fromEntries((data || []).map((r) => [r.key, Number(r.value)]))); });
     return () => { live = false; };

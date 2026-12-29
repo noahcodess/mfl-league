@@ -15,19 +15,9 @@ export const STAGES = {
   playoffs: { icon: '🏆', title: 'Playoffs', next: null },
 };
 
-// draft = { status } from the draft room (or null), draftAt = scheduled draft night ISO time, now = ms.
-// week: the league's saved week (13 = the award ceremony, its own moment; 14-16 = the playoffs).
-export function liveStage({ phase, step, draft, draftAt, week = 0, roomOpensMin = 15, now = Date.now() }) {
+// draft = what useDraftLive says (the server decides when it's on). week: the league's saved week (13 = the award ceremony, its own moment; 14-16 = the playoffs).
+export function liveStage({ phase, step, draft, week = 0 }) {
+  if (draft?.open) return 'draft';
   if (phase === 'regular_season') return week >= 14 ? 'playoffs' : week > 12 ? 'awards' : 'season';
-  if (step === -1) return 'history';
-  if (step === 0) return 'birthday_soon';
-  if (step === 1) return 'birthday';
-  if (step === 2) return 'resign';
-  if (step === 3) {
-    const roomOpen = draftAt && Date.parse(draftAt) - now <= roomOpensMin * 60e3;
-    if (draft && draft.status !== 'done') return 'draft';
-    if (roomOpen) return 'draft';
-    return 'fa';
-  }
-  return 'camp';
+  return { '-1': 'history', 0: 'birthday_soon', 1: 'birthday', 2: 'resign', 3: 'fa' }[step] || 'camp';
 }

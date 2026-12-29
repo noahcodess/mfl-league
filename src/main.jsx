@@ -22,8 +22,7 @@ import './styles/calendar.css';
 import './styles/trades.css';
 import './styles/coaches.css';
 import './styles/draft.css';
-import './styles/draftStage.css';
-import './styles/draftReveal.css';
+import './styles/draftShow.css';
 import './styles/live.css';
 import './styles/resign.css';
 import './styles/freeAgency.css';
@@ -91,5 +90,7 @@ import './styles/myTeam.css';
 import './styles/lineup.css';
 import './styles/sign.css';
 import './styles/hall.css';
+import './styles/draftRoom.css';
+import './styles/office.css';
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -17,7 +17,7 @@ export default function DraftAlert({ teamId, page }) {
   const schedule = useSchedule(currentSeason());
   const opens = useLeagueNumbers(['draft_room_opens_minutes']);
   const draftAt = schedule?.find((r) => r.kind === 'draft')?.at;
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now()), there = page === 'draft' || page === 'live';   // already looking at it
   useEffect(() => {
     if (!turn?.onClock && !draftAt) return undefined;
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -29,14 +29,14 @@ export default function DraftAlert({ teamId, page }) {
     const t = setInterval(() => { flip = !flip; document.title = flip ? '⏰ YOUR PICK!' : old; }, 1000);
     return () => { clearInterval(t); document.title = old; };
   }, [turn?.onClock]);
-  if (!turn && draftAt && page !== 'draft') {
+  if (!turn && draftAt && !there) {
     const start = Date.parse(draftAt);
     const doors = start - (opens?.draft_room_opens_minutes ?? 15) * 60000;
     if (now >= doors && now < start + 3600e3) {
       return <Bar say="The draft room is open" more={now < start ? `Starts in ${untilText(start - now)}` : 'Starting any minute'} go="Go in" />;
     }
   }
-  if (!turn || page === 'draft' || turn.picksAway > 3 || (turn.picksAway === 0 && !turn.onClock)) return null;
+  if (!turn || there || turn.picksAway > 3 || (turn.picksAway === 0 && !turn.onClock)) return null;
   if (turn.onClock) {
     const left = turn.endsAt ? Math.max(0, Math.ceil((Date.parse(turn.endsAt) - now) / 1000)) : 0;
     return <Bar say="You're on the clock" more={`Pick #${turn.pickNo}`} num={clockText(left)} low={left <= 30} go="Make your pick" />;

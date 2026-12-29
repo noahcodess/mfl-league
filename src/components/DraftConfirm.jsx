@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import Modal from './Modal.jsx';
-import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
 import { getTeam } from '../data/teams.js';
+import { POSITION_NAMES } from '../data/positions.js';
+import { drafteeUrl } from '../lib/drafteeSprite.js';
 
-// "Draft him with pick #12?" One tap to lock it in. The pick goes to the commissioner to accept.
+// "Draft him?" with the player already in your team's cap. The pick goes to the commissioner to accept.
 export default function DraftConfirm({ player, slot, onConfirm, onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -14,16 +15,16 @@ export default function DraftConfirm({ player, slot, onConfirm, onClose }) {
     try { await onConfirm(player); onClose(); } catch (e) { setErr(e.message); setBusy(false); }
   };
   return (
-    <Modal onClose={() => !busy && onClose()} className="draft-confirm" style={{ '--team': team?.color, '--team-accent': team?.accent }}>
-      <div className="dc-glow" />
-      <Headshot player={player} team={team} size={120} />
-      <div className="dc-pick">Pick #{slot.pick_no} · Round {slot.round}</div>
-      <h2>{player.name}</h2>
-      <p>{player.position} · {player.college} · <StarRating value={player.stars} /></p>
-      {err && <p className="notice bad">{err}</p>}
-      <div className="confirm-actions">
-        <button className="btn ghost" disabled={busy} onClick={onClose}>Not yet</button>
-        <button className="btn lock-in" disabled={busy} onClick={go}>{busy ? 'Sending...' : '🔒 Lock in the pick'}</button>
+    <Modal onClose={() => !busy && onClose()} className="dconf" style={{ '--tc': team?.color, '--ta': team?.accent }}>
+      <span className="dconf-art"><img src={drafteeUrl(player, team, 'stand', { cap: true })} alt="" width="128" height="224" /></span>
+      <div>
+        <p>Round {slot.round}, pick {slot.slot}</p>
+        <h2>Draft {player.name}?</h2>
+        <p>{POSITION_NAMES[player.position] || player.position}, {player.college}</p>
+        <StarRating value={player.stars} />
+        <p className="dconf-note">It goes to the commissioner. Once he accepts it, you can't take it back.</p>
+        {err && <p className="notice bad">{err}</p>}
+        <span className="dconf-btns"><button type="button" className="doff-btn" disabled={busy} onClick={onClose}>Not yet</button><button type="button" className="mt-go" disabled={busy} onClick={go}>{busy ? 'Sending...' : 'Draft him'}</button></span>
       </div>
     </Modal>
   );

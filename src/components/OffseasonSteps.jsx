@@ -7,7 +7,7 @@ export const OFFSEASON_STEPS = [
   ['Birthday & Farewell', GROWTH_SHORT],
   ['Re-signing', 'Expiring contracts end. Teams re-sign their own players before the market opens.'],
   ['Free agency', 'Trades open too. Anyone not re-signed is up for grabs: teams bid, players pick over 3 rounds.'],
-  ['Draft', 'Rookies join the league, live in the draft room.'],
+  ['Draft', 'Rookies join the league. The draft is live on the Live tab, and you run it from the Commissioner Window.'],
   ['Training camp', 'Set depth charts before Week 1.'],
 ];
 

@@ -16,6 +16,9 @@ export const ANNOUNCE_ROUNDS = 1; // first-round picks get announced by the comm
 // Picks 1-10 get the full show with the grade breakdown; the rest of round 1 a shorter reveal; rounds 2-3 a quick banner.
 export const revealSeconds = (pick) => (pick.pick_no <= 10 ? 14 : pick.round <= ANNOUNCE_ROUNDS ? 9 : 5);
 export const revealStyle = (pick) => (pick.pick_no <= 10 ? 'full' : pick.round <= ANNOUNCE_ROUNDS ? 'big' : 'quick');
+// Everybody else finds out once he's standing on the stage (and Discord has caught up), so no phone spoils the show.
+const HOLD = { full: 6.5, big: 5, quick: 1.5 };
+export const outYet = (pick, now) => !pick?.reveal_at || now >= Date.parse(pick.reveal_at) + HOLD[revealStyle(pick)] * 1000;
 
 // phase: 'pre', 'live', 'paused' or 'done'. pickState: 'clock' (thinking), 'in' (waiting on the commissioner), 'accepted' (waiting to be announced).
 // countdown: seconds until the latest pick is revealed. revealing: that pick is on screen right now.
@@ -28,7 +31,7 @@ export function readDraft({ room, slots = [], picks = [], pending }, now) {
   if (!room) return { ...base, phase: 'pre', current: slots[0] || null, upNext: slots.slice(1, 7) };
   if (room.status === 'done') return { ...base, phase: 'done', current: null, upNext: [] };
   const current = slots.find((s) => s.pick_no === room.pick_no) || null;
-  const upNext = slots.filter((s) => s.pick_no > room.pick_no).slice(0, 6);
+  const upNext = slots.filter((s) => s.pick_no > room.pick_no || ((countdown || revealing) && s.pick_no === room.pick_no)).slice(0, 6);
   const starts = room.clock_starts_at ? Date.parse(room.clock_starts_at) : now;
   const ends = room.clock_ends_at ? Date.parse(room.clock_ends_at) : null;
   const pickState = room.pick_state || 'clock';

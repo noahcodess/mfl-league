@@ -19,11 +19,15 @@ function suit(g, color, tie, skin) {
   g.set(21, 27, GOLD); g.set(22, 27, GOLD); g.set(21, 28, '#a87a1c');                                        // the pin
 }
 
+export const suitColor = (id) => SUITS[seeded(`suit-${id}`)(SUITS.length)];
+const dim = (c) => !c || brightness(c) < 0.13 || brightness(c) > 0.86;
+export const tieColor = (team) => (!dim(team.color) ? team.color : !dim(team.accent) ? team.accent : '#8c1f2b');
+
 const cache = new Map();
 export function suitUrl(looks, team, id) {
   const key = JSON.stringify([looks, team.color, team.accent, id]); if (cache.has(key)) return cache.get(key);
-  const bg = makeGrid(), fg = makeGrid(), L = { ...looks, eyeBlack: false }, color = SUITS[seeded(`suit-${id}`)(SUITS.length)], head = HEADS[L.head] || HEADS.oval;
-  const dim = (c) => brightness(c) < 0.13 || brightness(c) > 0.86, tie = !dim(team.color) ? team.color : !dim(team.accent) ? team.accent : '#8c1f2b';
+  const bg = makeGrid(), fg = makeGrid(), L = { ...looks, eyeBlack: false }, color = suitColor(id), head = HEADS[L.head] || HEADS.oval;
+  const tie = tieColor(team);
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const d = Math.hypot((x - 15.5) / 15, (y - 5) / 26); bg.set(x, y, mix('#6d5226', '#1a130c', Math.min(1, Math.floor(d * 7) / 6))); }   // the light over the frame
   suit(fg, color, tie, L.skin); drawFace(fg, L, head); drawMouthAndBeard(fg, L, head); drawHair(fg, L, head);
   outline(fg, bg, '#140d0a'); fg.px.forEach((c, i) => { if (c) bg.px[i] = c; });

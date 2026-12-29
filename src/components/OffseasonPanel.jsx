@@ -10,9 +10,10 @@ import { inSandbox } from '../data/sandbox.js';
 import { advanceOffseason, undoLastStep, lastSnapshotLabel } from '../data/leagueEngine.js';
 import { previewStep } from '../lib/stepPreview.js';
 import Tabs from './Tabs.jsx';
+import { useDraftLive } from '../data/draftRoom.js';
 import DraftSettings from './DraftSettings.jsx';
 import LeagueRules from './LeagueRules.jsx';
-import { links } from '../lib/router.js';
+import DraftStep from './DraftStep.jsx';
 
 // Commissioner's Desk → Offseason: the next step (preview, run or undo), deals waiting for approval, the league log,
 // the offseason calendar, and the draft settings.
@@ -22,6 +23,7 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
   const [note, setNote] = useState(null);
   const [undoLabel, setUndoLabel] = useState(null);
   const [version, setVersion] = useState(0);
+  const draft = useDraftLive(version);
   const negotiations = useNegotiations(viewerKey, version);
   const phase = currentPhase(), step = offseasonStep();
   const inOffseason = phase === 'offseason';
@@ -61,14 +63,14 @@ export default function OffseasonPanel({ canControl, reload, viewerKey }) {
                   <h3>Up next: {name}</h3>
                   <p>{help}</p>
                   <p className="preview">{preview.text}</p>
-              {step === FA_WINDOW && <p><a className="btn" href={links.draft}>🏈 Go to the draft room to start the draft</a></p>}
+                  {step === FA_WINDOW && <DraftStep canControl={canControl} status={draft?.status} opened={draft?.open} onChange={() => setVersion((v) => v + 1)} />}
                   {preview.list.length > 0 && (
                     <details className="preview-list"><summary>See all {preview.list.length}</summary>
                       <ul>{preview.list.map((p) => <li key={p.id}>{p.name} <span className="dim">· {p.position} · age {p.age}</span></li>)}</ul>
                     </details>
                   )}
                   <div className="step-actions">
-                    <button className={`btn${step === FA_WINDOW ? ' ghost' : ''}`} disabled={!canControl || busy} onClick={() => setConfirm('run')}>{step === FA_WINDOW ? 'Close free agency (finishes any picks left)' : hist ? `📜 Finish History updates: start Season ${currentSeason() + 1}` : `Run ${name}`}</button>
+                    <button className={`btn${step === FA_WINDOW && draft?.status !== 'done' ? ' ghost' : ''}`} disabled={!canControl || busy} onClick={() => setConfirm('run')}>{step === FA_WINDOW ? draft?.status === 'done' ? 'Done with the draft: go to training camp' : draft?.status ? 'Finish the draft now (every pick left is made for you)' : 'Skip the live draft (every pick is made for you)' : hist ? `📜 Finish History updates: start Season ${currentSeason() + 1}` : `Run ${name}`}</button>
                     {undoLabel && !hist && <button className="btn ghost" disabled={!canControl || busy} onClick={() => setConfirm('undo')}>Undo last step</button>}
                   </div>
                   {undoLabel && !hist && <p className="dim help">Undo puts the league back to: {undoLabel.toLowerCase()}.</p>}

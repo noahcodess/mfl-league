@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
 import { useLeagueNumbers, setLeagueNumber } from '../data/schedule.js';
 import { links } from '../lib/router.js';
-import { startDraft, restartDraftTest } from '../data/draftActions.js';
-import { useDraftStatus } from '../data/draftRoom.js';
+import { restartDraftTest } from '../data/draftActions.js';
+import { useDraftLive } from '../data/draftRoom.js';
 import { openDeskWindow } from '../data/draftIntel.js';
 import { inSandbox } from '../data/sandbox.js';
 import { currentSeason } from '../data/teams.js';
@@ -24,7 +24,7 @@ export default function DraftSettings({ canControl }) {
   const [version, setVersion] = useState(0);
   const [edits, setEdits] = useState({});
   const nums = useLeagueNumbers(KEYS, version);
-  const room = useDraftStatus(currentSeason(), version);
+  const live = useDraftLive(version), room = live?.status ? live : null;
   if (!nums) return <p className="dim">Loading settings...</p>;
   const changed = Object.entries(edits).filter(([k, v]) => v !== '' && Number(v) !== nums[k]);
   const save = async () => {
@@ -34,21 +34,16 @@ export default function DraftSettings({ canControl }) {
   return (
     <div className="dsettings">
       <div className="dsettings-top">
-        {room === null && (
-          <ConfirmButton className="btn start-draft" label="▶ START DRAFT" disabled={!canControl} title={`Start the Season ${currentSeason()} draft now?`} yes="Start the draft"
-            text={inSandbox() ? '🧪 TEST mode: this works at any step and resets when you leave TEST.' : 'Free agency has to be finished. The first team goes on the clock in 10 seconds and every coach sees it live.'}
-            onConfirm={async () => { await startDraft(); window.location.hash = links.draft; }} />
-        )}
         {room && room.status !== 'done' && <span className="dstatus live">🔴 Draft in progress · pick #{room.pickNo}</span>}
         {room?.status === 'done' && <span className="dstatus done">✅ The Season {currentSeason()} draft is complete</span>}
         {room && inSandbox() && (
           <ConfirmButton className="btn ghost" label="🔄 Restart the draft (TEST)" disabled={!canControl} title="Take the whole draft back and start over?" yes="Restart it"
             text="Every rookie goes back on the board and undrafted players come back from free agency. Only works in TEST mode." onConfirm={async () => { await restartDraftTest(); setVersion((x) => x + 1); }} />
         )}
-        <a className="btn" href={links.draft}>🏈 Draft room</a>
-        <button className="btn ghost" onClick={openDeskWindow}>🎛️ Commissioner Window: Draft Desk</button>
+        <button className="btn" onClick={openDeskWindow}>Open the Commissioner Window</button>
+        <a className="btn ghost" href={links.draft}>See the draft</a>
       </div>
-      <p className="dim">Start the draft here or from the desk. Real league: any time once free agency is done. TEST mode: any time. The draft night time is set in the Schedule tab. On draft night, screen share the Draft room (or Commissioner Window: Draft Stage) and drag Commissioner Window: Draft Desk to your second monitor: it has the picks before they're revealed, every potential, and who scouted and flagged whom.</p>
+      <p className="dim">The draft is started and run from the Commissioner Window: it has the Start Draft button, the picks before they're revealed, every potential, and who scouted and flagged whom. Keep it on your second monitor and share the draft on the Live tab instead. The draft night time is set in the Schedule tab.</p>
       {GROUPS.map(([title, items]) => (
         <fieldset key={title} className="dset-group">
           <legend>{title}</legend>

@@ -6,7 +6,7 @@ import { faOpen, faRound, faRounds } from '../data/freeAgency.js';
 import { useTrades } from '../data/trades.js';
 import { useTradeRequests } from '../data/morale.js';
 import { useSchedule, untilText } from '../data/schedule.js';
-import { useDraftStatus } from '../data/draftRoom.js';
+import { useDraftLive } from '../data/draftRoom.js';
 import { OFFENSE_SLOTS, DEFENSE_SLOTS } from '../lib/simLineup.js';
 import { links } from '../lib/router.js';
 
@@ -16,7 +16,7 @@ const SPOTS = [...OFFENSE_SLOTS, ...DEFENSE_SLOTS, ['K', 1]];
 export default function TeamTodo({ team, win, viewerKey }) {
   const [now, setNow] = useState(Date.now()), players = getPlayers(team.id);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
-  const offers = (useTrades(viewerKey) || []).filter((t) => t.to === team.id && t.status === 'pending').length, asks = (useTradeRequests() || []).filter((r) => r.teamId === team.id), draft = useDraftStatus(currentSeason());
+  const offers = (useTrades(viewerKey) || []).filter((t) => t.to === team.id && t.status === 'pending').length, asks = (useTradeRequests() || []).filter((r) => r.teamId === team.id), draft = useDraftLive();
   const next = (useSchedule(currentSeason()) || []).filter((r) => Date.parse(r.at) > now).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
   const deals = players.filter((p) => isExpiring(p) && !isRetiring(p)).length, late = currentPhase() !== 'offseason' || offseasonStep() >= 4;
   const holes = late ? [...new Set(SPOTS.map(([p]) => p))].filter((pos) => players.filter((p) => p.position === pos).length < SPOTS.filter(([p]) => p === pos).length) : [];

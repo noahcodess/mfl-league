@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 import { toPlayer } from './loadLeague.js';
-import { runDemoRoom } from './draftDemo.js';
+import { runDemoRoom, demoLive } from './draftDemo.js';
 
 // Returns { loaded, room, slots, picks (announced, in order), pending (a pick that's in but not announced yet: 'pending' = waiting on the commissioner, 'ready' = accepted), coached (team ids with a coach), offset, refresh }.
 export function useDraftRoom(season) {
@@ -36,15 +36,20 @@ export function useDraftRoom(season) {
   return { ...(state || {}), loaded: state !== null, refresh: () => setVersion((v) => v + 1) };
 }
 
-// Just the room's status for settings screens: null (not started), or { status: 'live'|'paused'|'done', pickNo }.
-export function useDraftStatus(season, version = 0) {
-  const [status, setStatus] = useState(undefined);
+// Is the draft on the Live tab, and how far along is it: { open, opened (the commissioner put it there), status: null | 'live' | 'paused' | 'done', pickNo }, or
+// undefined while loading. every: look again this often (ms), so a coach sitting on the Live tab sees it switch by itself.
+export function useDraftLive(version = 0, every = 0) {
+  const [live, setLive] = useState(undefined);
   useEffect(() => {
-    let live = true;
-    if (DEMO) { setStatus(null); return undefined; }
-    db.from('draft_room').select('status, pick_no').eq('season', season).maybeSingle()
-      .then(({ data }) => { if (live) setStatus(data ? { status: data.status, pickNo: data.pick_no } : null); });
-    return () => { live = false; };
-  }, [season, version]);
-  return status;
+    let on = true, timer;
+    if (DEMO) { setLive(demoLive()); const f = () => setLive(demoLive()); window.addEventListener('demo-draft', f); return () => window.removeEventListener('demo-draft', f); }
+    const load = () => db.rpc('draft_live').then(({ data, error }) => {
+      if (!on) return;
+      if (error) setLive((old) => old || { open: false, opened: false, status: null }); else setLive({ open: data.open, opened: data.opened, status: data.status, pickNo: data.pick_no });
+      if (every) timer = setTimeout(load, every);
+    });
+    load();
+    return () => { on = false; clearTimeout(timer); };
+  }, [version, every]);
+  return live;
 }

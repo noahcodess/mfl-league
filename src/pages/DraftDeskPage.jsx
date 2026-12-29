@@ -1,72 +1,59 @@
 import React, { useEffect, useState } from 'react';
-import DraftControls from '../components/DraftControls.jsx';
+import { OfficePanel } from '../components/OfficeKit.jsx';
+import DraftDeskNow from '../components/DraftDeskNow.jsx';
+import DraftDeskAuto from '../components/DraftDeskAuto.jsx';
 import CommishBoard from '../components/CommishBoard.jsx';
 import CommishPickModal from '../components/CommishPickModal.jsx';
+import CommishTrades from '../components/CommishTrades.jsx';
+import DraftNextBar from '../components/DraftNextBar.jsx';
 import DraftResults from '../components/DraftResults.jsx';
+import Tabs from '../components/Tabs.jsx';
 import TeamBadge from '../components/TeamBadge.jsx';
 import { useDraftClass } from '../data/draft.js';
 import { useDraftRoom } from '../data/draftRoom.js';
 import { useDraftIntel } from '../data/draftIntel.js';
+import { useDeskBeacon } from '../data/deskWindow.js';
 import { useCoachPresence } from '../data/presence.js';
 import { usePotentials } from '../data/potentials.js';
 import { useSchedule } from '../data/schedule.js';
+import { useTrades } from '../data/trades.js';
 import { pickFor } from '../data/draftActions.js';
 import { currentSeason, getTeam } from '../data/teams.js';
-import { useNow, readDraft, clockText, roundOf } from '../lib/draftClock.js';
-import { WINDOWS } from '../lib/windows.js';
-import CommishTrades from '../components/CommishTrades.jsx';
+import { useNow, readDraft, clockText } from '../lib/draftClock.js';
+import { WINDOWS, openWindow } from '../lib/windows.js';
 
-// The commissioner desk window: meant to sit on a second monitor while the main screen (the draft room) is shared.
-// Shows what nobody else sees: the pick before it's revealed, every potential, who scouted and flagged whom, who's online.
+const STATE = { pre: 'Not started', live: 'Live', paused: 'Paused', done: 'Finished' };
+
+// The Commissioner Window for the draft, for his second monitor while the show is shared: one status line, the one thing that needs him now, what runs by itself, and
+// what nobody else can see (the pick before it's announced, every potential, who scouted and who's watching whom, trades).
 export default function DraftDeskPage({ viewer }) {
-  const season = currentSeason();
-  const [target, setTarget] = useState(null);
+  const season = currentSeason(), [target, setTarget] = useState(null), [choosing, setChoosing] = useState(false);
   useEffect(() => { document.title = WINDOWS.draftDesk.title; }, []);
-  const draft = useDraftRoom(season);
-  const now = useNow(draft.offset);
-  const info = readDraft(draft, now);
-  const prospectsAll = useDraftClass(season);
-  const potentials = usePotentials(`${viewer.user_id}-desk-${draft.picks?.length || 0}`);
-  const intel = useDraftIntel(season, true);
-  const presence = useCoachPresence(true);
-  const schedule = useSchedule(season);
-  const draftAt = schedule?.find((r) => r.kind === 'draft')?.at || null;
-  if (!prospectsAll || !draft.loaded) return <div className="desk-page"><p className="dim">Loading the desk...</p></div>;
-  const taken = new Set([...(draft.picks || []).map((p) => p.player_id), draft.pending?.player_id]);
-  const prospects = prospectsAll.filter((p) => !taken.has(p.id));
-  const slot = info.current;
-  const team = slot ? getTeam(slot.team_id) : null;
-  const status = info.phase === 'pre' ? 'Not started' : info.phase === 'done' ? 'Draft complete'
-    : info.countdown ? `Revealing in ${info.countdown}...` : info.pickState === 'in' ? 'Pick is in: accept or deny'
-      : info.pickState === 'accepted' ? 'Ready to announce' : info.timeUp ? "Time's up: your call" : info.reveal ? 'Reveal playing' : 'On the clock';
+  useDeskBeacon();
+  const draft = useDraftRoom(season), now = useNow(draft.offset), info = readDraft(draft, now), all = useDraftClass(season);
+  const potentials = usePotentials(`${viewer.user_id}-desk-${draft.picks?.length || 0}`), intel = useDraftIntel(season, true), presence = useCoachPresence(true);
+  const draftAt = useSchedule(season)?.find((r) => r.kind === 'draft')?.at || null, offers = (useTrades('commish') || []).filter((t) => t.status === 'pending').length;
+  if (!all || !draft.loaded) return <div className="ofc"><p className="ofc-none">Loading...</p></div>;
+  const taken = new Set([...(draft.picks || []).map((p) => p.player_id || p.player?.id), draft.pending?.player_id || draft.pending?.player?.id]), prospects = all.filter((p) => !taken.has(p.id));
+  const slot = info.current, team = slot && getTeam(slot.team_id), on = info.phase === 'live' || info.phase === 'paused', bot = draft.room?.bot_pick_at, close = () => { setTarget(null); setChoosing(false); };
   return (
-    <div className="desk-page">
-      <header className="desk-top">
-        <div><b>COMMISSIONER WINDOW: DRAFT DESK</b><small>Season {season} · only you see this window · keep the draft room on your shared screen</small></div>
-        {slot && (
-          <div className="desk-now">
-            {team && <TeamBadge team={team} size="sm" />}
-            <span>#{slot.pick_no} {team?.code} · {roundOf(slot)}</span>
-            <b className={info.left <= 10 && info.pickState === 'clock' ? 'hot' : ''}>{info.phase === 'paused' ? 'PAUSED' : clockText(info.left)}</b>
-            <em>{status}</em>
-          </div>
-        )}
-        {!slot && <em className="dim">{status}</em>}
+    <div className="ofc ofc-draft">
+      <header className="ofc-bar">
+        <span className={`ofc-state ${info.phase}`}><i /><b>{STATE[info.phase]}</b></span>
+        <span><small>Season {season} draft</small><b>{on ? `Pick ${slot?.pick_no ?? '-'} of ${info.total}` : `${info.total} picks`}</b></span>
+        {on && team && <span className="ofc-team"><TeamBadge team={team} size="sm" /><span><small>Round {slot.round}, pick {slot.slot}</small><b>{team.name}</b></span></span>}
+        {on && <span className={`ofc-clock${info.pickState === 'clock' && info.left <= 30 ? ' low' : ''}`}><b>{info.pickState === 'clock' ? clockText(info.left) : 'Pick in'}</b></span>}
+        <span className="ofc-people"><small>Coaches</small><b>{draft.coached?.length ? draft.coached.map((id) => <i key={id} className={presence?.[id]?.online ? 'on' : ''} title={presence?.[id]?.username || ''}>{getTeam(id)?.code}</i>) : 'None'}</b></span>
+        <button type="button" onClick={() => openWindow('draftStage')}>Open the show</button>
       </header>
-      <DraftControls season={season} info={info} draftAt={draftAt} prospects={prospects} presence={presence} coached={draft.coached} onChange={draft.refresh} hideWindowLink />
-      <div className="desk-cols">
-        <section className="desk-panel">
-          <CommishBoard prospects={prospects} potentials={potentials.map} intel={intel} canPick={!!slot && !draft.pending && info.phase !== 'pre'} onPickFor={setTarget} />
-        </section>
-        <section className="desk-panel">
-          <CommishTrades canControl compact />
-          <DraftResults slots={draft.slots || []} picks={draft.picks || []} onPickNo={slot?.pick_no} />
-        </section>
-      </div>
-      {target && team && (
-        <CommishPickModal team={team} prospects={prospects} initial={target} onClose={() => setTarget(null)}
-          onPick={async (pl) => { await pickFor(pl.id); setTarget(null); draft.refresh(); }} />
-      )}
+      <OfficePanel area="now" title="Right now"><DraftDeskNow season={season} info={info} draftAt={draftAt} potentials={potentials.map} presence={presence} coached={draft.coached} botIn={bot ? Math.max(0, Math.ceil((Date.parse(bot) - now) / 1000)) : null} onChange={draft.refresh} onChoose={() => setChoosing(true)} />{info.upNext.length > 0 && <><h2 className="ofc-sub">Up next</h2><DraftNextBar slots={info.upNext.slice(0, 5)} presence={presence} /></>}</OfficePanel>
+      <OfficePanel area="auto" title="Runs by itself"><DraftDeskAuto /></OfficePanel>
+      <OfficePanel area="board" title="Secret board" note={`${prospects.length} left`} scroll><CommishBoard prospects={prospects} potentials={potentials.map} intel={intel} canPick={!!slot && on && !draft.pending} onPickFor={setTarget} /></OfficePanel>
+      <OfficePanel area="side" scroll>
+        <Tabs look="line" tabs={[{ key: 'picks', label: 'Picks', render: () => <DraftResults slots={draft.slots || []} picks={draft.picks || []} onPickNo={on ? slot?.pick_no : null} /> },
+          { key: 'trades', label: 'Trades', count: offers, render: () => <div className="mt"><CommishTrades canControl compact /></div> }]} />
+      </OfficePanel>
+      {(target || choosing) && team && <CommishPickModal team={team} prospects={prospects} initial={target} onClose={close} onPick={async (pl) => { await pickFor(pl.id); close(); draft.refresh(); }} />}
     </div>
   );
 }

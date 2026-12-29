@@ -29,7 +29,7 @@ export default function FaRoundCard({ canControl, onDone }) {
         <p>Give coaches time to bid (<a href={links.live}>see how it's going</a>), then run the round. Every player
           with a bid picks from what's there. Some good ones may wait for the next round, which opens with new bids from the bot teams. Coaches' signings land in your inbox to approve.</p>
       ) : (
-        <p>All {total} rounds are done. When you're ready, run the next step to close free agency (bots fill their empty spots).</p>
+        <p>All {total} rounds are done. The draft is next.</p>
       )}
       {result && (
         <div className="notice good">
