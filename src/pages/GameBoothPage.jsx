@@ -16,6 +16,7 @@ import { useCoaches } from '../data/coaches.js';
 import { useCoachedTeams } from '../data/coached.js';
 import { getTeam, isTestMode } from '../data/teams.js';
 import { isRealGame } from '../data/gameState.js';
+import { gameWhen } from '../lib/playoffRounds.js';
 import { KEY_DEMO } from '../data/keyPlayDemo.js';
 
 // Commissioner Window: Broadcast Booth. Its own browser window for his second monitor while the broadcast is screen-shared.
@@ -31,7 +32,7 @@ export default function GameBoothPage({ id, viewer }) {
   return (
     <div className="desk-page booth">
       <header className="desk-top">
-        <div><b>COMMISSIONER WINDOW: BROADCAST BOOTH</b><small>Week {game.week} · only you see this window · keep the broadcast on your shared screen</small></div>
+        <div><b>COMMISSIONER WINDOW: BROADCAST BOOTH</b><small>{gameWhen(game)} · only you see this window · keep the broadcast on your shared screen</small></div>
         <div className="booth-score">
           {['away', 'home'].map((k) => <button key={k} className="booth-team" title="See this team's roster" onClick={() => setRoster(ids[k])}><img src={getTeam(ids[k]).logo} alt="" />{getTeam(ids[k]).code} <b>{sc ? sc[k] : '-'}</b></button>)}
           <em className={s ? 'on' : ''}>{s ? (s.paused ? '⏸ PAUSED' : s.brk ? `📺 ${{ half: 'HALFTIME REPORT', ot: 'OVERTIME RULES', q1: 'END OF THE 1ST', q3: 'END OF THE 3RD' }[s.brk]}` : s.i >= s.total ? 'FINAL' : '● LIVE') : 'Waiting for the broadcast'}</em>

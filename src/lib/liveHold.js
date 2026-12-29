@@ -12,7 +12,7 @@ export const grip = (w, d) => w.r(d, 'tackling', 46) * 0.6 + top(w.G, d.p, ['str
 // Can he run this man over? Break Tackle, strength and weight at full speed, against a tackler's size, strength and Tackling.
 export function runsOver(w, c, d, sp) {
   const go = top(w.G, c.p, ['break_tackle', 'run_after_catch'], 40) * 0.5 + top(w.G, c.p, ['strength', 'toughness'], 50) * 0.25 + (lb(c) - 200) * 0.42 + (sp - 6) * 3.2, stay = w.r(d, 'tackling', 48) * 0.35 + top(w.G, d.p, ['strength', 'hit_power'], 50) * 0.4 + (lb(d) - 200) * 0.34;
-  return clamp(0.25 + (go - stay) / 90, 0.01, 0.6);
+  return clamp(0.22 + (go - stay) / 105, 0.01, 0.48);
 }
 
 // Whoever was blocking him (or being blocked by him) loses him.
@@ -44,7 +44,7 @@ function hang(w, c, h, d) {
 export function wrestle(w, c) {
   const h = c.hold, n = h.men.length, el = w.t - h.t0, sp = Math.hypot(c.vx, c.vy), d = h.men[0].d, sack = w.phase === 'pocket', edge = h.rip - grip(w, d), arm = h.men[0].how === 'arm';
   if (el < 0.12) return null;
-  const down = 4.1 * Math.exp(-edge / 34) * (1 + 0.95 * (n - 1)) * (sp < 2 ? 1.6 : 1) * (sack ? 1.5 : 1) * (arm ? 0.6 : 1), loose = (n > 1 ? 0.1 : arm ? 0.9 : 0.26) * Math.exp(edge / 17) * (sp < 1.5 ? 0.45 : 1);
+  const down = 4.1 * Math.exp(-edge / 34) * (1 + 0.95 * (n - 1)) * (sp < 2 ? 1.6 : 1) * (sack ? 1.5 : 1) * (arm ? 0.6 : 1), loose = (n > 1 ? 0.1 : arm ? 0.8 : 0.2) * Math.exp(edge / 21) * (sp < 1.5 ? 0.45 : 1);
   if (el > 1.35 || w.R.chance(1 - Math.exp(-down * DT))) return d;
   if (w.R.chance(1 - Math.exp(-loose * DT))) breakFree(w, c);
   return null;

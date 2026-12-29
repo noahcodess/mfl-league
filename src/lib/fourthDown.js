@@ -20,13 +20,19 @@ export function kickChance(G) {
   const missed = G.plays.some((p) => p.off === s.poss && (p.kind === 'fg' || p.kind === 'xp') && p.events.some((e) => e.type === 'kick' && e.good === false));
   return kickGuess(G, s.poss, dist) * (missed ? 0.92 : 1);
 }
-// What each choice is worth: { go, fg, punt } as chances to win. A choice he doesn't have is -1.
-export function fourthOptions(G) {
-  const s = G.s, v = view(G), pc = convert(G), pk = kickChance(G), y = s.ballOn, left = v.t - 6;
+// What each choice is worth: { go, fg, punt } as chances to win. A choice he doesn't have is -1. wait: seconds he lets run off first.
+export function fourthOptions(G, wait = 0) {
+  const s = G.s, v = view(G), pc = convert(G), pk = kickChance(G), y = s.ballOn, left = v.t - 6 - wait;
   if (s.ot) return overtimeOptions(G, v, pc, pk);
   const go = pc * (y + s.toGo >= 100 ? afterTouchdown(v, left) : ours(v, left, v.lead, Math.min(99, y + s.toGo + 3))) + (1 - pc) * theirs(v, left, v.lead, 100 - y);
   const fg = pk ? pk * afterScore(v, left, v.lead + 3) + (1 - pk) * theirs(v, left, v.lead, Math.max(20, 107 - y)) : -1;
   return { go, fg, punt: left <= 0 ? ifItEnded(v) : theirs(v, left, v.lead, Math.max(y > 55 ? 12 : 16, 62 - y)) };
+}
+// The kicking unit is coming on (a punt or a field goal, not going for it): is the clock his friend? Above 0, every second he lets run helps him
+// (tied, ahead, or nobody left to answer); below 0, he needs the time himself. null: he's going for it.
+export function kickPatience(G) {
+  const now = fourthOptions(G), kind = now.fg >= now.punt ? 'fg' : 'punt'; if (now.go > now[kind]) return null;
+  return fourthOptions(G, 23)[kind] - fourthOptions(G, 7)[kind];
 }
 // Overtime has no clock and no punts: each side gets the ball at the 30.
 function overtimeOptions(G, v, pc, pk) {

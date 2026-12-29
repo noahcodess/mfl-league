@@ -1,16 +1,25 @@
 // Logos painted onto the turf, the way real field paint looks: the grass texture and the mowing stripes show through the
-// paint, a few blades poke through as specks, and the edges are a touch soft. mono: the league logo in field paint, white
-// with black outlines (light parts white, dark parts black, and a black edge around the whole thing).
+// paint, a few blades poke through as specks, and the edges are a touch soft. edge: a black outline around it, so a light logo stands out on the grass.
 
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
+// The logo without the soft glow saved around it (it would fill in the gaps between small letters), trimmed to what's left.
+function crisp(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  try {
+    const all = x.getImageData(0, 0, c.width, c.height), d = all.data; let l = c.width, r = 0, t = c.height, b = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) { d[i + 3] = 0; continue; } const px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width); l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+    x.putImageData(all, 0, 0); const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1; o.getContext('2d').drawImage(c, -l, -t); return o;
+  } catch { return img; }
+}
+
 // ctx: the field canvas (world pixels). img: a loaded logo. (cx, cy): center. box: the size it fits in.
-export function paintLogo(ctx, img, cx, cy, box, { mono = false, seed = 1 } = {}) {
-  if (!img) return;
+export function paintLogo(ctx, logoImg, cx, cy, box, { edge = false, seed = 1 } = {}) {
+  if (!logoImg) return; const img = edge ? crisp(logoImg) : logoImg;
   const k = Math.min(box / img.width, box / img.height), W = Math.round(img.width * k), H = Math.round(img.height * k), P = 2;
   const x0 = Math.round(cx - W / 2) - P, y0 = Math.round(cy - H / 2) - P, w = W + P * 2, h = H + P * 2;
   const off = document.createElement('canvas'); off.width = w; off.height = h;
-  const o = off.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(img, P, P, W, H);
+  const o = off.getContext('2d'); o.imageSmoothingEnabled = edge; o.imageSmoothingQuality = 'high'; o.drawImage(img, P, P, W, H);   // edge: a detailed logo made small, so its pixels are blended instead of skipped
   let logo, turf;
   try { logo = o.getImageData(0, 0, w, h).data; turf = ctx.getImageData(x0, y0, w, h); } catch { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, x0 + P, y0 + P, W, H); return; }   // a logo we can't read: just draw it
   const g = turf.data, solid = (i) => logo[i * 4 + 3] > 110;
@@ -23,10 +32,9 @@ export function paintLogo(ctx, img, cx, cy, box, { mono = false, seed = 1 } = {}
     const i = y * w + x, q = i * 4, near = (dx, dy) => { const xx = x + dx, yy = y + dy; return xx >= 0 && yy >= 0 && xx < w && yy < h && solid(yy * w + xx); };
     let col = null, cover = 0.86;
     if (solid(i)) {
-      if (mono) col = lum(logo[q], logo[q + 1], logo[q + 2]) < 80 ? [22, 22, 22] : [250, 250, 246];
-      else col = [logo[q], logo[q + 1], logo[q + 2]];
+      col = [logo[q], logo[q + 1], logo[q + 2]];
       if (!near(-1, 0) || !near(1, 0) || !near(0, -1) || !near(0, 1)) cover *= 0.8;   // a soft edge
-    } else if (mono && (near(-1, 0) || near(1, 0) || near(0, -1) || near(0, 1) || near(-2, 0) || near(2, 0) || near(0, -2) || near(0, 2))) {
+    } else if (edge && (near(-1, 0) || near(1, 0) || near(0, -1) || near(0, 1))) {
       col = [18, 18, 18]; cover = 0.78;   // the black outline around it
     }
     if (!col) continue;

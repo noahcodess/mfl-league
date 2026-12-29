@@ -14,7 +14,7 @@ const qName = (q) => (q > 4 ? (q === 5 ? 'OT' : `OT${q - 4}`) : `Q${q}`);
 const clock = (c) => `${Math.floor(c / 60)}:${String(Math.round(c) % 60).padStart(2, '0')}`;
 
 export default function GameFinal({ game, home, away }) {
-  const box = useGameBox(game.id, true);
+  const box = useGameBox(game.id, true, game.kind === 'preseason');
   const people = useMemo(() => Object.fromEntries(getAllPlayers().map((p) => [p.id, p])), []);
   if (!box) return <p className="dim">Loading the box score…</p>;
   if (!box.result) return <p className="dim gf-none">📊 No stats were saved for this game.</p>;

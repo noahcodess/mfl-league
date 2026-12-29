@@ -15,7 +15,7 @@ function Side({ id, score, won, rec, done, tag }) {
   return (
     <div className={`lw-side${done && !won ? ' lost' : ''}${done && won ? ' won' : ''}`}>
       <TeamBadge team={t} size="md" />
-      <div className="lw-name"><b>{t?.name || id}</b><small>{recordText(rec[id])} · {tag}</small></div>
+      <div className="lw-name"><b>{t?.name || id}</b><small>{rec ? `${recordText(rec[id])} · ` : ''}{tag}</small></div>
       <span className="lw-score">{score ?? ''}</span>
     </div>
   );
@@ -26,8 +26,8 @@ function Side({ id, score, won, rec, done, tag }) {
 // the two coaches get a Join coaching room button. Click any card to open the game; your own game this week (not played
 // yet) opens your coaching room, unless you can run games (the commissioner, or the owner while testing): then every card
 // opens the game page (start, sim, watch) and your own game gets its coaching room button instead. In the playoffs (seedOf =
-// id -> seed) each team shows its seed, and the Craft Bowl is at this season's host stadium.
-export default function LiveWeekGames({ week, rec, teamId, canControl = false, seedOf = null }) {
+// id -> seed) each team shows its seed, and the Craft Bowl is at this season's host stadium. tools(game): anything extra along the bottom of a card.
+export default function LiveWeekGames({ week, rec, teamId, canControl = false, seedOf = null, tools = null }) {
   const stadiums = useStadiums(), rivals = useRivals(), states = useGameStates(week.games.map((g) => String(g.id))), plan = useCraftBowlPlan(currentSeason());
   if (!week.games.length) return <p className="dim">No games scheduled for this week yet.</p>;
   return (
@@ -46,10 +46,11 @@ export default function LiveWeekGames({ week, rec, teamId, canControl = false, s
               <span className="lw-status">{done ? finalText(st?.quarter) : isLive ? <span className="lw-live"><i className="live-pulse" />Live{st ? ` · ${quarterText(st.quarter)} ${gameClockText(st.quarter, clockLeft(st))}` : ''}</span>
                 : ''}</span>
             </div>
-            <Side id={g.away} score={started ? as : null} won={as > hs} rec={rec} done={done} tag={tag(g.away, 'Away')} />
-            <Side id={g.home} score={started ? hs : null} won={hs > as} rec={rec} done={done} tag={tag(g.home, 'Home')} />
+            <Side id={g.away} score={started ? as : null} won={as > hs} rec={g.kind === 'preseason' ? null : rec} done={done} tag={tag(g.away, 'Away')} />
+            <Side id={g.home} score={started ? hs : null} won={hs > as} rec={g.kind === 'preseason' ? null : rec} done={done} tag={tag(g.home, 'Home')} />
             <small className="lw-at">🏟️ {stadiums[host]?.name || getTeam(host)?.name}{isRivalry(g, rivals) && <span className="rival-badge">⚔️ Rivalry</span>}</small>
             {coach && (isLive || (canControl && !done)) && <a className="btn small lw-join" href={links.coaching(g.id)} onClick={(e) => e.stopPropagation()}>🎧 Join coaching room</a>}
+            {tools?.(g)}
           </li>
         );
       })}

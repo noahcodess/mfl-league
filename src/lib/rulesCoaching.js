@@ -1,0 +1,21 @@
+// The Rulebook's coaching rules: how every coach decides, and what he does in the tricky spots at the end of a half or a game. From coachView, fourthDown, clockStop,
+// simClock, simCalls and liveQb. Sections: { icon, title, rules: [text] }.
+export const COACHING_RULES = [
+  { icon: '🧠', title: 'Coaching Decisions', rules: [
+    'Every coach thinks the same way on every snap: what are our chances to win if we do this, and if we do that? He looks at the score, the clock, the down, the spot, both teams\' timeouts, his own kicker, and who gets the ball after halftime.',
+    'That decides 4th downs, two-point tries, tempo, timeouts, spikes, kneel-downs and onside kicks. A coach\'s personality and nerves only decide the close calls.',
+    'Nobody goes for it on 4th and long unless it\'s about the last chance they\'ll get.',
+    'Coaches adjust to what\'s happening. If inside runs aren\'t working he leans away from them (he doesn\'t quit on them), if his quarterback keeps getting hit he calls quicker throws and screens, and he likes a receiver who has a good matchup. The defense adjusts too.',
+    'A coach only knows what a real one would: the ratings and what has already happened. He never knows the coverage, who\'s having a good day, or how a play will turn out.',
+  ] },
+  { icon: '♟️', title: 'Late-Game Decisions', rules: [
+    'About to punt or kick on 4th down, tied or ahead late: he lets the clock run down first. The kicking unit only hurries on when his own team needs the time.',
+    'A runner in the clear with a small lead goes down at the 1 instead of scoring, if a first down is enough to kneel out the clock.',
+    'Down 9 to 11 in the last minute, he takes a makeable field goal on any down, because he needs two scores and there has to be time for the onside kick.',
+    'When a field goal beats him and the offense is almost in range, the defense doesn\'t sit back in prevent.',
+    'Killing the clock, a quarterback takes the sack instead of throwing it away (a throwaway stops the clock). With no timeouts and time running out, he does the opposite. On 4th down he never throws it away.',
+    'Backed up inside his own 5, he calls more runs and quick throws, so nobody gets caught in the end zone.',
+    'Going second in overtime after a stop, any score wins it, so he plays it safe and sets up the kick.',
+    'About half of coaches spend a timeout to ice the kicker before a last-second kick that ties or wins the game. It doesn\'t change his odds.',
+  ] },
+];

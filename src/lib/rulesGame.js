@@ -1,6 +1,7 @@
 // The Rulebook's game rules, in plain words, straight from how the game engine plays (simGame, simDrive, simClock,
 // livePlay, simKicks, simOnside, simOvertime, simKickTeams, stadiumPulse, simInjury). Keep it in step with the engine: when a game
 // rule changes, change it here too. Sections: { icon, title, rules: [text] }.
+import { COACHING_RULES } from './rulesCoaching.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { QUARTER_SECONDS } from './simGame.js';
 
@@ -40,13 +41,7 @@ export const gameRules = (S) => [
     'After a stoppage, the clock starts again on the next snap.',
     'If a quarter ends on a touchdown, the try after it still happens.',
   ] },
-  { icon: '🧠', title: 'Coaching Decisions', rules: [
-    'Every coach thinks the same way on every snap: what are our chances to win if we do this, and if we do that? He looks at the score, the clock, the down, the spot, both teams\' timeouts, his own kicker, and who gets the ball after halftime.',
-    'That decides 4th downs, two-point tries, tempo, timeouts, spikes, kneel-downs and onside kicks. A coach\'s personality and nerves only decide the close calls.',
-    'Nobody goes for it on 4th and long unless it\'s about the last chance they\'ll get.',
-    'Coaches adjust to what\'s happening. If inside runs aren\'t working he leans away from them (he doesn\'t quit on them), if his quarterback keeps getting hit he calls quicker throws and screens, and he likes a receiver who has a good matchup. The defense adjusts too.',
-    'A coach only knows what a real one would: the ratings and what has already happened. He never knows the coverage, who\'s having a good day, or how a play will turn out.',
-  ] },
+  ...COACHING_RULES,
   { icon: '💨', title: 'Hurry-Up', rules: [
     'No huddle: when seconds matter, everybody runs straight to his next spot and it\'s snapped in about 6 to 8 seconds. When there\'s a little more time, a quick huddle takes 10 to 12.',
     'Teams use it when it helps them win: usually the end of the 2nd quarter, or behind late, especially with no timeouts or to save the ones they have.',
@@ -162,7 +157,7 @@ export const gameRules = (S) => [
   ] },
   { icon: '💥', title: 'Tackling and Contact', rules: [
     'A tackle is a pair of arms around the runner. He slows down while his legs keep driving, help can jump on, and then he goes down or tears loose. About 1 in 7 tackle tries gets missed or broken, close to the NFL.',
-    'Break Tackle, strength and weight decide how long a runner stays up and how often he gets away. The best backs break about 1 on every 4 carries, the weakest about 1 on every 7. Tackling, strength and weight decide how well a defender holds on.',
+    'Break Tackle, strength and weight decide how long a runner stays up and how often he gets away. The best backs break about 1 on every 5 carries, the weakest about 1 on every 10. Tackling, strength and weight decide how well a defender holds on.',
     'A diving defender can bring him down at the ankles, miss, or trip him: he stumbles, slows down for a moment and keeps going.',
     'A runner at full speed can run a tackler over. It takes Break Tackle, strength and weight against the tackler\'s Tackling, Hit Power and size. It happens about once a game.',
     'Forward progress counts: a runner who gets pushed back is marked where he got to.',
@@ -191,8 +186,8 @@ export const gameRules = (S) => [
   ] },
   { icon: '🩹', title: 'Injuries in a Game', rules: [
     S('special_teams_injuries', 0) ? 'Players can get hurt on special teams plays too.' : 'Nobody can get hurt on a special teams play: kickoffs, punts, returns, field goals and extra points.',
-    'After every play a few players who took a hit (and sometimes one who didn\'t) have a tiny chance of getting hurt. About 1 injury every 3 games across both teams.',
-    'Toughness matters most, then age (21-year-olds bounce back, 26 and 27 break down), then Durability.',
+    'After every play a few players who took a hit (and sometimes one who didn\'t) have a tiny chance of getting hurt. It\'s rare: about 1 injury in a whole week of games.',
+    'Toughness matters most: a tough player gets hurt a little less often than normal, a soft one a little more. Age and Durability only nudge it.',
     'Some injuries (cramps, a stinger, a bruise) can heal during the game, and the player may come back in.',
   ] },
 ];

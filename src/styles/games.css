@@ -37,13 +37,6 @@
 .rivals { margin-top: 16px; } .rival-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
 .rival-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: var(--panel2); border-left: 4px solid #8b1e1e; }
 .rival-list em { color: var(--gold); } .rival-list .btn { margin-left: auto; } .vs { color: var(--dim); font-weight: 800; }
-.rival-add, .pre-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pre { display: grid; gap: 12px; } .pre-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.pre-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--panel2); border: 2px solid #000; }
-.live-games h2 { margin: 0 0 10px; } .live-games ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
-.live-games li { padding: 10px 12px; background: var(--panel); border: 2px solid #000; border-radius: 12px; animation: feed-in .4s ease-out both; }
-.live-games li.prime { background: linear-gradient(120deg, #1b1840, var(--panel)); border-color: #5b4bd6; }
-.lg-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; }
-.lg-window { color: #9fd0ff; font-weight: 800; } .lg-clock { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+.rival-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* the little scorecard: visitors @ home, then W or L and the score once it's played */
 

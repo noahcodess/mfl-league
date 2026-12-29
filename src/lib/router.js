@@ -13,6 +13,7 @@ export function parseHash(hash) {
   if (h === 'control') return { page: 'control' };
   if (h === 'control-accounts') return { page: 'control', tab: 'accounts' };
   if (h === 'control-deals') return { page: 'control', tab: 'offseason' };   // the deals waiting for approval
+  if (h === 'control-schedule') return { page: 'control', tab: 'schedule' };
   if (h === 'control-trades') return { page: 'control', tab: 'trades' };
   if (h === 'control-awards') return { page: 'control', tab: 'awards' };
   if (h === 'league') return { page: 'league' };
@@ -56,6 +57,7 @@ export const links = {
   awards: '#control-awards',
   deals: '#control-deals',
   tradeDesk: '#control-trades',
+  deskSchedule: '#control-schedule',
   contracts: '#my-contracts',
   freeAgents: '#free-agents',
   draft: '#draft',

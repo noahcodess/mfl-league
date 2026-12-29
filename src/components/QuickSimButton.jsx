@@ -32,7 +32,7 @@ export default function QuickSimButton({ game, home, away, gate }) {
         <Modal onClose={() => setStep(0)} className="confirm-modal">
           <h2>⚠️ Quick sim this game?</h2>
           <p>The whole game is played instantly. There's no broadcast, and coaches don't get to call key plays.</p>
-          <p className="dim">✅ The result is final the moment it's done: score, records and every player's stats are saved.</p>
+          <p className="dim">{game.kind === 'preseason' ? "It's preseason: the score and stat sheet are kept to look at, but nothing counts toward records, careers or injuries." : "✅ The result is final the moment it's done: score, records and every player's stats are saved."}</p>
           {err && <p className="notice bad">{err}</p>}
           <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Cancel</button><button className="btn" onClick={run}>Sim the game</button></div>
         </Modal>

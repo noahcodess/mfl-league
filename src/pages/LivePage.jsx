@@ -3,7 +3,7 @@ import LiveHeader from '../components/LiveHeader.jsx';
 import BirthdayView from '../components/BirthdayView.jsx';
 import FaLiveView from '../components/FaLiveView.jsx';
 import ResignLive from '../components/ResignLive.jsx';
-import LiveGames from '../components/LiveGames.jsx';
+import PreseasonView from '../components/PreseasonView.jsx';
 import LiveSeason from '../components/LiveSeason.jsx';
 import CeremonyLive from '../components/CeremonyLive.jsx';
 import LivePlayoffs from '../components/LivePlayoffs.jsx';
@@ -35,7 +35,7 @@ export default function LivePage({ viewer, canControl, reload }) {
       </div>
     );
   }
-  const bday = stage === 'birthday_soon' || stage === 'birthday', own = bday || stage === 'resign', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
+  const bday = stage === 'birthday_soon' || stage === 'birthday', own = bday || stage === 'resign' || stage === 'camp', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
   return (
     <div className="live">
       {stage !== 'season' && !own && stage !== 'fa' && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header; Birthday & Farewell, re-signing and free agency have their own */}
@@ -44,7 +44,7 @@ export default function LivePage({ viewer, canControl, reload }) {
       {bday && <><BirthdayView done={stage === 'birthday'} canControl={canControl} reload={reload} />{peek}</>}
       {stage === 'fa' && <><FaLiveView viewer={viewer} canControl={canControl} />{peek}</>}
       {stage === 'resign' && <><ResignLive canControl={canControl} reload={reload} />{peek}</>}
-      {stage === 'camp' && <LiveGames kind="preseason" />}
+      {stage === 'camp' && <><PreseasonView viewer={viewer} canControl={canControl} />{peek}</>}
       {stage === 'season' && <LiveSeason canControl={canControl} teamId={viewer?.team_id} />}
     </div>
   );

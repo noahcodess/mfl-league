@@ -29,12 +29,14 @@ const card = (g) => ({
   status: g.status === 'final' ? 'final' : 'upcoming', homeScore: g.home_score, awayScore: g.away_score, lines: [], rivalry: !!g.rivalry, startsAt: g.starts_at || null,
 });
 
-// weeks: the 12 regular-season weeks (records and standings only ever count these). playoffs: each round once it's set.
+export const preseasonWeek = (games) => ({ week: 0, games: (games || []).filter((g) => g.kind === 'preseason').sort((a, b) => (Date.parse(a.starts_at) || 9e15) - (Date.parse(b.starts_at) || 9e15) || a.id - b.id).map(card) });   // in kickoff order
+
+// weeks: the 12 regular-season weeks (records and standings only ever count these). playoffs: each round once it's set. preseason: games that never count.
 function fromGames(games) {
   const weeks = Array.from({ length: 12 }, (_, i) => ({ week: i + 1, games: [] }));
   games.filter((g) => g.kind === 'regular' && g.week >= 1 && g.week <= 12).forEach((g) => weeks[g.week - 1].games.push(card(g)));
   const playoffs = ROUNDS.map((r) => ({ ...r, games: games.filter((g) => g.kind === r.kind).map(card) })).filter((r) => r.games.length);
-  return { sample: false, current: weekNow(games), weeks, playoffs };
+  return { sample: false, current: weekNow(games), weeks, playoffs, preseason: preseasonWeek(games) };
 }
 
 // Every rivalry as a set of 'a|b' keys (both orders), for the ⚔️ Rivalry badge.
@@ -55,8 +57,8 @@ export const isRivalry = (g, rivals) => !!g.rivalry || rivals.has(`${g.home}|${g
 export function useGame(id) {
   const games = useSeasonGames(currentSeason());
   return useMemo(() => {
-    const seasons = [games?.some((g) => g.kind === 'regular') ? fromGames(games) : null, getSampleSeason()];
-    for (const s of seasons.filter(Boolean)) for (const w of [...s.weeks, ...(s.playoffs || [])]) { const g = w.games.find((x) => String(x.id) === String(id)); if (g) return { game: g, season: s }; }
+    const seasons = [games?.some((g) => g.kind === 'regular' || g.kind === 'preseason') ? fromGames(games) : null, getSampleSeason()];
+    for (const s of seasons.filter(Boolean)) for (const w of [...s.weeks, ...(s.playoffs || []), ...(s.preseason ? [s.preseason] : [])]) { const g = w.games.find((x) => String(x.id) === String(id)); if (g) return { game: g, season: s }; }
     return null;
   }, [games, id]);
 }

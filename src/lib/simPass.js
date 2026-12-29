@@ -7,7 +7,7 @@ import { blockerOf, rushMove } from './liveTrench.js';
 import { batText } from './liveBat.js';
 
 const SCORES = ['TOUCHDOWN!'];
-const by = (w) => (w.tackler ? `. Tackle by ${w.tackler.p.last}` : w.out.why === 'oob' ? ', out of bounds' : '');
+const by = (w) => (w.sat ? '. He could have walked in, but he goes down at the 1: the clock can run out' : w.tackler ? `. Tackle by ${w.tackler.p.last}` : w.out.why === 'oob' ? ', out of bounds' : '');
 const ends = (w, o) => ({ td: w.out.why === 'td' && w.dir > 0, oob: w.out.why === 'oob', forced: !!w.out.forced, time: w.t + 1.5, fumble: w.fum || null, reach: w.reach || null, ...o });
 
 function pressure(w, play) {   // who got to him, and who was supposed to stop it
@@ -52,7 +52,7 @@ function sacked(G, play, w, qb) {
 
 function scramble(play, w, qb) {
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot); stat(play, qb, 'car'); stat(play, qb, 'ryds', gain); stat(play, qb, 'rlong', gain); if (o.td) stat(play, qb, 'rtd');
-  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} escapes and runs it in... ${SCORES[0]}` : `${qb.last} scrambles for ${gain}${w.slid ? ' and slides down' : by(w)}.`;
+  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} escapes and runs it in... ${SCORES[0]}` : `${qb.last} scrambles for ${gain}${w.slid && !w.sat ? ' and slides down' : by(w)}.`;
   return { gain, ...o };
 }
 export { by as tackledBy, ends };

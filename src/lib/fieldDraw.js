@@ -38,8 +38,8 @@ export function drawField(ctx, team, art = {}, look = {}) {
   r(FX0, FY0, FW, 3, LINE); r(FX0, FY1 - 3, FW, 3, LINE); r(FX0, FY0, 3, FH, LINE); r(FX1 - 3, FY0, 3, FH, LINE);
   yardNumbers(r);
 
-  // the logos are painted on the turf (fieldPaint): the MFL logo in white and black field paint, the team's in its colors
-  paintLogo(ctx, art.leagueLogo, yardX(25), MID_Y, 7 * YD, { mono: true, seed: 25 }); paintLogo(ctx, art.leagueLogo, yardX(75), MID_Y, 7 * YD, { mono: true, seed: 75 });
+  // the logos are painted on the turf (fieldPaint): both in their real colors, the league's smaller
+  paintLogo(ctx, art.leagueLogo, yardX(25), MID_Y, 5.4 * YD, { edge: true, seed: 25 }); paintLogo(ctx, art.leagueLogo, yardX(75), MID_Y, 5.4 * YD, { edge: true, seed: 75 });
   paintLogo(ctx, art.teamLogo, yardX(50), MID_Y, 13 * YD, { seed: 50 });
 
   [[yardX(0), FY0], [yardX(0), FY1], [FX0, FY0], [FX0, FY1], [yardX(100), FY0], [yardX(100), FY1], [FX1, FY0], [FX1, FY1]]

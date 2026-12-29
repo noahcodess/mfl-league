@@ -7,7 +7,7 @@ import { crowdEnergy } from './stadiumPulse.js';
 import { injuryReturns } from './simInjury.js';
 import { momentumStart, cool } from './momentum.js';
 import { tempo, gear, PLAY_CLOCK } from './simClock.js';
-import { clockStop, canKneel } from './clockStop.js';
+import { clockStop, canKneel, iceKicker } from './clockStop.js';
 import { makePlan } from './coachPlan.js';
 import { halftimeTalk } from './coachEyes.js';
 import { starTruth } from './starTruth.js';
@@ -58,6 +58,7 @@ export function stepGame(G) {
       if (!warn) { s.rush = stop ? (run < 10 ? 2 : 0) : g.rush; G.spikeNow = !!stop; const last = G.plays[G.plays.length - 1]; if (s.rush && last) last.hurry = s.rush; }   // hurry: the play before a no-huddle snap ends in a hurry too
     }
   } else s.snapClock = G.R.int(8, 13);   // after a stoppage the 24 starts fresh and most snaps come with about 10 left
+  const ice = iceKicker(G); if (ice && !G.timeouts.some((x) => x.n === G.plays.length + 1)) { s.to[ice] -= 1; s.snapClock = G.R.int(10, 16); G.timeouts.push({ n: G.plays.length + 1, side: ice, quarter: s.quarter, clock: s.clock }); }
   return scrimmage(G);
 }
 

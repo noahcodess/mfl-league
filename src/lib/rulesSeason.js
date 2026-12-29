@@ -20,6 +20,7 @@ export const seasonRules = (S) => [
     'The conference champion is the team with the best record in its conference: its 1 seed.',
     'Playoff appearances count every team in the Quarterfinals. Craft Bowl appearances count both teams in it.',
     'All-time records count every regular season and playoff game (and the Cup Classic games before Season 8). Preseason games don\'t count.',
+    'The commissioner can set up to 10 preseason games before Week 1. They\'re optional and nothing in them counts: the score and stat sheet are only there to look at, and an injury doesn\'t carry over.',
     'Player records, team records, all-time wins, playoff trips and Craft Bowls update after every game.',
     'Coach records count from Season 8: each season goes to the coach who finished it with the team. They and the list of official seasons update once a year, in History week.',
     'Totals through Season 7 come from the MFL History posts.',

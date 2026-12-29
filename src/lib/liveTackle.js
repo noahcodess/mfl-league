@@ -4,7 +4,7 @@
 import { addEvent, mph } from './simReport.js';
 import { clamp, odds, top, stat, val } from './simCore.js';
 import { WIDE, gap } from './liveWorld.js';
-import { slides } from './liveScramble.js';
+import { slides, sitsDown } from './liveScramble.js';
 import { seize, wrestle, runsOver, legs, grip as hands } from './liveHold.js';
 
 const DODGE = [['elusiveness', 'juke'], ['break_tackle', 'stiff arm'], ['run_after_catch', 'stiff arm'], ['agility', 'spin'], ['break_sack', 'shake']];
@@ -18,7 +18,7 @@ export function contact(w) {
     for (const d of c.off ? w.dee : w.off) if (c.hold.men.length < 3 && d.down <= t && d.stun <= t && d.tie !== c.tie && (!d.tie || w.R.chance(0.1)) && gap(d, c) < 1.45 && w.R.chance(0.5)) seize(w, d, c, (d.x - c.x) * w.dir > 0.2 ? 'hug' : 'back');
     return;
   }
-  if (slides(w, c)) return;
+  if (sitsDown(w, c) || slides(w, c)) return;
   for (const d of c.off ? w.dee : w.off) {
     if (d.down > t || d.noTry > t) continue;
     const dx = c.x - d.x, dy = c.y - d.y, g = Math.hypot(dx, dy); if (g > 1.75) continue;
@@ -33,12 +33,12 @@ export function contact(w) {
 }
 
 function attempt(w, d, c, { held, dive, front }) {
-  const { G, R, play } = w, sp = Math.hypot(c.vx, c.vy), elude = top(G, c.p, ['elusiveness', 'break_tackle', 'run_after_catch', 'break_sack'], 40) * 0.65 + val(G, c.p, 'speed', 50) * 0.2 + (c.p.r.vision != null || c.p.r.route_running != null ? 11 : 9);
+  const { G, R, play } = w, sp = Math.hypot(c.vx, c.vy), elude = top(G, c.p, ['elusiveness', 'break_tackle', 'run_after_catch', 'break_sack'], 40) * 0.56 + 5.6 + val(G, c.p, 'speed', 50) * 0.2 + (c.p.r.vision != null || c.p.r.route_running != null ? 11 : 9);
   const sure = w.r(d, 'tackling', 45) * 0.62 + w.r(d, 'pursuit', 50) * 0.18 + w.r(d, 'speed', 50) * 0.2;
   let p = clamp(odds(sure - elude * (1 - c.ran) + (w.phase === 'pocket' ? 25 : 41) + (sp < 3.5 ? 12 : sp < 6 ? 5 : 0) + (front ? 0 : 3) + (w.hits || 0) * 9 - (c.off && sp > 8.5 && front ? 5 : 0) - (w.kick?.slip || 0), 16), 0.5, 0.975);
   if (d.key === 'K') p *= 0.5;   // kickers aren't tacklers
   if (held) p *= 0.09; else if (dive) p *= 0.6; if (w.t < (c.tk || 0) && !front) p *= 0.7;
-  p = 1 - (1 - p) * (dive ? 0.8 : held ? 1 : w.kick ? 0.9 : 0.56);   // getting there is most of it: some of these he still has to fight out of
+  p = 1 - (1 - p) * (dive ? 0.76 : held ? 1 : w.kick ? 0.9 : 0.47);   // getting there is most of it: some of these he still has to fight out of
   if (R.chance(p)) {
     const edge = legs(w, c) - hands(w, d), closing = -((c.vx - d.vx) * (c.x - d.x) + (c.vy - d.vy) * (c.y - d.y)) / (gap(c, d) || 1), pop = (w.r(d, 'hit_power', 52) - 50) / 45;
     if (dive) {

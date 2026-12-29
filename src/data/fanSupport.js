@@ -26,7 +26,7 @@ const demoSeasons = () => getTeams().map((t) => { const w = Math.round(Math.max(
 
 // This season for one team from the finished games before `beforeWeek` (all of them when null): record, points, streak.
 function seasonSoFar(teamId, games, beforeWeek, row) {
-  const done = (games || []).filter((g) => (g.home === teamId || g.away === teamId) && g.status === 'final' && g.home_score != null && (beforeWeek == null || g.week < beforeWeek))
+  const done = (games || []).filter((g) => (g.home === teamId || g.away === teamId) && g.kind !== 'preseason' && g.status === 'final' && g.home_score != null && (beforeWeek == null || g.week < beforeWeek))
     .sort((a, b) => a.week - b.week);
   const now = { w: 0, l: 0, pf: 0, pa: 0, streak: 0, playoff: beforeWeek == null && row?.playoff !== 'missed' ? row?.playoff : 'missed' };
   done.forEach((g) => { const us = g.home === teamId ? g.home_score : g.away_score, them = g.home === teamId ? g.away_score : g.home_score, won = us > them;

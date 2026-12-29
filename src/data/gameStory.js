@@ -19,8 +19,8 @@ export function useGameStory(gameId, ids) {
   const [ctx, setCtx] = useState(null), key = ids.join(',');
   useEffect(() => {
     let live = true;
+    if (!gameId || !ids.length) { setCtx(null); return undefined; }   // test and preseason games: nothing in them is history
     if (DEMO) { setCtx(demoStory(ids, gameId)); return undefined; }
-    if (!gameId || !ids.length) { setCtx(null); return undefined; }
     db.rpc('history_context', { p_game: gameId, p_players: ids }).then(({ data, error }) => { if (live) setCtx(error ? null : data); });
     return () => { live = false; };
   }, [gameId, key]); // eslint-disable-line react-hooks/exhaustive-deps

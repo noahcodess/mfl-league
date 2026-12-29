@@ -10,6 +10,7 @@ import { throwBall } from './liveThrow.js';
 import { drawFlag } from './liveJam.js';
 import { pocketTime } from './liveTrench.js';
 import { takeOff, betterRun, runForIt, noWay } from './liveScramble.js';
+import { clockGoal } from './simClock.js';
 
 const DROP = { quick: [-6.2, 0.85], short: [-6.9, 1.15], medium: [-7.7, 1.45], deep: [-8.2, 1.7] };
 
@@ -18,6 +19,10 @@ export function setQb(w) {
   const see = w.r(q, 'vision', 55), arm = w.r(q, 'throw_power', 60);
   Object.assign(q, { depth: Math.max(depth, w.back - 6), first: first + (under ? 0.2 : 0) + (call.pa ? 0.45 : 0) + (call.flea ? 0.75 : 0) + (call.screen ? -0.25 : 0), look: 0.4 - 0.2 * skill(see, 45, 92), noise: 0.35 + (1 - skill(see, 45, 90)) * 2.8, arm, eyes: skill(see, 40, 95), bold: q.p.style === 'gunslinger' ? 1 : 0,
     legs: w.r(q, 'speed', 50) * 0.5 + w.r(q, 'break_sack', 50) * 0.5, order: [...new Set([...(call.read || []), 'WR1', 'WR2', 'TE', 'RB'])].map((k) => O[k]).filter((r) => w.runners.includes(r)), k: 0, at: null, seen: {}, roll: md.rollout ? Math.sign(O[call.read?.[0]]?.y0 || 1) : 0 });
+  const s = w.G.s, late = s.quarter === 4 && !s.ot, goal = clockGoal(w.G), up = s.score[s.poss] - s.score[w.G.defSide];
+  q.eat = late && up > 0 && goal === 'run' && s.clock <= 150 && s.down < 4;                                  // killing the clock: a sack keeps it running, a throwaway stops it for them
+  q.must = s.down === 4 || (up < 0 && late && s.clock <= 6);                                                  // the last chance: throwing it away is the same as losing
+  q.quick = !q.must && goal === 'stop' && !s.to[s.poss] && s.clock <= 45 && s.quarter % 2 === 0 && !s.ot;     // no timeouts, clock dying: anything but a sack
   q.brain = think;
 }
 
@@ -83,6 +88,7 @@ function fire(q, w, r, x, hurried = false, bait = false) {   // bait: thrown up 
 function underFire(q, w, threat) {
   const { R } = w, can = w.runners.filter((r) => r.route.ripe || r.x > 2 || r.key === 'RB').map((r) => ({ r, x: room(w, r) })).filter((o) => !noWay(w, q, o.x)).map((o) => ({ ...o, s: o.x.sep + R.gauss(0, q.noise * 0.95) - Math.max(0, o.x.d - 18) * 0.09 - (o.r.key === 'RB' ? 0.6 : 0) })).sort((a, b) => b.s - a.s)[0];
   if (can && can.s > 0.25 - q.bold * 0.7 - R.r() * 0.6) return fire(q, w, can.r, can.x, true);
+  if (q.quick && !w.scramble && R.chance(0.6)) return toss(q, w);
   const run = clamp((q.legs - 38) / 55 + (q.p.style === 'scrambler' ? 0.22 : 0), 0.08, 0.7);
   if (!w.scramble && R.chance(run)) return flush(q, w, threat);
   const out = Math.abs(q.y) > 4.6; if (R.chance(out ? 0.6 : 0.14 + skill(w.r(q, 'vision', 55)) * 0.14)) return toss(q, w);
@@ -97,7 +103,12 @@ function flush(q, w, threat) {
   w.scramble = 'roll'; q.roll = threat ? (threat.d.y > q.y ? -1 : 1) : w.R.chance(0.5) ? 1 : -1; if (Math.abs(q.y) > 9) q.roll = -Math.sign(q.y) || 1; q.moving = q.roll;
   addEvent(w.play, 'pocket', w.t, { qb: q.id, move: 'escape' });
 }
-function toss(q, w) { if (q.release) return; q.release = { at: w.t + 0.15, r: null }; w.act('windup', { id: q.id }); }
+// Getting rid of it, unless that's the wrong thing to do right now.
+function toss(q, w) {
+  if (q.release || (q.eat && q.x + w.G.s.ballOn > 2)) return;
+  if (q.must) { const b = w.runners.map((r) => ({ r, x: room(w, r) })).filter((o) => !noWay(w, q, o.x) && o.x.d < 58).sort((m, n) => n.x.sep + (n.x.x >= w.G.s.toGo ? 1.5 : 0) - m.x.sep - (m.x.x >= w.G.s.toGo ? 1.5 : 0))[0]; if (b) return fire(q, w, b.r, b.x, true); }
+  q.release = { at: w.t + 0.15, r: null }; w.act('windup', { id: q.id });
+}
 
 function move(q, w, threat) {
   const t = w.t, near = threat && threat.eta < 0.62 ? threat.d : null;

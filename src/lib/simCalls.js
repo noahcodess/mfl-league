@@ -42,6 +42,8 @@ function play(G, must) {
     - 0.05 * underFire(plan)                                                           // can't protect him: hand it off a little more
     + (hurry ? 0 : Math.max(-0.05, Math.min(0.05, (G.hot?.[side] || 0) * 0.015)));     // a hot quarterback keeps throwing
   pass += Math.max(-0.16, Math.min(0.16, lean));
+  const backed = s.ballOn <= 4 && !hurry, answer = s.ot && G.otSecond && up === 0;   // backed: his own end zone is right behind him. answer: overtime, and any score wins it
+  if (backed) pass -= 0.14; if (answer) pass -= s.down === 3 && s.toGo > 6 ? 0.1 : 0.28;   // nothing that can lose the game: get closer and kick it
   if (hurry) pass = Math.max(pass, 0.85);
   // racing the clock: throw it, unless a field goal is enough and he's close (then a safe run to set it up is fine) or there are
   // timeouts and room for a draw to catch them dropping. Needing a touchdown late, there's no time for runs at all.
@@ -68,6 +70,8 @@ function depth(G, plan, ctx, must, up, t) {
   if (s.down === 2 && s.toGo <= 3) w.deep *= 2.2;                                 // 2nd and short: the shot play
   if (ctx.hurry && t < 40 && roomDeep) { w.deep *= 1.6; w.medium *= 1.3; }
   if (ctx.clock) { w.deep *= 0.4; w.quick *= 1.4; }
+  if (s.ballOn <= 4 && !ctx.hurry) { w.deep *= 0.45; w.quick *= 1.8; }            // no long drops in his own end zone: that's a safety
+  if (s.ot && G.otSecond && up === 0) { w.deep *= 0.4; w.medium *= 0.7; w.quick *= 1.4; }
   const lean = SCHEME_LEAN[plan.off]?.depth || {}, pull = schemePull(G);
   for (const k of Object.keys(w)) w[k] *= soften(lean[k], pull) * working(plan, k);
   const fire = underFire(plan); w.quick *= 1 + 1.6 * fire; w.short *= 1 + 0.5 * fire; w.deep *= 1 - 0.4 * fire; w.medium *= 1 - 0.15 * fire;   // sacked a lot lately: get it out of his hands

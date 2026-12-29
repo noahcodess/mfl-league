@@ -1,6 +1,6 @@
 // Stopping the clock, and ending the game: when either coach burns a timeout, when the offense spikes it, when it lets the
 // clock run down to kick the winner with nothing left on it, and when it can just take a knee. Same brain for bots and people's teams.
-import { view, worth, ifItEnded } from './coachView.js';
+import { view, worth, ifItEnded, afterScore } from './coachView.js';
 import { gear, PLAY_CLOCK } from './simClock.js';
 import { fourthOptions } from './fourthDown.js';
 import { kickGuess, kickRange } from './simKicks.js';
@@ -50,9 +50,28 @@ export function clockStop(G) {
   return null;
 }
 
+// Down 9 to 11 inside the last minute he needs two scores, and it doesn't matter which comes first: take the three now, while there's time for the onside kick.
+function twoScores(G, v) {
+  const s = G.s; if (s.quarter !== 4 || s.clock > 60 || v.lead > -9 || v.lead < -11 || (s.ballOn >= 90 && s.clock > 25)) return false;
+  const kick = afterScore(v, v.t - 5, v.lead + 3); return makeIt(G) > 0.6 && kick > 0.0002 && kick >= 0.9 * worth(v);
+}
+// A field goal that wins it or ties it with nothing left on the clock, and the defense still has a timeout: some coaches ice the kicker. It never bothers a good one.
+export function iceKicker(G) {
+  const s = G.s, v = view(G), d = s.poss === 'home' ? 'away' : 'home', key = `${s.quarter}|${s.clock}|${s.poss}`; if (s.quarter !== 4 || s.clock > 8 || !s.to[d] || v.lead > 0 || v.lead < -3 || G.iced === key) return null;
+  const w = s.down === 4 ? fourthOptions(G) : null; if (w ? w.fg <= Math.max(w.go, w.punt) : !kickNow(G)) return null;
+  G.iced = key; return G.R.chance(0.5) ? d : null;
+}
+
+// Ahead late with a runner in the clear: if a first down (got: he has it) means the knees left run out the clock, the smart thing is to go down at the 1. A touchdown
+// would only give them the ball back.
+export function sitOnIt(G, got) {
+  const s = G.s, v = view(G); if (s.quarter !== 4 || s.ot || v.lead < 1 || v.lead > 8) return false;
+  const down = got ? 1 : s.down + 1, knees = Math.max(0, 4 - down); return s.clock - 5 <= knees * (PLAY_CLOCK + 1) - Math.min(v.toD, knees) * PLAY_CLOCK;
+}
+
 // The clock is nearly gone and there's a down left: kick now, or is there time for one more play first?
 export function kickNow(G) {
-  const s = G.s, v = view(G); if (!halfClock(s) || s.clock > 15 || !fgHelps(v)) return false;
+  const s = G.s, v = view(G); if (twoScores(G, v)) return true; if (!halfClock(s) || s.clock > 15 || !fgHelps(v)) return false;
   const pk = makeIt(G); if (s.clock <= 7) return pk > 0.06 && !(v.half === 1 && pk < 0.1);
   const another = s.clock >= 13 || (v.to > 0 && s.clock >= 9);   // time to run one and still get the kick off
   return pk > 0.93 && v.lead > -3 ? true : !another && pk > 0.2;

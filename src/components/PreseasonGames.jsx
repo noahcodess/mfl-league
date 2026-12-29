@@ -1,44 +1,36 @@
 import React, { useState } from 'react';
+import LiveWeekGames from './LiveWeekGames.jsx';
+import PreseasonAdd from './PreseasonAdd.jsx';
+import Menu from './Menu.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
-import GameOdds from './GameOdds.jsx';
-import { useSeasonGames, createPreseason, deletePreseason, WINDOWS } from '../data/games.js';
-import { getTeams, currentSeason } from '../data/teams.js';
+import { useSeasonGames, deletePreseason, setGameTime, setGameWindow } from '../data/games.js';
+import { preseasonWeek } from '../data/liveSeason.js';
+import { WINDOW_OPTIONS, PRESEASON_MAX } from '../data/preseason.js';
+import { toInput } from '../data/schedule.js';
+import { currentSeason } from '../data/teams.js';
 
-// Commissioner's Desk → Schedule → Preseason: one-off games after the draft. Pick both teams, a broadcast window and a
-// kickoff. Coaches see them on the Live tab with a countdown.
-export default function PreseasonGames({ canControl }) {
-  const [version, setVersion] = useState(0);
-  const [f, setF] = useState({ home: '', away: '', win: '', at: '' });
-  const [error, setError] = useState('');
-  const games = (useSeasonGames(currentSeason(), version) || []).filter((g) => g.kind === 'preseason');
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+// The preseason games, on the Live tab and in the Commissioner's Desk (Schedule, Preseason): the same tiles a week of the season gets, up to 10, and none of them
+// count. The commissioner adds games here, and each one that hasn't been played gets its show, its kickoff time and Remove right on the tile. Tap a tile to play or sim it.
+export default function PreseasonGames({ canControl, teamId }) {
+  const [version, setVersion] = useState(0), [error, setError] = useState('');
+  const all = useSeasonGames(currentSeason(), version);
+  if (!all) return <p className="mt-none">Loading the games...</p>;
+  const week = preseasonWeek(all), n = week.games.length;
   const act = async (fn) => { setError(''); try { await fn(); setVersion((v) => v + 1); } catch (e) { setError(e.message); } };
-  return (
-    <div className="pre">
-      <section className="card">
-        <h3>🏟️ Set up a preseason game</h3>
-        <div className="pre-form">
-          <select value={f.away} onChange={set('away')} disabled={!canControl}><option value="">Away team</option>{getTeams().map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-          <span className="vs">@</span>
-          <select value={f.home} onChange={set('home')} disabled={!canControl}><option value="">Home team</option>{getTeams().filter((t) => t.id !== f.away).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-          <select value={f.win} onChange={set('win')} disabled={!canControl}><option value="">📺 Window (optional)</option>{WINDOWS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
-          <input type="datetime-local" value={f.at} onChange={set('at')} disabled={!canControl} />
-          <ConfirmButton className="btn small" label="Add game" disabled={!canControl || !f.home || !f.away} title="Add this preseason game?" yes="Add it"
-            text="Every coach gets a notice, and it shows on the Live tab." onConfirm={() => act(async () => {
-              await createPreseason(f.home, f.away, f.at ? new Date(f.at).toISOString() : null, f.win); setF({ home: '', away: '', win: '', at: '' });
-            })} />
-        </div>
-        {error && <p className="form-error">{error}</p>}
-      </section>
-      <section className="card">
-        <h3>Preseason games <span className="count">{games.length}</span></h3>
-        {games.length ? (
-          <ul className="pre-list">{games.map((g) => (
-            <li key={g.id}><GameOdds game={g} /><span className="dim">{g.starts_at ? new Date(g.starts_at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'No kickoff yet'}</span>
-              {canControl && g.status === 'scheduled' && <ConfirmButton className="btn small ghost" label="Remove" title="Remove this game?" yes="Remove" text="It disappears from the Live tab." onConfirm={() => act(() => deletePreseason(g.id))} />}</li>
-          ))}</ul>
-        ) : <p className="dim">No preseason games yet. Most seasons won't have any, and that's fine.</p>}
-      </section>
+  const tools = (g) => canControl && g.status !== 'final' && (
+    <div className="pre-tools" onClick={(e) => e.stopPropagation()}>
+      <Menu label="Broadcast" value={g.window || ''} options={WINDOW_OPTIONS} onPick={(v) => act(() => setGameWindow(g.id, v))} />
+      <input type="datetime-local" aria-label="Kickoff" value={g.startsAt ? toInput(g.startsAt) : ''} onChange={(e) => act(() => setGameTime(g.id, e.target.value ? new Date(e.target.value).toISOString() : null))} />
+      <ConfirmButton className="mt-link" label="Remove" title="Remove this game?" yes="Remove it" text="It disappears from the Live tab." onConfirm={() => act(() => deletePreseason(g.id))} />
     </div>
+  );
+  return (
+    <section className="mt-sec pre">
+      <header><h2>Preseason games</h2><p>{n > 0 && <><b>{n}</b> of {PRESEASON_MAX}. </>}Nothing in them counts</p></header>
+      {n ? <LiveWeekGames week={week} rec={{}} teamId={teamId} canControl={canControl} tools={tools} />
+        : <p className="mt-none">{canControl ? 'No games yet. Add up to 10 below, or skip them: they\'re optional.' : 'The commissioner hasn\'t set any preseason games.'}</p>}
+      {canControl && (n < PRESEASON_MAX ? <PreseasonAdd act={act} /> : <p className="mt-none">That's all {PRESEASON_MAX}. Remove one to add another.</p>)}
+      {error && <p className="form-error">{error}</p>}
+    </section>
   );
 }

@@ -22,10 +22,6 @@
 .numreq-sent { color: var(--good); font-weight: 600; }
 .uniforms { display: grid; gap: 16px; }
 @media (max-width: 640px) { .jersey-editor { grid-template-columns: 1fr; } .je-part { grid-template-columns: 1fr 44px; } .je-swatches { grid-column: 1 / -1; } }
-.game-uniforms { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 6px 10px 2px; background: linear-gradient(#2f6b2a, #24561f); border: 2px solid #183d14; }
-.game-uniforms span { display: flex; align-items: flex-end; gap: 6px; }
-.game-uniforms span:last-child { flex-direction: row-reverse; }
-.game-uniforms small { font-size: 11px; color: #dfe8dc; padding-bottom: 4px; }
 .te-jerseys .jersey-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .te-jerseys .jersey-stage { padding: 6px 6px 2px; }
 .sp-note { font-size: 13px; margin: 0 0 10px; }
@@ -36,7 +32,6 @@
 .sp-fans { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); cursor: pointer; white-space: nowrap; }
 .sp-fans.on { color: var(--gold); }
 .sp-fans i { width: 12px; height: 12px; border: 2px solid var(--line); display: inline-block; }
-.game-uniforms.special { border-color: var(--gold); }
 .sp-pick select { background: var(--panel2); color: var(--text); border: 2px solid var(--line); }
 
 /* Drip tab: the player on the field, the helmet close-up, kit switcher and the drip editor. */

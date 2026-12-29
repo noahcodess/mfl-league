@@ -1,7 +1,7 @@
 // Injuries in the engine. After every play, the players who took a hit (the ball carrier and his tackler, a sacked QB and
 // the man who got him), a lineman in the trenches and one player who might pull something on his own each get a tiny
-// chance of getting hurt. Toughness decides most of it, then age (21-year-olds bounce back, 26 and 27 break down), then his
-// Durability rating. It's never likely for anyone: about one injury every three games across both teams. He goes down,
+// chance of getting hurt. Toughness matters most (a tough one a bit less often, a soft one a bit more), then age, then his
+// Durability rating. All of that only leans on it a little. It's rare for anyone: about one injury in a whole week of games (8 games). He goes down,
 // the best backup at his spot takes over, and the kind that can heal in a game (cramps, a stinger) may let him back in.
 // There is no fatigue between plays: every snap starts fresh. Nobody gets hurt on special teams (kickoffs, punts, field goals, extra points
 // and their returns) unless the commissioner turned that on (opts.kickInjuries).
@@ -11,14 +11,14 @@ import { overall } from './simLineup.js';
 import { pickInjury, severity, SEASON } from './injuryTypes.js';
 
 const KICKS = ['kickoff', 'onside', 'punt', 'fg', 'xp'];
-const BASE = 0.0026;   // tuned for about 0.3 injuries a game
-const AGE = { 21: 0.75, 22: 0.8, 23: 0.88, 24: 0.97, 25: 1.08, 26: 1.3, 27: 1.5 };
+const BASE = 0.00055;   // tuned for about one injury per 8 games
+const AGE = { 21: 0.88, 22: 0.91, 23: 0.95, 24: 1, 25: 1.04, 26: 1.12, 27: 1.2 };
 const LINE_O = ['OT1', 'OG1', 'C', 'OG2', 'OT2'], LINE_D = ['DE1', 'DT1', 'DT2', 'DE2', 'DL'], SKILL = ['RB', 'WR1', 'WR2', 'WR3', 'TE', 'CB1', 'CB2', 'SS', 'FS', 'LB1', 'LB2'];
 
-// How breakable he is, about 0.1 (tough and young) to 4 (soft and 27). 1 = an average player.
+// How breakable he is, about 0.7 (tough and young) to 1.7 (soft and 27). 1 = an average player.
 export function frailty(G, p) {
-  const tough = val(G, p, 'toughness', 60), t = clamp(((100 - tough) / 38) ** 1.7, 0.08, 3);
-  const age = AGE[p.age] ?? (p.age > 27 ? 1.6 : 0.75), dur = clamp((1.6 - (p.durability ?? 67) / 100) / 0.93, 0.7, 1.4);
+  const tough = val(G, p, 'toughness', 60), t = tough >= 62 ? 1 - Math.min(38, tough - 62) * 0.006 : 1 + Math.min(32, 62 - tough) * 0.0125;
+  const age = AGE[p.age] ?? (p.age > 27 ? 1.2 : 0.88), dur = clamp((1.6 - (p.durability ?? 67) / 100) / 0.93, 0.85, 1.15);
   return t * age * dur;
 }
 

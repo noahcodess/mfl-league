@@ -26,11 +26,13 @@ const demoRegular = () => makeSchedule(getTeams(), {}, (() => { let s = 7; retur
     return { id: i + 1, ...g, kind: 'regular', rivalry: rival, slot: null, status: fin ? 'final' : 'scheduled', home_score: fin ? 13 + ((i * 7) % 25) : null, away_score: fin ? 10 + ((i * 11) % 27) + ((i % 3) ? 0 : 1) : null, starts_at: null, prime: DEMO_WIN || (i % 8 === 7 ? 'sun_night' : null),
       odds: { home_win: p, away_win: 1 - p, rating: lop >= 0.32 ? 'blowout' : lop <= 0.1 ? 'great' : lop <= 0.15 ? 'good' : lop <= 0.25 ? 'okay' : 'bad', keys: [] } };
   });
-const demoGames = () => { const reg = demoRegular(); return [...reg, ...demoPlayoffGames(reg)]; };
+const at = (h) => new Date(Date.now() + h * 3600e3).toISOString(), demoPre = () => (new URLSearchParams(window.location.search).get('step') !== '4' ? [] : [['snm', 'void', 'sun_night', 27], ['ocm', 'dst', null, null], ['ocn', 'crf', 'sun_day', -20]])
+  .map(([home, away, prime, h], i) => ({ id: 901 + i, week: 1, slot: null, home, away, kind: 'preseason', prime, starts_at: h == null ? null : at(h), status: h < 0 ? 'final' : 'scheduled', home_score: h < 0 ? 24 : null, away_score: h < 0 ? 17 : null, rivalry: i === 0, odds: { home_win: 0.5, away_win: 0.5, rating: 'good', keys: [] } }));
+const demoGames = () => { if (new URLSearchParams(window.location.search).get('nosched')) return demoPre(); const reg = demoRegular(); return [...reg, ...demoPre(), ...demoPlayoffGames(reg)]; };
 
 // The season's games right now (for code that isn't a screen).
 export async function seasonGamesNow(season) {
-  if (DEMO) return new URLSearchParams(window.location.search).get('nosched') ? [] : demoGames();
+  if (DEMO) return demoGames();
   return (await db.rpc('season_games', { p_season: season })).data || [];
 }
 
@@ -44,7 +46,7 @@ export function useSeasonGames(season, version = 0) {
   }, []);
   useEffect(() => {
     let live = true;
-    if (DEMO) { setGames(new URLSearchParams(window.location.search).get('nosched') ? [] : demoGames()); return undefined; }
+    if (DEMO) { setGames(demoGames()); return undefined; }
     db.rpc('season_games', { p_season: season }).then(({ data }) => { if (live) setGames(data || []); });
     return () => { live = false; };
   }, [season, version, bump]);

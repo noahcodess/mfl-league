@@ -31,7 +31,7 @@ export default function FinalReport({ game, teams, sideOf, people, bc, film, fin
   useEffect(() => { sfx.current?.setVolume(snd?.on ? (snd.vol ?? 0.7) : 0); }, [snd?.on, snd?.vol]);
   const best = useMemo(() => (film.lineups ? playsOfTheGame(game.plays).map((p) => ({ p, clip: clipFor(p, film.lineups, film.seed) })) : []), [game.plays, film.lineups, film.seed]);
   const { story, picks } = useMemo(() => {
-    const moves = rankMoves(finale.season?.weeks || [], { id: finale.match.id, home: teams.home.id, away: teams.away.id }, score, getTeams(), isPlayoffGame(finale.match));
+    const moves = finale.match.kind === 'preseason' ? [] : rankMoves(finale.season?.weeks || [], { id: finale.match.id, home: teams.home.id, away: teams.away.id }, score, getTeams(), isPlayoffGame(finale.match));
     const out = pickPostGame(game.plays, sideOf, score, game.overtimes || 0, moves);
     const dev = import.meta.env.DEV && new URLSearchParams(window.location.search).get('devpost');   // dev: ?devpost=rank,flow forces those graphics
     if (dev) out.picks = dev.split(',').map((k) => (k === 'rank' && moves[0] ? { kind: k, m: { ...moves[0], rows: [...moves[0].rows].sort((a, b) => (b.id === moves[0].team) - (a.id === moves[0].team)), from: 7, to: 1 } } : k === 'flow' ? { kind: k, flow: gameFlow(game.plays), win, deficit: 12, changes: 0 } : { kind: k })).filter((x) => x.kind !== 'rank' || x.m);

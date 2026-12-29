@@ -12,7 +12,7 @@ export default function ScheduleTab({ canControl }) {
     <Tabs tabs={[
       { key: 'games', label: '🏈 Regular season games', render: () => <SeasonGames canControl={canControl} /> },
       { key: 'playoffs', label: '🏆 Playoffs', render: () => <PlayoffGames canControl={canControl} /> },
-      { key: 'preseason', label: '🏟️ Preseason', render: () => <PreseasonGames canControl={canControl} /> },
+      { key: 'preseason', label: '🏟️ Preseason', render: () => <div className="mt"><PreseasonGames canControl={canControl} /></div> },
       { key: 'calendar', label: '📅 League calendar', render: () => <ScheduleEditor canControl={canControl} /> },
     ]} />
   );

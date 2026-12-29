@@ -4,6 +4,7 @@
 import { addEvent } from './simReport.js';
 import { clamp } from './simCore.js';
 import { WIDE, skill, gap, steer } from './liveWorld.js';
+import { sitOnIt } from './clockStop.js';
 
 const FAN = [-1.25, -0.9, -0.55, -0.25, 0, 0.25, 0.55, 0.9, 1.25], TIMES = [0.25, 0.5, 0.8, 1.1, 1.5, 1.9, 2.4, 3];
 
@@ -45,6 +46,14 @@ function go(w, q, g) {
 // About to throw on the run into a crowd with a field of grass in front of him? He runs instead.
 export function betterRun(w, q, x) { if (!w.scramble || x.sep > 2.4 || w.R.chance(0.3 * (1 - q.eyes))) return false; const g = grass(w, q); return g.yards > 5 && g.yards > x.x * 0.4 && go(w, q, g); }
 export function runForIt(w, q) { q.doing = ''; if (w.t >= (q.peek || 0)) { q.peek = w.t + 0.12; q.heading = grass(w, q).h; } steer(q, q.x + Math.cos(q.heading) * 5, q.y + Math.sin(q.heading) * 5, 1); }
+
+// Nobody near him, the end zone right there, and a first down wins it: a smart runner slides at the 1 and lets the clock die (clockStop sitOnIt).
+export function sitsDown(w, c) {
+  if (!c.off || w.play.noStats || w.dir < 0 || w.phase !== 'run' || w.sat != null || c.x < w.toGoal - 3.2 || c.x > w.toGoal - 0.8) return false;
+  if (w.dee.some((d) => d.down <= w.t && gap(d, c) < 1.9)) return false;
+  w.sat = sitOnIt(w.G, w.toGoal - 1 >= w.G.s.toGo) && w.R.chance(0.55 + 0.45 * skill(w.r(c, 'vision', w.r(c, 'awareness', 62)), 45, 80)); if (!w.sat) return false;
+  w.slid = true; w.spot = w.toGoal - 1; w.act('slide', { id: c.id }); w.finish('down', { by: null }); return true;
+}
 
 // A quarterback in the open gets down before he gets hit, unless he needs the yard more than he needs his ribs.
 export function slides(w, c) {
