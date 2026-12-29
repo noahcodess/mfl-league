@@ -1,10 +1,6 @@
-// The line between the broadcast (the main window, what's screen-shared) and the commissioner's Broadcast Booth window.
-// Both are in the same browser, so they talk over a BroadcastChannel: the broadcast sends what's happening a few times a
-// second, the booth sends commands back (pause, speed, jump, deny a graphic, put up a stat card, timeouts).
-export function boothChannel(gameId) {
-  if (typeof BroadcastChannel === 'undefined' || gameId == null) return null;
-  return new BroadcastChannel(`mfl-booth-${gameId}`);
-}
+// The short line between the broadcast (the main window, what's screen-shared) and the commissioner's Broadcast Booth when both are in the same browser: instant, and nothing leaves the
+// computer. In different browsers they go through the server instead (data/boothRelay). Every message says which game it's about.
+export const boothChannel = () => (typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('mfl-booth'));
 
 // What kind of stat card a player gets from his position: every position has its own (a kicker's field goals, a lineman's
 // sacks allowed, a corner's pass breakups), never a quarterback's numbers on a kicker.

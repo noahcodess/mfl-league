@@ -55,9 +55,9 @@ import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN } from '../lib/in
 // startAt: the play to open on (a resumed game). onPlay(i): called as each play starts (saves where a paused game is).
 // rec: { teamId: record } for the scorebugs. boothId: links this broadcast to the commissioner's Broadcast Booth window;
 // onInput(input): a timeout from the booth (the game replays from there). sound: the game's crowd, for the
-// commissioner's crowd sound (null: silent). Pre-play cutscenes (cutPlan): the Creepers whiteout, a Bloodbath opener and
+// commissioner's crowd sound (null: silent). facts: the season and the coaches, for his tips (data/boothFacts). Pre-play cutscenes (cutPlan): the Creepers whiteout, a Bloodbath opener and
 // the two-minute warning.
-export default function PixelGame({ game, teams, lineups, onClose, onDone, onPlay, startAt = 0, match = null, full = false, rec = null, boothId = null, onInput, sound = null, finale = null }) {
+export default function PixelGame({ game, teams, lineups, onClose, onDone, onPlay, startAt = 0, match = null, full = false, rec = null, boothId = null, onInput, sound = null, finale = null, facts = null }) {
   const [sting, setSting] = useState(0), [i, setI] = useState(startAt), [speed, setSpeed] = useState(1), [paused, setPaused] = useState(false), [beat0, setBeat] = useState({ post: false, phase: 'live', i: startAt });
   const beat = beat0.i === i ? beat0 : { post: false, phase: 'live', i };   // a beat from the last play never leaks into this one (no flash of how this play ends)
   const [brk, setBrk] = useState(null), shownBrk = useRef(new Set());   // a break between plays: 'half' (the halftime report) or 'ot' (the overtime rules), live = covering the field
@@ -88,7 +88,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
   const go = (to) => setI((n) => (to < n ? (key.lock ? n : Math.max(0, to)) : key.stop(n, Math.min(to, game.plays.length))));   // next, back and every skip: a key play that's a coach's to call can't be skipped
   const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
-  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, rec }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v) },
+  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, season: facts }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v) },
     read: () => boothSnapshot({ i, total: game.plays.length, play, b: beat, T0: S?.T0, faces, paused, speed, brk: brk?.kind || null, key, pre: g.pre, pace, intro: introNow, marks, playerOf, ended: `${teams.away.name} ${game.score.away}, ${teams.home.name} ${game.score.home}`, sound: sound ? snd.on : null,
       score: (beat.post ? play?.after?.score : play?.before.score) || game.score, to: { home: tos('home'), away: tos('away') },
       flash: { scoring: scoreUp, score: g.score?.type, flag: flagUp, called: beat.phase === 'call' && beat.hold > CALL_PANEL && callOf ? /FLAG: (.*)$/.exec(play.text)?.[1] || callOf.name : null, hurt: beat.phase === 'inj' && inj ? playerOf(inj.id) : null, tout: toutBar && tout ? { team: teams[tout.side], left: tos(tout.side) } : null, warn: beat.phase === 'cut' && ck === 'tmw' } }) });

@@ -20,22 +20,21 @@ import { keepBoothSpot } from '../lib/windows.js';
 
 // Commissioner Window: Broadcast Booth. His second monitor while the game is screen-shared, made for the bottom third of a monitor turned on its side: the score
 // and clocks, something to say out loud, and a deck of big buttons. It drives the broadcast in the main window, and never shows how a play turns out before
-// everybody watching has seen it.
+// everybody watching has seen it. The game can be in another window, another browser or another computer. id: null for whatever game is on (#booth).
 export default function GameBoothPage({ id, viewer }) {
-  const [roster, setRoster] = useState(null), found = useGame(id), kept = useRef(null), feed = useBoothFeed(id), presence = useCoachPresence(true), coaches = useCoaches(), coached = useCoachedTeams();
+  const [roster, setRoster] = useState(null), feed = useBoothFeed(id), on = id ?? feed.state?.game ?? null, found = useGame(on), kept = useRef(null), presence = useCoachPresence(true), coaches = useCoaches(), coached = useCoachedTeams();
   if (found) kept.current = found;   // a reload of the schedule never blanks it
   useEffect(() => { document.title = 'Broadcast Booth'; const t = setInterval(keepBoothSpot, 3000); window.addEventListener('pagehide', keepBoothSpot); return () => { clearInterval(t); window.removeEventListener('pagehide', keepBoothSpot); }; }, []);
-  const game = kept.current?.game; if (!game) return <div className="ofc"><p className="ofc-none">Loading the game...</p></div>;
-  const ids = { home: game.home, away: game.away }, s = feed.state, real = isRealGame(id) || KEY_DEMO;
+  const game = kept.current?.game, s = game && String(game.id) === String(on) ? feed.state : null, ids = game && { home: game.home, away: game.away }, real = isRealGame(on) || KEY_DEMO;
   return (
     <div className="ofc ofc-booth">
-      <BoothBar s={s} ids={ids} link={feed.link} onRoster={setRoster} />
-      {!s ? <Waiting ok={feed.supported} /> : <>
+      {ids && <BoothBar s={s} ids={ids} link={feed.link} onRoster={setRoster} />}
+      {!s ? <Waiting /> : <>
         <BoothSay s={s} ids={ids} send={feed.send} />
         <OfficePanel area="side" scroll>
           <BoothNext s={s} ids={ids} send={feed.send} />
           <Tabs look="line" tabs={[{ key: 'players', label: 'Players', render: () => <BoothPlayers roster={feed.roster} stats={feed.stats} ids={ids} send={feed.send} /> },
-            { key: 'coaches', label: 'Coaches', render: () => <BoothCoaches s={s} ids={ids} coaches={coaches} presence={presence} coached={coached} send={feed.send} onRoster={setRoster} gameId={id} real={real} /> }]} />
+            { key: 'coaches', label: 'Coaches', render: () => <BoothCoaches s={s} ids={ids} coaches={coaches} presence={presence} coached={coached} send={feed.send} onRoster={setRoster} gameId={on} real={real} /> }]} />
         </OfficePanel>
         <BoothDeck s={s} ids={ids} send={feed.send} />
       </>}
@@ -44,9 +43,9 @@ export default function GameBoothPage({ id, viewer }) {
   );
 }
 
-const Waiting = ({ ok }) => (
+const Waiting = () => (
   <section className="booth-wait">
-    <h2>{ok ? 'Waiting for the game' : "This browser can't link windows"}</h2>
-    <p>{ok ? 'Start or resume it in the main window: the game page, then Start game. This window links up by itself the moment the first kickoff is on, as long as both are open in the same browser.' : 'Use Chrome, Edge or Firefox.'}</p>
+    <h2>Waiting for the game</h2>
+    <p>Start or resume it on the other screen. This links up by itself the moment the kickoff is on, even from a different browser. Leave it open and it picks up the next game, too.</p>
   </section>
 );

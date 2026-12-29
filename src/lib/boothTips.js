@@ -3,16 +3,18 @@
 import { teamTips } from './tipsTeam.js';
 import { playerTips } from './tipsPlayer.js';
 import { openingTips } from './tipsOpening.js';
+import { seasonTips } from './tipsSeason.js';
+import { nerdTips } from './tipsNerd.js';
 import { gameFacts } from './gameFacts.js';
 
 export const nick = (t) => t?.name?.split(' ').pop() || t?.code || '';
 const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
 
-// plays: the finished ones. ctx: { teams: { home, away }, people (id -> player), sideOf (id -> side), lineups, rec (team id -> record), before (the next snap's situation) }.
+// plays: the finished ones. ctx: { teams: { home, away }, people (id -> player), sideOf (id -> side), lineups, season (the season so far and the coaches, data/boothFacts), before (the next snap's situation) }.
 export function tips(plays, ctx) {
   const F = gameFacts(plays, ctx.before), list = [], add = (k, w, text, side = null) => { if (text) list.push({ k, w, text, side }); };
-  const X = { ...ctx, F, add, T: (s) => nick(ctx.teams[s]), other: (s) => (s === 'home' ? 'away' : 'home') };
-  teamTips(X); playerTips(X); openingTips(X); return list;
+  const X = { ...ctx, plays, F, add, T: (s) => nick(ctx.teams[s]), other: (s) => (s === 'home' ? 'away' : 'home') };
+  teamTips(X); playerTips(X); openingTips(X); nerdTips(X); seasonTips(X); return list;
 }
 
 const HOLD = 3;   // plays a tip stays up

@@ -10,6 +10,7 @@ import { isRealGame } from '../data/gameState.js';
 import { loadCrowd } from '../data/gameCrowd.js';
 import { playOfficial, finalizeGame, isRivalGame, loadReplay, saveReplay, saveProgress, addGameInput } from '../data/gameResults.js';
 import { setBallStyle } from '../lib/ballArt.js';
+import { useBoothFacts } from '../data/boothFacts.js';
 
 const seedOf = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const sameInputs = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b);
@@ -17,7 +18,7 @@ const sameInputs = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b);
 // game: the scheduled game. home/away: team objects. kick: { receiving, seed } from the kickoff. st: the live game state
 // (inputs saved with it, a coach's timeout). rec: records for the scorebugs.
 export default function LiveGame({ game, home, away, kick, resume = 0, st = null, rec = null, season, onFinal }) {
-  const lineups = useGameLineups(home.id, away.id);
+  const lineups = useGameLineups(home.id, away.id), facts = useBoothFacts(game, season);
   const [rivalry, setRivalry] = useState(null), [done, setDone] = useState(''), real = isRealGame(game.id);
   const [inputs, setInputs] = useState(() => (kick?.already ? st?.inputs || [] : []));
   const [crowd, setCrowd] = useState(undefined);   // the crowd (Stadium Pulse), fixed before kickoff so every rerun plays the same
@@ -62,7 +63,7 @@ export default function LiveGame({ game, home, away, kick, resume = 0, st = null
   return (
     <>
       <PixelGame game={result} teams={{ home, away }} lineups={lineups} match={game} full onDone={onDone} onPlay={onPlay} startAt={Math.min(resume, result.plays.length - 1)}
-        rec={rec} boothId={game.id} onInput={onInput} sound={crowd || { fill: 0.75 }} finale={season && onFinal ? { match: game, season, onFinal } : null} />
+        rec={rec} boothId={game.id} onInput={onInput} facts={facts} sound={crowd || { fill: 0.75 }} finale={season && onFinal ? { match: game, season, onFinal } : null} />
       {done && done !== 'saving' && <div className={`lg-saved${done === 'saved' ? '' : ' bad'}`}>{done === 'saved' ? (game.kind === 'preseason' ? '✅ Final saved. Preseason, so nothing counts' : '✅ Final saved: records and stats are in') : done}</div>}
     </>
   );
