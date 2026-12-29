@@ -25,12 +25,14 @@ Object.assign(POSES, {
 });
 POSES.refarmjog = POSES.refjog.map((f) => [f[0] - 3, 160, 172, ...f.slice(3)]);   // still running, arm straight up after the flag
 const GAITS = [['refjog', 2.1], ['refrun', 1.7], ['refstride', 1.4]];   // [pose, frames per yard covered]
+const WOMEN = 20, HERS = ['ponytail', 'ponytail', 'bun', 'braid'];   // about 20 in 100 officials are women
 const HAIR = ['#1e1610', '#3b2a1c', '#6b4b2f', '#8f8f8a', '#141212', '#4a3524', '#b9b6ae'];
 
-// One look per official for this game: his skin and hair (from the game's seed), his cap, and two versions (flag in his belt, flag thrown).
+// One look per official for this game: man or woman, skin and hair (from the game's seed), his cap, and two versions (flag in his belt, flag thrown).
 export function refLook(code, cap, seed) {
   let h = seed >>> 0; for (const ch of code) h = (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0);
-  const base = { skin: SKINS[1 + (h % 8)], hair: HAIR[(h >>> 5) % HAIR.length], cap };
+  const woman = ((Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0) / 4294967296) * 100 < WOMEN ? HERS[(h >>> 9) % HERS.length] : null;
+  const base = { skin: SKINS[1 + (h % 8)], hair: HAIR[(h >>> 5) % HAIR.length], cap, woman };
   const make = (flag) => { const l = { ...base, flag, armEdge: true, key: `ref|${code}|${h}|${flag ? 1 : 0}` }, art = refSide(l); l.rig = { 1: art, '-1': art }; return l; };
   return { tucked: make(true), out: make(false) };
 }

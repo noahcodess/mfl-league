@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// Tiny hash router: '' = home, '#league', '#history' (League History), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
+// Tiny hash router: '' = home, '#league', '#history' (League History), '#hall' (Hall of Fame), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
 export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   if (h.startsWith('team-')) return { page: 'team', id: h.slice(5) };
@@ -17,6 +17,7 @@ export function parseHash(hash) {
   if (h === 'control-awards') return { page: 'control', tab: 'awards' };
   if (h === 'league') return { page: 'league' };
   if (h === 'history') return { page: 'history' };
+  if (h === 'hall') return { page: 'hall' };
   if (h === 'rulebook') return { page: 'rulebook' };
   if (h === 'free-agents') return { page: 'freeAgents' };
   if (h === 'draft') return { page: 'draft' };
@@ -43,6 +44,7 @@ export const links = {
   home: '#home',
   league: '#league',
   history: '#history',
+  hall: '#hall',
   rulebook: '#rulebook',
   team: (id) => `#team-${id}`,
   game: (id) => `#game-${id}`,

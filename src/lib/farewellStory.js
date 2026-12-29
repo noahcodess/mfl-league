@@ -23,14 +23,21 @@ const PLACE = ['Most', '2nd most', '3rd most'];
 // "0 sacks" isn't a tribute, but 0 sacks allowed is. Big numbers get commas.
 export const tidyLine = (s, pos) => statLine(s, pos).split(' · ').filter((x) => !/^0 /.test(x) || ['QB', 'OL'].includes(groupOf(pos))).join(' · ').replace(/\d{4,}/g, (v) => Number(v).toLocaleString('en-US'));
 
+// His biggest career numbers, up to 4: { label, value, dp, end }. showTile: one as text.
+export function careerTiles(s, pos, games) {
+  const g = groupOf(pos), tiles = (TILES[g] || []).map((t) => ({ label: t.label, value: t.get(s), dp: t.dp, end: t.end })).filter((t) => t.value > 0 || g === 'OL');
+  if (tiles.length < 4) tiles.push({ label: 'Games', value: games, dp: 0, end: '' });
+  return tiles.slice(0, 4);
+}
+export const showTile = (t) => `${t.value.toLocaleString('en-US', { minimumFractionDigits: t.dp, maximumFractionDigits: t.dp })}${t.end}`;
+
 // careers: { id: { s (career totals), pos, games, seasons: [{ season, games, s, value }] } } for the whole class. Returns the same ids: { tiles, best, ranks, avg }.
 export function farewellStories(careers) {
   const ids = Object.keys(careers), board = RANKS.map(([label, get]) => [label, ids.map((id) => [id, get(careers[id].s)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])]);
   return Object.fromEntries(ids.map((id) => {
-    const c = careers[id], g = groupOf(c.pos), tiles = (TILES[g] || []).map((t) => ({ label: t.label, value: t.get(c.s), dp: t.dp, end: t.end })).filter((t) => t.value > 0 || g === 'OL');
-    if (tiles.length < 4) tiles.push({ label: 'Games', value: c.games, dp: 0, end: '' });
+    const c = careers[id];
     const top = [...c.seasons].sort((a, b) => b.value - a.value || b.season - a.season)[0];
     const ranks = board.map(([label, list]) => [list.findIndex(([x]) => x === id), label]).filter(([k]) => k >= 0 && k < 3).sort((a, b) => a[0] - b[0]).slice(0, 2).map(([k, label]) => `${PLACE[k]} ${label} in the class`);
-    return [id, { tiles: tiles.slice(0, 4), ranks, best: c.seasons.length > 1 && top ? { season: top.season, line: tidyLine(top.s, c.pos) } : null }];
+    return [id, { tiles: careerTiles(c.s, c.pos, c.games), ranks, best: c.seasons.length > 1 && top ? { season: top.season, line: tidyLine(top.s, c.pos) } : null }];
   }));
 }

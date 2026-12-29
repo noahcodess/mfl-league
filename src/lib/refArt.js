@@ -2,7 +2,8 @@
 // same 32x56 frame, so a referee stands next to a player at the right size. Black-and-white striped shirt with a black
 // collar, short striped sleeves, whistle on a lanyard, black belt with a silver buckle, black pants and shoes, and a black
 // cap with white piping (the referee's is white). His skin and the hair under his cap vary; the yellow flag hangs from his
-// belt until he throws it. Two views: the side (faces right, bends like a player) and the front (arms swing out for signals).
+// belt until he throws it. Some of the crew are women (look.woman: a ponytail, a bun or a braid out from under the cap, a narrower build).
+// Two views: the side (faces right, bends like a player) and the front (arms swing out for signals).
 import { shade } from './pixels.js';
 
 export const WHT = '#f2f2ee', BLK = '#17181c';
@@ -10,6 +11,20 @@ const WS = '#d4d4cc', BH = '#2d2f36', PANT = '#1c1d22', PH = '#30323a', PS = '#0
 
 const piece = (pivot, end) => ({ px: new Map(), pivot, end, set(x, y, c) { if (c) this.px.set(`${x},${y}`, c); }, row(y, a, b, c) { for (let x = a; x <= b; x++) this.set(x, y, c); } });
 const stripe = (x, x0, tone = 1, y = 30) => { const w = ((x - x0) >> 1) % 2 === 0; const c = w ? (((x - x0) & 1) ? WS : WHT) : (((x - x0) & 1) ? BLK : BH); return tone === 1 ? (y > 34 && w ? shade(c, 0.94) : c) : shade(c, tone); };
+const LIP = '#a8474a';
+// Her hair from the side (behind her head) and from the front (beside her neck).
+function sideHair(B, look) {
+  const h = look.hair, dk = shade(h, 0.72), hi = shade(h, 1.25); for (let y = 10; y <= 15; y++) B.row(y, 12, 14, y < 12 ? h : dk);
+  if (look.woman === 'bun') { B.row(10, 9, 11, h); B.row(11, 8, 11, hi); B.row(12, 8, 11, h); B.row(13, 9, 11, dk); return; }
+  const end = look.woman === 'braid' ? 27 : 22; B.row(10, 10, 11, h);
+  for (let y = 11; y <= end; y++) { const x = y < 13 ? 9 : 10, w = look.woman === 'braid' || y > end - 2 ? 1 : 2; for (let i = 0; i <= w; i++) B.set(x + i, y, look.woman === 'braid' ? ((y + i) % 3 ? h : dk) : i === 0 ? dk : (y + i) % 4 ? h : hi); }
+}
+function frontHair(B, look) {
+  const h = look.hair, dk = shade(h, 0.75);
+  for (let y = 11; y <= 15; y++) { B.set(11, y, h); B.set(20, y, dk); } B.set(12, 11, h); B.set(19, 11, dk);
+  if (look.woman === 'bun') return;
+  const end = look.woman === 'braid' ? 29 : 25; for (let y = 16; y <= end; y++) { B.set(20, y, look.woman === 'braid' && y % 3 === 0 ? dk : h); if (y > 17 && y < end) B.set(21, y, dk); }   // it falls over one shoulder
+}
 const capCols = (look) => (look.cap === 'white' ? [WHT, WS, BLK] : [BLK, '#0c0d10', '#e9e9e4']);   // [crown, brim, piping]
 
 // ---- side view (faces right; same pivots as a player so fieldRig bends him) ----
@@ -28,6 +43,7 @@ function sideBody(look) {
   B.row(22, 14, 19, BLK); B.row(23, 18, 20, BLK);                                                   // the collar
   for (let y = 23; y <= 38; y++) { const a = y < 25 ? 13 : 12, b = y >= 26 && y <= 31 ? 21 : 20; for (let x = a; x <= b; x++) if (!(y === 23 && x >= 18)) B.set(x, y, stripe(x, 12, 1, y)); B.set(a, y, shade(B.px.get(`${a},${y}`) || WHT, 0.8)); }
   B.row(39, 12, 20, BLK); B.row(40, 12, 20, BLK); B.set(19, 39, SILVER); B.set(20, 39, SILVER); B.set(19, 40, '#8d939c');
+  if (look.woman) { for (let y = 32; y <= 38; y++) B.px.delete(`12,${y}`); for (let y = 32; y <= 38; y++) B.set(13, y, shade(B.px.get(`13,${y}`) || WHT, 0.8)); B.set(20, 17, LIP); B.set(19, 17, shade(LIP, 0.85)); B.set(20, 13, '#1a1410'); sideHair(B, look); }
   if (look.flag) { B.set(11, 40, FLAG); B.set(11, 41, FLAG); B.set(11, 42, FLAGS); B.set(12, 41, FLAGS); }   // the flag tucked in his belt
   return B;
 }
@@ -64,11 +80,13 @@ function frontBody(look) {
   B.set(15, 15, sk2); B.set(16, 15, shade(skin, 0.78));                                               // nose
   B.row(17, 14, 17, shade(skin, 0.72)); B.row(17, 15, 16, shade(skin, 0.6));                          // mouth
   for (let y = 15; y <= 18; y++) { B.set(12, y, sk2); B.set(19, y, shade(skin, 0.8)); } B.row(19, 13, 18, sk2);
+  if (look.woman) { B.row(17, 14, 17, skin); B.row(17, 15, 16, LIP); B.set(12, 12, skin); B.set(19, 12, skin); B.set(12, 13, '#1a1410'); B.set(19, 13, '#1a1410'); B.set(12, 18, null); }
   B.row(20, 14, 17, shade(skin, 0.8)); B.row(21, 14, 17, shade(skin, 0.72));
   B.row(22, 12, 19, BLK); B.set(15, 22, shade(skin, 0.7)); B.set(16, 22, shade(skin, 0.7)); B.row(23, 12, 14, BLK); B.row(23, 17, 19, BLK);   // the collar, open at the neck
-  for (let y = 23; y <= 38; y++) { const a = y === 23 ? 10 : y >= 33 ? 10 : 9, b = 31 - a; for (let x = a; x <= b; x++) if (!(y === 23 && x >= 12 && x <= 19)) B.set(x, y, stripe(x, 9, 1, y)); }
+  for (let y = 23; y <= 38; y++) { const a = look.woman ? (y >= 30 ? 11 : 10) : y === 23 ? 10 : y >= 33 ? 10 : 9, b = 31 - a; for (let x = a; x <= b; x++) if (!(y === 23 && x >= 12 && x <= 19)) B.set(x, y, stripe(x, 9, 1, y)); }
   [[15, 24], [15, 25], [16, 26]].forEach(([x, y]) => B.set(x, y, BLK)); B.set(16, 27, SILVER); B.set(16, 28, '#8d939c'); B.set(17, 27, '#eef1f5');   // lanyard, whistle
   B.row(39, 10, 21, BLK); B.row(40, 10, 21, BLK); B.row(39, 15, 16, SILVER); B.row(40, 15, 16, '#8d939c');
+  if (look.woman) { B.set(10, 39, BLK); frontHair(B, look); }
   if (look.flag) { B.set(20, 41, FLAG); B.set(21, 41, FLAG); B.set(20, 42, FLAGS); B.set(21, 42, FLAG); B.set(21, 43, FLAGS); }
   return B;
 }

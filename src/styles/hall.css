@@ -1,0 +1,44 @@
+/* The Hall of Fame: My Team's layout in black and gold. Framed portraits on a dark wall, brass name plates, and each player's own page. */
+.hall, .hall-class, .hall-plaque { --gold: #e8b93c; --brass: linear-gradient(180deg, #f3d277, #c8962f); --ink: #f8f0dd; --soft: #bfae8c; --hair: #e8b93c33; }
+.hall { max-width: 1040px; margin: 0 auto; color: var(--ink); }
+.hall-hero { display: flex; align-items: center; gap: 28px; padding: 26px 32px; border-radius: 24px; background: linear-gradient(100deg, #3b2a0e, #1b130a 60%, #120d08); } .hall-hero img { width: 128px; height: 128px; image-rendering: pixelated; }
+.hall-hero h1 { margin: 0 0 8px; font-size: clamp(32px, 6vw, 52px); line-height: 1; color: #f7d470; } .hall-hero p { margin: 0; max-width: 44ch; min-height: 1.45em; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.hall-none { padding: 30px 6px; color: var(--soft); font-size: 15px; }
+
+.hall-class { margin-top: 38px; color: var(--ink); min-width: 0; } .hall-class > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-bottom: 12px; border-bottom: 2px solid var(--hair); } .hall-class h2 { margin: 0; font: 800 21px/1.2 var(--label); color: #f7d470; } .hall-class header p { margin: 0; color: var(--soft); font-size: 14px; }
+.hall-class header a { margin-left: auto; color: #f7d470; font: 700 14px/1 var(--label); }
+.hall-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 30px 18px; padding-top: 26px; }
+.hall-card { display: grid; justify-items: center; align-content: start; gap: 0; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font-family: var(--label); text-align: center; cursor: pointer; animation: tab-in .4s calc(var(--i) * 45ms) ease-out both; } .hall-card:disabled { cursor: default; }
+.hall-frame { display: block; padding: 7px; border-radius: 16px; background: linear-gradient(135deg, #f6dc8e, #b8862a 38%, #e8c25a 62%, #8a6119); box-shadow: 0 10px 18px #0009; transition: transform .16s; } .hall-frame img { display: block; width: 146px; height: 146px; border: 3px solid #1a1108; border-radius: 10px; image-rendering: pixelated; }
+.hall-card:not(:disabled):hover .hall-frame { transform: translateY(-4px); } .hall-card:focus-visible { outline: none; } .hall-card:focus-visible .hall-frame { outline: 3px solid #fff; outline-offset: 3px; }
+.hall-card > b { max-width: 100%; margin-top: 12px; padding: 7px 14px 8px; border-radius: 6px; background: var(--brass); color: #2a1a04; font-size: 14.5px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.hall-card small { margin-top: 8px; color: var(--soft); font-size: 13.5px; } .hall-teams { display: flex; justify-content: center; gap: 6px; margin-top: 8px; } .hall-teams .logo, .hall-teams .badge { width: 26px; height: 26px; object-fit: contain; }
+
+.hall-how { margin-top: 52px; padding-top: 26px; border-top: 2px solid var(--hair); } .hall-how h2 { margin: 0; font: 800 21px/1.2 var(--label); color: var(--ink); } .hall-how ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; margin: 18px 0 0; padding: 0; list-style: none; } .hall-how li { color: var(--soft); font-size: 14.5px; line-height: 1.5; } .hall-how b { display: block; color: var(--ink); font-size: 15px; }
+
+/* His page */
+.modal.hall-plaque { width: min(640px, calc(100vw - 24px)); padding: 26px; border: 2px solid #b8862a; border-radius: 24px; background: linear-gradient(180deg, #2a1e0c, #15100a 46%); box-shadow: 0 24px 60px #000c; color: var(--ink); }
+.hp-top { display: flex; align-items: center; gap: 26px; } .hp-top .hall-frame { flex: none; } .hp-top .hall-frame img { width: 200px; height: 200px; } .hp-top h2 { margin: 0 0 8px; padding-right: 24px; font: 800 30px/1.08 var(--label); color: #f7d470; } .hp-top p { margin: 0 0 4px; font-size: 15px; color: var(--ink); } .hp-top .hp-class { color: var(--soft); }
+.hp-card { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 10px; background: var(--brass); color: #2a1a04; font: 800 14px/1 var(--label); cursor: pointer; } .hp-card:hover { filter: brightness(1.08); }
+.hp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin: 24px 0 0; } .hp-tiles div { padding: 2px 16px; border-left: 1px solid var(--hair); } .hp-tiles div:first-child { padding-left: 0; border: 0; } .hp-tiles dd { margin: 0; font: 800 24px/1 var(--label); color: #f7d470; } .hp-tiles dt { margin-top: 7px; font-size: 13px; line-height: 1.25; color: var(--soft); }
+.hall-plaque .hp-when { margin: 16px 0 0; color: var(--soft); font-size: 14px; } .hall-plaque .hp-note { margin: 20px 0 0; padding: 14px 16px; border-radius: 16px; background: #e8b93c1a; color: var(--soft); font-size: 14.5px; line-height: 1.45; } .hp-note b { display: block; margin-bottom: 2px; color: var(--ink); font-size: 15px; }
+.hall-plaque section { margin-top: 24px; } .hall-plaque h3 { margin: 0 0 4px; color: var(--soft); font: 700 14px/1.3 var(--label); text-transform: none; }
+.hp-honors, .hp-teams { margin: 0; padding: 0; list-style: none; } .hp-honors li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--hair); font-size: 14.5px; } .hp-honors li:first-child { border: 0; } .hp-honors span { color: var(--soft); text-align: right; }
+.hp-teams { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-top: 6px; } .hp-teams li { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; } .hp-teams .logo, .hp-teams .badge { width: 30px; height: 30px; object-fit: contain; }
+
+@media (max-width: 640px) {
+  .hall-hero { gap: 16px; padding: 20px 18px; } .hall-hero img { width: 76px; height: 76px; } .hall-hero p { font-size: 14.5px; }
+  .hall-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } .hall-frame { max-width: 100%; } .hall-frame img { width: min(36vw, 146px); height: min(36vw, 146px); } .hall-card > b { font-size: 13.5px; padding: 6px 10px 7px; } .hall-how ul { grid-template-columns: minmax(0, 1fr); }
+  .modal.hall-plaque { padding: 20px 18px; } .hp-top { gap: 16px; align-items: flex-start; } .hp-top .hall-frame img { width: 112px; height: 112px; } .hp-top h2 { font-size: 22px; } .hp-tiles { grid-template-columns: 1fr 1fr; gap: 16px 0; } .hp-tiles div:nth-child(odd) { padding-left: 0; border: 0; }
+}
+
+/* On Birthday & Farewell: the new class in a dark gold panel (BirthdayWrap), and its moment in the show (BirthdayHall) */
+.hall-strip { min-width: 0; padding: 24px 26px 28px; border-radius: 24px; background: linear-gradient(120deg, #2f210c, #150f08 70%); } .hall-strip .hall-class { margin: 0; } .hall-strip .hall-wall { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 24px 12px; } .hall-strip .hall-frame img { width: 116px; height: 116px; }
+.bsh-hall { display: grid; justify-items: center; width: min(1060px, 100vw); margin: 0; padding: 64px 20px 20px; text-align: center; animation: bsh-up .8s ease-out both; } .bsh-hall > img { image-rendering: pixelated; } .bsh-hall h1 { margin: 12px 0 6px; font-size: clamp(24px, 4.4vw, 44px); color: #f7d470; } .bsh-hall > p { margin: 0; font-size: clamp(15px, 2vw, 19px); }
+.bsh-hall .hall-wall { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 26px; } .bsh-hall .hall-card { width: 168px; } .bsh-hall .hall-card small { color: #fff; }
+.bsh-hall.many > img { width: 60px; height: 60px; } .bsh-hall.many .hall-frame img { width: 104px; height: 104px; } .bsh-hall.many .hall-card { width: 172px; } .bsh-hall.many .hall-card > b { margin-top: 8px; padding: 5px 10px 6px; font-size: 13px; } .bsh-hall.many small, .bsh-hall.many .hall-teams { margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .hall-strip { padding: 18px 14px 22px; } .hall-strip .hall-class header a { width: 100%; margin: 2px 0 0; } .hall-strip .hall-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; } .hall-strip .hall-frame { padding: 5px; } .hall-strip .hall-frame img { width: 22vw; height: 22vw; } .hall-strip .hall-card > b { font-size: 12px; padding: 5px 8px 6px; } .hall-strip small { font-size: 12px; }
+  .bsh-hall { padding: 60px 10px 10px; } .bsh-hall > img { width: 56px; height: 56px; } .bsh-hall .hall-wall { gap: 12px 6px; padding-top: 16px; } .bsh-hall .hall-card, .bsh-hall.many .hall-card { width: 30vw; } .bsh-hall .hall-frame { padding: 5px; border-radius: 12px; } .bsh-hall .hall-frame img, .bsh-hall.many .hall-frame img { width: 23vw; height: 23vw; } .bsh-hall .hall-card > b, .bsh-hall.many .hall-card > b { font-size: 11.5px; padding: 5px 7px; } .bsh-hall small, .bsh-hall .hall-teams { display: none; }
+}

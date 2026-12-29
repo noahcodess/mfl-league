@@ -38,7 +38,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
             <h2>{player.name}</h2>
             <div className="pcard-team">{team.name} · {gone ? 'Retired' : player.depth === 'starter' ? 'Starter' : 'Backup'}</div>
             <PlayerStatusTags player={player} />
-            <AwardTags playerId={player.id} />
+            <AwardTags player={player} />
             <StarRating value={player.stars} elite={player.elite} peak={player.peakStars} showNumber />
           </div>
         </div>

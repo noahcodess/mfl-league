@@ -90,5 +90,6 @@ import './styles/storyGfx.css';
 import './styles/myTeam.css';
 import './styles/lineup.css';
 import './styles/sign.css';
+import './styles/hall.css';
 
 createRoot(document.getElementById('root')).render(<App />);

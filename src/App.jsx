@@ -4,6 +4,7 @@ import BirthdayShowGate from './components/BirthdayShowGate.jsx';
 import Redirect from './components/Redirect.jsx';
 import LeaguePage from './pages/LeaguePage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
+import HallPage from './pages/HallPage.jsx';
 import RulebookPage from './pages/RulebookPage.jsx';
 import TeamPage from './pages/TeamPage.jsx';
 import LivePage from './pages/LivePage.jsx';
@@ -84,6 +85,7 @@ function Screen({ route, session, step, reload, keyState }) {
     return session.profile.role === 'commissioner' || session.profile.site_owner ? <GameBoothPage id={route.id} viewer={session.profile} /> : <div className="notice bad">Commissioner only.</div>;
   }
   if (route.page === 'history') return <HistoryPage />;
+  if (route.page === 'hall') return <HallPage />;
   if (route.page === 'rulebook') return <RulebookPage />;
   if (route.page === 'freeAgents') {
     const p = step === 'ready' ? session.profile : null;
