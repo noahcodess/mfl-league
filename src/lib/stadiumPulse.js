@@ -96,7 +96,7 @@ export function stampPulse(G, play, pul) {
   if (pul.v == null) return;
   const r = play.result || {}, loud = !!play.crowdHit || (pul.away && (r.incomplete || play.kind === 'sack' || play.kind === 'penalty'));
   const stop = pul.away && (r.turnover === 'int' || r.turnover === 'fumble' || r.turnover === 'downs');
-  play.pulse = { v: pul.v, show: pulseShows(G, play, pul), hit: !!play.crowdHit, after: afterPlay(play, pul), run: pul.away && pul.state === 'comeback' && pul.run >= 10 ? pul.run : null };   // run: the home side's unanswered points, for the meter
+  play.pulse = { v: pul.v, show: pulseShows(G, play, pul), hit: !!play.crowdHit, after: afterPlay(play, pul) };
   pulseAfter(G, pul, loud, stop);
   G.crowdCarry = pul.away && play.crowdHit && play.kind === 'penalty' ? pul.v : null;   // a false start or delay of game the noise caused
   G.lastOff = play.off;

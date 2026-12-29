@@ -55,7 +55,7 @@ export default function GameIntro({ game, season, kick, st, resume: resumeAt = n
     const a = fades ? setTimeout(() => setLeaving(true), dur - FADE) : null, b = setTimeout(() => setI(i + 1), dur);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [i, steps]);
-  useEffect(() => { const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
+  useEffect(() => { const k = (e) => e.key === 'Escape' && scene !== 'game' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose, scene]);   // once it's kicked off, a stray Esc never shuts the game
   const spotTeam = spot && getTeam(spot.teamId);
   return createPortal(
     <div className="intro-overlay">

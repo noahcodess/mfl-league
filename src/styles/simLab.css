@@ -1,21 +1,4 @@
-/* The game engine's test tools on Commissioner's Desk → Test (the lineup check for now). */
-.lc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; width: 100%; }
-.lc-side { border-top: 4px solid var(--tc); background: #0c0705; padding: 10px 12px; min-width: 0; }
-.lc-side h4 { margin: 0 0 8px; font-size: 15px; }
-.lc-side h4 small { color: var(--dim); font-weight: 400; margin-left: 6px; }
-.lc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.lc-table th { text-align: left; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 6px; }
-.lc-table td { padding: 3px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
-.lc-sec td { color: var(--gold); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
-.lc-fill td { color: var(--gold); }
-.lc-empty td { color: #ff6b6b; }
-.lc-units { margin-top: 10px; font-size: 12px; color: var(--dim); display: grid; gap: 4px; }
-.lc-units p { margin: 0; }
-.lc-units b { color: var(--text); }
-.lc-problems { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: #ffb36b; display: grid; gap: 3px; }
-
-/* Sim Lab: the gamecast (watch a simmed game play by play) and the box score. */
-.sl-batch { background: #0c0705; border-left: 4px solid var(--gold); padding: 8px 12px; font-size: 14px; }
+/* The gamecast (a simmed game play by play) and the box score. */
 .gc { width: 100%; display: grid; gap: 10px; }
 .gc-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
 .gc-team { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 55%, #000), #0c0705); border: 2px solid transparent; min-width: 0; }
@@ -70,9 +53,6 @@
   background: linear-gradient(180deg, #0000 0%, #0000002e 45%, #00000075 100%); }
 .pg-bug .sb { font-size: 1.35cqw; }
 .pg-bug .sb.sb-tnf { font-size: 1.75cqw; }
-.pg-headline { position: absolute; left: 50%; top: 8cqw; transform: translateX(-50%); padding: .5cqw 2.4cqw; background: #111; color: #ffd83a; font: 900 3.4cqw/1.1 var(--font-display, system-ui); letter-spacing: .08em; border: .3cqw solid #ffd83a; animation: pg-pop .35s cubic-bezier(.2, 1.4, .4, 1) both; white-space: nowrap; }
-.pg[data-kind="fg"] .pg-headline, .pg[data-kind="xp"] .pg-headline { top: 2cqw; }   /* clear of the officials making the call */
-.pg-headline.final { color: #fff; border-color: #fff; }
 @keyframes pg-pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
 .pg-text { min-height: 2.6em; margin: 0; font-size: .95rem; }
 .btn.ghost.on { outline: 2px solid currentColor; }

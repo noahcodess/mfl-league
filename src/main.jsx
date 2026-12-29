@@ -82,7 +82,6 @@ import './styles/overtime.css';
 import './styles/recap.css';
 import './styles/stadiumPulse.css';
 import './styles/refCall.css';
-import './styles/booth.css';
 import './styles/history.css';
 import './styles/historyPage.css';
 import './styles/rulebook.css';
@@ -93,5 +92,6 @@ import './styles/sign.css';
 import './styles/hall.css';
 import './styles/draftRoom.css';
 import './styles/office.css';
+import './styles/booth.css';
 
 createRoot(document.getElementById('root')).render(<App />);

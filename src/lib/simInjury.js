@@ -86,7 +86,6 @@ export function injuryCheck(G, play) {
   for (const [id, w, contact, t] of list) {
     const p = id && byId(G, id);
     if (!p || p.league || G.out.has(p.id) || String(p.id).includes('-sub-')) continue;
-    if (G.forceInjury) { G.forceInjury = false; return hurt(G, play, p, contact, t ?? 0); }   // the booth's test tool
     const chance = Math.min(0.012 * w, BASE * w * frailty(G, p) * (G.opts?.rivalry ? 1.15 : 1));   // nobody's chance is ever high
     if (R.chance(chance)) return hurt(G, play, p, contact, t ?? 0);
   }

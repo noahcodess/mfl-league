@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { boothChannel, cardKindFor } from '../lib/boothLink.js';
 import { cardLines } from '../lib/broadcastGfx.js';
 import { tally } from '../lib/simStats.js';
+import { tips, nextTip } from '../lib/boothTips.js';
+import { steady } from '../lib/steadyTimer.js';
+import { keepAwake } from '../lib/keepAwake.js';
 
-// The broadcast side of the Broadcast Booth: sends the booth what's happening (4 times a second, plus the box score when a
+// The broadcast side of the Broadcast Booth: sends the booth what's happening (5 times a second, plus the box score when a
 // play ends) and carries out its commands. Returns what the broadcast needs to honour: graphics the commissioner denied, a
-// stat card he put up, whether he's holding the snap (the play clock) and a play clock he set (pc).
+// stat card he put up, and whether he's holding the snap (the play clock). It also writes his tips, from finished plays only (boothTips). It runs on a
+// timer browsers don't slow down, so covering this window up never cuts the booth off.
 // game, i: the game and the play on screen. read(): a snapshot of the broadcast right now. act: { setPaused, setSpeed,
-// go(play), jumpTo(kind), onInput(input), preview(kind) }. people: id -> player. sideOf: id -> side.
-export default function useBoothRemote({ gameId, game, i, read, act, people, sideOf }) {
-  const [denied, setDenied] = useState(() => new Set()), [manual, setManual] = useState(null), [hold, setHold] = useState(false), [pc, setPc] = useState(null);
-  const ch = useRef(null), sender = useRef(null), live = useRef({}); live.current = { read, act, game, i, people, sideOf, denied, manual, hold, pc };
+// go(play), jumpTo(kind), onInput(input), sound(on), keyRefresh() }. people: id -> player. sideOf: id -> side. facts: { teams, lineups, rec } for the tips.
+export default function useBoothRemote({ gameId, game, i, read, act, people, sideOf, facts }) {
+  const [denied, setDenied] = useState(() => new Set()), [manual, setManual] = useState(null), [hold, setHold] = useState(false);
+  const ch = useRef(null), sender = useRef(null), live = useRef({}), tip = useRef(null); live.current = { read, act, game, i, people, sideOf, facts, denied, manual, hold };
   useEffect(() => {
     const c = boothChannel(gameId); ch.current = c; if (!c) return undefined;
     c.onmessage = ({ data: m }) => {
@@ -24,24 +28,25 @@ export default function useBoothRemote({ gameId, game, i, read, act, people, sid
       else if (m.cmd === 'back') a.go(L.i - 1);
       else if (m.cmd === 'jump') a.jumpTo(m.v);
       else if (m.cmd === 'deny') setDenied((d) => new Set(d).add(m.v));
-      else if (m.cmd === 'hold') { setHold(!!m.v); if (!m.v) setPc(null); }
-      else if (m.cmd === 'pc') { setPc(Math.max(0, Math.min(25, m.v | 0))); setHold(true); }   // set the play clock (it holds there until let go)
+      else if (m.cmd === 'hold') setHold(!!m.v);
       else if (m.cmd === 'card') {
         const s = tally(L.game.plays.slice(0, L.i)).players[m.v] || {}, p = L.people[m.v];
         if (p) setManual({ id: p.id, side: L.sideOf[p.id], kind: cardKindFor(p.pos, s), lines: cardLines(cardKindFor(p.pos, s), s), until: Date.now() + (m.secs || 7) * 1000 });
       } else if (m.cmd === 'clearCard') setManual(null);
-      else if (m.cmd === 'timeout' || m.cmd === 'test') a.onInput?.(m.input);
-      else if (m.cmd === 'keyPick') a.keyPick?.(m.v);   // the tester: the booth calls the play
+      else if (m.cmd === 'timeout') a.onInput?.(m.input);
+      else if (m.cmd === 'sound') a.sound?.(!!m.v);
+      else if (m.cmd === 'tip') { tip.current = tip.current && { ...tip.current, cur: null }; think(); }   // he wants another one
       else if (m.cmd === 'keyRefresh') a.keyRefresh?.();
-      else if (m.cmd === 'preview') a.preview?.(m.v);
     };
     const sendStats = () => { const L = live.current; c.postMessage({ type: 'stats', i: L.i, players: tally(L.game.plays.slice(0, L.i)).players }); };
-    const t = setInterval(() => { const L = live.current; c.postMessage({ type: 'state', ...L.read(), denied: [...L.denied], manual: L.manual && L.manual.until > Date.now() ? L.manual : null, hold: L.hold, pc: L.pc }); }, 250);
+    const say = () => { const L = live.current; try { c.postMessage({ type: 'state', ...L.read(), tips: tip.current && { cur: tip.current.cur, extra: tip.current.extra }, denied: [...L.denied], manual: L.manual && L.manual.until > Date.now() ? L.manual : null, hold: L.hold }); } catch { /* the next one goes through */ } };
+    const stop = steady(say, 200), sleep = keepAwake(), bye = () => c.postMessage({ type: 'bye' }); window.addEventListener('pagehide', bye); say();
     c.postMessage({ type: 'roster', people: Object.values(live.current.people).map((p) => ({ id: p.id, name: p.name, pos: p.pos, number: p.number, side: live.current.sideOf[p.id] })) });
     sender.current = sendStats;
-    return () => { clearInterval(t); c.close(); ch.current = null; sender.current = null; };
+    return () => { stop(); sleep(); window.removeEventListener('pagehide', bye); bye(); c.close(); ch.current = null; sender.current = null; };
   }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { sender.current?.(); }, [i, game]);
+  const think = () => { const L = live.current, done = L.game.plays.slice(0, L.i); tip.current = nextTip(tip.current, L.i, tips(done, { ...L.facts, people: L.people, sideOf: L.sideOf, before: L.game.plays[L.i]?.before })); };
+  useEffect(() => { sender.current?.(); if (gameId) try { think(); } catch (e) { if (import.meta.env.DEV) console.error(e); } }, [i, game]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!manual) return undefined; const t = setTimeout(() => setManual(null), Math.max(0, manual.until - Date.now())); return () => clearTimeout(t); }, [manual]);
-  return { denied, manual: manual && manual.until > Date.now() ? manual : null, hold, pc };
+  return { denied, manual: manual && manual.until > Date.now() ? manual : null, hold };
 }

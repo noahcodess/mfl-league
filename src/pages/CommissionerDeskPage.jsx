@@ -37,7 +37,7 @@ export default function CommissionerDeskPage({ canControl, reload, viewerKey, ac
         { key: 'accounts', label: '👥 Accounts', render: () => <AccountsPanel readOnly={accountsReadOnly} testMode={testMode} /> },
         { key: 'awards', label: '🏅 Awards', render: () => <AwardsTab canControl={canControl} /> },
         { key: 'craftbowl', label: '🏆 Craft Bowl', render: () => <CraftBowlTab canControl={canControl} /> },
-        { key: 'test', label: inSandbox() ? '🧪 Test (on)' : '🧪 Test', render: () => <TestTab canControl={canControl} reload={reload} /> },
+        { key: 'test', label: inSandbox() ? '🧪 Test mode (on)' : '🧪 Test mode', render: () => <TestTab canControl={canControl} reload={reload} /> },
       ]} />
     </div>
   );

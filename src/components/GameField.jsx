@@ -6,6 +6,7 @@ import { SPOTS, clampCam, glide, blit } from '../lib/gameCamera.js';
 import { leagueLogo } from '../data/logos.js';
 import { useImage } from '../lib/useImage.js';
 import { shotPixels } from '../lib/screenPixels.js';
+import { steady } from '../lib/steadyTimer.js';
 
 const TOUR = ['wide', 'midfield', 'left', 'stands', 'right'];
 // The game screen: a team's stadium through the one game camera. Buttons jump to a spot, +/- and the mouse wheel zoom,
@@ -38,8 +39,8 @@ export default function GameField({ team, look = {}, crowd = 'normal', shot = nu
   }, [team.id, team.color, team.accent, teamLogo, mfl, crowd, look.font, look.design, look.style, look.shadow, look.shadowColor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { // camera
-    let raf;
-    const frame = () => {
+    let raf, seen = performance.now();
+    const paint = () => {
       if (liveRef.current) target.current = clampCam(liveRef.current.target());
       cam.current = glide(cam.current, target.current, liveRef.current ? 0.07 : shot?.k);
       if (view.current && world.current) {
@@ -47,10 +48,10 @@ export default function GameField({ team, look = {}, crowd = 'normal', shot = nu
         blit(ctx, world.current, c);
         liveRef.current?.draw(ctx, c);
       }
-      raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const frame = () => { seen = performance.now(); paint(); raf = requestAnimationFrame(frame); }; raf = requestAnimationFrame(frame);
+    const stop = liveRef.current ? steady(() => { if (performance.now() - seen > 400) paint(); }, 50) : null;   // a browser stops drawing a window that's covered up. The game goes on anyway
+    return () => { cancelAnimationFrame(raf); stop?.(); };
   }, []);
   useEffect(() => {
     if (!demo) return undefined;

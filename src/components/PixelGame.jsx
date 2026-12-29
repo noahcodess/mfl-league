@@ -19,7 +19,7 @@ import { clockFace } from '../lib/broadcastClock.js';
 import { camTarget } from '../lib/broadcastCam.js';
 import NetStinger from './NetStinger.jsx';
 import { STING_MID } from '../lib/pixelSwarm.js';
-import BroadcastSlot, { slotCard, slotBusy, slotWindow } from './BroadcastSlot.jsx';
+import BroadcastSlot, { slotCard, slotBusy } from './BroadcastSlot.jsx';
 import ScoreTakeover from './ScoreTakeover.jsx';
 import TimeoutTakeover from './TimeoutTakeover.jsx';
 import StadiumPulse from './StadiumPulse.jsx';
@@ -27,6 +27,8 @@ import RefCall from './RefCall.jsx';
 import { penaltyCall } from '../lib/penaltyCall.js';
 import { callStage, callCam, CALL_LEN, CALL_PANEL } from '../lib/refCallShow.js';
 import { planGraphics } from '../lib/broadcastGfx.js';
+import { boothSnapshot } from '../lib/boothSnapshot.js';
+import { steady } from '../lib/steadyTimer.js';
 import StorySide from './StorySide.jsx';
 import { useStoryPlan, withStory } from '../data/gameStory.js';
 import HalftimeReport from './HalftimeReport.jsx';
@@ -52,7 +54,7 @@ import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN } from '../lib/in
 // uniforms), if it's a real one. full: fills the broadcast screen with the controls on top. onDone: called once the last play is shown.
 // startAt: the play to open on (a resumed game). onPlay(i): called as each play starts (saves where a paused game is).
 // rec: { teamId: record } for the scorebugs. boothId: links this broadcast to the commissioner's Broadcast Booth window;
-// onInput(input): a timeout or test tool from the booth (the game replays from there). sound: the game's crowd, for the
+// onInput(input): a timeout from the booth (the game replays from there). sound: the game's crowd, for the
 // commissioner's crowd sound (null: silent). Pre-play cutscenes (cutPlan): the Creepers whiteout, a Bloodbath opener and
 // the two-minute warning.
 export default function PixelGame({ game, teams, lineups, onClose, onDone, onPlay, startAt = 0, match = null, full = false, rec = null, boothId = null, onInput, sound = null, finale = null }) {
@@ -83,22 +85,20 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { if (!ending) return undefined; const t = setTimeout(() => setBrk({ kind: 'final', live: true }), 3000); return () => clearTimeout(t); }, [ending]);   // 0:00: the camera eases out to midfield, holds 2 s with the clock flashing, then the transition // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const kind = i === marks.half ? 'half' : i === marks.ot ? 'ot' : i === marks.q1 ? 'q1' : i === marks.q3 ? 'q3' : null; if (kind && i > 0 && !shownBrk.current.has(i)) { shownBrk.current.add(i); setBrk({ kind, live: true }); } }, [i, marks]);
   const fresh = i === 0 || i === marks.half || i === marks.ot;   // the scorebug builds in again for these kickoffs
-  const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'ot' ? marks.ot : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
+  const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
   const go = (to) => setI((n) => (to < n ? (key.lock ? n : Math.max(0, to)) : key.stop(n, Math.min(to, game.plays.length))));   // next, back and every skip: a key play that's a coach's to call can't be skipped
   const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
-  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, act: { setPaused, setSpeed, go, jumpTo, onInput, keyPick: key.pick, keyRefresh: key.refresh, preview: (kind) => setBrk({ kind, live: true, at: i }) },
-    read: () => ({ i, total: game.plays.length, paused, speed, phase: beat.phase, post: beat.post, t: beat.t ?? 0, T0: S?.T0, tEnd: S?.tEnd, dead: pace?.dead, clock: faces.clock, playClock: faces.playClock, brk: brk?.kind || null, key: key.info, lock: key.lock, who: key.who,
-      play: play && { n: play.n, kind: play.kind, off: play.off, keyPlay: !!play.keyPlay, call: play.call?.name || null, pulse: play.pulse || null, before: play.before, text: beat.post ? play.text : null },
-      pre: g.pre ? { id: `pre-${i}`, type: g.pre.type, label: g.pre.type === 'card' ? `${playerOf(g.pre.id)?.name} stat card` : g.pre.type === 'drive' ? 'Drive summary' : g.pre.type === 'fg' ? `Field goal bar (${g.pre.dist} yds)` : 'Ball on tag', window: slotWindow(g.pre, pace) } : null,
-      intro: introNow, marks, timeouts: game.timeouts || [], score: (beat.post ? play?.after?.score : play?.before.score) || game.score }) });
+  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, rec }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v) },
+    read: () => boothSnapshot({ i, total: game.plays.length, play, b: beat, T0: S?.T0, faces, paused, speed, brk: brk?.kind || null, key, pre: g.pre, pace, intro: introNow, marks, playerOf, ended: `${teams.away.name} ${game.score.away}, ${teams.home.name} ${game.score.home}`, sound: sound ? snd.on : null,
+      score: (beat.post ? play?.after?.score : play?.before.score) || game.score, to: { home: tos('home'), away: tos('away') },
+      flash: { scoring: scoreUp, score: g.score?.type, flag: flagUp, called: beat.phase === 'call' && beat.hold > CALL_PANEL && callOf ? /FLAG: (.*)$/.exec(play.text)?.[1] || callOf.name : null, hurt: beat.phase === 'inj' && inj ? playerOf(inj.id) : null, tout: toutBar && tout ? { team: teams[tout.side], left: tos(tout.side) } : null, warn: beat.phase === 'cut' && ck === 'tmw' } }) });
   const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kl: key.snapIn, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
   useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false, cutAt: 0 }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
     if (cuts[i] && !shownCut.current.has(i)) { shownCut.current.add(i); cutRun.current = { i, kind: cuts[i] }; clock.current.phase = 'cut'; setSting((n) => n + 1); }   // cut away
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
   useEffect(() => { // the play clock, scorebug flip and which shot we're in, a few times a second
-    const id = setInterval(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(ctl.current.game, n, c.t, s, c.phase, pc.dead) }); }, 100);
-    return () => clearInterval(id);
+    return steady(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(ctl.current.game, n, c.t, s, c.phase, pc.dead) }); }, 100);
   }, []);
   const live = useMemo(() => ({
     target() {   // the camera operator (broadcastCam) decides the shot
@@ -161,12 +161,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const ticking = !done && beat.clock != null, clk = ticking ? faces.clock : a.clock;
   const flagUp = !!callOf && !!S?.flag && (beat.phase === 'live' || beat.phase === 'tocall') && bt >= S.flag.t + 1 + ((play.n * 37) % 50) / 100;   // FLAG on the scorebug 1-1.5 s after it's thrown
   const st = { flag: flagUp, status: done && !ending ? 'final' : 'live', quarter: a.quarter, clock_left: ending ? 0 : Math.max(0, Math.ceil(clk)), clock_running: ticking && beat.running, home_score: a.score.home, away_score: a.score.away, home_timeouts: tos('home'), away_timeouts: tos('away'),
-    possession: done ? null : teams[dn.poss]?.id, try: !done && dn === b4 && play?.kind === 'xp' ? 'PAT' : !done && dn === b4 && play?.kind === 'two' ? '2-PT Try' : null, down: dn.down, togo: dn.toGo, ball_on: dn.ballOn, play_clock: ending ? '' : booth.hold && booth.pc != null ? booth.pc : faces.playClock ?? 24 };
+    possession: done ? null : teams[dn.poss]?.id, try: !done && dn === b4 && play?.kind === 'xp' ? 'PAT' : !done && dn === b4 && play?.kind === 'two' ? '2-PT Try' : null, down: dn.down, togo: dn.toGo, ball_on: dn.ballOn, play_clock: ending ? '' : faces.playClock ?? 24 };
   return (
     <div className={`pg-wrap${full ? ' pg-full' : ''}`}>
       <div className="pg" data-kind={play?.kind}>
         <GameField team={teams.home} live={live} crowd={kits?.fans || 'normal'} />
-        {beat.post && beat.phase === 'live' && play?.headline && play.headline !== 'FLAG' && !g.score && !(S?.postCall && bt < S.tCross + 1.1) && <div className="pg-headline" key={i}>{play.headline}</div>}
         {beat.phase === 'replay' && <div className={`pg-replay net-${bc.net.key}`}><b>REPLAY</b></div>}
         {sting > 0 && <NetStinger key={sting} net={bc.net} onDone={() => setSting(0)} />}
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}
@@ -176,11 +175,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}
         <BroadcastSlot pre={ix ? null : gpre} pace={pace} bt={bt} live={pre} play={play} teams={teams} bug={bc.bug} playerOf={playerOf} n={i} />
         <StorySide x={story?.plan[i]?.side} pace={pace} bt={bt} live={pre && !brk?.live} bc={bc} teams={teams} playerOf={playerOf} people={story?.people} n={i} />
-        {pzUp && !brk?.live && <StadiumPulse key={`sp${i}${pzAfter ? 'a' : ''}`} v={pzAfter ? pz.after : pz.v} net={bc.net.key} run={pz.run} out={pzOut} />}
+        {pzUp && !brk?.live && <StadiumPulse key={`sp${i}${pzAfter ? 'a' : ''}`} v={pzAfter ? pz.after : pz.v} net={bc.net.key} out={pzOut} />}
         {bugUp && <div className="pg-shelf" />}
         {brk?.kind === 'final' && <FinalReport game={game} teams={teams} sideOf={sideOf} people={people} bc={bc} film={{ lineups, looks, seed: game.seed || 1 }} finale={finale} snd={snd} />}
-        {brk && brk.kind !== 'final' && (() => {   // the break plays at its mark, or wherever the booth previews it (at)
-          const at = brk.at ?? marks[brk.kind], p0 = game.plays[Math.min(at, game.plays.length - 1)], ends = { onReveal: () => setBrk((b) => b && { ...b, live: false }), onDone: () => setBrk(null) };
+        {brk && brk.kind !== 'final' && (() => {   // the break plays at its mark
+          const at = marks[brk.kind], p0 = game.plays[Math.min(at, game.plays.length - 1)], ends = { onReveal: () => setBrk((b) => b && { ...b, live: false }), onDone: () => setBrk(null) };
           const film = { lineups, looks, seed: game.seed || 1 };   // to act out the replays
           if (brk.kind === 'q1' || brk.kind === 'q3') return <QuarterRecap q={brk.kind === 'q1' ? 1 : 3} plays={game.plays.slice(0, at)} score={p0.before.score} teams={teams} bc={bc} {...film} {...ends} />;
           return brk.kind === 'half' ? <HalftimeReport plays={game.plays.slice(0, at)} score={p0.before.score} teams={teams} people={people} sideOf={sideOf} bc={bc} receiver={p0.def} {...film} {...ends} />

@@ -37,8 +37,8 @@ const give = (G, side, ballOn) => { const s = G.s; s.poss = side; s.ballOn = cla
 
 export function doKickoff(G) {
   const s = G.s; s.rush = 0; const play = start(G), rcv = other(s.kicker); play.off = s.kicker; play.def = rcv;
-  if (G.forceOnside || wantOnside(G)) {   // forceOnside: the commissioner's test button
-    G.forceOnside = false; const o = onsideKick(G, play, s.kicker, s.freeKick ? 20 : 35); s.freeKick = false;
+  if (wantOnside(G)) {
+    const o = onsideKick(G, play, s.kicker, s.freeKick ? 20 : 35); s.freeKick = false;
     give(G, o.side, o.ballOn); return log(G, play, o.time);
   }
   const out = kickoff(G, play, s.kicker, s.freeKick ? 20 : 35); s.freeKick = false;

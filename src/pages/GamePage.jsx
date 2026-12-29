@@ -73,7 +73,7 @@ export default function GamePage({ id, canControl, teamId }) {
         <div className="gp-actions">
           {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
           {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} />}
-          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => openGameBooth(id)} title="Your private window: controls, coaches, key plays, graphics, stats, test tools">🎛️ Open the booth</button>}
+          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => openGameBooth(id)} title="Your private window: controls, things to say, coaches, key plays, graphics and stats">🎛️ Open the booth</button>}
           {canControl && !final && <QuickSimButton game={game} home={home} away={away} gate={gate.run} />}
           {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>Unplay (test)</button>}
           {mine && !final && (roomOpen ? <a className="btn gp-room" href={links.coaching(game.id)}>🎧 Enter the coaching room</a>

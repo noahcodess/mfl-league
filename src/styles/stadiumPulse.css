@@ -13,7 +13,6 @@
 .sp-box b em { font-style: normal; font-size: .95cqw; opacity: .8; letter-spacing: .1em; }
 .sp-hot .sp-box::after { content: ''; position: absolute; inset: -.3cqw; border: .2cqw solid var(--sp-acc); opacity: 0; animation: sp-beat .7s ease-out infinite; pointer-events: none; }
 .sp-max .sp-box b { color: #ff5a4d; text-shadow: 0 0 .6cqw #ff3b30; }
-.sp-hit { padding: .3cqw .9cqw; font-size: 1.1cqw; letter-spacing: .1em; text-transform: uppercase; background: var(--sp-acc); color: #111; animation: sp-pop .45s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes sp-in { from { opacity: 0; transform: translateX(-3cqw) scale(.9); } }
 @keyframes sp-out { to { opacity: 0; transform: translateX(-3cqw); } }
 @keyframes sp-bar { from { transform: scaleY(0); } }
@@ -23,4 +22,3 @@
 /* each network's colors */
 .sp-fox { --sp-acc: #f4b800; } .sp-cbs { --sp-bg: #0b3a82ee; --sp-acc: #fff; } .sp-espn { --sp-acc: #e3261b; --sp-bg: #1d2328ee; }
 .sp-nbc { --sp-bg: #050a1cee; --sp-acc: #f5c84a; } .sp-nbc .sp-box { border-image: linear-gradient(#fcb711, #f37021, #cc004c, #6460aa, #0089d0, #0db14b) 1; border-left-width: .45cqw; }
-.sp-run { background: linear-gradient(90deg, #ff9a1a, #ff4d1a); color: #fff; text-shadow: 0 1px 0 #000; }

@@ -1,17 +1,11 @@
 import React from 'react';
+import { slotWindow } from '../lib/slotWindow.js';
 import { FieldGoalBar, BallOnTag, DriveSummary, yardLineText } from './BroadcastGraphics.jsx';
 
 // The one graphic slot over the scorebug before a snap: whatever broadcastGfx planned for this play (the drive summary, the
 // field goal bar, a player's stat card or the "ball on" tag), up for its window and gone (sunk back in) before the snap.
 // Only one is ever up, so they can't stack.
 
-// When this play's graphic is up, in seconds of the play's own clock: [from, to]. The field goal bar stays until the kick.
-export function slotWindow(pre, pace) {
-  if (!pre || !pace) return null;
-  if (pre.type === 'fg') return [0.5, pace.T0 + 0.6];
-  if (pre.type === 'ballOn') return [0.6, Math.min(4, pace.T0 - 0.2)];
-  return [0.4, pace.T0 - 0.25];
-}
 const showing = (w, bt) => w && bt > w[0] && bt < w[1];
 const leaving = (w, bt) => bt > w[1] - 0.45;
 

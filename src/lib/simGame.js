@@ -42,8 +42,8 @@ export function stepGame(G) {
   const s = G.s;
   if (s.over) return null;
   injuryReturns(G);   // a player back from a cramp or a stinger takes his spot back
-  const forced = applyInputs(G) && s.clock <= 0;   // a timeout someone called, or a test tool
-  if (s.clock <= 0 && (s.phase !== 'pat' || forced)) return endQuarter(G);
+  applyInputs(G);   // a timeout someone called
+  if (s.clock <= 0 && s.phase !== 'pat') return endQuarter(G);
   if (s.phase === 'kickoff') return doKickoff(G);
   if (s.phase === 'pat') return doPat(G);
   s.rush = 0;   // how they got to the line: 2 no huddle, 1 a quick one (simClock)

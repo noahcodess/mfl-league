@@ -1,27 +1,23 @@
 import React from 'react';
+import { OfficeChoice } from './OfficeKit.jsx';
 import { getTeam } from '../data/teams.js';
+import { keyPlaySwitch } from '../data/keyPlayCalls.js';
 
-// Broadcast Booth: both coaches (online, last seen, or Bot), timeouts left, and a button to call a timeout for either
-// team (it takes effect before the next snap, and the rest of the game plays out from it).
-const ago = (t) => { if (!t) return 'never'; const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const ago = (t) => { if (!t) return 'never on'; const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 2 ? 'here now' : m < 60 ? `last on ${m} min ago` : m < 1440 ? `last on ${Math.round(m / 60)} h ago` : `last on ${Math.round(m / 1440)} d ago`; };
+// Why a team's coach does or doesn't get key plays right now.
+const why = (w) => (!w ? '' : !w.human ? 'The bot calls everything' : w.switch === 'off' ? 'You turned his key plays off' : w.ask ? 'Gets key plays' : w.off ? 'He turned key plays off for this game' : w.misses >= 2 ? 'Missed two in a row, so the bot took over' : "Not on the site, so the bot calls them");
 
-export default function BoothCoaches({ s, ids, coaches, presence, coached, send, onRoster }) {
-  const to = s?.play?.before?.to;
-  return (
-    <section className="booth-card">
-      <h3>🧢 Coaches & timeouts</h3>
-      {['away', 'home'].map((side) => {
-        const t = getTeam(ids[side]), c = coaches?.[t.id], human = coached.includes(t.id), p = presence[t.id], left = to?.[side] ?? 3;
-        return (
-          <div key={side} className="booth-coach" style={{ '--tc': t.color }}>
-            <img src={t.logo} alt="" />
-            <div><button className="booth-link" onClick={() => onRoster?.(t.id)} title="See the roster"><b>{t.name}</b> 📋</button><small>{c?.name ? `Coach ${c.name}` : 'Coach'} · {human ? (p?.online ? <em className="on">● Online</em> : <em>Last seen {ago(p?.lastSeen)}</em>) : <em className="bot">🤖 Bot</em>}</small></div>
-            <span className="booth-tos">{[0, 1, 2].map((k) => <i key={k} className={k < left ? 'on' : ''} />)}</span>
-            <button className="btn small" disabled={!s?.play || left <= 0} onClick={() => send('timeout', null, { input: { kind: 'timeout', side, by: 'commissioner' } })}>⏸ Timeout</button>
-          </div>
-        );
-      })}
-      <p className="dim booth-note">A timeout happens before the next snap and stops the clock; the game plays on from there.</p>
-    </section>
-  );
+// Broadcast Booth → Coaches: who's running each team, whether he's here, and a switch for his key plays. real: a real game (the switch needs one).
+export default function BoothCoaches({ s, ids, coaches, presence, coached, send, onRoster, gameId, real }) {
+  const set = async (id, mode) => { await keyPlaySwitch(gameId, id, mode).catch(() => null); send('keyRefresh'); };
+  return ['away', 'home'].map((side) => {
+    const t = getTeam(ids[side]), human = coached.includes(t.id), p = presence[t.id], w = s.who?.[t.id];
+    return (
+      <div key={side} className="bc" style={{ '--tc': t.color }}>
+        <img src={t.logo} alt="" /><p><b>{t.name}</b><small>{coaches?.[t.id]?.name ? `Coach ${coaches[t.id].name}. ` : ''}{human ? <span className={p?.online ? 'on' : ''}>{p?.username || 'His coach'} is {p?.online ? 'online' : `offline, ${ago(p?.lastSeen)}`}</span> : 'A bot runs this team'}</small></p>
+        <button type="button" onClick={() => onRoster(t.id)}>Roster</button>
+        {real && human && <div className="bc-key"><OfficeChoice label="Key plays" value={w?.switch || 'auto'} options={[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']]} onChange={(m) => set(t.id, m)} disabled={!w} /><small>{why(w)}</small></div>}
+      </div>
+    );
+  });
 }

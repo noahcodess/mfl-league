@@ -2,6 +2,7 @@
 // livePlay, simKicks, simOnside, simOvertime, simKickTeams, stadiumPulse, simInjury). Keep it in step with the engine: when a game
 // rule changes, change it here too. Sections: { icon, title, rules: [text] }.
 import { COACHING_RULES } from './rulesCoaching.js';
+import { DIVING_RULES } from './rulesDiving.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { QUARTER_SECONDS } from './simGame.js';
 
@@ -167,6 +168,7 @@ export const gameRules = (S) => [
     'A quarterback who sees his man being held may throw it up over both of them to get the flag. Better Reading Defenses sees it more. Sometimes he\'s wrong, or the flag never comes.',
     'Quarterbacks get rid of the ball in about 2.5 seconds on average (the NFL is 2.9). Past that every block starts to give, and nobody holds it for 6.',
   ] },
+  ...DIVING_RULES,
   { icon: '👥', title: 'Who Plays', rules: [
     'Starters come from the depth chart. The best backup at that spot fills in when a starter can\'t play.',
     'Injured players sit until they heal. Players holding out over a trade request never play, not even if someone gets hurt.',
