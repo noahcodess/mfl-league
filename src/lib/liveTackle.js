@@ -6,11 +6,12 @@ import { clamp, odds, top, stat, val } from './simCore.js';
 import { WIDE, gap } from './liveWorld.js';
 import { slides, sitsDown } from './smartSlide.js';
 import { seize, wrestle, runsOver, legs, grip as hands } from './liveHold.js';
+import { dives, flying } from './liveDive.js';
 
 const DODGE = [['elusiveness', 'juke'], ['break_tackle', 'stiff arm'], ['run_after_catch', 'stiff arm'], ['agility', 'spin'], ['break_sack', 'shake']];
 
 export function contact(w) {
-  const c = w.carrier, t = w.t, end = w.dir > 0 ? w.toGoal : w.toGoal - 100;
+  const c = w.carrier, t = w.t, end = w.dir > 0 ? w.toGoal : w.toGoal - 100; if (c.dive) return flying(w, c, down);
   if ((c.x - end) * w.dir >= 0) return w.finish('td');
   if (Math.abs(c.y) > WIDE) { const by = (c.off ? w.dee : w.off).filter((d) => d.down <= t && gap(d, c) < 2.2)[0]; w.spot = c.x; return w.finish('oob', { forced: !!by, by }); }
   if (c.hold) {   // somebody already has him: he fights it, and anybody close jumps on
@@ -18,7 +19,7 @@ export function contact(w) {
     for (const d of c.off ? w.dee : w.off) if (c.hold.men.length < 3 && d.down <= t && d.stun <= t && d.tie !== c.tie && (!d.tie || w.R.chance(0.1)) && gap(d, c) < 1.45 && w.R.chance(0.5)) seize(w, d, c, (d.x - c.x) * w.dir > 0.2 ? 'hug' : 'back');
     return;
   }
-  if (sitsDown(w, c) || slides(w, c)) return;
+  if (sitsDown(w, c) || slides(w, c) || dives(w, c)) return;
   for (const d of c.off ? w.dee : w.off) {
     if (d.down > t || d.noTry > t) continue;
     const dx = c.x - d.x, dy = c.y - d.y, g = Math.hypot(dx, dy); if (g > 1.75) continue;
@@ -66,19 +67,25 @@ function trip(w, d, c, edge) {
 
 // Down he goes: his momentum and his power against the hit decide the last yard. how: 'hit' (blown up), 'dive', or nothing when somebody had his arms around him.
 function bring(w, d, c, sp, how = null) {
-  const { G, R, play } = w, end = w.dir > 0 ? w.toGoal : w.toGoal - 100, on = c.vx * w.dir, h = c.hold, dive = how === 'dive', pow = (top(G, c.p, ['break_tackle', 'strength', 'run_after_catch'], 50) - w.r(d, 'hit_power', w.r(d, 'strength', 55))) / 60;
+  const { G, R, play } = w, on = c.vx * w.dir, h = c.hold, pow = (top(G, c.p, ['break_tackle', 'strength', 'run_after_catch'], 50) - w.r(d, 'hit_power', w.r(d, 'strength', 55))) / 60;
   const sack = w.phase === 'pocket', fwd = sack ? -0.3 : how === 'hit' ? clamp(pow * 0.6 + R.gauss(0.1, 0.35), -0.8, 0.9) : h ? clamp(on * 0.12 + pow * 0.4 + R.gauss(0.08, 0.3), -0.3, 1.3) : clamp(on * 0.2 + pow + R.gauss(0.28, 0.4), on > 1 ? 0 : -0.8, 2.1); let spot = c.x + fwd * w.dir;
   if (h && !sack) spot = Math.max(spot * w.dir, h.best - 0.15) * w.dir;   // forward progress
   if (!sack && w.dir > 0) {   // just short of the sticks or the goal line: a heads-up runner reaches for it
     const iq = (w.r(c, 'vision', w.r(c, 'awareness', 60)) - 60) / 100, mark = [G.s.toGo, w.toGoal].filter((m) => m > spot).sort((a, b) => a - b)[0];
-    if (mark != null && mark - spot <= 1 && R.chance(clamp(0.38 + iq * 0.7, 0.22, 0.68))) { w.reach = mark === w.toGoal ? 'goal' : 'first'; spot = mark + (w.reach === 'goal' ? 0 : 0.2); addEvent(play, 'reach', w.t, { by: c.id, for: w.reach }); }
+    if (mark != null && mark - spot <= 1 && R.chance(mark === w.toGoal && mark - spot < 0.51 ? 0.88 : clamp(0.38 + iq * 0.7, 0.22, 0.68))) { w.reach = mark === w.toGoal ? 'goal' : 'first'; spot = mark + (w.reach === 'goal' ? 0 : 0.2); addEvent(play, 'reach', w.t, { by: c.id, for: w.reach }); }
   }
-  const td = (spot - end) * w.dir >= 0 && !sack; w.tackler = d; w.spot = td ? end : spot;
-  addEvent(play, 'tackle', w.t, { def: d.id, carrier: c.id, result: 'made', at: Math.round(w.dir > 0 ? spot : w.intAt - spot), ...(dive ? { move: 'run down' } : how === 'hit' ? { move: 'big hit' } : {}) }); if (!sack) stat(play, d.p, 'tkl');
+  down(w, d, c, spot, how);
+}
+// He's down at that spot: who gets the tackle, whether the ball came out, and the whistle.
+function down(w, d, c, spot, how = null) {
+  const { G, R, play } = w, end = w.dir > 0 ? w.toGoal : w.toGoal - 100, sack = w.phase === 'pocket', h = c.hold, dive = how === 'dive', on = c.vx * w.dir, td = (spot - end) * w.dir >= 0 && !sack; w.tackler = d;
+  if (!td && !sack && w.dir > 0) spot = Math.min(spot, end - 0.51);   // short is short: nobody's rounded into the end zone
+  w.spot = td ? end : spot;
+  addEvent(play, 'tackle', w.t, { def: d.id, carrier: c.id, result: 'made', at: Math.round(w.dir > 0 ? spot : w.intAt - spot), ...(dive ? { move: 'run down' } : how === 'hit' ? { move: 'big hit' } : how === 'air' ? { move: 'met in the air' } : how === 'leg' ? { move: 'caught a leg' } : {}) }); if (!sack) stat(play, d.p, 'tkl');
   const ran = w.dir > 0 ? c.dist : 0; if (ran >= 8) addEvent(play, 'speed', w.t, { id: c.id, mph: mph(val(G, c.p, 'speed', 50), c.ran), yards: Math.round(ran) });
   const help = h?.men[1]?.d || (c.off ? w.dee : w.off).find((b) => b !== d && b.down <= w.t && !b.tie && gap(b, c) < 1.9);
   w.act('tackle', { id: c.id, d: d.id, dive: !!dive, fwd: Math.round((spot - c.x) * w.dir * 100) / 100, hard: how === 'hit', how: h ? h.men[0].how : how, men: h ? h.men.map((m) => m.d.id) : [d.id], back: on < 0.8, front: (c.x - d.x) * w.dir < 0, help: help?.id || null, sack });
-  const pf = grip(w, c) * (sack ? 0.074 : clamp(0.0122 * (w.reach ? 1.6 : 1) * (1 + (w.r(d, 'hit_power', 55) - 60) / 70) * (1 - (w.r(c, 'carrying', 62) - 60) / 80), 0.002, 0.034));
+  const pf = grip(w, c) * (sack ? 0.074 : clamp(0.0122 * (w.reach ? 1.6 : w.stretch ? 1.9 : 1) * (1 + (w.r(d, 'hit_power', 55) - 60) / 70) * (1 - (w.r(c, 'carrying', 62) - 60) / 80), 0.002, 0.034));
   if (w.dir > 0 && !td && R.chance(pf)) return fumble(w, d, c);
   w.finish(td ? 'td' : sack ? 'sack' : 'down', { by: d });
 }

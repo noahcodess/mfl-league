@@ -78,6 +78,13 @@ export const POSES = {
   batreach: [P(12, 152, 162, 26, 84, 48, -14, -26, -46, 0, 9), P(8, 158, 168, 26, 84, 44, -14, -24, -44, 0, 10), P(14, 124, 104, 30, 86, 40, -18, -20, -44)],
   handsup: [P(6, 160, 170, 142, 154, 44, -20, -20, -48, 0, 7), P(6, 166, 174, 148, 160, 22, -44, 14, -30, 0, 7)],
   stretch: [P(55, 96, 92, 40, 70, 70, 20, -40, -70)],
+  // diving (drawn tipped forward, liveDive): the ball out in both hands, in one hand, a lunge off one foot, and up over the pile. Then a receiver laid out with one hand, or down on his knees to scoop it
+  superman: [P(12, 172, 178, 164, 172, -16, -34, -32, -58, 0, 9)],
+  divearm: [P(12, 160, 170, 34, 88, -12, -30, -36, -66, 0, 10)],
+  lunge: [P(48, 104, 96, 30, 74, 72, 24, -46, -72)],
+  overtop: [P(26, -34, 18, 22, 122, 92, -30, 62, -58), P(18, 152, 160, 144, 154, 10, -60, -24, -76, 0, 8), P(16, 156, 164, 148, 158, -20, -44, -36, -62, 0, 9)],
+  layone: [P(12, 164, 172, 46, 70, -14, -34, -36, -62, 0, 11)],
+  lowscoop: [P(38, 46, 28, 40, 22, 84, -64, 58, -78)],
   // a cut: the near foot (frame 0) or the far foot (frame 1) planted wide out in front, body sunk and leaning into it
   plant: [P(-10, -50, -6, 40, 88, 60, 40, -30, -70), P(20, -20, 30, 50, 90, -44, -60, 60, 34)],                                                 // going down, the ball stretched out over the line
 };
@@ -123,8 +130,8 @@ Object.assign(POSES, cycles, CONTACT, {
 });
 for (const k of ['plant']) POSES[`${k}c`] = POSES[k].map(tuck);   // the same cut with the ball tucked
 export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'juke', 'slide', 'held', 'heldB', 'trip', 'shed', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun']));   // the ball is in his front arm
-export const GROUND_HANDS = new Set(['olset', 'dlset']), SEATED = new Set(['slide']);   // hands down, or his seat on the grass
+export const GROUND_HANDS = new Set(['olset', 'dlset']), SEATED = new Set(['slide', 'lowscoop']);   // hands down, or his seat on the grass
 // How he carries the ball in each pose: both hands on it, in his near hand (throwing), or tucked in his near arm because the far one is busy. Everything else: tucked in his front arm.
-export const TWO_HANDS = new Set(['battwo', 'hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch']);
-const NEAR_HAND = new Set(['throw', 'pump', 'qbhitch', 'onehand', 'spikeOver', 'spikeChop', 'spikeTwo', 'spikeSide', 'spikeDrop']), NEAR_ARM = new Set(['stiff', 'stiffrun']);
+export const TWO_HANDS = new Set(['battwo', 'hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch', 'superman', 'layout', 'lowscoop']);
+const NEAR_HAND = new Set(['throw', 'pump', 'qbhitch', 'onehand', 'spikeOver', 'spikeChop', 'spikeTwo', 'spikeSide', 'spikeDrop', 'divearm', 'lunge', 'layone']), NEAR_ARM = new Set(['stiff', 'stiffrun']);
 export const carryOf = (pose) => (TWO_HANDS.has(pose) ? 'two' : NEAR_HAND.has(pose) ? 'hand' : NEAR_ARM.has(pose) ? 'near' : 'tuck');

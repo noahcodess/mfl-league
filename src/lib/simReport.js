@@ -12,6 +12,7 @@ export const EVENTS = {
   pocket: 'What the quarterback did back there: stepped up, slid, escaped, threw it away',          // { qb, move }
   pump: 'A pump fake before the throw (the defender may bite)',                                         // { qb }
   reach: 'Going down just short, the carrier stretches the ball over the line to gain or the goal line',  // { by, for: 'first' | 'goal' }
+  dive: 'He leaves his feet: a runner for the first down or the goal line, a receiver for the ball',      // { by, for: 'first' | 'goal' | 'catch', kind }
   read: 'The quarterback picks his target, and how open every receiver was',                        // { qb, target, open: [{ id, sep }] }
   throw: 'The ball leaves his hand',                                                                 // { qb, target, air, accuracy, pressured, onRun }
   catch: 'The ball arrives',                                                                         // { target, def, result: 'catch' | 'drop' | 'breakup' | 'int', type, sep, contested, line (batted at the line, and how) }

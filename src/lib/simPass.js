@@ -5,6 +5,7 @@ import { stat } from './simCore.js';
 import { livePass } from './livePlay.js';
 import { blockerOf, rushMove } from './liveTrench.js';
 import { batText } from './liveBat.js';
+import { diveTd, diveEnd } from './liveDive.js';
 
 const SCORES = ['TOUCHDOWN!'];
 const by = (w) => (w.sat ? '. He could have walked in, but he goes down at the 1: the clock can run out' : w.tackler ? `. Tackle by ${w.tackler.p.last}` : w.out.why === 'oob' ? ', out of bounds' : '');
@@ -28,17 +29,17 @@ export function passPlay(G, play, sub, def, call) {
   }
   if (!w.caught) {
     const contact = play.foul?.kind === 'dpi' && !play.foul.seen ? ' There was contact, but no flag.' : '';
-    const go = `${qb.last} ${deep ? 'goes deep' : 'throws'} for ${T.p.last}...`;
-    if (why === 'breakup') { stat(play, c, 'pd'); play.text = w.bat ? batText(go, c, w.bat.how) : `${go} broken up by ${c.last}.`; if (w.bat) play.headline = w.bat.how === 'up' || w.bat.how === 'glance' ? 'TIPPED AT THE LINE' : 'BATTED DOWN'; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
+    const m0 = play.events.find((e) => e.type === 'catch'), go = `${qb.last} ${deep ? 'goes deep' : 'throws'} for ${T.p.last}...`;
+    if (why === 'breakup') { stat(play, c, 'pd'); play.text = w.bat ? batText(go, c, w.bat.how) : `${go} ${m0?.dove ? `${c.last} dives in and knocks it away` : `broken up by ${c.last}`}.`; if (w.bat) play.headline = w.bat.how === 'up' || w.bat.how === 'glance' ? 'TIPPED AT THE LINE' : 'BATTED DOWN'; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
     else { const m = play.events.find((e) => e.type === 'catch') || {}, far = deep && m.by > 1 && /thrown$/.test(m.why); if (far) play.headline = m.why.toUpperCase();   // a deep miss says how badly he missed him
-      play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${m.why || 'incomplete'}${far ? ` by ${m.by} yards` : ''}.`; }
+      play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${m.dove ? `he dives... ${m.why}` : m.why || 'incomplete'}${far ? ` by ${m.by} yards` : ''}.`; }
     play.text += contact; return { gain: 0, incomplete: true, time: w.t + 1 };
   }
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot), type = w.catchType;
   stat(play, qb, 'cmp'); stat(play, qb, 'pyds', gain); stat(play, qb, 'plong', gain); stat(play, T.p, 'rec'); stat(play, T.p, 'recyds', gain); stat(play, T.p, 'reclong', gain); stat(play, T.p, 'yac', gain - Math.min(w.air, gain)); if (c) stat(play, c, 'cmpd');
   if (o.td) { stat(play, qb, 'ptd'); stat(play, T.p, 'rectd'); }
   play.carrier = T.id; play.catchType = type;
-  play.text = o.td ? `${qb.last} ${deep ? 'deep ' : ''}to ${T.p.last}... ${SCORES[0]}` : `${qb.last} ${deep ? 'deep to' : 'to'} ${T.p.last}${type === 'one-handed' ? ' with one hand' : type === 'diving' ? ' on a diving catch' : ''} for ${gain}${by(w)}.`;
+  play.text = o.td ? `${qb.last} ${deep ? 'deep ' : ''}to ${T.p.last}${type === 'diving' ? ', diving' : diveTd(w)}... ${SCORES[0]}` : `${qb.last} ${deep ? 'deep to' : 'to'} ${T.p.last}${type === 'one-handed' ? ' with one hand' : type === 'diving' ? ' on a diving catch' : ''} for ${gain}${diveEnd(w, play, gain)}${by(w)}.`;
   return { gain, ...o };
 }
 
@@ -52,8 +53,8 @@ function sacked(G, play, w, qb) {
 
 function scramble(play, w, qb) {
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot); stat(play, qb, 'car'); stat(play, qb, 'ryds', gain); stat(play, qb, 'rlong', gain); if (o.td) stat(play, qb, 'rtd');
-  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} ${w.brave?.mark === 'goal' ? 'lowers his shoulder and runs it in' : 'escapes and runs it in'}... ${SCORES[0]}`
-    : w.slid && !w.sat ? `${qb.last} scrambles for ${gain} and slides down.` : w.brave && w.brave.mark === 'first' ? `${qb.last} scrambles and ${gain >= w.brave.at ? `takes the hit to get the first down. Gain of ${gain}` : `goes for the first down, but he's short. Gain of ${gain}`}${by(w)}.`
+  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} ${w.dove ? `takes off${diveTd(w)}` : w.brave?.mark === 'goal' ? 'lowers his shoulder and runs it in' : 'escapes and runs it in'}... ${SCORES[0]}`
+    : w.dove ? `${qb.last} scrambles for ${gain}${diveEnd(w, play, gain)}${by(w)}.` : w.slid && !w.sat ? `${qb.last} scrambles for ${gain} and slides down.` : w.brave && w.brave.mark === 'first' ? `${qb.last} scrambles and ${gain >= w.brave.at ? `takes the hit to get the first down. Gain of ${gain}` : `goes for the first down, but he's short. Gain of ${gain}`}${by(w)}.`
       : `${qb.last} scrambles for ${gain}${by(w)}.`;
   return { gain, ...o };
 }

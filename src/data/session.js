@@ -1,5 +1,5 @@
 // Login state: who is signed in, their profile, and which login step they're on.
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { db } from './supabase.js';
 import { emailFor } from './config.js';
 import { DEMO, demoSession } from './demo.js';
@@ -12,21 +12,22 @@ const VIEW_KEY = 'mfl-view-as';
 export function setViewAs(v) { try { if (v) window.localStorage.setItem(VIEW_KEY, v); else window.localStorage.removeItem(VIEW_KEY); } catch { /* storage blocked */ } }
 function viewAs() { try { return window.localStorage.getItem(VIEW_KEY); } catch { return null; } }
 
+const need = ({ data, error }) => { if (error) throw error; return data; };   // no answer isn't the same as "no"
 async function readSession() {
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession(); if (error) throw error;
   const user = data.session?.user;
   if (!user) return SIGNED_OUT;
-  const { data: profile } = await db.from('profiles').select('*').eq('user_id', user.id).maybeSingle();
+  const profile = need(await db.from('profiles').select('*').eq('user_id', user.id).maybeSingle());
   if (!profile) return { ...SIGNED_OUT, error: 'This login has no MFL profile. Ask the commissioner.' };
   if (profile.role !== 'commissioner') {
     // The site owner gets commissioner powers while test mode is on (the database decides).
-    const { data: testCommish } = profile.site_owner ? await db.rpc('is_commissioner') : { data: false };
+    const testCommish = profile.site_owner ? need(await db.rpc('is_commissioner')) : false;
     if (viewAs() === 'commissioner' && testCommish === true) {
       return { status: 'in', user, profile: { ...profile, role: 'commissioner', team_id: null, test_commish: true }, keyStatus: 'set', unlocked: true };
     }
     return { status: 'in', user, profile, keyStatus: null, unlocked: testCommish === true };
   }
-  const [{ data: keyStatus }, { data: unlocked }] = await Promise.all([db.rpc('commish_key_status'), db.rpc('is_commissioner')]);
+  const [keyStatus, unlocked] = (await Promise.all([db.rpc('commish_key_status'), db.rpc('is_commissioner')])).map(need);
   return { status: 'in', user, profile, keyStatus, unlocked: unlocked === true };
 }
 
@@ -42,11 +43,15 @@ export function loginStep(s) {
 
 export function useSession() {
   const [session, setSession] = useState({ ...SIGNED_OUT, status: 'loading' });
+  const again = useRef(null);
+  // Checked again every time a window comes back into view. A check that couldn't get through never signs anybody out: that used to shut a game (and the
+  // commissioner's booth) in the middle of a broadcast. It keeps what it knew and tries again.
   const refresh = useCallback(async () => {
+    clearTimeout(again.current);
     try {
-      setSession(await readSession());
+      const next = await readSession(); setSession((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     } catch {
-      setSession(SIGNED_OUT);
+      setSession((was) => (was.status === 'in' ? was : SIGNED_OUT)); again.current = setTimeout(refresh, 5000);
     }
   }, []);
   useEffect(() => {
@@ -55,7 +60,7 @@ export function useSession() {
     const { data } = db.auth.onAuthStateChange((event) => {
       if (event !== 'TOKEN_REFRESHED') setTimeout(refresh, 0);
     });
-    return () => data.subscription.unsubscribe();
+    return () => { clearTimeout(again.current); data.subscription.unsubscribe(); };
   }, [refresh]);
   if (DEMO) return demoSession();
   return { ...session, refresh };

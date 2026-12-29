@@ -5,6 +5,7 @@ import { B, clamp, dist, stepTo } from './sceneCore.js';
 import { MOVES, moveAt } from './celebMoves.js';
 import { pickCelebration } from './celebrations.js';
 import { TEAM_ACTS } from './celebTeam.js';
+import { lerpTo } from './sceneFalls.js';
 
 const EASE = 8.5, SOLO = 3.7;   // how hard he slows down (yards per second, per second), how long a celebration gets
 
@@ -54,7 +55,7 @@ export function scoreTD(S, c, plane, dir, down = false) {
     c.brain = (a, dt, s) => { if (going) return; if (past() < 0.8 && !down) { const v = Math.max(5, Math.min(c.max, Math.hypot(a.vx, a.vy) + 9 * dt)); stepTo(a, plane + dir * 6, a.y, v, dt); return; } go(a, dt, s); if (quick && !going && past() >= 2.6) { const v = Math.hypot(a.vx, a.vy); start(a, s); slide(a, v); } };
   };
   const slide = (a, v) => { let k = v; a.brain = (me, dt) => { k = Math.max(0, k - 11 * dt); if (past() < 8.6) stepTo(me, me.x + dir * 5, me.y, k, dt); }; };
-  if (down) { S.knock(c, 1.1); if (S.tackler && dist(S.tackler.x, S.tackler.y, c.x, c.y) < 2.4) S.knock(S.tackler, 2.2); S.when(begin, run); } else run();
+  if (down) { if (c.dove || c.laid) { c.hop = null; lerpTo(c, plane + dir * 1.1, c.y, 0.3); c.down = false; S.knock(c, 1.1, { out: true, roll: S.rand() < 0.35, dur: 0.06, face: dir }); } else S.knock(c, 1.1); if (S.tackler && dist(S.tackler.x, S.tackler.y, c.x, c.y) < 2.4) S.knock(S.tackler, 2.2); S.when(begin, run); } else run();
 
   // a team one: everyone in it runs to his place, and it starts once they're all set
   const here = new Set(), ready = () => { if (team && going && !S.partyOn && here.size >= cast.length) { S.partyOn = true; S.when(S.t + 0.12, (s) => { team.run(s, c, cast, { dir, act, at, stop }); S.partyEnd = s.t + team.len; }); } };

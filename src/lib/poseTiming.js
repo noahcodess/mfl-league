@@ -17,6 +17,8 @@ export function frameFor(a, pose, t, off) {
   if (STRIDES.has(pose)) return { frame: Math.floor((a.step || 0) * 2 + off * 16) & 15 };
   if (pose === 'held') return { frame: Math.floor((a.step || 0) / 2) & 3 };
   if (pose === 'flip') return { frame: Math.min(FALL_FRAMES - 1, Math.max(0, Math.floor((el / FLIP) * FALL_FRAMES))) };
+  if (pose === 'overtop') return { frame: el < 0.12 ? 0 : el < 0.3 ? 1 : 2 };
+  if (pose === 'copter') return { frame: Math.floor(el / 0.085) & 3 };
   if (pose === 'plant' || pose === 'plantc') return { frame: a.plantFoot > 0 ? 1 : 0 };   // cutting toward the camera plants the far foot
   if (pose === 'stiffrun') return { frame: Math.floor((a.step || 0) / 2) & 3 };
   if (pose === 'waveoff') return { frame: [0, 1, 2, 3, 3, 2, 1][Math.floor(el * 13) % 7] };   // both arms swinging across and out

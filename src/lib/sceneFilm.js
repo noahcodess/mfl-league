@@ -8,6 +8,7 @@ import { DOING } from './liveWorld.js';
 import { stageHands } from './sceneHands.js';
 import { stageEnd, stageMiss } from './sceneTackle.js';
 import { grab, letGo } from './sceneLayers.js';
+import { stageDive, stageLayout } from './sceneDive.js';
 
 const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle', set: 'kickstep', bull: 'bull', rip: 'rip', seal: 'seal', held: 'held', heldB: 'heldB', hug: 'hug', hugB: 'hugB', hugLow: 'hugLow', trip: 'trip', jersey: 'jersey', chop: 'chop' };
 export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : /^(LB|PR|BLK)/.test(k) ? 'lbset' : k.startsWith('GUN') ? 'wrset' : k.startsWith('PL') ? 'olset' : /^(K|RET)$/.test(k) ? 'stand' : 'cbset');
@@ -61,9 +62,11 @@ const ACT = {
   pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },
   handoff: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.qb], 'reach', 0.34), 0.14),
   fake: (x, c) => c.on(x, (s) => { holdPose(s, c.qb, 'reach', 0.34); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.45); }, 0.12),
-  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back || !!x.over, over: !!x.over, low: !!x.low, dur: x.over ? 0.3 : x.whiff ? 0.22 : 0.32 }); a.fall.flat = !!x.flat; } }); },
+  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back || !!x.over, over: !!x.over, low: !!x.low, out: !!x.lay, dur: x.lay ? 0.08 : x.over ? 0.3 : x.whiff ? 0.22 : 0.32 }); if (x.lay) a.laid = null; a.fall.flat = !!x.flat; } }); },
   tuck: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) a.tucked = true; }),
   broken: (x, c) => stageMiss(x, c),
+  dive: (x, c) => stageDive(x, c),
+  layout: (x, c) => stageLayout(x, c),
   grab: (x, c) => { const d = c.by[x.d], a = c.by[x.id]; if (!a || !d) return; c.on(x, (s) => holdPose(s, d, x.how === 'low' ? 'spear' : 'square', 0.15), 0.14); c.on(x, (s) => { if (d.held < s.t + 0.05) d.held = 0; grab(s, a, d, x.how); }); },   // his arms go around him
   jam: (x, c) => c.on(x, (s) => { const d = c.by[x.d], a = c.by[x.id]; if (a && d) grab(s, a, d, 'jam'); }),   // a fistful of jersey
   letgo: (x, c) => c.on(x, (s) => { if (c.by[x.d]) letGo(s, c.by[x.d]); }),
