@@ -139,12 +139,13 @@ export class Scene {
     if (b.flight) {
       const f = b.flight, u = clamp((this.t - f.t0) / (f.t1 - f.t0), 0, 1);
       b.x = lerp(f.x0, f.x1, u); b.y = lerp(f.y0, f.y1, u); b.h = lerp(f.h0, f.h1, u) + f.apex * 4 * u * (1 - u);
-      if (u >= 1) { b.flight = null; b.spin = false; f.land?.(this); }
+      if (u >= 1) { b.flight = null; b.spin = false; b.last = f; f.land?.(this); }
     } else if (b.holder) { b.x = b.holder.x; b.y = b.holder.y; b.h = b.holder.down ? 0.25 : 0.62; }
     if (this.tick) this.tick(this, dt);   // the officials (sceneRefs)
     if (b.loose && !b.flight && !b.holder) { // bounces, then rolls to a stop
       const L = b.loose; L.vh -= 26 * dt; b.x += L.vx * dt; b.y += L.vy * dt; b.h += L.vh * dt;
-      if (b.h <= 0.12) { b.h = 0.12; if (Math.abs(L.vh) > 1.5) { L.vh = -L.vh * L.k; L.vx *= 0.65; L.vy *= 0.65; L.wild = !L.wild; } else { L.vh = 0; L.vx *= 1 - dt * 3; L.vy *= 1 - dt * 3; } }
+      if (L.pass) { b.y = clamp(b.y, -29, 29); if (b.x > 113 || b.x < -13) { b.x = clamp(b.x, -13, 113); L.vx *= -0.25; } }   // the wall behind the end zone
+      if (b.h <= 0.12) { b.h = 0.12; L.clean = false; if (Math.abs(L.vh) > 1.5) { L.vh = -L.vh * L.k; L.vx *= 0.65; L.vy *= 0.65; L.wild = !L.wild; } else { L.vh = 0; L.vx *= 1 - dt * 3; L.vy *= 1 - dt * 3; } }
     }
   }
   // The ball in the air from where it is now to (x1, y1) at height h1, taking `dur` seconds and peaking `apex` yards higher.
@@ -154,5 +155,7 @@ export class Scene {
     b.flight = { x0: b.x, y0: b.y, h0: b.h, x1, y1, h1, t0: this.t, t1: this.t + dur, apex, land, to: opts.to || null };   // to: whose hands it ends up in
   }
   give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.spin = false; b.wobble = false; b.twist = 0; }
+  // Nobody touched it: a pass keeps going the way it was flying, hits the grass past him and skips away.
+  flyOn() { const f = this.ball.flight || this.ball.last; if (!f) return; const d = Math.max(0.2, f.t1 - f.t0); this.loose(((f.x1 - f.x0) / d) * 0.8, ((f.y1 - f.y0) / d) * 0.8, (f.h1 - f.h0 - 4 * f.apex) / d, 0.4); Object.assign(this.ball.loose, { pass: true, clean: true }); }
   loose(vx, vy, vh, k = 0.45) { const b = this.ball; b.holder = null; b.flight = null; b.spin = false; b.twist = 0; b.loose = { vx, vy, vh, k }; }   // k: how lively it bounces
 }

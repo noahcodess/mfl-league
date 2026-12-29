@@ -54,8 +54,8 @@ function drop(d, w) {
   }
   const [x, y, vx, vy] = past(r, d.slow), px = x + vx * d.slow * 0.85, py = y + vy * d.slow * 0.85;
   if (deep && (r.x > 7 || (vx > 3 && r.x > 3) || t < 1)) {   // over the top of him: gives ground while there's room, then turns and runs with him
-    const cush = d.x - r.x, room = r.x < 9 ? 4.8 : 3.6; if (cush > room + 0.4 && vx > 2.4) { d.doing = 'backpedal'; steer(d, Math.min(d.x + 3, end), zy + (py - zy) * 0.9, clamp(vx / d.top - (cush - room) * 0.15, 0.06, 0.66)); return; }
-    steer(d, Math.min(px + (vx > 3 ? 2.2 : 0.5) + vx * 0.24, end), py + vy * 0.2, 1); return;
+    const cush = d.x - r.x, room = r.x < 9 ? 5.6 : 4.4; if (cush > room + 0.4 && vx > 2.4) { d.doing = 'backpedal'; steer(d, Math.min(d.x + 3, end), zy + (py - zy) * 0.9, clamp(vx / d.top - (cush - room) * 0.15, 0.06, 0.66)); return; }
+    steer(d, Math.min(px + (vx > 3 ? 3 : 0.5) + vx * 0.26, end), py + vy * 0.2, 1); return;
   }
   const near = gap(d, r) < 2.2, high = vx > 3 && px > zx; d.doing = near && Math.abs(vy) < 2 && vx < 2 ? 'shuffle' : '';   // underneath: on his hip, between him and the quarterback
   steer(d, Math.min(px + (high ? 0.4 : -0.35) + vx * 0.16, end), py + (q.y - py) * 0.04 + vy * 0.18, 1, !high && !near);
@@ -79,7 +79,7 @@ function helper(d, w) {
   if (!far) { d.doing = 'backpedal'; steer(d, hold, zy, 0.66, true); return; }
   const [px, py, vx, vy, r] = far, y = sum ? wy / sum : py, sure = t > 1.5 || r === on || px > 13;
   if (d.x > r.x + 5.5 && t < 2.2) d.doing = 'backpedal';
-  steer(d, Math.min(Math.max(px + (r === on ? 2.4 : 3.2) + vx * 0.15, zx - 3), end), sure ? y + (py - y) * 0.6 + vy * 0.2 : y * 0.55, d.doing ? 0.7 : 1);
+  steer(d, Math.min(Math.max(px + (r === on ? 3.2 : 4.4) + vx * 0.2, zx - 3), end), sure ? y + (py - y) * 0.6 + vy * 0.2 : y * 0.55, d.doing ? 0.7 : 1);
 }
 
 // The spy: the quarterback is his man. He mirrors him from a few yards off and closes the second he takes off.

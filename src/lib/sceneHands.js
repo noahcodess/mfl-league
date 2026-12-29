@@ -27,7 +27,8 @@ export function stageHands(c) {
   }
   if (end.kind === 'drop') { S.when(tC - 0.3, (s) => holdPose(s, to, end.h < 0.6 ? 'scoop' : 'hands', 0.36)); S.when(tC, (s) => s.loose(dir * 1.6, (s.rand() - 0.5) * 2, 3.4)); S.when(tC + 0.2, (s) => s.setPose(to, 'drop', 1.6)); return; }
   // a miss: he goes after it the way it missed him
-  const pose = { 'too high': 'highpoint', 'behind him': 'scoop', 'out of reach': 'layout', overthrown: 'shoulder' }[end.why], out = end.why === 'out of reach' && S.rand() < 0.6;
-  if (end.why === 'too high') hop(to, 0.45); if (to && pose && (pose !== 'layout' || out)) S.when(tC - 0.24, (s) => holdPose(s, to, pose, 0.42));
-  S.when(tC, (s) => s.loose(dir * 3.4, (s.rand() - 0.5) * 2, 1.6)); if (out) S.when(tC + 0.16, (s) => s.knock(to, 1.3, { dur: 0.2 })); else S.when(tC + 0.45, (s) => { if (to && !to.down) s.setPose(to, 'drop', 1.4); });
+  const out = ['out of reach', 'overthrown'].includes(end.why) && (end.by ?? 9) < 4 && S.rand() < 0.6;   // close enough to lay out for it; if not, he reaches, pulls up and watches it land
+  const pose = { 'too high': 'highpoint', 'behind him': 'scoop', underthrown: 'scoop', 'out of reach': out && 'layout', overthrown: out ? 'layout' : 'shoulder' }[end.why];
+  if (end.why === 'too high') hop(to, 0.45); if (to && pose) S.when(tC - 0.24, (s) => holdPose(s, to, pose, 0.42));
+  S.when(tC, (s) => s.flyOn()); if (out) S.when(tC + 0.16, (s) => s.knock(to, 1.3, { dur: 0.2 })); else S.when(tC + 0.45, (s) => { if (to && !to.down) s.setPose(to, 'drop', 1.4); });
 }

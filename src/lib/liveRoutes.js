@@ -66,5 +66,5 @@ export function ahead(r, sec) {
   if (left <= 0) return [x, y];
   if (q.settle) return [x - 0.4 * left, y];
   let ux = q.u[0], uy = q.u[1]; if (Math.abs(y) > 22.5 && uy * y > 0) { ux = 1; uy = 0; }
-  return [x + ux * v * 0.92 * left, y + uy * v * 0.92 * left];
+  const lead = ux > 0.7 ? 0.97 : 0.92; return [x + ux * v * lead * left, y + uy * v * lead * left];   // going deep: out in front of him, so he catches it running
 }

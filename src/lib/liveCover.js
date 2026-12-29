@@ -42,7 +42,7 @@ function manUp(d, w) {
   }
   d.turned = true;
   // hip to hip: on top of him with nobody deep behind him, even with him when there's help. If he's beaten he chases for all he's worth
-  const over = cush > -0.4 && vx > 3 ? (help ? 0.35 : 0.8) : 0.15, beat = cush < -1.2 && vx > 5 ? 0.28 : 0.18;
+  const over = cush > -0.4 && vx > 3 ? (help ? 0.6 : 1.2) : 0.15, beat = cush < -1.2 && vx > 5 ? 0.28 : 0.18;
   steer(d, px + over + vx * beat, py + d.lev * 0.6 + vy * beat, 1);
 }
 

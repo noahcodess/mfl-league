@@ -30,7 +30,8 @@ export function passPlay(G, play, sub, def, call) {
     const contact = play.foul?.kind === 'dpi' && !play.foul.seen ? ' There was contact, but no flag.' : '';
     const go = `${qb.last} ${deep ? 'goes deep' : 'throws'} for ${T.p.last}...`;
     if (why === 'breakup') { stat(play, c, 'pd'); play.text = w.bat ? batText(go, c, w.bat.how) : `${go} broken up by ${c.last}.`; if (w.bat) play.headline = w.bat.how === 'up' || w.bat.how === 'glance' ? 'TIPPED AT THE LINE' : 'BATTED DOWN'; } else if (why === 'drop') { stat(play, T.p, 'drops'); play.text = `${qb.last} finds ${T.p.last}... DROPPED.`; }
-    else play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${play.events.find((e) => e.type === 'catch')?.why || 'incomplete'}.`;
+    else { const m = play.events.find((e) => e.type === 'catch') || {}, far = deep && m.by > 1 && /thrown$/.test(m.why); if (far) play.headline = m.why.toUpperCase();   // a deep miss says how badly he missed him
+      play.text = w.out.why && play.crowdHit ? `${go} nobody there! Miscommunication in the noise.` : `${go} ${m.why || 'incomplete'}${far ? ` by ${m.by} yards` : ''}.`; }
     play.text += contact; return { gain: 0, incomplete: true, time: w.t + 1 };
   }
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot), type = w.catchType;

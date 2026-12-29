@@ -21,8 +21,8 @@ export function setQb(w) {
   q.brain = think;
 }
 
-// How far through the air a ball of this length takes: bullets underneath, more air under the deep ones.
-export const pace = (q, d) => clamp(24.2 - Math.max(0, d - 9) * 0.18 + (q.arm - 68) * 0.05, 17.4, 27);
+// How fast a ball of this length travels (yards a second): bullets underneath, and a deep one is still driven. The longer it is, the more his arm decides.
+export const pace = (q, d) => clamp(24.2 - Math.max(0, d - 9) * 0.065 + (q.arm - 68) * (0.05 + clamp(d - 14, 0, 20) * 0.004), 17.4, 28);
 // Yards of room he'd have when the ball gets there (below 0: a defender is there first).
 export function room(w, r, wait = 0.18, blind = false) {   // wait: the time his arm still needs. blind: he doesn't see the man sitting under the route
   const q = w.O.QB; let tf = 0.4, p = [r.x, r.y];
@@ -63,7 +63,7 @@ function think(q, w) {
   const wait = r.route.ripe || q.lap ? 0 : 0.7; if (wait && t - q.at < wait) return;
   if (t - q.at < q.look * 0.55 && t > q.first + 0.1) return;
   const look = (q.seen[r.id + (q.lap || 0)] ??= { off: w.R.gauss(0, q.noise), blind: w.R.chance((1 - q.eyes) ** 1.7) }), x = room(w, r, 0.18, look.blind), looks = x.sep + look.off;
-  const bar = 0.95 - q.eyes * 0.034 * clamp(x.x - 4, 0, 22) - q.bold * 0.5 - (q.lap || 0) * 0.35 - Math.max(0, t - 1.9) * 1.1 - heat * 0.9 + (x.d > 24 ? (w.call.shot ? 0.5 : 1.5) : x.d > 19 ? 0.45 : 0) + (r.key === 'RB' ? 0.75 : r.key === 'TE' ? 0.2 : r.key === 'WR1' ? -0.8 : -0.45) + (w.G.s.toGo > 6 && w.G.s.down >= 3 && x.x < w.G.s.toGo - 3 ? 0.5 : 0);
+  const bar = 0.95 - q.eyes * 0.034 * clamp(x.x - 4, 0, 22) - q.bold * 0.5 - (q.lap || 0) * 0.35 - Math.max(0, t - 1.9) * 1.1 - heat * 0.9 + (x.d > 24 ? (w.call.shot ? 1.7 : 3) + Math.max(0, x.d - 34) * 0.14 : x.d > 19 ? 1.3 : 0) + (r.key === 'RB' ? 0.75 : r.key === 'TE' ? 0.2 : r.key === 'WR1' ? -0.8 : -0.45) + (w.G.s.toGo > 6 && w.G.s.down >= 3 && x.x < w.G.s.toGo - 3 ? 0.5 : 0);
   if (looks > bar && !noWay(w, q, x)) return fire(q, w, r, x);
   if (t - q.at > q.look * (1 - heat * 0.4)) { q.k++; q.at = t; const u = w.R.r(); if (u < 0.36 && Math.hypot(q.vx, q.vy) < 2.2) w.pose(q, u < 0.25 ? 'qbpat' : 'qbhitch', 0.3); }   // on to the next one: he pats the ball, or starts to bring it up and doesn't
   if (t > 2.8 && !w.scramble && w.R.chance(0.11)) flush(q, w, threat);   // it's been too long: he starts to move

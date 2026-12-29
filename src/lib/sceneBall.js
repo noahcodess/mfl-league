@@ -26,7 +26,7 @@ const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h
 
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
 export function drawBall(ctx, S, v) {
-  const b = S.ball, t = S.t, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts
+  const b = S.ball, t = S.t, long = b.flight && !b.kick && b.flight.t1 - b.flight.t0 > 1.2, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : long ? 0.95 + Math.min(0.4, b.h * 0.08) : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts; a deep ball grows a little as it climbs toward the camera
   const put = (img, cx, cy, flat = 1) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size * flat), Math.round(15 * size), Math.max(1, Math.round(15 * size * flat)));   // flat: how much of it he sees as it turns over
   if (b.holder) {   // a player with the ball has it drawn right into his arms (fieldRig); this is for the moments he's showing it off or an official has it
     const a = b.holder; if (!a.handAt || a.ballIn) return; const face = a.vis?.face || a.face, [hx, hy] = handsOf(a);
@@ -36,10 +36,11 @@ export function drawBall(ctx, S, v) {
   ctx.fillStyle = 'rgba(0,0,0,0.3)';                                                     // its shadow on the grass
   const sw = Math.max(3, 8 - b.h * 0.35) * v.sp; ctx.fillRect(Math.round(gx - sw / 2), Math.round(gy - v.sp), Math.round(sw), Math.round(2 * v.sp));
   if (f && !b.kick) { // a short fading trail so you can see where the throw is going
-    for (let k = 5; k >= 1; k--) {
+    const n = long ? 10 : 5;
+    for (let k = n; k >= 1; k--) {
       const u = (t - k * 0.035 - f.t0) / (f.t1 - f.t0); if (u <= 0) continue;
       const [x, y, h] = along(f, u), r = Math.round(2 * v.sp);
-      ctx.globalAlpha = 0.07 * (6 - k); ctx.fillStyle = '#fff8e6'; ctx.fillRect(Math.round(v.sx(x) - r / 2), Math.round(v.sy(y) - lift(h) - r / 2), r, r);
+      ctx.globalAlpha = (0.36 / n) * (n + 1 - k) + (long ? 0.04 : 0); ctx.fillStyle = '#fff8e6'; ctx.fillRect(Math.round(v.sx(x) - r / 2), Math.round(v.sy(y) - lift(h) - r / 2), r, r);
     }
     ctx.globalAlpha = 1;
   }
@@ -53,6 +54,7 @@ export function drawBall(ctx, S, v) {
   else if (f && b.kick) ang = t * 14;                                                         // end over end
   else if (f && b.wobble) ang = t * 9 + Math.sin(t * 23) * 0.8;                          // a duck: tumbling, not a spiral
   else if (f) { const [nx, ny, nh] = along(f, Math.min(1, (t + 0.03 - f.t0) / (f.t1 - f.t0))); ang = Math.atan2(v.sy(ny) - lift(nh) - hy, v.sx(nx) - gx); }
+  else if (b.loose?.clean) ang = Math.atan2(v.sy(b.y + b.loose.vy) - gy - lift(b.loose.vh), v.sx(b.x + b.loose.vx) - gx);   // still flying the way it was thrown
   else if (b.loose && b.top) ang = Math.PI / 2 + Math.sin(t * 13) * 0.22;                  // spinning on its point like a top
   else if (b.loose) ang = b.loose.vh !== 0 ? t * 11 : Math.atan2(b.loose.vy, b.loose.vx || 0.01);   // tumbling while it bounces
   else if (S.tee && t < S.tee.t1 + 0.05) ang = Math.PI / 2;                              // standing up on the tee

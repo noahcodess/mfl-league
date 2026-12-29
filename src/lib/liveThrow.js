@@ -1,5 +1,5 @@
 // The ball in the air and the fight for it. He throws to where his man is going to be; how close it lands depends on his
-// accuracy at that distance, the rush and whether he's on the move. The receiver goes and gets it, defenders break on it,
+// accuracy at that distance, the rush and whether he's on the move (a wide-open man is an easier throw: he can just lay it out there). The receiver goes and gets it, defenders break on it,
 // and whoever is really there when it comes down plays it: a catch, a drop, a ball knocked away, or a pick.
 import { addEvent } from './simReport.js';
 import { clamp, odds, mix, top, val } from './simCore.js';
@@ -23,9 +23,9 @@ export function throwBall(w, r, o = {}) {
   }
   const a = room(w, r, 0), d = a.d, down = a.x, key = d < 12 ? val(G, q.p, 'short_acc', 55) : d > 24 ? val(G, q.p, 'deep_acc', 50) : val(G, q.p, 'short_acc', 55) * ((24 - d) / 12) + val(G, q.p, 'deep_acc', 50) * ((d - 12) / 12);
   let acc = pressured ? key * 0.55 + w.r(q, 'throw_pressure', 50) * 0.45 - 4 : key; if (onRun) acc = acc * 0.55 + w.r(q, 'throw_on_run', 50) * 0.45 - 1.5;
-  const back = across(q, a.y), strain = Math.max(0, d - (30 + (q.arm - 50) * 0.55)) * 0.05 + back * 0.14, sd = (0.14 + d * 0.047 + Math.max(0, d - 9) * 0.03 + Math.max(0, d - 13) ** 2 * 0.0052 + strain) * Math.exp((68 - acc) / 37) * (hit < 1.4 ? 1.35 : 1), tf = a.tf;
-  const x = clamp(a.x + R.gauss(0, sd) + (d > 20 ? 0.35 : 0) - back * 0.35 + (o.bait ? 0.9 : 0), q.x - 4, w.toGoal + 13), y = a.y + R.gauss(0, sd * 0.72), h = clamp((o.bait ? 2.35 : 1.25) + R.gauss(0, sd * 0.27), 0.15, 3.4);   // bait: over the heads of both of them, hoping for the flag
-  const apex = d <= 14 ? 0.25 + d * 0.035 : d <= 24 ? 0.75 + (d - 14) * 0.13 : 2 + (d - 24) * 0.17;
+  const back = across(q, a.y), strain = Math.max(0, d - (30 + (q.arm - 50) * 0.55)) * 0.05 + back * 0.14, sd = (0.14 + d * 0.047 + Math.max(0, d - 9) * 0.03 + Math.max(0, d - 16) * 0.045 + strain) * Math.exp((68 - acc) / (d > 24 ? 27 : 37)) * (hit < 1.4 ? 1.35 : 1) * (d > 20 ? 1.12 - clamp(a.sep - 1.5, 0, 3) * 0.14 : 1), tf = a.tf;
+  const x = clamp(a.x + R.gauss(0, sd) + (d > 20 ? 0.6 : 0) - back * 0.35 + (o.bait ? 0.9 : 0), q.x - 4, w.toGoal + 13), y = a.y + R.gauss(0, sd * 0.72), h = clamp((o.bait ? 2.35 : 1.25) + R.gauss(0, Math.min(sd, 2.6) * 0.27), 0.15, 3.4);   // bait: over the heads of both of them, hoping for the flag
+  const apex = d <= 14 ? 0.25 + d * 0.035 : d <= 24 ? 0.75 + (d - 14) * 0.13 : 2.05 + (d - 24) * 0.085;   // the bow in it, in yards: a deep ball is on a line, not a balloon
   addEvent(play, 'throw', w.t, { qb: q.id, target: r.id, air: Math.round(down), accuracy: Math.round(acc), pressured, onRun });
   const f = w.ball.fly = { x, y, h, t0: w.t, t1: w.t + tf, x0: q.x, y0: q.y, to: r, d, down, apex, sep0: a.sep, bait: !!o.bait, tried: new Set(), wantX: a.x, wantY: a.y }; w.ball.holder = null;
   w.act('throw', { id: q.id, x, y, h, dur: tf, apex, to: r.id, wob: hit < 1.4, bait: !!o.bait });
@@ -53,20 +53,20 @@ function arrive(w, f) {
   const spec = w.r(r, 'spectacular_catch', 45), jump = w.r(r, 'jumping', 58), high = f.h > 2.1, low = f.h < 0.55;
   const reach = 0.98 + skill(jump) * 0.18 + skill(w.r(r, 'catching', 55)) * 0.26 + (high ? -(f.h - 2.1) * (0.75 - skill(jump) * 0.3) : 0) - (f.hit ? 0.3 : 0), dive = reach + 0.75 + skill(spec, 50, 95) * 0.35;
   const foes = w.dee.filter((d) => d.down <= w.t && !d.tie).map((d) => ({ d, s: Math.hypot(d.x - f.x, d.y - f.y) })).sort((a, b) => a.s - b.s), one = foes[0], cover = f.to && w.dee.find((d) => d.man === f.to) || one?.d;
-  const sep = Math.round((one?.s ?? 9) * 10) / 10, tight = (one?.s ?? 9) < (f.d > 20 ? 1.7 : 1.4), pc = G.pul?.p || 0, info = { target: r.id, def: (tight ? one.d : cover)?.id ?? null, sep, contested: tight };
+  const sep = Math.round((one?.s ?? 9) * 10) / 10, tight = (one?.s ?? 9) < (f.d > 28 ? 2.2 : f.d > 20 ? 1.9 : 1.4), pc = G.pul?.p || 0, info = { target: r.id, def: (tight ? one.d : cover)?.id ?? null, sep, contested: tight };
   w.cover = tight ? one.d : cover;
-  const miss = (why, o = {}) => { addEvent(play, 'catch', w.t, { ...info, result: 'miss', why, ...o }); w.act('miss', { id: r.id, why, h: f.h }); w.finish('incomplete', { why }); };
+  const miss = (why, o = {}) => { addEvent(play, 'catch', w.t, { ...info, result: 'miss', why, ...o }); w.act('miss', { id: r.id, why, h: f.h, by: dr }); w.finish('incomplete', { why }); };
   if (pc >= 0.28 && dr > 0.5 && R.chance(0.12 * pc * pc)) { play.crowdHit = true; return miss('wrong route'); }
   const got = dr < reach && f.h < 3.05, laid = !got && dr < dive && f.h < 1.9 && R.chance(0.2 + skill(spec, 45, 95) * 0.42);
   if (out || (!got && !laid)) {   // off target: could a defender get it?
     if (!out && one && one.s < 1.05 && f.h < 2.7 && R.chance(0.14 + skill(w.r(one.d, 'ball_skills', 48)) * 0.22)) return picked(w, one.d, f);
     if (!out && one && one.s < 1.2 && dr < 2.2) return broken(w, one.d, f, f.x, f.y);
-    const ux = (f.x - r.x) * w.dir; return miss(high ? 'too high' : ux < -0.7 ? 'behind him' : Math.abs(f.y - r.y) > Math.abs(f.x - r.x) ? 'out of reach' : 'overthrown');
+    const ux = (f.x - r.x) * w.dir; return miss(high && dr < 1.6 ? 'too high' : ux < -0.7 ? (f.d > 24 ? 'underthrown' : 'behind him') : Math.abs(f.y - r.y) > Math.abs(ux) ? 'out of reach' : 'overthrown', { by: Math.round(dr) });
   }
   if (tight) {   // two men, one ball
     const d = one.d, rec = mix(G, r.p, { catch_traffic: 0.5, catching: 0.25 }, 50) + top(G, r.p, ['jumping', 'spectacular_catch', 'strength'], 50) * 0.25, dfn = mix(G, d.p, { ball_skills: 0.5 }, 45) + top(G, d.p, ['man_cover', 'zone_cover'], 50) * 0.3 + w.r(d, 'jumping', 55) * 0.2;
     const pos = (one.s - dr) * 9;   // who's in better position for it
-    if (!R.chance(clamp(odds(rec - dfn + 3 + pos - (f.hit ? 14 : 0), 13), 0.08, 0.92))) {
+    if (!R.chance(clamp(odds(rec - dfn + 3 - clamp(f.d - 15, 0, 17) + pos - (f.hit ? 14 : 0), 13), 0.08, 0.92))) {
       if (R.chance(clamp(0.06 + skill(w.r(d, 'ball_skills', 48)) * 0.085 + (one.s < dr ? 0.06 : 0), 0.03, 0.26))) return picked(w, d, f);
       return broken(w, d, f, f.x, f.y);
     }
