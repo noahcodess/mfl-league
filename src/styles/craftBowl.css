@@ -22,21 +22,20 @@
 .cb-save { display: flex; align-items: center; gap: 10px; } .cb-save .good { color: var(--good); } .cb-save .warn { color: var(--bad); }
 
 /* The bracket: Overworld on the left, Nether on the right, the Craft Bowl in the middle. */
-.pb { position: relative; padding: 16px; border: 3px solid #000; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cb1) 30%, #0000) 0, #0000 55%), linear-gradient(160deg, #0d1512, #07100c); overflow-x: auto; }
-.pb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; } .pb-head h2 { margin: 0; }
-.pb-grid { display: grid; grid-template-columns: 1fr 1fr minmax(170px, 1.1fr) 1fr 1fr; align-items: center; gap: 10px; min-width: 760px; }
-.pb-col { display: grid; gap: 22px; } .pb-col h4 { margin: 0; text-align: center; font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-.pb-game { display: grid; gap: 4px; position: relative; } .pb-game small { font-size: 10px; color: var(--dim); text-align: center; }
-.pb-team { position: relative; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 30px 0 8px; border: 2px solid #000; color: #fff;
-  background: linear-gradient(120deg, var(--cb1), var(--cb2)); box-shadow: 3px 3px 0 #000; font-family: var(--label); font-weight: 800; animation: pb-in .4s ease-out both; }
-.pb-team img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(1px 1px 0 #000); } .pb-team .pb-code { text-shadow: 1px 1px 0 #000; }
-.pb-seed { position: absolute; top: 2px; right: 4px; min-width: 20px; padding: 0 4px; background: #000c; color: var(--gold); font-size: 12px; text-align: center; }
-.pb-team.home::before { content: '🏠'; position: absolute; bottom: 1px; right: 5px; font-size: 10px; }
-.pb-team.tbd { background: #ffffff10; color: var(--dim); box-shadow: none; } .pb-team.lost { opacity: .45; filter: grayscale(.6); }
+.pb { position: relative; margin-top: 26px; padding: 20px; border-radius: 24px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cb1) 34%, #0000) 0, #0000 55%), linear-gradient(160deg, color-mix(in srgb, var(--cb2) 60%, #0c0f0d), #0c0f0d); overflow-x: auto; }
+.pb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; } .pb-head h2 { margin: 0; font: 800 21px/1.2 var(--label); } .pb-head .dim { color: #ffffffb8; font-size: 14px; }
+.pb-grid { display: grid; grid-template-columns: 1fr 1fr minmax(170px, 1.1fr) 1fr 1fr; align-items: center; gap: 12px; min-width: 760px; }
+.pb-col { display: grid; gap: 20px; } .pb-col h4 { justify-content: center; margin: 0; font: 700 14px/1.2 var(--label); color: #fff; }
+.pb-game { display: grid; gap: 4px; position: relative; } .pb-game small { font-size: 13px; color: #ffffffa8; text-align: center; }
+.pb-team { position: relative; display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 34px 0 9px; border-radius: 4px; color: #fff; background: linear-gradient(120deg, var(--cb1), var(--cb2)); font: 800 15px/1 var(--label); animation: pb-in .4s ease-out both; } .pb-game .pb-team:nth-of-type(1) { border-radius: 10px 10px 4px 4px; } .pb-game .pb-team:last-child { border-radius: 4px 4px 10px 10px; }
+.pb-team img { width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 0 #0006); } .pb-team .pb-code { text-shadow: 0 1px 2px #000a; }
+.pb-seed { position: absolute; top: 5px; right: 6px; min-width: 22px; padding: 3px 4px; border-radius: 5px; background: #0009; color: var(--gold); font-size: 12.5px; text-align: center; }
+.pb-team.home::before { content: '🏠'; position: absolute; bottom: 5px; right: 11px; font-size: 11px; }
+.pb-team.tbd { background: #ffffff14; color: #ffffff8c; } .pb-team.lost { opacity: .45; filter: grayscale(.6); }
 .pb-mid { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.pb-mid img { width: min(180px, 100%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--cb1) 60%, #0000)); animation: pb-glow 3s ease-in-out infinite; }
-.pb-mid b { font-family: var(--label); font-size: 14px; } .pb-mid small { color: var(--dim); font-size: 12px; }
-.pb-note { margin: 10px 0 0; font-size: 12px; color: var(--dim); text-align: center; }
+.pb-mid img { width: min(180px, 100%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--cb1) 60%, #0000)); animation: pb-glow 3s ease-in-out infinite; } .pb-mid .pb-team img { width: 36px; animation: none; }
+.pb-mid b { font: 800 16px/1.2 var(--label); } .pb-mid small { color: #ffffffb8; font-size: 13.5px; }
+.pb-note { margin: 14px 0 0; font-size: 13.5px; color: #ffffffa8; text-align: center; }
 @keyframes pb-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes pb-glow { 50% { filter: drop-shadow(0 0 28px color-mix(in srgb, var(--cb1) 85%, #0000)); } }
 .pb-score { margin-left: auto; margin-right: 4px; font-size: 18px; text-shadow: 1px 1px 0 #000; }

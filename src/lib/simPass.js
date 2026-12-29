@@ -52,7 +52,9 @@ function sacked(G, play, w, qb) {
 
 function scramble(play, w, qb) {
   const o = ends(w), gain = o.td ? w.toGoal : Math.round(w.spot); stat(play, qb, 'car'); stat(play, qb, 'ryds', gain); stat(play, qb, 'rlong', gain); if (o.td) stat(play, qb, 'rtd');
-  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} escapes and runs it in... ${SCORES[0]}` : `${qb.last} scrambles for ${gain}${w.slid && !w.sat ? ' and slides down' : by(w)}.`;
+  play.kind = 'run'; play.scramble = true; play.carrier = qb.id; play.text = o.td ? `${qb.last} ${w.brave?.mark === 'goal' ? 'lowers his shoulder and runs it in' : 'escapes and runs it in'}... ${SCORES[0]}`
+    : w.slid && !w.sat ? `${qb.last} scrambles for ${gain} and slides down.` : w.brave && w.brave.mark === 'first' ? `${qb.last} scrambles and ${gain >= w.brave.at ? `takes the hit to get the first down. Gain of ${gain}` : `goes for the first down, but he's short. Gain of ${gain}`}${by(w)}.`
+      : `${qb.last} scrambles for ${gain}${by(w)}.`;
   return { gain, ...o };
 }
 export { by as tackledBy, ends };

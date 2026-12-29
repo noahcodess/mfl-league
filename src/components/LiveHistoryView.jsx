@@ -47,7 +47,7 @@ export default function LiveHistoryView() {
           </div>
         );
       })}</div>
-      <a className="hist-btn lh-go" href={links.history}><span aria-hidden="true">📜</span><b>See it all in League History</b></a>
+      <a className="lws-more lh-go" href={links.history}><b>📜 See it all in League History</b></a>
     </div>
   );
 }

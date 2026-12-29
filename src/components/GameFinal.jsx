@@ -29,7 +29,7 @@ export default function GameFinal({ game, home, away }) {
       {star && (
         <button type="button" className="gf-potg" style={{ '--tc': team.color }} onClick={() => openPlayerCard(star)} title="Open his player card">
           <Headshot player={star} team={team} size={132} />
-          <span className="gf-who"><small>Player of the Game</small><b>{star.name}</b><span>{POSITION_NAMES[star.position] || star.position}, {team.name}</span><StarRating value={star.stars} elite={star.elite} /></span>
+          <span className="gf-who"><small>🏆 Player of the Game</small><b>{star.name}</b><span>{POSITION_NAMES[star.position] || star.position}, {team.name}</span><StarRating value={star.stars} elite={star.elite} /></span>
           <span className="gf-feat"><b>{say(potg.feat)}</b><span>{potg.line.split(' · ').join(', ')}</span></span>
         </button>
       )}

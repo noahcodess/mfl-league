@@ -1,5 +1,5 @@
-// Everything the League feed needs in one load: last season's results (standings + records), the top players,
-// recent trades (player moves), and who's on the trade block.
+// What the League tab loads once: last season's final standings, everybody's place in the league rankings, and who's available right now (the trade block and
+// players who asked for a trade).
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
@@ -7,41 +7,34 @@ import { getAllPlayers } from './players.js';
 import { getTeams } from './teams.js';
 
 const demo = () => {
-  const players = getAllPlayers().filter((p) => p.teamId).sort((a, b) => b.stars - a.stars);
+  const players = getAllPlayers().filter((p) => p.teamId).sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
   return {
-    season: 7,
-    results: getTeams().map((t, i) => ({ teamId: t.id, wins: 12 - (i % 9), losses: 2 + (i % 9), pf: 320 - i * 9, pa: 180 + i * 7, playoff: i === 0 ? 'champion' : i === 1 ? 'craft_bowl_loss' : i < 6 ? 'divisional' : 'missed' })),
-    top: players.slice(0, 10).map((p, i) => ({ ...p, rank: i + 1 })),
-    moves: players.slice(10, 16).map((p, i) => ({ id: i, player: p, from: 'wrf', to: p.teamId, at: new Date(Date.now() - i * 864e5 * 9).toISOString(), season: 7, note: 'Traded for a Season 9 2nd-round pick' })),
-    block: players.slice(20, 26),
+    season: 7, ranks: Object.fromEntries(players.map((p, i) => [p.id, i + 1])),
+    last: getTeams().map((t, i) => ({ id: t.id, w: 12 - (i % 9), l: 2 + (i % 9), pf: 320 - i * 9, pa: 180 + i * 7, playoff: i === 0 ? 'champion' : i === 1 ? 'craft_bowl_loss' : i < 6 ? 'divisional' : 'missed' })),
+    available: [...players.slice(20, 25).map((p) => ({ p, how: 'block' })), { p: players[60], how: 'wants_out' }, { p: players[90], how: 'holdout' }],
   };
 };
 
-export function useLeagueNews(version = 0) {
+async function load() {
+  if (DEMO) return demo();
+  const latest = await db.from('team_seasons').select('season').order('season', { ascending: false }).limit(1).maybeSingle(), season = latest.data?.season ?? null;
+  const [res, ranks, block, asks] = await Promise.all([
+    season ? db.from('team_seasons').select('*').eq('season', season) : { data: [] },
+    db.from('player_ranks').select('player_id, overall_rank').order('overall_rank').limit(1000),
+    db.from('trade_block').select('player_id, added_at').order('added_at', { ascending: false }),
+    db.from('trade_requests').select('player_id, holdout, created_at').eq('status', 'open').order('created_at', { ascending: false }),
+  ]);
+  const byId = Object.fromEntries(getAllPlayers().map((p) => [p.id, p])), seen = new Set(), available = [];
+  const add = (id, how) => { if (byId[id]?.teamId && !seen.has(id)) { seen.add(id); available.push({ p: byId[id], how }); } };
+  (asks.data || []).forEach((r) => add(r.player_id, r.holdout ? 'holdout' : 'wants_out')); (block.data || []).forEach((r) => add(r.player_id, 'block'));   // asking out puts him on the block too: show the bigger news
+  return {
+    season, available, ranks: Object.fromEntries((ranks.data || []).map((r) => [r.player_id, r.overall_rank])),
+    last: (res.data || []).map((r) => ({ id: r.team_id, w: r.wins, l: r.losses, pf: r.points_for, pa: r.points_against, playoff: r.playoff })),
+  };
+}
+
+export function useLeagueNews() {
   const [news, setNews] = useState(null);
-  useEffect(() => {
-    let live = true;
-    if (DEMO) { setNews(demo()); return undefined; }
-    (async () => {
-      const latest = await db.from('team_seasons').select('season').order('season', { ascending: false }).limit(1).maybeSingle();
-      const season = latest.data?.season ?? null;
-      const [res, ranks, moves, block] = await Promise.all([
-        season ? db.from('team_seasons').select('*').eq('season', season) : Promise.resolve({ data: [] }),
-        db.from('player_ranks').select('player_id, overall_rank').order('overall_rank').limit(10),
-        db.from('player_moves').select('*').order('happened_at', { ascending: false }).limit(8),
-        db.from('trade_block').select('player_id, team_id, added_at').order('added_at', { ascending: false }),
-      ]);
-      const byId = Object.fromEntries(getAllPlayers().map((p) => [p.id, p]));
-      if (!live) return;
-      setNews({
-        season,
-        results: (res.data || []).map((r) => ({ teamId: r.team_id, wins: r.wins, losses: r.losses, pf: r.points_for, pa: r.points_against, playoff: r.playoff })),
-        top: (ranks.data || []).filter((r) => byId[r.player_id]).map((r) => ({ ...byId[r.player_id], rank: r.overall_rank })),
-        moves: (moves.data || []).filter((m) => byId[m.player_id]).map((m) => ({ id: m.id, player: byId[m.player_id], from: m.from_team, to: m.to_team, at: m.happened_at, season: m.season, note: m.note })),
-        block: (block.data || []).map((b) => byId[b.player_id]).filter(Boolean),
-      });
-    })();
-    return () => { live = false; };
-  }, [version]);
+  useEffect(() => { let live = true; load().then((n) => { if (live) setNews(n); }).catch(() => { if (live) setNews({ season: null, ranks: {}, last: [], available: [] }); }); return () => { live = false; }; }, []);
   return news;
 }

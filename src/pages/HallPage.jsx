@@ -22,9 +22,9 @@ export default function HallPage() {
         <h2>How players get in</h2>
         <ul>
           <li><b>He has to be retired</b>The vote happens at Birthday & Farewell, right after he retires. There's no waiting period.</li>
-          <li><b>He has to dominate</b>Every season is graded against everyone at his position. An average season adds nothing.</li>
-          <li><b>Awards and Craft Bowls help</b>So does being a star before the site, but only a little.</li>
-          <li><b>Up to 6 a year</b>There's no minimum, and most years it's one to three. If more than 6 deserve it, the rest wait for the next class.</li>
+          <li><b>He has to be great for years</b>Every season is graded against everyone at his position. He needs at least 3 great ones. One huge season isn't enough.</li>
+          <li><b>Awards and Craft Bowls help</b>MVPs and titles make a great career a sure thing.</li>
+          <li><b>Up to 6 a year</b>There's no minimum, and most years it's one or two. If more than 6 deserve it, the rest wait for the next class.</li>
         </ul>
       </section>
       <HallOpen player={open} onClose={() => setOpen(null)} />

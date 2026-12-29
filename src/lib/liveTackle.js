@@ -4,7 +4,7 @@
 import { addEvent, mph } from './simReport.js';
 import { clamp, odds, top, stat, val } from './simCore.js';
 import { WIDE, gap } from './liveWorld.js';
-import { slides, sitsDown } from './liveScramble.js';
+import { slides, sitsDown } from './smartSlide.js';
 import { seize, wrestle, runsOver, legs, grip as hands } from './liveHold.js';
 
 const DODGE = [['elusiveness', 'juke'], ['break_tackle', 'stiff arm'], ['run_after_catch', 'stiff arm'], ['agility', 'spin'], ['break_sack', 'shake']];

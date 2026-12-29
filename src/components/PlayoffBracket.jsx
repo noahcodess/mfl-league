@@ -52,9 +52,9 @@ export default function PlayoffBracket({ rec, settled, rounds = [] }) {
     const sf = top[0] && top[1] ? findGame(games('semifinal'), top[0].id, top[1].id) : null;
     champs[c] = seedRow(winnerOf(sf));
     const cols = [
-      <div className="pb-col" key="r1"><h4><ConfLogo conf={c} size={22} />{c} · Quarterfinals</h4>
+      <div className="pb-col" key="r1"><h4><ConfLogo conf={c} size={22} />{c}</h4>
         {r1.map(([h, a], k) => <Game key={k} a={h} b={a} g={r1Games[k]} label={`${h.seed} vs ${a.seed}`} />)}</div>,
-      <div className="pb-col" key="r2"><h4><ConfLogo conf={c} size={22} />{c} · Semifinal</h4><Game a={top[0]} b={top[1]} g={sf} label="Conference championship" /></div>,
+      <div className="pb-col" key="r2"><h4><ConfLogo conf={c} size={22} />{c} final</h4><Game a={top[0]} b={top[1]} g={sf} label="Conference championship" /></div>,
     ];
     return flip ? cols.reverse() : cols;
   };
@@ -76,7 +76,7 @@ export default function PlayoffBracket({ rec, settled, rounds = [] }) {
         </div>
         {right}
       </div>
-      <p className="pb-note">Top 4 in each conference · single elimination · the better seed gets home field · the Craft Bowl is at a neutral stadium.</p>
+      <p className="pb-note">The better seed gets home field. The Craft Bowl is at a neutral stadium.</p>
     </section>
   );
 }

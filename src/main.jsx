@@ -31,7 +31,7 @@ import './styles/birthday.css';
 import './styles/birthdayWrap.css';
 import './styles/birthdayShow.css';
 import './styles/birthdaySky.css';
-import './styles/feed.css';
+import './styles/leagueTab.css';
 import './styles/desk.css';
 import './styles/games.css';
 import './styles/motion.css';

@@ -16,7 +16,8 @@ export function parseHash(hash) {
   if (h === 'control-schedule') return { page: 'control', tab: 'schedule' };
   if (h === 'control-trades') return { page: 'control', tab: 'trades' };
   if (h === 'control-awards') return { page: 'control', tab: 'awards' };
-  if (h === 'league') return { page: 'league' };
+  if (h === 'league') return { page: 'league', tab: 'overview' };
+  if (h.startsWith('league-')) return { page: 'league', tab: h.slice(7) };   // League → Standings, Stats, Players, News
   if (h === 'history') return { page: 'history' };
   if (h === 'hall') return { page: 'hall' };
   if (h === 'rulebook') return { page: 'rulebook' };
@@ -44,6 +45,7 @@ export function useHashRoute() {
 export const links = {
   home: '#home',
   league: '#league',
+  leagueTab: (tab) => (tab === 'overview' ? '#league' : `#league-${tab}`),
   history: '#history',
   hall: '#hall',
   rulebook: '#rulebook',

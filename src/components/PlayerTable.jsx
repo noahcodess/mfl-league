@@ -6,7 +6,7 @@ import { heightLabel } from '../lib/format.js';
 // A compact, sortable list of players (draft board, free agents): one clean row each instead of big cards.
 // sub(p) gives the small line under the name; tags(p) gives badges on the right; potentials shows POT when known.
 // Starting order: ranks (id -> number, the draft board) if given; shuffle starts in a new random order each visit (free
-// agents, so the order never hints at who's good); otherwise best rating first. extra: more columns [{ key, label, sort, cell, cls }]. size: height and weight. Tap a column to sort by it, and again to go back.
+// agents, so the order never hints at who's good); otherwise best rating first. extra: more columns [{ key, label, sort, cell, cls }]. size: height and weight. jersey: the team he's drawn in, or jersey(p). Tap a column to sort by it, and again to go back.
 const SORTS = {
   stars: (a, b) => b.stars - a.stars || a.age - b.age,
   age: (a, b) => a.age - b.age || b.stars - a.stars,
@@ -42,7 +42,7 @@ export default function PlayerTable({ players, jersey, onOpen, sub, tags, potent
           {rows.slice(0, limit).map((p) => (
             <tr key={p.id} onClick={() => onOpen(p)}>
               {ranks && <td className="rank">{ranks[p.id] ?? ''}</td>}
-              <td><div className="who-cell"><Headshot player={p} team={jersey} size={64} /><span><b>{p.name}</b><small className="only-sm">{p.position}, age {p.age}</small>{sub?.(p) && <small>{sub(p)}</small>}</span></div></td>
+              <td><div className="who-cell"><Headshot player={p} team={typeof jersey === 'function' ? jersey(p) : jersey} size={64} /><span><b>{p.name}</b><small className="only-sm">{p.position}, age {p.age}</small>{sub?.(p) && <small>{sub(p)}</small>}</span></div></td>
               <td className="pos-cell">{p.position}</td>
               <td className="hide-sm">{p.age}</td>
               {size && <td className="hide-sm size">{heightLabel(p.height)}{p.weight ? `, ${p.weight} lbs` : ''}</td>}

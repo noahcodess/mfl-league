@@ -4,7 +4,7 @@ import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 
 // short name -> the engine's name for it (simStats)
-const KEYS = { passYds: 'pyds', passTD: 'ptd', int: 'int', comp: 'cmp', att: 'att', rushYds: 'ryds', rushTD: 'rtd', rec: 'rec', recYds: 'recyds', recTD: 'rectd', sacks: 'sacks', defInt: 'dint', fumRec: 'fr' };
+const KEYS = { passYds: 'pyds', passTD: 'ptd', int: 'int', comp: 'cmp', att: 'att', rushYds: 'ryds', rushTD: 'rtd', rec: 'rec', recYds: 'recyds', recTD: 'rectd', sacks: 'sacks', defInt: 'dint', fumRec: 'fr', tkl: 'tkl', pd: 'pd', fgm: 'fgm' };
 const SELECT = `game_id, player_id, team_id, ${Object.entries(KEYS).map(([k, s]) => `${k}:stats->${s}`).join(', ')}`;
 
 async function load(season) {

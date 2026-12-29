@@ -1,14 +1,5 @@
-/* League History: the History and Rulebook buttons on the League page, the record cards (gold, silver and bronze badges, a crown for
+/* League History: the record cards (gold, silver and bronze badges, a crown for
    the holder), group chips and the trophy case table. The page's tabs, search, seasons and team header: historyPage.css. */
-.feed-head:has(.hist-btn) { flex-direction: column; align-items: flex-start; gap: 2px; }
-.hist-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-.hist-btn { display: inline-flex; gap: 10px; align-items: center; margin: 6px 0 8px;
-  padding: 8px 16px 8px 12px; background: linear-gradient(180deg, #3a2414, #24170f); border: 2px solid #000; border-radius: 12px; box-shadow: 0 4px 0 #000, inset 0 1px 0 #ffd23f33;
-  color: var(--text); transition: transform .12s, box-shadow .12s; }
-.hist-btn:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 6px 0 #000, 0 0 18px #ffd23f33, inset 0 1px 0 #ffd23f55; }
-.hist-btn span { font-size: 24px; }
-.hist-btn b { font-family: var(--label); font-size: 16px; color: var(--gold); } .hist-btn small { color: var(--dim); font-size: 12px; }
-
 .hist-hero { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; } .hist-hero span { font-size: 40px; line-height: 1; } .hist-hero h1 { margin: 0; font-size: 36px; }
 .hist-scope { max-width: 460px; margin-bottom: 12px; } .hist-scope button { border-radius: 0; } .hist-scope button:first-child { border-radius: 10px 0 0 10px; } .hist-scope button:last-child { border-radius: 0 10px 10px 0; }
 .hist-h { margin: 18px 0 8px; font-family: var(--label); font-weight: 800; font-size: 14px; color: var(--gold); }

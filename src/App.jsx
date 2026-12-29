@@ -103,7 +103,7 @@ function Screen({ route, session, step, reload, keyState }) {
     const p = step === 'ready' ? session.profile : null;
     return <LivePage viewer={p} reload={reload} canControl={p?.role === 'commissioner' || !!p?.site_owner /* TEMPORARY: owner tests the desk */} />;
   }
-  return <LeaguePage />;
+  return <LeaguePage tab={route.tab} teamId={step === 'ready' ? session.profile?.team_id : null} />;
 }
 
 export default function App() {

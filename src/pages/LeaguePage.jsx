@@ -1,52 +1,39 @@
-import React, { useState } from 'react';
-import StandingsCard from '../components/StandingsCard.jsx';
-import RecordsCard from '../components/RecordsCard.jsx';
-import FeedPlayersCard from '../components/FeedPlayersCard.jsx';
-import FeedTradesCard from '../components/FeedTradesCard.jsx';
-import LeagueLog from '../components/LeagueLog.jsx';
-import FeedRequestsCard from '../components/FeedRequestsCard.jsx';
-import CraftBowlCard from '../components/CraftBowlCard.jsx';
-import PlayoffPicture from '../components/PlayoffPicture.jsx';
-import AwardsCard from '../components/AwardsCard.jsx';
-import PlayerModal from '../components/PlayerModal.jsx';
+// League: the whole season and everybody in it. A header with the leader and the reigning champion, then five tabs (Overview, Standings, Stats, Players, News),
+// each with its own address (#league-stats). Until a game is played it leans on last season and the news.
+import React, { useMemo } from 'react';
+import LeagueHero, { LEAGUE_TABS } from '../components/LeagueHero.jsx';
+import LeagueOverview from '../components/LeagueOverview.jsx';
+import LeagueStandings from '../components/LeagueStandings.jsx';
+import LeaguePlayers from '../components/LeaguePlayers.jsx';
+import LeagueNews from '../components/LeagueNews.jsx';
+import StatLeaders from '../components/StatLeaders.jsx';
+import TeamRanks from '../components/TeamRanks.jsx';
+import AwardRace from '../components/AwardRace.jsx';
+import { ranked } from '../components/ConfStandings.jsx';
+import { useLiveSeason } from '../data/liveSeason.js';
 import { useLeagueNews } from '../data/leagueNews.js';
-import { getTeams, getTeam, currentSeason, phaseName, leagueEvents } from '../data/teams.js';
-import { getAllPlayers, getFreeAgents } from '../data/players.js';
-import { links } from '../lib/router.js';
+import { useTimeline } from '../data/leagueTimeline.js';
+import { getTeam } from '../data/teams.js';
+import { records, seasonTotals } from '../lib/seasonStats.js';
+import { teamStats } from '../lib/teamRanks.js';
 
-// League: History, Hall of Fame and Rulebook buttons under the title, the playoff bracket (from Week 7), then a news feed. Standings, recent trades, trade requests, records, Craft Bowl champions, last season's awards, the trade block, the best players and league news.
-// One scrolling column on phones (like a feed), two or three columns on bigger screens.
-export default function LeaguePage() {
-  const news = useLeagueNews();
-  const [open, setOpen] = useState(null);
+const PEEK = import.meta.env.DEV && /demoleague/.test(window.location.search);   // dev: the sample season stands in for a real one
+
+export default function LeaguePage({ tab: at, teamId }) {
+  const season = useLiveSeason(PEEK), real = PEEK || !season.sample, news = useLeagueNews(), stories = useTimeline(), team = teamId ? getTeam(teamId) : null;
+  const tab = LEAGUE_TABS.some(([k]) => k === at) ? at : 'overview', weeks = real ? season.weeks : [];   // the sample season is made up: it never shows here
+  const x = useMemo(() => { const rec = records(weeks); return { rec, stats: teamStats(weeks), totals: seasonTotals(weeks), order: ranked(rec) }; }, [season]); // eslint-disable-line react-hooks/exhaustive-deps
+  const through = Math.max(0, ...weeks.filter((w) => w.games.some((g) => g.status === 'final')).map((w) => w.week)), all = { ...x, season, real, news, stories, teamId, through, played: x.order.played };
   return (
-    <div className="league-feed">
-      <div className="page-head feed-head">
-        <h1>League</h1>
-        <div className="hist-btns">
-          <a className="hist-btn" href={links.history}><span aria-hidden="true">📜</span><b>History</b></a>
-          <a className="hist-btn" href={links.hall}><span aria-hidden="true">🏛️</span><b>Hall of Fame</b></a>
-          <a className="hist-btn" href={links.rulebook}><span aria-hidden="true">📖</span><b>Rulebook</b></a>
-        </div>
-        <p className="dim">Season {currentSeason()} · {phaseName()} · {getTeams().length} teams · {getAllPlayers().filter((p) => p.teamId).length} players · {getFreeAgents().length} free agents</p>
+    <div className="mt lgt" style={team ? { '--tc': team.color, '--ta': team.accent } : undefined}>
+      <LeagueHero tab={tab} rows={x.order.all} played={all.played} />
+      <div key={tab} className="lgt-body">
+        {tab === 'overview' && <LeagueOverview {...all} />}
+        {tab === 'standings' && <LeagueStandings {...all} />}
+        {tab === 'stats' && (all.played ? <><StatLeaders totals={x.totals} through={through} /><TeamRanks stats={x.stats} teamId={teamId} /><AwardRace /></> : <><p className="lgt-wait"><b>📈 No stats yet</b>Leaders in every category and the best offenses and defenses show up here after the first game.</p><AwardRace /></>)}
+        {tab === 'players' && <LeaguePlayers news={news} />}
+        {tab === 'news' && <LeagueNews stories={stories} />}
       </div>
-      <PlayoffPicture />
-      {!news ? <p className="dim">Loading the latest...</p> : (
-        <div className="feed">
-          <AwardsCard />
-          <StandingsCard results={news.results} season={news.season} />
-          <FeedTradesCard moves={news.moves} onOpen={setOpen} />
-          <FeedRequestsCard onOpen={setOpen} />
-          <RecordsCard results={news.results} season={news.season} />
-          <CraftBowlCard />
-          <FeedPlayersCard icon="📋" title="On the trade block" sub="Teams willing to deal these players" players={news.block} onOpen={setOpen} empty="Nobody is on the block right now." />
-          <FeedPlayersCard icon="⭐" title="Top 10 players" sub="League rank: stars first, then ratings" players={news.top} onOpen={setOpen} ranked />
-          <article className="feed-card"><header><span className="feed-icon">📰</span><div><b>League news</b><small>Signings, retirements, the draft and more</small></div></header>
-            <LeagueLog events={leagueEvents()} limit={12} />
-          </article>
-        </div>
-      )}
-      {open && <PlayerModal player={open} team={getTeam(open.teamId)} onClose={() => setOpen(null)} />}
     </div>
   );
 }

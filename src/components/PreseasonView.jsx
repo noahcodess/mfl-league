@@ -28,7 +28,7 @@ export default function PreseasonView({ viewer, canControl }) {
   const todo = canControl ? p.todo : team ? [{ text: 'Set your starters before Week 1', note: 'Roster', to: links.myTab('roster') }, p.made && { text: 'Pick your 2 alternate uniform games', note: 'Schedule', to: links.myTab('schedule') }].filter(Boolean) : [];
   return (
     <div className="mt" style={style}>
-      <header className="fhero pv">
+      <header className="fhero turf pv">
         <div className="fhero-top">
           <div className="fhero-say">
             <p>Season {currentSeason()}</p>

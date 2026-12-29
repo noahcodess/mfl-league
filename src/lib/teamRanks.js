@@ -1,5 +1,5 @@
-// Team and position rankings from a season's finished games: best offenses (points and yards per game), best defenses (fewest
-// points and yards allowed, sacks, takeaways), and the top players at each position. Used by the Live tab.
+// Team rankings and stat leaders from a season's finished games: best offenses (points and yards per game), best defenses (fewest
+// points and yards allowed, sacks, takeaways), and the leaders in every stat. Used by the League tab.
 
 export function teamStats(weeks) {
   const s = {};
@@ -17,22 +17,17 @@ export function teamStats(weeks) {
 export const topOffenses = (stats, n = 5) => [...stats].sort((a, b) => b.ppg - a.ppg || b.ypg - a.ypg).slice(0, n);
 export const topDefenses = (stats, n = 5) => [...stats].sort((a, b) => a.papg - b.papg || a.yapg - b.yapg).slice(0, n);
 
-const rec = (l) => `${l.rec || 0} rec · ${l.recYds || 0} yds · ${l.recTD || 0} TD`;
-export const POSITION_BOARDS = [
-  ['QB', 'Quarterbacks', ['QB'], 'passYds', (l) => `${l.passYds} yds · ${l.passTD || 0} TD · ${l.int || 0} INT`],
-  ['RB', 'Running backs', ['RB'], 'rushYds', (l) => `${l.rushYds} yds · ${l.rushTD || 0} TD`],
-  ['WR', 'Receivers', ['WR'], 'recYds', rec],
-  ['TE', 'Tight ends', ['TE'], 'recYds', rec],
-  ['Pass rush', 'Pass rushers', ['DE', 'DL', 'DT', 'LB'], 'sacks', (l) => `${l.sacks} sack${l.sacks === 1 ? '' : 's'}`],
-  ['DB', 'Corners and safeties', ['CB', 'SS', 'FS'], 'defInt', (l) => `${l.defInt} INT`],
+const n = (v, word, many = `${word}s`) => `${v || 0} ${v === 1 ? word : many}`, rec = (l) => `${n(l.rec, 'catch', 'catches')}, ${l.recTD || 0} TD`;
+// Every stat with a leaderboard: [key, name, the short word next to the number, side of the ball, the rest of his line].
+export const STAT_BOARDS = [
+  ['passYds', 'Passing yards', 'yds', 'Offense', (l) => `${l.passTD || 0} TD, ${l.int || 0} INT`], ['passTD', 'Passing touchdowns', 'TD', 'Offense', (l) => `${(l.passYds || 0).toLocaleString()} yds`],
+  ['rushYds', 'Rushing yards', 'yds', 'Offense', (l) => `${l.rushTD || 0} TD`], ['rushTD', 'Rushing touchdowns', 'TD', 'Offense', (l) => `${(l.rushYds || 0).toLocaleString()} yds`],
+  ['recYds', 'Receiving yards', 'yds', 'Offense', rec], ['recTD', 'Receiving touchdowns', 'TD', 'Offense', (l) => `${n(l.rec, 'catch', 'catches')}, ${(l.recYds || 0).toLocaleString()} yds`],
+  ['sacks', 'Sacks', 'sacks', 'Defense', (l) => (l.tkl ? n(l.tkl, 'tackle') : n(l.gp, 'game'))], ['defInt', 'Interceptions', 'INT', 'Defense', (l) => (l.pd ? `${l.pd} broken up` : n(l.gp, 'game'))],
+  ['tkl', 'Tackles', 'tackles', 'Defense', (l) => n(l.sacks, 'sack')], ['fgm', 'Field goals', 'made', 'Offense', (l) => n(l.gp, 'game')],
 ];
 
-// totals: from seasonTotals. playerOf(teamId, id) → the player (for his position and name).
-export function positionLeaders(totals, board, playerOf, n = 5) {
-  const [, , positions, key] = board;
-  return Object.values(totals)
-    .map((t) => ({ ...t, player: playerOf(t.team, t.id) }))
-    .filter((t) => t.player && positions.includes(t.player.position) && t[key] > 0)
-    .sort((a, b) => b[key] - a[key] || (b.gp - a.gp))
-    .slice(0, n);
+// The top k in one stat. totals: from seasonTotals. playerOf(id) → the player.
+export function statLeaders(totals, key, playerOf, k = 5) {
+  return Object.values(totals).filter((t) => t[key] > 0).sort((a, b) => b[key] - a[key] || a.gp - b.gp).slice(0, k).map((t) => ({ ...t, player: playerOf(t.id) })).filter((t) => t.player);
 }
