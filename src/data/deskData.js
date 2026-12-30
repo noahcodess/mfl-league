@@ -40,12 +40,12 @@ export function useDesk(viewerKey) {
     deals.length > 0 && { icon: '✍️', text: `${s(deals.length, 'signing')} to approve`, to: links.deals },
     his.length > 0 && { icon: '🔁', text: `${s(his.length, 'trade')} to answer`, note: 'For teams with no coach yet', to: links.tradeDesk },
     season && wk >= 12 && currentWeek() <= 13 && cer && !cer.locked && { icon: '🏅', text: 'Confirm the award finalists', note: 'Week 12 can\'t end without them', to: links.awards },
-    untimed.length > 0 && { icon: '🕗', text: `${s(untimed.length, 'game')} this week with no kickoff time`, to: links.deskSchedule },
-    !season && step >= 4 && games && !made && { icon: '📅', text: 'Make the schedule', note: 'All 96 games in one click', to: links.deskSchedule },
-    !season && step >= 4 && made && !dates?.some((d) => d.kind === 'season_start') && { icon: '📅', text: 'Put a date on Week 1', to: links.desk('dates') },
+    untimed.length > 0 && { icon: '🕗', text: `${s(untimed.length, 'game')} this week with no kickoff time`, at: 'games', to: currentWeek() > 13 ? links.desk('playoffs') : links.deskSchedule },
+    !season && step >= 4 && games && !made && { icon: '📅', text: 'Make the schedule', note: 'All 96 games in one click', at: 'games', to: links.deskSchedule },
+    !season && step >= 4 && made && !dates?.some((d) => d.kind === 'season_start') && { icon: '📅', text: 'Put a date on Week 1', at: 'games', to: links.desk('dates') },
     wantOut.length > 0 && { icon: '📣', text: `${s(wantOut.length, 'player wants', 'players want')} a trade`, note: 'Nothing to do unless you want to step in', to: links.desk('requests'), calm: true },
   ].filter(Boolean), [deals.length, his.length, wantOut.length, untimed.length, made, season, step, wk, cer?.locked, dates]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { todo, week, games, dates, coached, presence, counts: { trades: deals.length + his.length, awards: todo.some((t) => t.to === links.awards) ? 1 : 0, games: todo.filter((t) => t.to === links.deskSchedule).length } };
+  return { todo, week, games, dates, coached, presence, counts: { trades: deals.length + his.length, awards: todo.some((t) => t.to === links.awards) ? 1 : 0, games: todo.filter((t) => t.at === 'games').length } };
 }
 
 // "5 minutes ago", for a coach who isn't on right now.

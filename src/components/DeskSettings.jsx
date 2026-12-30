@@ -1,9 +1,10 @@
-// The Commissioner's Desk → Settings: the league's rules he can change, the draft's numbers, and TEST mode.
+// The Commissioner's Desk → Settings: the league's rules he can change, the draft's numbers (open first around the draft), and TEST mode.
 import React from 'react';
 import Tabs from './Tabs.jsx';
 import LeagueRules from './LeagueRules.jsx';
 import DraftSettings from './DraftSettings.jsx';
 import SandboxButton from './SandboxButton.jsx';
+import { deskSeason } from '../lib/deskSeason.js';
 import { inSandbox } from '../data/sandbox.js';
 
 function TestMode({ canControl, reload }) {
@@ -19,7 +20,7 @@ function TestMode({ canControl, reload }) {
 
 export default function DeskSettings({ canControl, reload, sub }) {
   return (
-    <Tabs look="line" initial={sub || 'rules'} tabs={[
+    <Tabs look="line" initial={sub || deskSeason().settings} tabs={[
       { key: 'rules', label: 'League rules', render: () => <LeagueRules canControl={canControl} /> },
       { key: 'draft', label: 'Draft', render: () => <DraftSettings canControl={canControl} /> },
       { key: 'test', label: inSandbox() ? 'TEST mode (on)' : 'TEST mode', render: () => <TestMode canControl={canControl} reload={reload} /> },

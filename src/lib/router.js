@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Shortcuts to a spot inside one of the Desk's sections (sub: the tab in it). 'accounts' and 'schedule' are the names older notices link to.
-const DESK = { deals: { tab: 'trades', sub: 'deals' }, requests: { tab: 'trades', sub: 'requests' }, dates: { tab: 'games', sub: 'dates' }, preseason: { tab: 'games', sub: 'preseason' }, playoffs: { tab: 'games', sub: 'playoffs' }, bowls: { tab: 'games', sub: 'bowls' }, accounts: { tab: 'coaches' }, schedule: { tab: 'games' }, offseason: { tab: 'overview' }, draft: { tab: 'settings', sub: 'draft' }, test: { tab: 'settings', sub: 'test' } };
+const DESK = { deals: { tab: 'trades', sub: 'deals' }, requests: { tab: 'trades', sub: 'requests' }, dates: { tab: 'games', sub: 'dates' }, preseason: { tab: 'games', sub: 'preseason' }, playoffs: { tab: 'games', sub: 'playoffs' }, bowls: { tab: 'games', sub: 'bowls' }, accounts: { tab: 'coaches' }, schedule: { tab: 'games', sub: 'games' }, offseason: { tab: 'overview' }, draft: { tab: 'settings', sub: 'draft' }, test: { tab: 'settings', sub: 'test' } };
 
 // Tiny hash router: '' = home, '#league', '#history' (League History), '#hall' (Hall of Fame), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk, '#control-<section>' for its sections).
 export function parseHash(hash) {

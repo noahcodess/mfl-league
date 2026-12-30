@@ -1,4 +1,5 @@
-// The Commissioner's Desk → Trades: whether trading is open, signings waiting for his OK, every open trade, and the players who asked out.
+// The Commissioner's Desk → Trades: whether trading is open, signings waiting for his OK, every open trade, and the players who asked out. During re-signing
+// and free agency the signings go on top.
 import React, { useState } from 'react';
 import { OfficePanel, OfficeChoice } from './OfficeKit.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
@@ -7,6 +8,7 @@ import CommishRequests from './CommishRequests.jsx';
 import DealInbox from './DealInbox.jsx';
 import { useNegotiations } from '../data/negotiations.js';
 import { useTradeMarks, setTradeWindow } from '../data/trades.js';
+import { deskSeason } from '../lib/deskSeason.js';
 import { links } from '../lib/router.js';
 
 const MODES = [['auto', 'By the dates'], ['open', 'Always open'], ['closed', 'Closed']];
@@ -26,12 +28,16 @@ function TradeWindow({ canControl }) {
 
 export default function DeskTrades({ canControl, reload, viewerKey }) {
   const [version, setVersion] = useState(0), deals = useNegotiations(viewerKey, version);
+  const { signings } = deskSeason(), inbox = <DealInbox negotiations={deals} canControl={canControl} onDone={async () => { setVersion((v) => v + 1); await reload(); }} />;
   return (
     <div className="dk-trades">
       <TradeWindow canControl={canControl} />
-      <OfficePanel title="Trades"><CommishTrades canControl={canControl} /></OfficePanel>
       <div className="dk-stack">
-        <DealInbox negotiations={deals} canControl={canControl} onDone={async () => { setVersion((v) => v + 1); await reload(); }} />
+        {signings && inbox}
+        <OfficePanel title="Trades"><CommishTrades canControl={canControl} /></OfficePanel>
+      </div>
+      <div className="dk-stack">
+        {!signings && inbox}
         <CommishRequests canControl={canControl} />
       </div>
     </div>

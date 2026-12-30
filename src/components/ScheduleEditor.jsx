@@ -2,17 +2,20 @@ import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
 import { OfficePanel, OfficeChoice } from './OfficeKit.jsx';
 import { SCHEDULE_EVENTS, AUTO_KINDS, useSchedule, toInput, setScheduleItem, setScheduleAuto, whenText } from '../data/schedule.js';
-import { currentSeason } from '../data/teams.js';
+import { faRound } from '../data/freeAgency.js';
+import { datesDone } from '../lib/deskSeason.js';
+import { currentSeason, currentPhase, offseasonStep } from '../data/teams.js';
 
-// Commissioner: put a real date and time on any offseason event. Saving tells every coach and starts a countdown on their hub.
+// Commissioner: put a real date and time on any offseason event. Saving tells every coach and starts a countdown on their hub. What already happened is tucked away.
 export default function ScheduleEditor({ canControl }) {
-  const [season, setSeason] = useState(currentSeason());
+  const [season, setSeason] = useState(currentSeason() + (offseasonStep() === -1 && currentPhase() === 'offseason' ? 1 : 0)), [all, setAll] = useState(false);   // the season just ended: next season's dates
   const [version, setVersion] = useState(0);
   const [draft, setDraft] = useState({});
   const [autoError, setAutoError] = useState('');
   const rows = useSchedule(season, version);
   if (!rows) return <p className="ofc-none">Loading the dates...</p>;
   const byKind = Object.fromEntries(rows.map((r) => [r.kind, r]));
+  const done = season === currentSeason() ? datesDone(faRound()) : [], show = all ? SCHEDULE_EVENTS : SCHEDULE_EVENTS.filter(([k]) => !done.includes(k));
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
     <OfficePanel title="League dates" note={`Your time (${zone.split('/').pop().replace(/_/g, ' ')})`}>
@@ -20,7 +23,7 @@ export default function ScheduleEditor({ canControl }) {
       {autoError && <p className="ofc-err">{autoError}</p>}
       <p className="dk-tip">Dates have to go in order. A date that runs by itself needs someone on the site at that time, and the step before it done.</p>
       <ul className="sched-list">
-        {SCHEDULE_EVENTS.map(([kind, label]) => {
+        {show.map(([kind, label]) => {
           const set = byKind[kind];
           const value = draft[kind] ?? (set ? toInput(set.at) : '');
           const changed = value && (!set || value !== toInput(set.at));
@@ -45,6 +48,7 @@ export default function ScheduleEditor({ canControl }) {
           );
         })}
       </ul>
+      {done.length > 0 && <button type="button" className="ofc-btn dk-more" onClick={() => setAll(!all)}>{all ? 'Hide the finished ones' : `Show the ${done.length} finished one${done.length === 1 ? '' : 's'}`}</button>}
     </OfficePanel>
   );
 }

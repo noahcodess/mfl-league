@@ -13,6 +13,7 @@ import CraftBowlList from '../components/CraftBowlList.jsx';
 import { useDesk } from '../data/deskData.js';
 import { currentSeason, currentPhase, phaseName } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
+import { deskSeason } from '../lib/deskSeason.js';
 import { links } from '../lib/router.js';
 
 const SECTIONS = [['overview', '🏠', 'Overview'], ['games', '📅', 'Games'], ['trades', '🔁', 'Trades'], ['coaches', '🧢', 'Coaches'], ['teams', '🛡️', 'Teams'], ['players', '🏈', 'Players'], ['awards', '🏅', 'Awards'], ['settings', '⚙️', 'Settings']];
@@ -20,7 +21,7 @@ const SECTIONS = [['overview', '🏠', 'Overview'], ['games', '📅', 'Games'], 
 export default function CommissionerDeskPage({ canControl, reload, viewerKey, accountsReadOnly, testMode, section, sub }) {
   const desk = useDesk(viewerKey), at = SECTIONS.some(([k]) => k === section) ? section : 'overview', test = inSandbox();
   const on = desk.coached.filter((id) => desk.presence[id]?.online).length, live = desk.week.filter((g) => g.status === 'live').length, p = { canControl, reload, desk, sub };
-  const rail = useRef(null);
+  const rail = useRef(null), names = deskSeason();   // Games and Trades are called what they are at this time of year
   useEffect(() => { const on = rail.current?.querySelector('.on'); if (on) rail.current.scrollLeft = on.offsetLeft - (rail.current.clientWidth - on.offsetWidth) / 2; }, [at]);   // phones: keep the open section in view
   return (
     <div className="ofc dk">
@@ -32,7 +33,7 @@ export default function CommissionerDeskPage({ canControl, reload, viewerKey, ac
         <div className="dk-key"><b>{!canControl ? 'View only' : testMode ? 'No key needed for now' : 'Key unlocked'}</b></div>
         {test && <a className="dk-test" href={links.desk('test')}><b>TEST mode is on</b></a>}
       </div>
-      <nav className="dk-rail" ref={rail} aria-label="Commissioner's Desk">{SECTIONS.map(([k, icon, label]) => <a key={k} href={k === 'overview' ? links.control : links.desk(k)} className={k === at ? 'on' : ''} aria-current={k === at ? 'page' : undefined}><i>{icon}</i><b>{label}</b>{desk.counts[k] > 0 && <em>{desk.counts[k]}</em>}</a>)}</nav>
+      <nav className="dk-rail" ref={rail} aria-label="Commissioner's Desk">{SECTIONS.map(([k, icon, label]) => <a key={k} href={k === 'overview' ? links.control : links.desk(k)} className={k === at ? 'on' : ''} aria-current={k === at ? 'page' : undefined}><i>{icon}</i><b>{names[k] && k !== 'settings' ? names[k] : label}</b>{desk.counts[k] > 0 && <em>{desk.counts[k]}</em>}</a>)}</nav>
       <main className="dk-main" key={at + (sub || '')}>
         {!canControl && <p className="dk-view">You can look around, but only the commissioner can change things, with his key.</p>}
         {at === 'overview' && <DeskOverview {...p} />}
