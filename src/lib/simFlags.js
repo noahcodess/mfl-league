@@ -14,11 +14,11 @@ const sloppy = (G, R) => LINE.map((k) => ({ p: G.O[k], v: val(G, G.O[k], 'discip
 // Before the snap. Returns null, or { name, on (player), side, yards } after writing it into the report.
 // called: a coach's key play call is in, so the play clock can't run out on it.
 export function preSnapFlag(G, play, called = false) {
-  const { R, s } = G, roll = R.r();
+  const { R, s } = G, roll = R.r(), k = G.opts?.penaltyRate ?? 1;   // k: the league's own setting for how many flags there are (1 is normal)
   if (owedFalseStart(G)) return crowdFalseStart(G, play);
-  if (roll > 0.0145) return crowdFlag(G, play, called);
-  if (roll >= 0.012) return called ? null : delayOfGame(G, play, false);   // the play clock ran out on them
-  const off = roll < 0.0095, p = off ? sloppy(G, R) : G.D[R.pick(['DE1', 'DE2', 'DT1', 'DT2', 'DL'])], side = off ? s.poss : G.defSide;
+  if (roll > 0.0145 * k) return crowdFlag(G, play, called);
+  if (roll >= 0.012 * k) return called ? null : delayOfGame(G, play, false);   // the play clock ran out on them
+  const off = roll < 0.0095 * k, p = off ? sloppy(G, R) : G.D[R.pick(['DE1', 'DE2', 'DT1', 'DT2', 'DL'])], side = off ? s.poss : G.defSide;
   const yards = off ? Math.min(5, Math.floor(s.ballOn / 2)) : Math.min(5, Math.floor((100 - s.ballOn) / 2)), name = off ? 'False start' : 'Offside';
   addEvent(play, 'flag', 0, { name, on: p.id, team: side, yards, accepted: true }); stat(play, p, 'pen'); stat(play, p, 'penyds', yards);
   play.kind = 'penalty'; play.headline = 'FLAG'; play.text = `FLAG: ${name} on ${p.last}, ${yards} yards.`;
@@ -55,24 +55,24 @@ function crowdFalseStart(G, play) {
 // snap climb from the 2nd quarter on until it does (a sure thing by the last few minutes).
 function owedFalseStart(G) {
   const s = G.s;
-  if (!bigHouse(G.opts?.crowd) || G.crowdFS || s.poss !== 'away' || s.quarter < 2) return false;
+  if ((G.opts?.crowdRate ?? 1) < 1 || !bigHouse(G.opts?.crowd) || G.crowdFS || s.poss !== 'away' || s.quarter < 2) return false;
   const late = s.quarter >= 5 || (s.quarter === 4 && s.clock <= 300), h = late ? (s.quarter === 4 && s.clock <= 150 ? 1 : 0.6) : [0, 0, 0.03, 0.08, 0.2][s.quarter];
   return G.R.r() < h;
 }
 
 // After a run or pass. May change the result: returns null, or { name, yards, off, auto1st } with the play's stats wiped.
 export function postPlayFlag(G, play, res, call) {
-  const { R, s } = G, clean = !res.turnover && !res.fumble?.lost;
+  const { R, s } = G, k = G.opts?.penaltyRate ?? 1, clean = !res.turnover && !res.fumble?.lost;
   const wipe = (name, p, side, yards, extra) => {
     play.stats = []; play.noStats = false; stat(play, p, 'pen'); stat(play, p, 'penyds', yards);
     addEvent(play, 'flag', res.time || 3, { name, on: p.id, team: side, yards, accepted: true, ...extra });
     play.headline = 'FLAG'; play.text += ` FLAG: ${name} on ${p.last}, ${extra.lossDown ? 'loss of down' : `${yards} yards`}.`; play.flagged = true;
     return { name, yards, ...extra };
   };
-  if (clean && res.gain > 2 && R.chance(0.02)) { const yards = Math.min(10, Math.floor(s.ballOn / 2)); return wipe('Holding', sloppy(G, R), s.poss, yards, { off: true }); }
+  if (clean && res.gain > 2 && R.chance(0.02 * k)) { const yards = Math.min(10, Math.floor(s.ballOn / 2)); return wipe('Holding', sloppy(G, R), s.poss, yards, { off: true }); }
   const thrown = play.events.find((e) => e.type === 'throw');
   const tgt = play.events.find((e) => e.type === 'catch'), rec = Object.values(G.O).find((p) => p.id === tgt?.target);
-  if (clean && thrown && thrown.air >= 8 && rec && R.chance(0.006)) return wipe('Offensive pass interference', rec, s.poss, Math.min(10, Math.floor(s.ballOn / 2)), { off: true });   // pushed off
+  if (clean && thrown && thrown.air >= 8 && rec && R.chance(0.006 * k)) return wipe('Offensive pass interference', rec, s.poss, Math.min(10, Math.floor(s.ballOn / 2)), { off: true });   // pushed off
   const f = play.foul;   // a defender's hands, exactly as it happened on the field (liveJam), if an official saw it
   if (f?.kind === 'touch') {   // a receiver who'd been out of bounds was the first to touch it: the catch doesn't count and the down is gone
     if (clean) return wipe('Illegal touching', Object.values(G.O).find((p) => p.id === f.by), s.poss, 0, { off: true, lossDown: true, at: f.t });

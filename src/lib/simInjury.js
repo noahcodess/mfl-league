@@ -5,6 +5,7 @@
 // the best backup at his spot takes over, and the kind that can heal in a game (cramps, a stinger) may let him back in.
 // There is no fatigue between plays: every snap starts fresh. Nobody gets hurt on special teams (kickoffs, punts, field goals, extra points
 // and their returns) unless the commissioner turned that on (opts.kickInjuries).
+// opts.injuryRate: the league's own setting for how often it happens (1 is normal).
 import { addEvent } from './simReport.js';
 import { clamp, val } from './simCore.js';
 import { overall } from './simLineup.js';
@@ -86,7 +87,7 @@ export function injuryCheck(G, play) {
   for (const [id, w, contact, t] of list) {
     const p = id && byId(G, id);
     if (!p || p.league || G.out.has(p.id) || String(p.id).includes('-sub-')) continue;
-    const chance = Math.min(0.012 * w, BASE * w * frailty(G, p) * (G.opts?.rivalry ? 1.15 : 1));   // nobody's chance is ever high
+    const chance = Math.min(0.012 * w * Math.max(1, G.opts?.injuryRate ?? 1), BASE * (G.opts?.injuryRate ?? 1) * w * frailty(G, p) * (G.opts?.rivalry ? 1.15 : 1));   // nobody's chance is ever high
     if (R.chance(chance)) return hurt(G, play, p, contact, t ?? 0);
   }
   return null;

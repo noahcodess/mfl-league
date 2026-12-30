@@ -13,6 +13,6 @@ export function tempPassword() {
   return pick(UPPER, 1) + pick(LETTERS, 3) + "-" + pick(LETTERS, 4) + "-" + pick(DIGITS, 4);
 }
 
-export const USERNAME_RULE = /^[a-z0-9_]{3,20}$/;
+export const USERNAME_RULE = /^[a-z0-9_]{3,30}$/;
 export const EMAIL_DOMAIN = "accounts.mfl-league.com";
 export const emailFor = (username: string) => `${username}@${EMAIL_DOMAIN}`;

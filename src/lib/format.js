@@ -20,6 +20,9 @@ export function shortDate(iso) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 
+// Just the day, on league time (Eastern): "Wednesday, January 6".
+export const dayText = (iso) => new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+
 // Attribute ratings are stored 1-99 for precision and shown out of 10. A 10 is rare (98+); 9 = really good.
 export const outOf10 = (v) => (v >= 98 ? 10 : Math.max(1, Math.min(9, Math.round(v / 10))));
 

@@ -2,7 +2,6 @@
 import React from 'react';
 import { quarterText } from '../data/gameState.js';
 
-const START = 70;   // overtime starts at the other team's 30 (70 yards from your own goal)
 const at = (y) => `calc(8.33% + ${y} * .8333%)`;
 
 // One coin flip: the winner's logo lands face up.
@@ -32,12 +31,13 @@ export function Turns({ a, b }) {
 }
 
 // A strip of field: the ball (a team logo) starts on the other team's 30 and drives in. mode: drive | two.
-export function MiniField({ team, other, mode }) {
+export function MiniField({ team, other, mode, from = 30 }) {
+  const START = 100 - from;
   return (
     <div className={`otf otf-${mode}`} style={{ '--tc': team.color, '--oc': other.color, '--start': at(START) }}>
       <div className="otf-ez left" /><div className="otf-ez right"><img src={other.logo} alt="" /></div>
       {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((y) => <i key={y} className={`otf-yd${y === START ? ' on' : ''}`} style={{ left: at(y) }}>{y <= 50 ? y : 100 - y}</i>)}
-      <i className="otf-start" /><span className="otf-tag hf">Start: their 30</span>
+      <i className="otf-start" /><span className="otf-tag hf">Start: their {from}</span>
       <span className="otf-ball"><img src={team.logo} alt="" /></span>
       {mode === 'two' && <b className="otf-go2 hf">TD → go for 2</b>}
     </div>

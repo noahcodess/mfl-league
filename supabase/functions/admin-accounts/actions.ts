@@ -1,4 +1,4 @@
-// The account manager's actions: list, create, reset password, move team, remove. Coaches only, never the commissioner.
+// The account manager's actions: list, create, reset password, change username, move team, remove. Coaches only, never the commissioner.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { emailFor, tempPassword, USERNAME_RULE } from "./password.ts";
 
@@ -35,7 +35,7 @@ const create: Action = async (admin, body) => {
   const username = text(body.username).toLowerCase();
   const teamId = text(body.teamId);
   const displayName = text(body.displayName) || null;
-  if (!USERNAME_RULE.test(username)) throw new Error("Username must be 3 to 20 characters: lowercase letters, numbers or _");
+  if (!USERNAME_RULE.test(username)) throw new Error("Use 3 to 30 lowercase letters, numbers or _");
   if (teamId) await teamIsFree(admin, teamId);
 
   const password = tempPassword();
@@ -62,6 +62,24 @@ const reset: Action = async (admin, body) => {
   return { username: coach.username, tempPassword: password };
 };
 
+// A new username for a coach. His password stays the same, and he logs in with the new one from now on.
+const rename: Action = async (admin, body) => {
+  const coach = await coachProfile(admin, text(body.userId));
+  const username = text(body.username).toLowerCase();
+  if (!USERNAME_RULE.test(username)) throw new Error("Use 3 to 30 lowercase letters, numbers or _");
+  if (username === coach.username) return { username };
+  const { data: same } = await admin.from("profiles").select("user_id").eq("username", username);
+  if ((same ?? []).length) throw new Error("Somebody already has that username");
+  const { error } = await admin.auth.admin.updateUserById(coach.user_id, { email: emailFor(username), email_confirm: true });
+  if (error) throw new Error(error.message.includes("already") ? "Somebody already has that username" : "Could not change the username");
+  const { error: profileError } = await admin.from("profiles").update({ username }).eq("user_id", coach.user_id);
+  if (profileError) {
+    await admin.auth.admin.updateUserById(coach.user_id, { email: emailFor(coach.username), email_confirm: true });
+    throw new Error("Could not change the username");
+  }
+  return { username };
+};
+
 const move: Action = async (admin, body) => {
   const coach = await coachProfile(admin, text(body.userId));
   const teamId = text(body.teamId);
@@ -78,4 +96,4 @@ const remove: Action = async (admin, body) => {
   return { username: coach.username, removed: true };
 };
 
-export const actions: Record<string, Action> = { list, create, reset, move, remove };
+export const actions: Record<string, Action> = { list, create, reset, rename, move, remove };

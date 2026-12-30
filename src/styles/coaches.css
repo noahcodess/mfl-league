@@ -55,7 +55,6 @@
 .scheme-why { margin: 6px 0 0; font-size: 13px; }
 .outfit .seg { max-width: 380px; } .outfit-styles { margin-top: 12px; } .outfit .ocolors { margin-top: 12px; }
 .oname { display: flex; align-items: center; gap: 10px; font-family: var(--label); width: 100%; } .oname input { flex: 1; min-width: 0; background: #000; color: var(--text); border: 2px solid var(--line); padding: 6px 8px; font: inherit; }
-.modal.coach-modal { width: min(640px, 100%); max-width: 640px; } .modal.coach-editor { width: min(980px, 100%); }
 
 /* Front Office tab: the bot brain (personality, plan, values, read of the roster, trade style) */
 .who-tag.interim { color: var(--gold); }

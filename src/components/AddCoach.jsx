@@ -20,10 +20,10 @@ export default function AddCoach({ taken, team, setTeam, onAdded }) {
         <div><b>2. Team{team && <em>{getTeam(team)?.name}</em>}</b>
           <div className="dk-pick" role="group" aria-label="Team">{byNick().map((t) => <button key={t.id} type="button" title={taken.has(t.id) ? `${t.name} already has a coach` : t.name} aria-label={t.name} aria-pressed={team === t.id} className={team === t.id ? 'on' : ''} disabled={taken.has(t.id)} style={{ '--c': t.color }} onClick={() => setTeam(t.id)}><img src={t.logo} alt="" /></button>)}</div></div>
         <button className="ofc-main" disabled={busy || !ready}>{busy ? 'Making it...' : 'Get the passcode'}</button>
-        <p className="dk-tip">3. Send them the passcode. They type it once on the login page, then make their own username and password. You never see the password.</p>
+        <p className="dk-tip">3. Send them the passcode. They put it in once and make a password. You never see the password.</p>
         {error && <p className="ofc-err">{error}</p>}
       </form>
-      <InviteModal invite={invite} onClose={() => setInvite(null)} />
+      <InviteModal key={invite?.code} invite={invite} onClose={() => setInvite(null)} onRenamed={onAdded} />
     </OfficePanel>
   );
 }

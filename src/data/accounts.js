@@ -17,6 +17,7 @@ async function call(action, fields = {}) {
 export const listAccounts = async () => (DEMO ? demoAccounts : (await call('list')).accounts);
 export const resetCoach = (userId) => call('reset', { userId });
 export const moveCoach = (userId, teamId) => call('move', { userId, teamId });
+export const renameCoach = (userId, username) => call('rename', { userId, username });
 export const removeCoach = (userId) => call('remove', { userId });
 
 // One-time passcodes (invites). The plain passcode comes back once from create and is never stored in plain text.
@@ -25,6 +26,8 @@ async function rpc(fn, args) {
   if (error) throw new Error(error.message.includes('not allowed') ? 'Only the commissioner can do this.' : error.message.replace(/^.*?ERROR:\s*/, ''));
   return data;
 }
-export const createInvite = (name, teamId) => (DEMO ? { id: 1, code: 'K7QM-RZ4P-8HTX', coach_name: name, team_id: teamId, expires_at: new Date(Date.now() + 14 * 864e5).toISOString() } : rpc('create_coach_invite', { p_name: name, p_team: teamId }));
-export const listInvites = async () => (DEMO ? [{ id: 9, coach_name: 'Fins', team_id: 'lsc', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 13 * 864e5).toISOString() }] : (await rpc('list_coach_invites')) || []);
+const weekOut = () => { const d = new Date(Date.now() + 7 * 864e5); d.setHours(23, 59, 59); return d.toISOString(); };   // demo only: the database sets the real one
+export const createInvite = (name, teamId) => (DEMO ? { id: 1, code: 'K7QM-RZ4P-8HTX', coach_name: name, team_id: teamId, username: `coach${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`, expires_at: weekOut() } : rpc('create_coach_invite', { p_name: name, p_team: teamId }));
+export const listInvites = async () => (DEMO ? [{ id: 9, coach_name: 'Fins', team_id: 'lsc', username: 'coachfins', created_at: new Date().toISOString(), expires_at: weekOut() }] : (await rpc('list_coach_invites')) || []);
+export const renameInvite = async (id, username) => (DEMO ? username : (await rpc('rename_coach_invite', { p_id: id, p_username: username })) || username);
 export const cancelInvite = (id) => (DEMO ? null : rpc('cancel_coach_invite', { p_id: id }));

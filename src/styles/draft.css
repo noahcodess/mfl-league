@@ -3,7 +3,6 @@
 .badge-xl { width: 150px; height: 96px; font-size: 34px; }
 
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5b6584; vertical-align: middle; } .dot.on { background: #35d07f; }
-.confirm-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 .btn.good { background: #1f8a4c; }
 @keyframes pulse-glow { 50% { box-shadow: 0 0 0 4px #ffd23f55, 0 0 26px #ffd23f99; } }
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import CheckLine from './CheckLine.jsx';
 import { getTeam } from '../data/teams.js';
 import { toSlots } from '../data/gameState.js';
@@ -35,12 +35,10 @@ export default function ClockTimeout({ st, side, onTimeout }) {
       {!ask && <button type="button" className="mt-link" onClick={() => { saveAsk(true); setAsk(true); }}>Ask me first again</button>}
       {err && <p className="bad">{err}</p>}
       {confirm && (
-        <Modal onClose={() => setConfirm(false)} className="cr-ask">
-          <h2>Call a timeout?</h2>
+        <Ask title="Call a timeout?" yes="Call it" onYes={yes} onClose={() => setConfirm(false)}>
           <p>The clock stops right away for everyone.</p>
           <CheckLine checked={dontAsk} onChange={setDontAsk}>Don't ask me again</CheckLine>
-          <div><button type="button" className="cr-no" onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="mt-go" onClick={yes}>Call timeout</button></div>
-        </Modal>
+        </Ask>
       )}
     </section>
   );

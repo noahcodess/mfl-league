@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import { runFaRound, faRound, faRounds } from '../data/freeAgency.js';
 import { links } from '../lib/router.js';
 import { plural } from '../lib/format.js';
@@ -41,17 +41,11 @@ export default function FaRoundCard({ canControl, onDone }) {
         </div>
       )}
       {confirm && (
-        <Modal onClose={() => !busy && setConfirm(false)}>
-          <h2>⚠️ Run free agency round {next}?</h2>
-          <p>{inSandbox() ? <span className="step-live test">🧪 TEST MODE: this resets when you leave TEST</span> : <span className="step-live real">🔴 REAL LEAGUE: this counts</span>}</p>
-          <p>Nobody can bid after this. The players pick. They get a little less picky every round{next === 1 ? ', and big names may wait this one out' : ''}.</p>
-          {fresh > 0 && <p className="notice">Coaches bid on {plural(fresh, 'player')} in the last 10 minutes. Waiting a bit lets everybody answer.</p>}
-          <p className="dim">You can undo it right after if something looks wrong.</p>
-          <div className="modal-actions">
-            <button className="btn ghost" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
-            <button className="btn" disabled={busy} onClick={go}>{busy ? 'Players are deciding...' : `Yes, run round ${next}`}</button>
-          </div>
-        </Modal>
+        <Ask title={`End round ${next} of free agency?`} yes={`Run round ${next}`} busyText="Players are deciding..." busy={busy} onYes={go} onClose={() => setConfirm(false)}>
+          <p>Bidding stops, and every player with a bid picks his team{next === 1 ? '. A few big names may wait for a better offer' : ''}.</p>
+          {fresh > 0 && <p><b>Coaches bid on {plural(fresh, 'player')} in the last 10 minutes.</b> Waiting a little lets everybody answer.</p>}
+          <p>{inSandbox() ? 'You\'re in TEST mode, so it all goes back when you leave.' : 'This is the real league. You can undo it right after if something looks wrong.'}</p>
+        </Ask>
       )}
     </>
   );

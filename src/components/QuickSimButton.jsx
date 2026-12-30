@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
+import { AskGame } from './AskArt.jsx';
 import Gamecast from './Gamecast.jsx';
 import { simGameNow, playOfficial } from '../data/gameResults.js';
 import { isRealGame, flipKickoff, finalText } from '../data/gameState.js';
@@ -29,13 +30,10 @@ export default function QuickSimButton({ game, home, away, gate }) {
     <>
       <button className="btn ghost gp-quick" onClick={() => (gate ? gate(() => setStep(1)) : setStep(1))}>⚡ Quick sim</button>
       {step === 1 && (
-        <Modal onClose={() => setStep(0)} className="confirm-modal">
-          <h2>⚠️ Quick sim this game?</h2>
-          <p>The whole game is played instantly. There's no broadcast, and coaches don't get to call key plays.</p>
-          <p className="dim">{game.kind === 'preseason' ? "It's preseason: the score and stat sheet are kept to look at, but nothing counts toward records, careers or injuries." : "✅ The result is final the moment it's done: score, records and every player's stats are saved."}</p>
-          {err && <p className="notice bad">{err}</p>}
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Cancel</button><button className="btn" onClick={run}>Sim the game</button></div>
-        </Modal>
+        <Ask title="Quick sim this game?" art={<AskGame away={away} home={home} />} yes="Sim it" err={err} onYes={run} onClose={() => setStep(0)}>
+          <p>It plays out in a few seconds with nobody watching, so there are no key plays for coaches.</p>
+          <p>{game.kind === 'preseason' ? "It's preseason, so nothing counts. You still get a score and a stat sheet." : 'The result is final as soon as it\'s done.'}</p>
+        </Ask>
       )}
       {step === 2 && createPortal(<div className="qs-load"><b>Simulating</b><span>{away.name} at {home.name}</span><div className="qs-bar"><i /></div><small>Playing all four quarters…</small></div>, document.body)}
       {step === 3 && g && createPortal(

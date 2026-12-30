@@ -5,7 +5,6 @@
 
 /* Teams */
 
-.modal.team-editor, .modal.player-editor { width: min(640px, 100%); }
 .te-preview { display: flex; align-items: center; gap: 14px; padding: 12px; margin-bottom: 12px; background: var(--team); border: 3px solid #000; color: var(--team-accent); }
 .te-preview h2 { margin: 2px 0 0; color: var(--team-accent); text-shadow: 2px 2px 0 #000; } .te-preview small { font-weight: 800; letter-spacing: 2px; }
 .te-grid, .pe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; border: none; padding: 0; margin: 0; }

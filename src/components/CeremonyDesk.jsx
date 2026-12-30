@@ -1,7 +1,7 @@
 // The Awards tab's ceremony box: set the show's date, and confirm every award's 3 finalists (two short warnings first,
 // since it can't be undone; it has to happen before the league goes past Week 12). Start show comes with the show itself.
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import { AWARDS } from '../lib/awardRank.js';
 import { lockFinalists, setShowDate, showStep } from '../data/ceremony.js';
 import { inSandbox } from '../data/sandbox.js';
@@ -35,22 +35,17 @@ export default function CeremonyDesk({ season, state, lists, canControl, due, re
           </>}
       {inSandbox() && canControl && state.locked && <button className="btn small ghost" disabled={busy} onClick={() => act(() => showStep(season, 'reset'))}>🧪 Reset the ceremony (TEST only)</button>}
       {err && <p className="form-error">{err}</p>}
-      {step > 0 && (
-        <Modal onClose={() => !busy && setStep(0)} className="confirm-modal">
-          {step === 1 ? <>
-            <h2>⚠️ Confirm the finalists?</h2>
-            <p>These 3 for every award become permanent. You can still change the order of the 3 (that picks the winner) until the show starts.</p>
-            {empty.length > 0 && <p className="notice bad">⚠️ {empty.length === 1 ? `${noOne} has no finalists, which means nobody will win the award` : `${noOne} have no finalists, which means nobody will win those awards`} this season. That's allowed, it just won't be in the show.</p>}
-            <div className="aw-cer-sum">{AWARDS.map((a) => <div key={a.key}><b>{a.icon} {a.name}</b><span>{(lists[a.key] || []).length ? lists[a.key].slice(0, 3).map((r) => r.name).join(' · ') : 'Not given this season'}</span></div>)}</div>
-            <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Not yet</button><button className="btn" onClick={() => setStep(2)}>Looks right</button></div>
-          </> : <>
-            <h2>🔒 Last check</h2>
-            <p>Everyone will see the finalists on the Live tab right away (in a random order, so nobody can tell who won). This can't be undone.</p>
-            {err && <p className="notice bad">{err}</p>}
-            <div className="confirm-actions"><button className="btn ghost" disabled={busy} onClick={() => setStep(1)}>Back</button>
-              <button className="btn" disabled={busy} onClick={() => act(() => lockFinalists(season))}>{busy ? 'Working...' : 'Confirm finalists'}</button></div>
-          </>}
-        </Modal>
+      {step === 1 && (
+        <Ask wide title="Are these the finalists?" no="Not yet" yes="Looks right" onYes={() => setStep(2)} onClose={() => setStep(0)}>
+          <p>After this, only the order of each award's three can change. First on the list wins it.</p>
+          {empty.length > 0 && <p><b>{noOne}</b> {empty.length === 1 ? 'has' : 'have'} no finalists, so nobody wins {empty.length === 1 ? 'it' : 'them'} this season.</p>}
+          <dl className="ask-list">{AWARDS.map((a) => <div key={a.key}><dt>{a.icon} {a.name}</dt><dd>{(lists[a.key] || []).length ? lists[a.key].slice(0, 3).map((r) => r.name).join(', ') : 'Not given this season'}</dd></div>)}</dl>
+        </Ask>
+      )}
+      {step === 2 && (
+        <Ask title="Show them to everybody?" no="Back" yes="Confirm the finalists" {...{ busy, err }} onYes={() => act(() => lockFinalists(season))} onNo={() => setStep(1)} onClose={() => setStep(0)}>
+          <p>They go on the Live tab right away, in a random order so nobody can tell who won. This can't be undone.</p>
+        </Ask>
       )}
     </section>
   );

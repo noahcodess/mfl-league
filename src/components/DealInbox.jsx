@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
+import { AskPlayer } from './AskArt.jsx';
 import TeamBadge from './TeamBadge.jsx';
 import { getTeam } from '../data/teams.js';
 import { store } from '../data/store.js';
@@ -38,12 +39,10 @@ export default function DealInbox({ negotiations, canControl, onDone }) {
       })}
       </div>
       {no && (
-        <Modal onClose={() => setNo(null)} className="confirm-modal">
-          <h2>Deny {nameOf(no.player_id)}'s deal?</h2>
-          <p>The coach is told it was denied. You can add why.</p>
-          <input className="ofc-search" value={why} maxLength={160} placeholder="Why? (optional)" aria-label="Why" onChange={(e) => setWhy(e.target.value)} />
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setNo(null)}>Cancel</button><button className="btn" onClick={() => act(no, false, why.trim() || null)}>Deny it</button></div>
-        </Modal>
+        <Ask title={`Deny ${nameOf(no.player_id)}'s deal?`} art={<AskPlayer player={store.league.players.find((p) => p.id === no.player_id)} team={getTeam(no.team_id)} />} tone="bad" yes="Deny it" onYes={() => act(no, false, why.trim() || null)} onClose={() => setNo(null)}>
+          <p>His coach gets a notice. A reason helps him fix it.</p>
+          <input className="ask-in" value={why} maxLength={160} placeholder="Why? (optional)" aria-label="Why" onChange={(e) => setWhy(e.target.value)} />
+        </Ask>
       )}
     </section>
   );

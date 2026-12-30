@@ -99,5 +99,7 @@ import './styles/office.css';
 import './styles/deskPage.css';
 import './styles/deskSections.css';
 import './styles/booth.css';
+import './styles/popup.css';
+import './styles/popupForms.css';
 
 createRoot(document.getElementById('root')).render(<App />);

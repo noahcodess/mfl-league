@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
 import UndoStep from './UndoStep.jsx';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import { advanceWeek, advancePlayoffs, savedWeek } from '../data/weeks.js';
 import { currentPhase, currentSeason, currentWeek, getTeams } from '../data/teams.js';
 import { useSeasonGames } from '../data/games.js';
@@ -82,11 +82,9 @@ export default function WeekMove({ canControl, reload }) {
       </div>
       {simming && <p className="dk-tip">⚡ Simming the games that are left: {simming}...</p>}
         {mustLock && (
-          <Modal onClose={() => setMustLock(false)} className="confirm-modal">
-            <h2>🔒 Confirm the finalists first</h2>
-            <p>You must confirm the award finalists before going to the award ceremony.</p>
-            <div className="confirm-actions"><button className="btn ghost" onClick={() => setMustLock(false)}>Close</button><a className="btn" href="#control-awards" onClick={() => setMustLock(false)}>Go to Awards</a></div>
-          </Modal>
+          <Ask title="Confirm the finalists first" no="Not now" yes="Go to Awards" onYes={() => { setMustLock(false); window.location.hash = 'control-awards'; }} onClose={() => setMustLock(false)}>
+            <p>The award ceremony needs its finalists. Confirm them in Awards, then come back to move on.</p>
+          </Ask>
         )}
       {error && <p className="ofc-err">{error}</p>}
         {result?.ended && <p className="week-result">✅ Season {result.season} is official. The offseason starts with History updates.</p>}

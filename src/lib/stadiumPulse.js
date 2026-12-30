@@ -59,7 +59,7 @@ export function pulseNow(G, call) {
   let v = Math.round(clamp(raw > 0.8 ? 0.8 + (raw - 0.8) * 0.5 : raw, 0, 1) * 100);   // the top end comes hard: 100 (130 dB) takes everything at once
   const carry = away ? G.crowdCarry : null; G.crowdCarry = null;   // they just forced a flag: the house smells blood
   if (carry != null && hash(G.seed || 1, G.plays.length * 13 + 5) < (b >= 0.3 ? 0.94 : 0.6)) v = Math.min(100, Math.max(v, carry + Math.floor(hash(G.plays.length, G.seed || 1) * 5)));
-  return { v, p: away ? (v / 100) * 0.88 : 0, away, b, run, state };   // how hard it rattles the visitors
+  return { v, p: away ? Math.min(1, (v / 100) * 0.88 * (G.opts?.crowdRate ?? 1)) : 0, away, b, run, state };   // how hard it rattles the visitors
 }
 
 // Does the meter pop up for this play? Decided from the play itself (no dice from the game, so it never changes a result).

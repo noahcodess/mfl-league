@@ -27,21 +27,21 @@ export function useHold(on) {
   useLayoutEffect(() => { const me = id.current; if (on) holds.add(me); else if (holds.delete(me)) last = now(); return () => { if (holds.delete(me)) last = now(); }; }, [on]);
 }
 
-const PEEK = 70, SETTLED = 260, SHOW = 700, LONGEST = 15000;   // ms: how long a tab gets to say it has something to load, how long everything has to be quiet, the least the football shows, and the most it can hold a screen
-// The loading screen for this screen (key changes with it): 'on' (the football), 'out' (it flies apart and the screen clears) or 'off'. A new page starts with the football from its
-// very first picture. Another tab of the same page (page stays the same) only gets it if that tab has something to load. Once it has cleared it never comes back for the same
-// screen: whatever loads late shows up in its own place. boot: the very first load.
-export function useScreenLoading(key, page, boot) {
-  const [, redraw] = useState(0), was = useRef({ key, page, state: 'on', since: now(), start: now() }), booting = useRef(boot), w = was.current; booting.current = boot;
-  if (w.key !== key) { const tab = w.page === page && w.state === 'off'; Object.assign(w, { key, page, state: tab ? 'peek' : 'on', since: w.state === 'on' ? w.since : now(), start: now() }); }   // decided while drawing, so the new screen is never seen first
+const PEEK = 60, HOLD = 420, SETTLED = 260, SHOW = 700, LONGEST = 15000;   // ms: how long a screen gets to say it has something to load, how long it gets to finish before the football comes up, how long everything has to be quiet, the least the football shows, and the most it can hold a screen
+const seen = new Set();   // the screens already opened since the site was: going back to one never brings up the football
+// The loading screen for this screen (key changes with it): 'hold' (a quick load: the page waits a blink out of sight, so nobody sees it half built), 'on' (the football: a lot to
+// load, or the very first load), 'out' (it flies apart and the screen clears) or 'off'. Once it has cleared it never comes back for the same screen. boot: the very first load.
+export function useScreenLoading(key, boot) {
+  const [, redraw] = useState(0), was = useRef({ key, state: 'on', since: now(), start: now() }), booting = useRef(boot), w = was.current; booting.current = boot;
+  if (w.key !== key) Object.assign(w, { key, state: w.state === 'on' ? 'on' : 'hold', since: w.state === 'on' ? w.since : now(), start: now(), back: seen.has(key) });   // decided while drawing, so the new screen is never seen first
   useEffect(() => {
     const set = (s) => { w.state = s; w.since = now(); redraw((n) => n + 1); };
     const t = setInterval(() => {
-      const quiet = !booting.current && quietFor() >= SETTLED, up = now() - w.since, all = now() - w.start;
-      if (w.state === 'peek') { if (busy > 0 || holds.size) set('on'); else if (all > PEEK) set('off'); }
-      else if (w.state === 'on') { if (up >= SHOW && all >= SETTLED && (quiet || (all > LONGEST && !booting.current))) set('out'); }
+      const still = quietFor(), up = now() - w.since, all = now() - w.start;
+      if (w.state === 'hold') { if (all >= PEEK && still >= 50) set('off'); else if (all >= HOLD) set(w.back ? 'off' : 'on'); }
+      else if (w.state === 'on') { if (up >= SHOW && all >= SETTLED && !booting.current && (still >= SETTLED || all > LONGEST)) set('out'); }
       else if (w.state === 'out') { if (up > 640) set('off'); }
-      else clearInterval(t);
+      else { if (!booting.current) seen.add(key); clearInterval(t); }
     }, 16);
     return () => clearInterval(t);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps

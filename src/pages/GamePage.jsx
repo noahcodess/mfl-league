@@ -72,7 +72,7 @@ export default function GamePage({ id, canControl, teamId }) {
         <p className="gp-where"><span>🏟️ {stadiums[host.id]?.name || host.name}</span><span>{gameWhen(game)}</span><span>{bc.title}</span><ConfMatch home={home} away={away} />{isRivalry(game, rivals) && <span className="rival-badge">⚔️ Rivalry</span>}</p>
         <div className="gp-actions">
           {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
-          {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} />}
+          {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} game={{ away, home }} />}
           {canControl && !final && <button className="btn ghost gp-booth" onClick={() => { if (!openGameBooth(id)) alert('Your browser blocked the booth window. Allow pop-ups for this site, then press it again.'); }} title="Opens your private window: drag it to your other monitor, then start the game">🎛️ Open the booth</button>}
           {canControl && !final && <QuickSimButton game={game} home={home} away={away} gate={gate.run} />}
           {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>Unplay (test)</button>}
@@ -84,7 +84,7 @@ export default function GamePage({ id, canControl, teamId }) {
       {final && (real || import.meta.env.DEV) && <GameFinal key={version} game={game} home={home} away={away} />}
       {!final && <GameStars home={home} away={away} />}
       {gate.ui}
-      {ask && <FullScreenAsk line={`${away.name} at ${home.name}`} onPick={(yes) => { if (yes) goFull(); setAsk(false); setRun((n) => n + 1); }} />}
+      {ask && <FullScreenAsk away={away} home={home} onPick={(yes) => { if (yes) goFull(); setAsk(false); setRun((n) => n + 1); }} />}
       {run > 0 && <GameIntro key={run} game={game} season={season} kick={kick} st={st} resume={resumeAt} onClose={() => { leaveFull(); setRun(0); setVersion((v) => v + 1); }} onReplay={() => setRun((n) => n + 1)}
         onFinal={(d) => { setHandoff(d); setTimeout(() => { setRun(0); setVersion((v) => v + 1); }, 450); }} />}   {/* the end-of-game show lands on this page */}
       {handoff && <FinalHandoff data={handoff} onDone={() => setHandoff(null)} />}

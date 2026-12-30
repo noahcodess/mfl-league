@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import { inSandbox, enterSandbox, exitSandbox } from '../data/sandbox.js';
 
 // The TEST mode switch (only in Commissioner's Desk → Settings), with a warning before turning it on or off.
@@ -19,20 +19,10 @@ export default function SandboxButton({ onChanged, label }) {
         {label || (on ? 'EXIT TEST' : 'TEST')}
       </button>
       {confirm && (
-        <Modal onClose={() => !busy && setConfirm(false)}>
-          <h2>{on ? '⚠️ Leave TEST mode?' : '🧪 Turn on TEST mode?'}</h2>
-          {on ? (
-            <p>Everything done in TEST mode is wiped and the league goes back exactly to how it was when TEST started: steps, signings, drafts, scouting, the league log, all of it.</p>
-          ) : (
-            <p>The league is saved, the whole site turns green with a TEST banner, and you can run steps, free agency rounds and anything else for real. When you leave TEST mode, everything resets to right now.</p>
-          )}
-          <p className="dim">Coaches see the green TEST banner too, so nobody mistakes it for the real league. Accounts and logins aren't part of the reset.</p>
-          {error && <div className="form-error">{error}</div>}
-          <div className="modal-actions">
-            <button className="btn ghost" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
-            <button className="btn" disabled={busy} onClick={go}>{busy ? 'Working...' : on ? 'Yes, reset the league' : 'Yes, start TEST mode'}</button>
-          </div>
-        </Modal>
+        <Ask title={on ? 'Leave TEST mode?' : 'Turn on TEST mode?'} tone={on ? 'bad' : 'go'} yes={on ? 'Leave and reset' : 'Turn it on'} busyText={on ? 'Putting it back...' : 'Saving the league...'} busy={busy} err={error} onYes={go} onClose={() => setConfirm(false)}>
+          {on ? <p>Everything done since you turned it on is erased, and the league goes back to how it was. Coach accounts stay.</p>
+            : <><p>The league is saved first. Then you can sim, draft and sign for real, and it all goes back to right now when you leave.</p><p>The whole site turns green for everybody, so nobody mistakes it for the real league.</p></>}
+        </Ask>
       )}
     </>
   );

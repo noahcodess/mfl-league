@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { OFFSEASON_STEPS, HISTORY_STEP } from '../lib/offseasonSteps.js';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import FaRoundCard from './FaRoundCard.jsx';
 import { currentSeason, offseasonStep, FA_WINDOW } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
@@ -58,13 +58,10 @@ export default function OffseasonMove({ canControl, reload }) {
         </div>
       </div>
       {confirm && (
-        <Modal onClose={() => !busy && setConfirm(false)} className="confirm-modal">
-          <h2>{label}?</h2>
-          <p>{inSandbox() ? '🧪 TEST mode: this resets when you leave it.' : '🔴 Real league: this counts.'}</p>
+        <Ask title={`${label}?`} yes={label} busyText="Moving the league..." busy={busy} onYes={go} onClose={() => setConfirm(false)}>
           <p>{(fa && picks ? 'Every pick that\'s left is made for the teams right away. ' : '') + preview.text}</p>
-          <p>Every coach sees the change right away. You can undo it after.</p>
-          <div className="confirm-actions"><button className="btn ghost" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button><button className="btn" disabled={busy} onClick={go}>{busy ? 'Working...' : label}</button></div>
-        </Modal>
+          <p>{inSandbox() ? 'You\'re in TEST mode, so it all goes back when you leave.' : 'This is the real league, and every coach sees it right away. You can undo it after.'}</p>
+        </Ask>
       )}
     </>
   );

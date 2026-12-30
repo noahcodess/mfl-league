@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
+import TeamBadge from './TeamBadge.jsx';
 import HoldButton from './HoldButton.jsx';
 import { getTeam } from '../data/teams.js';
 import { simGameNow } from '../data/gameResults.js';
 import { catchUpWeeks } from '../data/weeks.js';
+import { nick } from '../lib/boothTips.js';
+
+// The games, one line each, with the score once it has one. list: [{ g, s }]
+const Side = ({ id, score }) => { const t = getTeam(id); return <span><TeamBadge team={t} size="sm" />{nick(t)}{score != null && <b>{score}</b>}</span>; };
+const Games = ({ list }) => <ul className="ask-games">{list.map(({ g, s }) => <li key={g.id}><small>Week {g.week}</small><Side id={g.away} score={s?.away} /><i>at</i><Side id={g.home} score={s?.home} /></li>)}</ul>;
 
 // "Finish last week first": before a game can be played, every game from earlier weeks must be final. Two hard warnings
 // (what's unplayed, then a press-and-hold), then those games are quick-simmed one by one and the original action carries on.
@@ -21,31 +27,24 @@ export function useWeekGate(game, season) {
     await catchUpWeeks(game.week).catch(() => null);   // those weeks count as played: the league moves up and the bots make each week's moves
     setStep(0); next?.();
   };
-  const name = (id) => getTeam(id)?.name || id;
   const ui = (
     <>
       {step === 1 && (
-        <Modal onClose={() => setStep(0)} className="confirm-modal gate-modal">
-          <h2>⛔ {weeks.length > 1 ? `Weeks ${weeks.join(' & ')} aren't` : `Week ${weeks[0]} isn't`} finished</h2>
-          <p>Every game from earlier weeks has to be played before Week {game.week}. {left.length === 1 ? 'This one is' : `These ${left.length} are`} still unplayed:</p>
-          <ul className="gate-list">{left.map((g) => <li key={g.id}><small>Wk {g.week}</small> {name(g.away)} <i>at</i> {name(g.home)}</li>)}</ul>
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Go play them</button><button className="btn danger" onClick={() => setStep(2)}>Sim them instead</button></div>
-        </Modal>
+        <Ask title={weeks.length > 1 ? `Weeks ${weeks.join(' and ')} aren't finished` : `Week ${weeks[0]} isn't finished`} no="Go play them" yes={left.length === 1 ? 'Sim it' : 'Sim them'} onYes={() => setStep(2)} onClose={() => setStep(0)}>
+          <p>Earlier weeks come first. {left.length === 1 ? 'One game has' : `${left.length} games have`} to be played before Week {game.week}.</p>
+          <Games list={left.map((g) => ({ g }))} />
+        </Ask>
       )}
       {step === 2 && (
-        <Modal onClose={() => setStep(0)} className="confirm-modal gate-modal">
-          <h2>⚠️ Last warning</h2>
-          <p>{left.length === 1 ? 'That game' : `All ${left.length} games`} will be quick-simmed right now. No broadcast, no coaching rooms, and the results are <b>final</b>: records and stats can't be changed.</p>
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Cancel</button><HoldButton onDone={simAll}>Hold to sim {left.length}</HoldButton></div>
-        </Modal>
+        <Ask title={left.length === 1 ? 'Sim that game now?' : `Sim all ${left.length} games now?`} tone="bad" onClose={() => setStep(0)} more={<HoldButton className="ask-yes" onDone={simAll}>Hold to sim</HoldButton>}>
+          <p>Nobody gets to watch {left.length === 1 ? 'it' : 'them'} or call plays, and the results are final. Records and stats can't be changed after.</p>
+        </Ask>
       )}
       {step === 3 && (
-        <Modal onClose={() => err && setStep(0)} className="confirm-modal gate-modal">
-          <h2>⚡ Simming {log.length}/{left.length}</h2>
-          <div className="qs-bar gate-bar"><i style={{ width: `${(log.length / left.length) * 100}%`, animation: 'none' }} /></div>
-          {log.length > 0 && <ul className="gate-list">{log.map(({ g, s }) => <li key={g.id} className="done"><small>Wk {g.week}</small> {getTeam(g.away)?.code} <b>{s.away}</b> <i>at</i> {getTeam(g.home)?.code} <b>{s.home}</b> ✅</li>)}</ul>}
-          {err && <><p className="notice bad">{err}</p><div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Close</button></div></>}
-        </Modal>
+        <Ask title={err ? 'It stopped' : `Simming ${Math.min(left.length, log.length + 1)} of ${left.length}`} err={err} no={null} yes="Close" off={!err} onYes={() => setStep(0)} onClose={() => err && setStep(0)}>
+          <div className="ask-prog"><i style={{ width: `${(log.length / left.length) * 100}%` }} /></div>
+          {log.length > 0 && <Games list={log} />}
+        </Ask>
       )}
     </>
   );

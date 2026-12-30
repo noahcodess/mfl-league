@@ -1,8 +1,8 @@
-// The commissioner's show button under the Live tab's stage: Start the show (an early warning if it's before the set
-// time, then a general one), Resume it if he left mid-show, or Replay it after. Starting tells every coach's Live tab the
+// The commissioner's show button under the Live tab's stage: Start the show (it asks first, and says so if it's before the set
+// time), Resume it if he left mid-show, or Replay it after. Starting tells every coach's Live tab the
 // ceremony is on. The show itself is AwardShow.
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 import AwardShow from './AwardShow.jsx';
 import { showStep } from '../data/ceremony.js';
 
@@ -19,25 +19,16 @@ export default function ShowStart({ season, state, reload }) {
   return (
     <>
       <div className="cer-controls">
-        {!state.started && <button className="btn" onClick={() => setStep(early ? 1 : 2)}>▶ Start the show</button>}
+        {!state.started && <button className="btn" onClick={() => setStep(1)}>▶ Start the show</button>}
         {state.started && !state.finished && <button className="btn" onClick={() => setOpen(true)}>▶ Resume the show</button>}
         {state.finished && <button className="btn ghost" onClick={() => setOpen(true)}>↺ Replay the show</button>}
       </div>
-      {step === 1 && (
-        <Modal onClose={() => setStep(0)} className="confirm-modal">
-          <h2>⏰ It's early</h2>
-          <p>{state.show_at ? <>The show is set for <b>{when(state.show_at)}</b>. Start it now anyway?</> : 'No date is set for the show yet. Start it anyway?'}</p>
-          <div className="confirm-actions"><button className="btn ghost" onClick={() => setStep(0)}>Wait</button><button className="btn" onClick={() => setStep(2)}>Start early</button></div>
-        </Modal>
-      )}
-      {step === 2 && (
-        <Modal onClose={() => !busy && setStep(0)} className="confirm-modal">
-          <h2>🎭 Start the Season {season} Award Ceremony?</h2>
-          <p>Every coach's Live tab switches to "the ceremony is happening now, join the Discord call". Share your screen in the call: the show runs full screen.</p>
-          <p className="dim">The winners stay hidden from coaches until 2 minutes after you reach the end of the show.</p>
-          {err && <p className="notice bad">{err}</p>}
-          <div className="confirm-actions"><button className="btn ghost" disabled={busy} onClick={() => setStep(0)}>Cancel</button><button className="btn" disabled={busy} onClick={start}>{busy ? 'Starting...' : 'Start the show'}</button></div>
-        </Modal>
+      {step > 0 && (
+        <Ask title={early ? 'Start the award show early?' : 'Start the award show?'} tone="go" yes="Start the show" busyText="Starting..." {...{ busy, err }} onYes={start} onClose={() => setStep(0)}>
+          {early && <p>{state.show_at ? <>It's set for <b>{when(state.show_at)}</b>. Anybody planning to be there then would miss it.</> : 'It never got a date, so nobody is expecting it.'}</p>}
+          <p>Share your screen in the Discord call first. It runs full screen, and every coach's Live tab tells them to join.</p>
+          <p>Coaches can't see the winners on the site until 2 minutes after your show ends.</p>
+        </Ask>
       )}
       {open && state.winners && <AwardShow season={season} state={state} onFinish={finish} onExit={() => { setOpen(false); reload(); }} />}
     </>

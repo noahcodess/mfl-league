@@ -37,9 +37,10 @@ export function onHim(c, w) {
   const vx = (r.x + 0.78 - c.x) / DT, vy = (r.y + Math.sin(w.t * 4 + j.wob) * 0.25 - c.y) / DT, v = Math.hypot(vx, vy), k = v > 5 ? 5 / v : 1; c.vx = vx * k; c.vy = vy * k; c.doing = w.t - j.t0 > 0.45 ? 'jersey' : 'press'; return true;
 }
 
+const calls = (w) => w.G.opts?.penaltyRate ?? 1;   // the league's own setting for how many flags there are
 // He did something he shouldn't. p: the chance he does it right now. sees: the chance an official does. Only the first one on a play counts.
 function foul(w, kind, by, on, p, sees) {
-  if (w.foul?.seen || !w.R.chance(p)) return false; w.foul = { kind, by, on, t: w.t, x: on.x, seen: w.R.chance(sees) }; return true;
+  if (w.foul?.seen || !w.R.chance(p)) return false; w.foul = { kind, by, on, t: w.t, x: on.x, seen: w.R.chance(Math.min(0.95, sees * calls(w))) }; return true;
 }
 const loose = (w, d) => Math.exp((62 - w.r(d, 'awareness', w.r(d, 'play_rec', 60))) / 30);   // a disciplined defender keeps his hands off
 function hold(w, d, r, sec) { r.grabbed = d; r.grabTo = w.t + sec; w.pose(d, 'jersey', sec); w.act('jam', { id: r.id, d: d.id }); }
@@ -54,11 +55,11 @@ export function tempted(w, d, r) {
 }
 // The ball's on the way: getting there early. Called every step of the flight.
 export function early(w, f, u) {
-  const r = f.to; if (!r) return; if (r.grabbed) { dropped(w, r); if (r.grabbed) { r.vx *= 0.95; r.vy *= 0.95; f.hit = true; if (!f.dpi && f.d > 6) { f.dpi = true; w.foul = { kind: 'dpi', by: r.grabbed, on: r, t: w.t, x: f.x, seen: w.R.chance(f.bait ? 0.78 : 0.66) }; } } return; }
+  const r = f.to; if (!r) return; if (r.grabbed) { dropped(w, r); if (r.grabbed) { r.vx *= 0.95; r.vy *= 0.95; f.hit = true; if (!f.dpi && f.d > 6) { f.dpi = true; w.foul = { kind: 'dpi', by: r.grabbed, on: r, t: w.t, x: f.x, seen: w.R.chance(Math.min(0.95, (f.bait ? 0.78 : 0.66) * calls(w))) }; } } return; }
   if (f.dpi || u < 0.45 || u > 0.96 || f.d < 7) return;
   for (const d of w.dee) if (d.down <= w.t && !d.tie && d.job && !d.job.rush && gap(d, r) < 1.15) {
     const late = Math.hypot(d.x - f.x, d.y - f.y) > Math.hypot(r.x - f.x, r.y - f.y); if (!w.R.chance(0.17 * loose(w, d) * (late ? 1.6 : 0.6) * DT)) continue;
-    f.dpi = f.hit = true; hold(w, d, r, 0.35); w.foul = { kind: 'dpi', by: d, on: r, t: w.t, x: f.x, seen: w.R.chance(0.66) }; r.vx *= 0.75; r.vy *= 0.75; return;
+    f.dpi = f.hit = true; hold(w, d, r, 0.35); w.foul = { kind: 'dpi', by: d, on: r, t: w.t, x: f.x, seen: w.R.chance(Math.min(0.95, 0.66 * calls(w))) }; r.vx *= 0.75; r.vy *= 0.75; return;
   }
 }
 

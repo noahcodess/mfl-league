@@ -37,11 +37,6 @@
   .lsc th, .lsc td { padding: 0 4px; } .lsc tbody th span { display: none; } .lsc tbody th { width: 60px; } .tcmp-head { font-size: 14px; } .bx-table th:first-child { width: auto; } .bx-table td:first-child, .bx-table th:first-child { position: sticky; left: 0; background: var(--bg); } .bx-table td button { flex-direction: column; gap: 1px; padding: 7px 10px 7px 2px; white-space: normal; min-width: 118px; } .bx-table td { height: 50px; } .scp li { grid-template-columns: 38px 28px minmax(0, 1fr) auto; gap: 10px; } .scp img { width: 28px; height: 28px; }
 }
 
-.gate-modal h2 { color: var(--bad); } .gate-modal p b { color: var(--bad); }
-.gate-list { list-style: none; margin: 8px 0 12px; padding: 0; max-height: 240px; overflow: auto; border: 2px solid #000; background: #0006; }
-.gate-list li { padding: 5px 10px; font-family: var(--label); border-bottom: 1px solid var(--line2); } .gate-list li small { color: var(--gold); font-weight: 800; margin-right: 6px; }
-.gate-list li i { color: var(--dim); font-style: normal; font-size: 12px; } .gate-list li.done { animation: tab-in .25s ease-out both; } .gate-list li b { color: var(--text); }
-.gate-bar { width: 100%; margin: 6px 0 4px; } .gate-bar i { transition: width .3s; }
 .hold-btn { position: relative; overflow: hidden; background: #8e1f1f; touch-action: none; user-select: none; }
 .hold-btn span { position: relative; } .hold-fill { position: absolute; inset: 0; width: 0; background: #ff4d4d; }
 .hold-btn.held .hold-fill { width: 100%; transition: width var(--hold) linear; }

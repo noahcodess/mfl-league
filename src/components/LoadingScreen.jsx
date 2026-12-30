@@ -17,8 +17,9 @@ export function Football({ gone = false, small = false }) {
 
 export const Loading = ({ what = 'Loading' }) => <div className="ld-part" role="status"><Football small /><span className="sr-only">{what}</span></div>;
 
-export default function LoadingScreen({ screen, page, boot }) {
-  const state = useScreenLoading(screen, page, boot);
-  if (state === 'off' || state === 'peek') return null;
+export default function LoadingScreen({ screen, boot }) {
+  const state = useScreenLoading(screen, boot);
+  if (state === 'off') return null;
+  if (state === 'hold') return <i className="ld-hold" hidden />;   // the page behind it stays out of sight (loading.css)
   return <div className={`ld ${state}${boot ? ' boot' : ''}`} role="status" aria-label="Loading"><Football gone={state === 'out'} /></div>;
 }

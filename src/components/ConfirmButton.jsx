@@ -1,29 +1,14 @@
+// A button that asks first (Ask). Used for every move that matters. art, tone: see Ask.
 import React, { useState } from 'react';
-import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
 
-// A button that asks "are you sure?" first. Used for every big commissioner move.
-export default function ConfirmButton({ label, title, text, yes = 'Yes, do it', onConfirm, className = 'btn', disabled }) {
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const go = async () => {
-    setBusy(true); setErr('');
-    try { await onConfirm(); setOpen(false); } catch (e) { setErr(e.message); } finally { setBusy(false); }
-  };
+export default function ConfirmButton({ label, title, text, yes = 'Yes, do it', no, onConfirm, className = 'btn', disabled, art, tone, tc }) {
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const go = async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); } catch (e) { setErr(e.message); } finally { setBusy(false); } };
   return (
     <>
-      <button className={className} disabled={disabled} onClick={() => setOpen(true)}>{label}</button>
-      {open && (
-        <Modal onClose={() => !busy && setOpen(false)} className="confirm-modal">
-          <h2>⚠️ {title}</h2>
-          {text && <p>{text}</p>}
-          {err && <p className="notice bad">{err}</p>}
-          <div className="confirm-actions">
-            <button className="btn ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
-            <button className="btn" disabled={busy} onClick={go}>{busy ? 'Working...' : yes}</button>
-          </div>
-        </Modal>
-      )}
+      <button type="button" className={className} disabled={disabled} onClick={() => { setErr(''); setOpen(true); }}>{label}</button>
+      {open && <Ask title={title} {...{ yes, no, art, tone, tc, busy, err }} onYes={go} onClose={() => setOpen(false)}>{text && <p>{text}</p>}</Ask>}
     </>
   );
 }

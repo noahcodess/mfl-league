@@ -45,7 +45,7 @@ const FORCED = { changePassword: ChangePasswordPage, keySetup: KeySetupPage, key
 function Screen({ route, session, step, reload, keyState }) {
   const Forced = FORCED[step];
   if (Forced) return <Forced session={session} />;
-  if (route.page === 'login') return step === 'ready' ? <Redirect to={homeFor(session.profile)} /> : step === 'login' ? <LoginPage notice={session.error} /> : null;
+  if (route.page === 'login') return step === 'ready' ? <Redirect to={homeFor(session.profile)} /> : step === 'login' ? <LoginPage key={route.first ? 'join' : 'in'} notice={session.error} first={route.first} /> : null;
   if (route.page === 'control') {
     if (step === 'login') return <LoginPage />;
     if (step !== 'ready') return null;
@@ -120,7 +120,7 @@ export default function App() {
   usePresenceHeartbeat(step === 'ready');
   useLeagueTick(reload);
   const boot = !loaded || step === 'loading', place = `${route.page}-${route.id || ''}`, screen = `${place}-${route.page === 'control' ? '' : route.tab || ''}-${step}`;
-  if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} page={place} boot /></div>;   // nothing half-loaded ever shows
+  if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} boot /></div>;   // nothing half-loaded ever shows
   return (
     <div className={`app${inSandbox() ? ' sandbox' : ''}`} style={inSandbox() ? undefined : brandColors(myTeam)}>
       {!route.stage && <Header page={route.page} session={session} ready={step === 'ready'} live={live} />}
@@ -131,7 +131,7 @@ export default function App() {
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
       {step === 'ready' || session.status === 'out' ? <BirthdayShowGate version={version} reload={reload} /> : null}
-      {!route.stage && <LoadingScreen key="ld" screen={screen} page={place} />}
+      {!route.stage && <LoadingScreen key="ld" screen={screen} />}
       <main className="main"><div className="page" key={screen}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );

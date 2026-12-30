@@ -6,3 +6,4 @@
 @media (prefers-reduced-motion: reduce) { .ld.out { transition: none; } }
 /* Before any code has loaded: the same football, standing still in the same spot (the page's own first picture, vite.config) */
 .ld-still { position: fixed; inset: 0; display: grid; place-items: center; background: #0d0806; } .ld-still svg { display: block; width: 228px; } @media (max-width: 640px), (max-height: 620px) { .ld-still svg { width: 152px; } }
+.ld-hold ~ .main > .page { visibility: hidden; animation: none; }   /* a quick load: the page waits until it's all there */

@@ -15,6 +15,7 @@ export function parseHash(hash) {
   if (h.startsWith('coaching-')) return { page: 'coaching', id: h.slice(9) };
   if (h === 'live') return { page: 'live' };
   if (h === 'login') return { page: 'login' };
+  if (h === 'login-join') return { page: 'login', first: true };   // the same screen, opened on "First time here"
   if (h === 'control') return { page: 'control', tab: 'overview' };
   if (h.startsWith('control-')) return { page: 'control', ...DESK[h.slice(8)] || { tab: h.slice(8) } };   // a section of the Commissioner's Desk
   if (h === 'league') return { page: 'league', tab: 'overview' };
@@ -58,6 +59,7 @@ export const links = {
   coaching: (id) => (id ? `#coaching-${id}` : '#coaching'),
   live: '#live',
   login: '#login',
+  join: '#login-join',
   control: '#control',
   desk: (section) => `#control-${section}`,
   accounts: '#control-accounts',

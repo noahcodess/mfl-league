@@ -26,10 +26,13 @@ export async function isRivalGame(homeId, awayId) {
   return (await rivals).has(`${homeId}|${awayId}`);
 }
 
-// The one way a game is played. kick: { receiving, seed } from game_start. inputs: what people did live (timeouts, a coach's call).
+// The rules a game is played by: what the server wrote down at kickoff (so changing a league rule never touches a game that already started), or today's for a sample game.
+const rulesOf = (r) => { const n = (k, d) => Number(r ? r[k] ?? d : leagueSetting(k, d) ?? d); return { quarterSeconds: n('quarter_minutes', 6) * 60, otStart: n('ot_start', 30), injuryRate: n('injury_rate', 1), kickInjuries: n('special_teams_injuries', 0) === 1, penaltyRate: n('penalty_rate', 1), crowdRate: n('crowd_rate', 1) }; };
+
+// The one way a game is played. kick: { receiving, seed, rules } from game_start. inputs: what people did live (timeouts, a coach's call).
 export function playOfficial(lineups, homeId, awayId, kick, rivalry, inputs = [], crowd = null) {
   const receiver = kick?.receiving === homeId ? 'home' : kick?.receiving === awayId ? 'away' : undefined;
-  return playGame(lineups.home, lineups.away, Number(kick?.seed) || 1, { receiver, rivalry: !!rivalry, inputs, crowd, kickInjuries: Number(leagueSetting('special_teams_injuries', 0)) === 1 });
+  return playGame(lineups.home, lineups.away, Number(kick?.seed) || 1, { receiver, rivalry: !!rivalry, inputs, crowd, ...rulesOf(kick && 'rules' in kick ? kick.rules || {} : null) });
 }
 // Saves one live input with the game (commissioner). { n, kind, side?, ... }: see simInputs.
 export const addGameInput = (gameId, input) => rpc('game_add_input', { p_game: Number(gameId), p_input: input });

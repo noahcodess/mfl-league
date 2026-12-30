@@ -16,10 +16,6 @@
 .stars .star-icon:nth-child(4) { animation-delay: .15s; } .stars .star-icon:nth-child(5) { animation-delay: .2s; }
 .team-head { animation: rise .4s ease-out both; }
 .team-head .logo-lg { animation: pop .55s ease-out both, float 4s ease-in-out 1s infinite; }
-.auth-card { animation: modal-in .35s ease-out both; }
-.auth-logo { animation: float 3.2s ease-in-out infinite; }
-.modal-back { animation: fade .18s ease-out both; }
-.modal { animation: modal-in .25s ease-out both; }
 
 .table.teams tbody tr { transition: background .12s; }
 .table.teams tbody tr:hover .logo-sm { transform: scale(1.15); }
