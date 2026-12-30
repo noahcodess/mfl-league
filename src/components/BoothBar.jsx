@@ -7,7 +7,7 @@ const spot = (b) => (b === 50 ? 'the 50' : b > 50 ? `opp ${100 - b}` : `own ${b}
 
 // Broadcast Booth, the top line: on air or not, both teams (tap one for its roster), the score, timeouts left, the clocks, and down and distance.
 export default function BoothBar({ s, ids, link, onRoster }) {
-  const p = s?.play, b = p?.before, state = !s ? ['off', 'Not linked'] : link === 'late' ? ['late', 'Catching up'] : s.final ? ['done', 'Final'] : s.brk ? ['live', BREAK[s.brk]] : s.paused ? ['paused', 'Paused'] : ['live', 'Live'];
+  const p = s?.play, b = p?.before, state = !s ? ['off', 'Waiting'] : link === 'late' ? ['late', 'Catching up'] : s.final ? ['done', 'Final'] : s.brk ? ['live', BREAK[s.brk]] : s.paused ? ['paused', 'Paused'] : ['live', 'Live'];
   const team = (k) => {
     const t = getTeam(ids[k]), left = s?.to?.[k] ?? 3, ball = p && !s.final && p.off === k && p.tryFor !== 'Kickoff';
     return (

@@ -26,7 +26,7 @@ export default function LeagueStandings({ rec, season, real, news, teamId, throu
   return (
     <>
       {real && <Playoffs season={season} rec={rec} />}
-      {real && <ConfStandings rec={rec} through={played ? through : null} teamId={teamId} full />}
+      {real && <ConfStandings rec={rec} teamId={teamId} full />}
       {!played && <LastSeason news={news} teamId={teamId} />}
     </>
   );

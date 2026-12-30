@@ -1,4 +1,4 @@
-// The League tab's header: where the season is and who's on top, the reigning champion with the Craft Bowl trophy, the five tabs, and the doors to League
+// The League tab's header: where the season is and who's on top, the reigning champion with the Craft Bowl trophy, the five tabs, and the doors to Teams, League
 // History, the Hall of Fame and the Rulebook.
 import React from 'react';
 import { useCraftBowls, trophyImg } from '../data/craftBowls.js';
@@ -37,7 +37,8 @@ export default function LeagueHero({ tab, rows, played }) {
         </div>
         <nav className="lgh-tabs" aria-label="League">{LEAGUE_TABS.map(([k, name]) => <a key={k} href={links.leagueTab(k)} className={k === tab ? 'on' : ''} aria-current={k === tab ? 'page' : undefined}>{name}</a>)}</nav>
       </header>
-      <nav className="doors" aria-label="League books">
+      <nav className="doors" aria-label="More of the league">
+        <a className="d-team" href={links.teams}><i>🏟️</i><span><b>Teams</b><small>Every roster and pick</small></span></a>
         <a className="d-hist" href={links.history}><i>📜</i><span><b>History</b><small>Records, seasons, trophies</small></span></a>
         <a className="d-hall" href={links.hall}><img src={hallCrest()} alt="" /><span><b>Hall of Fame</b><small>The best who ever played</small></span></a>
         <a className="d-rule" href={links.rulebook}><i>📖</i><span><b>Rulebook</b><small>Every rule, searchable</small></span></a>

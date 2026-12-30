@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 // Tiny hash router: '' = home, '#league', '#history' (League History), '#hall' (Hall of Fame), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
 export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
+  if (h === 'teams') return { page: 'team' };   // League → Teams: pick one
   if (h.startsWith('team-')) return { page: 'team', id: h.slice(5) };
   if (h === 'booth') return { page: 'gameBooth', stage: true };   // the booth for whatever game is on (to keep open in another browser)
   if (h.startsWith('game-booth-')) return { page: 'gameBooth', id: h.slice(11), stage: true };   // the commissioner's Broadcast Booth window
@@ -50,6 +51,7 @@ export const links = {
   history: '#history',
   hall: '#hall',
   rulebook: '#rulebook',
+  teams: '#teams',
   team: (id) => `#team-${id}`,
   game: (id) => `#game-${id}`,
   coaching: (id) => (id ? `#coaching-${id}` : '#coaching'),

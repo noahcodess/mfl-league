@@ -11,7 +11,6 @@ import FinalHandoff from '../components/FinalHandoff.jsx';
 import { useWeekGate } from '../components/WeekGate.jsx';
 import { unfinalizeGame } from '../data/gameResults.js';
 import { openGameBooth } from '../lib/windows.js';
-import CopyBooth from '../components/CopyBooth.jsx';
 import { useGame, useRivals, isRivalry } from '../data/liveSeason.js';
 import { useGameState, isRealGame, startGame, flipKickoff, PREGAME, clockText, quarterText, finalText } from '../data/gameState.js';
 import { useStadiums } from '../data/stadiums.js';
@@ -74,8 +73,7 @@ export default function GamePage({ id, canControl, teamId }) {
         <div className="gp-actions">
           {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
           {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} />}
-          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => openGameBooth(id)} title="Your private window: controls, things to say, coaches, key plays, graphics and stats">🎛️ Open the booth</button>}
-          {canControl && !final && <CopyBooth />}
+          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => { if (!openGameBooth(id)) alert('Your browser blocked the booth window. Allow pop-ups for this site, then press it again.'); }} title="Opens your private window: drag it to your other monitor, then start the game">🎛️ Open the booth</button>}
           {canControl && !final && <QuickSimButton game={game} home={home} away={away} gate={gate.run} />}
           {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>Unplay (test)</button>}
           {mine && !final && (roomOpen ? <a className="btn gp-room" href={links.coaching(game.id)}>🎧 Enter the coaching room</a>

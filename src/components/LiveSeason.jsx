@@ -37,7 +37,7 @@ export default function LiveSeason({ preview, canControl, teamId }) {
       </header>
       <LiveWeekGames week={week} rec={rec} teamId={teamId} canControl={canControl} />
       <WeekStars week={week} />
-      <ConfStandings rec={rec} through={n} teamId={teamId} />
+      <ConfStandings rec={rec} teamId={teamId} />
       <a className="lws-more" href={links.leagueTab('stats')}><b>📈 Season leaders and best teams</b><span>League, Stats</span></a>
     </div>
   );

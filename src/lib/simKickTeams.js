@@ -1,5 +1,5 @@
-// Who plays on kicks. Every unit is 10 players picked by ratings: fast sure tacklers cover kicks, good blockers block on
-// returns (bad blockers stay off), the most dangerous man returns them. A quarterback never plays special teams.
+// Who plays on kicks. Every unit is the 10 best men for that exact job from the whole healthy roster, starters or backups: the fastest good tacklers on the edges of a
+// kickoff, linemen who can block and then run on a punt, the best blockers in front of a returner, and so on. A quarterback never plays special teams.
 // A coach can pick who returns punts and kickoffs himself (pick). The team's kicker does both jobs (kicks and punts). No kicker on the roster means an emergency kicker: a backup who has
 // never kicked, so every kicking bar reads as the floor and he's bad at it.
 import { rate } from './simLineup.js';
@@ -13,11 +13,16 @@ export function teamKicker(lineup) {
     || lineup.all.find((p) => p.pos !== 'QB') || null;
 }
 
-const avg = (p, keys) => keys.reduce((s, k) => s + rate(p, k), 0) / keys.length;
+const avg = (p, keys) => keys.reduce((s, k) => s + rate(p, k), 0) / keys.length, most = (p, keys) => Math.max(...keys.map((k) => p.r?.[k] ?? 0));
+const sure = (p) => avg(p, ['tackling', 'pursuit']), hold = (p) => most(p, ['run_block', 'pass_block', 'lead_block', 'impact_block']) * 0.75 + rate(p, 'strength') * 0.25;
 const SCORE = {
-  cover: (p) => avg(p, ['speed', 'tackling', 'pursuit']),                      // run down the returner
-  block: (p) => avg(p, ['run_block', 'strength']) * 0.8 + rate(p, 'speed') * 0.2, // open a lane for him
-  protect: (p) => avg(p, ['pass_block', 'strength', 'anchor']),                // hold the line on punts and field goals
+  edge: (p) => rate(p, 'speed') * 0.6 + sure(p) * 0.4,                         // a gunner, or the outside man on a kickoff: get there first and make the tackle
+  cover: (p) => rate(p, 'speed') * 0.42 + sure(p) * 0.58,                      // the inside lanes: still runs, but he has to be a sure tackler
+  front: (p) => rate(p, 'speed') * 0.4 + Math.max(hold(p), rate(p, 'strength') * 0.7) * 0.6,   // the front line of a kick return: turn, run with his man and block him in space
+  wedge: (p) => rate(p, 'speed') * 0.2 + hold(p) * 0.8,                        // right in front of the returner: the best blockers
+  punt: (p) => rate(p, 'speed') * 0.4 + hold(p) * 0.6,                         // the punt line: block for the punter for a second, then run
+  protect: (p) => avg(p, ['pass_block', 'strength', 'anchor']),                // a field goal: nobody runs anywhere, just hold the line
+  jam: (p) => most(p, ['press', 'strength']) * 0.45 + rate(p, 'speed') * 0.55, // across from the gunners
   rush: (p) => avg(p, ['speed', 'block_shed', 'jumping']),                     // come after the kick
   hands: (p) => avg(p, ['catching', 'awareness']),                             // hold for the kicker
   recover: (p) => Math.max(...['catching', 'ball_skills', 'catch_traffic', 'play_rec'].map((k) => p.r?.[k] ?? 0)) + rate(p, 'speed') * 0.25,   // go get an onside kick
@@ -35,13 +40,15 @@ export function buildKickTeams(lineup, pick = null) {
   const K = teamKicker(lineup), P = K, pool = lineup.all.filter((p) => p.pos !== 'QB' && p.pos !== 'K' && p.id !== K?.id);
   const able = pool.filter((p) => RETURNERS.includes(p.pos)), returner = able.find((p) => p.id === pick) || best(able, (p) => returnSkill(p.r), 1)[0] || null, noRet = new Set([returner?.id]);
   const holder = best(pool.filter((p) => ['TE', 'WR', 'SS'].includes(p.pos) && !p.starter), SCORE.hands, 1)[0] || best(pool, SCORE.hands, 1)[0] || null;
-  const gunners = best(pool, SCORE.cover, 2), noGun = new Set(gunners.map((p) => p.id));
+  const ids = (l) => new Set([returner?.id, ...l.map((p) => p.id)]), gunners = best(pool, SCORE.edge, 2), line = best(pool, SCORE.punt, 7, new Set(gunners.map((p) => p.id)));
+  const wide = best(pool, SCORE.edge, 4), inside = best(pool, SCORE.cover, 5, new Set(wide.map((p) => p.id)));   // nine lanes, left to right: the fastest two on the sidelines, the next two beside them
+  const wedge = best(pool, SCORE.wedge, 4, noRet), front = best(pool, SCORE.front, 5, ids(wedge)), jam = best(pool, SCORE.jam, 2, noRet), rush = best(pool, SCORE.rush, 3, ids(jam)), stay = best(pool, SCORE.front, 4, ids([...jam, ...rush]));
   return {
-    kickoff: { label: 'Kickoff', kicker: K, players: [K, ...best(pool, SCORE.cover, 9)].filter(Boolean) },
+    kickoff: { label: 'Kickoff', kicker: K, players: [K, wide[0], wide[2], ...inside, wide[3], wide[1]].filter(Boolean) },
     hands: { label: 'Hands team', players: best(pool.filter((p) => SKILL.includes(p.pos)), SCORE.recover, 10) },   // out there when an onside kick is coming: no linemen
-    kickReturn: { label: 'Kick return', returner, players: [returner, ...best(pool, SCORE.block, 9, noRet)].filter(Boolean) },
-    punt: { label: 'Punt', punter: P, players: [P, ...gunners, ...best(pool, SCORE.protect, 7, noGun)].filter(Boolean) },
-    puntReturn: { label: 'Punt return', returner, players: [returner, ...best(pool, SCORE.rush, 4, noRet), ...best(pool, SCORE.block, 9, noRet)].filter(Boolean).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i).slice(0, 10) },
+    kickReturn: { label: 'Kick return', returner, players: [returner, ...front, ...wedge].filter(Boolean) },   // five up front, four in front of the returner
+    punt: { label: 'Punt', punter: P, players: [P, ...gunners, ...line].filter(Boolean) },
+    puntReturn: { label: 'Punt return', returner, players: [returner, ...rush, ...stay, ...jam].filter(Boolean) },   // seven at the line, then the two on the gunners
     fieldGoal: { label: 'Field goal', kicker: K, holder, players: [K, holder, ...best(pool, SCORE.protect, 8, new Set([holder?.id]))].filter(Boolean) },
     fieldGoalBlock: { label: 'Field goal block', players: best(pool, SCORE.rush, 10) },
   };

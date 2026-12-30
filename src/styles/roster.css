@@ -1,21 +1,5 @@
 /* Depth chart rows, roster tiles, the player card popup, and pick chips. */
 
-.pcard { width: min(520px, 100%); position: relative; outline-color: var(--team); }
-.modal-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--dim); font-size: 26px; cursor: pointer; line-height: 1; }
-.modal-x:hover { color: var(--text); }
-.pcard-head { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
-.pcard-head .headshot { border: 3px solid #000; box-shadow: 4px 4px 0 #000; flex-shrink: 0; }
-.pcard-head h2 { font-size: 24px; margin: 2px 0; }
-.pcard-num { font-family: var(--label); font-weight: 700; color: color-mix(in srgb, var(--team-accent) 60%, var(--gold)); font-size: 13px; }
-.pcard-team { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
-.pcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.pcard-grid > div { background: #0007; border: 2px solid #000; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
-.pcard-grid > div > span { font-family: var(--label); font-weight: 700; font-size: 11.5px; color: var(--dim); text-transform: uppercase; }
-.pcard-grid b { font-size: 15px; }
-.pcard-grid .hl { border-color: var(--gold); }
-.pcard-grid .hl b { color: var(--gold); }
-.pcard-note { font-size: 12px; color: var(--faint); margin: 0; }
-.pcard-flags { margin: 10px 0 0; padding-left: 18px; color: var(--warn); font-size: 12px; }
 
 .logo-xs { width: 20px; height: 20px; }
 .badge-xs { width: 30px; height: 18px; font-size: 9px; }
@@ -23,14 +7,5 @@
 
 .headshot { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
 
-.pcard-grid .pot b { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.prios { background: #0007; border: 2px solid #000; padding: 10px 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
-.prios-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-.prios-head span { font-family: var(--label); font-weight: 700; font-size: 11.5px; color: var(--dim); text-transform: uppercase; }
-.prios-head small { color: var(--gold); font-size: 12px; }
-.prio { display: grid; grid-template-columns: 100px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; }
-.prio-track { height: 10px; background: #000; border: 1px solid var(--line); }
-.prio-fill { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--team, var(--brand)) 0 5px, color-mix(in srgb, var(--team, var(--brand)) 70%, #000) 5px 6px); }
-.prio b { text-align: right; font-size: 12px; }
 .ask { color: var(--gold); }
 

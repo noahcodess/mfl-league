@@ -5,6 +5,7 @@ export const COACHING_RULES = [
     'Every coach thinks the same way on every snap: what are our chances to win if we do this, and if we do that? He looks at the score, the clock, the down, the spot, both teams\' timeouts, his own kicker, and who gets the ball after halftime.',
     'That decides 4th downs, two-point tries, tempo, timeouts, spikes, kneel-downs and onside kicks. A coach\'s personality and nerves only decide the close calls.',
     'Nobody goes for it on 4th and long unless it\'s about the last chance they\'ll get.',
+    'Inside the other team\'s 40 a coach kicks it or goes for it, he almost never punts. The shakier his kicker is from that distance, the more he leans toward going for it.',
     'Coaches adjust to what\'s happening. If inside runs aren\'t working he leans away from them (he doesn\'t quit on them), if his quarterback keeps getting hit he calls quicker throws and screens, and he likes a receiver who has a good matchup. The defense adjusts too.',
     'A coach only knows what a real one would: the ratings and what has already happened. He never knows the coverage, who\'s having a good day, or how a play will turn out.',
   ] },

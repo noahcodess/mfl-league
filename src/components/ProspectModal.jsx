@@ -25,7 +25,7 @@ export default function ProspectModal({ player, potential, scouts, scouted, onSc
           <StarRating value={player.stars} showNumber />
         </div>
       </div>
-      <div className="pcard-grid">
+      <div className="pcard-grid bio">
         <div><span>Age</span><b>{player.age}</b></div>
         <div><span>Height</span><b>{heightLabel(player.height)}</b></div>
         <div><span>Weight</span><b>{player.weight ? `${player.weight} lbs` : '-'}</b></div>
@@ -33,7 +33,7 @@ export default function ProspectModal({ player, potential, scouts, scouted, onSc
         <div className="pot"><span>Potential</span><b>{potential != null ? <StarRating value={potential} elite={potential === 5} /> : '🔒 Scout him'}</b></div>
       </div>
       {footer && <div className="pcard-actions">{footer}</div>}
-      <Tabs tabs={[
+      <Tabs look="line" tabs={[
         { key: 'report', label: 'Scouting report', render: () => (
           <>
             <div className="college">

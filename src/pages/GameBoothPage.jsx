@@ -29,7 +29,7 @@ export default function GameBoothPage({ id, viewer }) {
   return (
     <div className="ofc ofc-booth">
       {ids && <BoothBar s={s} ids={ids} link={feed.link} onRoster={setRoster} />}
-      {!s ? <Waiting /> : <>
+      {!s ? <Waiting known={!!ids} /> : <>
         <BoothSay s={s} ids={ids} send={feed.send} />
         <OfficePanel area="side" scroll>
           <BoothNext s={s} ids={ids} send={feed.send} />
@@ -43,9 +43,9 @@ export default function GameBoothPage({ id, viewer }) {
   );
 }
 
-const Waiting = () => (
+const Waiting = ({ known }) => (
   <section className="booth-wait">
-    <h2>Waiting for the game</h2>
-    <p>Start or resume it on the other screen. This links up by itself the moment the kickoff is on, even from a different browser. Leave it open and it picks up the next game, too.</p>
+    <h2>{known ? 'Ready' : 'Waiting for a game'}</h2>
+    <p>{known ? 'Drag this window to your other monitor, then press Start game. The controls show up here by themselves.' : 'The controls show up here by themselves when a game starts.'}</p>
   </section>
 );

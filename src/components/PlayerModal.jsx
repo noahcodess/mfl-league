@@ -22,7 +22,7 @@ import { flagFor } from '../lib/flags.js';
 import { viewerTeam, viewerIsBoss } from '../data/viewer.js';
 import { potentialLeft } from '../lib/potentialLeft.js';
 
-// Full player card: bio up top, then tabs for skills (archetype, bars), morale & stats, drip (uniform and gear), contract & money,
+// Full player card: who he is up top with his facts in one bar, then tabs for skills (what he is, every rating), stats & mood, drip (uniform and gear), contract & money,
 // and past teams. Anyone can open anyone's card. Potential only shows to his own team, the commissioner and scouts; the Drip tab
 // only to his own team and the commissioner. extra: buttons for this screen (free agency: scout, make an offer).
 export default function PlayerModal({ player, team, canSeePotential, potential, traits, onClose, myTeamId, extra }) {
@@ -42,9 +42,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
             <StarRating value={player.stars} elite={player.elite} peak={player.peakStars} showNumber />
           </div>
         </div>
-        {!gone && <><TradeActions player={player} myTeamId={myTeamId} onDone={onClose} /><WatchButton player={player} myTeamId={myTeamId} /></>}
-        {extra}
-        <div className="pcard-grid">
+        <div className="pcard-grid bio">
           <div><span>Age</span><b>{player.age ?? '-'}</b></div>
           <div><span>Height</span><b>{heightLabel(player.height)}</b></div>
           <div><span>Weight</span><b>{player.weight ? `${player.weight} lbs` : '-'}</b></div>
@@ -53,11 +51,13 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
           <div className={`pot${canSeePotential ? '' : ' locked'}`} title={canSeePotential ? '' : 'Scout him to unlock'}><span>Potential</span><b>{!canSeePotential ? '🔒 Hidden' : potential === undefined ? <span className="dim">Loading...</span> : potential === null ? <span className="dim">Not rated</span>
             : <><StarRating value={potential} elite={potential === 5} />{!potentialLeft(player, potential) && <small className="dim pot-reached"> ✓ Reached</small>}</>}</b></div>
         </div>
+        {!gone && <div className="pcard-acts"><TradeActions player={player} myTeamId={myTeamId} onDone={onClose} /><WatchButton player={player} myTeamId={myTeamId} /></div>}
+        {extra}
         <PlayerFlags player={player} />
-        <Tabs tabs={[
+        <Tabs look="line" tabs={[
           { key: 'skills', label: 'Skills', render: () => <PlayerSkills player={player} potential={canSeePotential ? potential : null} /> },
-          ...(player.teamId ? [{ key: 'morale', label: 'Morale & Stats', render: () => <><PlayerStats player={player} /><MoraleBox player={player} /></> }, ...(drip ? [{ key: 'drip', label: 'Drip', render: () => <DripTab player={player} /> }] : [])] : []),
-          ...(gone ? [] : [{ key: 'contract', label: 'Contract & money', render: () => (
+          ...(player.teamId ? [{ key: 'morale', label: 'Stats & mood', render: () => <><PlayerStats player={player} /><MoraleBox player={player} /></> }, ...(drip ? [{ key: 'drip', label: 'Drip', render: () => <DripTab player={player} /> }] : [])] : []),
+          ...(gone ? [] : [{ key: 'contract', label: 'Contract', render: () => (
             <>
         <PlayerFlags player={player} contract />
         {c ? (

@@ -57,9 +57,6 @@ function Screen({ route, session, step, reload, keyState }) {
     const p = step === 'ready' ? session.profile : null;
     return p?.role === 'coach' && p.team_id ? <MyTeamPage viewer={p} reload={reload} initialTab={route.tab} /> : <HomePage signedIn={!!p} />;
   }
-  if (route.page === 'team' && step === 'ready' && session.profile?.role === 'coach' && route.id === session.profile.team_id) {
-    return <MyTeamPage viewer={session.profile} reload={reload} initialTab="roster" />;
-  }
   if (route.page === 'team') return <TeamPage teamId={route.id} viewer={step === 'ready' ? session.profile : null} />;
   if (route.page === 'draft') {
     const p = step === 'ready' ? session.profile : null;

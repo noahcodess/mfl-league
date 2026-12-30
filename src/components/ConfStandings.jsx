@@ -1,5 +1,5 @@
-// The standings: both conferences side by side in their own colors (one at a time on a phone), or the whole league in one table. Ranked by the league's
-// tiebreakers (tiebreak.js). The line under 4th is the playoff line. full (League → Standings): one conference under the other, with conference record,
+// The standings: the whole league in one table, or one conference (its logo on either side of League). Ranked by the league's
+// tiebreakers (tiebreak.js). The line under 4th is the playoff line. full (League → Standings): also the conference record,
 // points and the last 5 games.
 import React, { useState } from 'react';
 import TeamBadge from './TeamBadge.jsx';
@@ -16,7 +16,7 @@ export function StandTable({ rows, title, line, teamId, full }) {
   return (
     <table className={`stand ${confClass(title)}${full ? ' full' : ''}`}>
       <colgroup><col className="n" /><col /><col className="w" />{full && <><col className="w hide-sm" /><col className="w hide-sm" /><col className="w hide-sm" /></>}<col className="w" /><col className="w hide-sm" />{full && <col className="last hide-sm" />}</colgroup>
-      <thead><tr><th colSpan={2}>{line ? <><ConfLogo conf={title} size={full ? 34 : 26} />{title}</> : 'Whole league'}</th><Head>W-L</Head>{full && <><Head wide>Conf</Head><Head wide>Scored</Head><Head wide>Allowed</Head></>}<Head>Diff</Head><Head wide>Streak</Head>{full && <Head wide>Last 5</Head>}</tr></thead>
+      <thead><tr><th colSpan={2}>{line ? <><ConfLogo conf={title} size={full ? 34 : 26} />{title}</> : null}</th><Head>W-L</Head>{full && <><Head wide>Conf</Head><Head wide>Scored</Head><Head wide>Allowed</Head></>}<Head>Diff</Head><Head wide>Streak</Head>{full && <Head wide>Last 5</Head>}</tr></thead>
       <tbody>
         {rows.map((r, i) => {
           const t = getTeam(r.id), diff = r.pf - r.pa, hot = /^W([3-9]|\d\d)/.test(r.streak || '');
@@ -45,15 +45,14 @@ export function ranked(rec) {
   return { by, all, played };
 }
 
-export default function ConfStandings({ rec, through, teamId, full = false }) {
-  const confs = getConferences(), [view, setView] = useState(getTeam(teamId)?.conference || confs[0]), league = view === 'all', { by, all, played } = ranked(rec);
+export default function ConfStandings({ rec, teamId, full = false }) {
+  const [left, right] = getConferences(), [view, setView] = useState('all'), { by, all } = ranked(rec);
+  const Side = ({ conf }) => <button type="button" className={view === conf ? 'on' : ''} aria-pressed={view === conf} title={conf} onClick={() => setView(conf)}><ConfLogo conf={conf} size={34} /></button>;
   return (
     <section className="mt-sec">
-      <header>
-        <h2>🏆 Standings</h2><p>{!played ? 'Nobody has played yet. ' : through ? `Through Week ${through}. ` : ''}Top 4 in each conference make the playoffs</p>
-      </header>
-      <div className="swt stand-pick">{confs.map((c) => <button key={c} className={`${view === c ? 'on' : ''} each`} onClick={() => setView(c)}>{c}</button>)}<button className={`${league ? '' : 'on '}both`} onClick={() => setView(confs[0])}>Conferences</button><button className={league ? 'on' : ''} onClick={() => setView('all')}>Whole league</button></div>
-      {league ? <StandTable rows={all} title="all" teamId={teamId} full={full} /> : <div className={`stands${full ? ' full' : ''}`}>{confs.map((c) => <div key={c} className={c === view ? 'on' : ''}><StandTable rows={by[c] || []} title={c} line teamId={teamId} full={full} /></div>)}</div>}
+      <header><h2>🏆 Standings</h2></header>
+      <div className="swt stand-pick"><Side conf={left} /><button type="button" className={view === 'all' ? 'on' : ''} aria-pressed={view === 'all'} onClick={() => setView('all')}>League</button><Side conf={right} /></div>
+      {view === 'all' ? <StandTable rows={all} title="all" teamId={teamId} full={full} /> : <StandTable rows={by[view] || []} title={view} line teamId={teamId} full={full} />}
     </section>
   );
 }
