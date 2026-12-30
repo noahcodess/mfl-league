@@ -15,6 +15,7 @@ import './styles/console.css';
 import './styles/roster.css';
 import './styles/market.css';
 import './styles/playerCard.css';
+import './styles/contractTab.css';
 import './styles/sandbox.css';
 import './styles/layout.css';
 import './styles/home.css';

@@ -2,7 +2,7 @@ import React from 'react';
 import { usePlayerSeasonStats } from '../data/playerStats.js';
 import { currentSeason } from '../data/teams.js';
 
-// Player card → Morale & Stats: this season's numbers from every final game (passing, rushing, receiving, defense, kicking),
+// Player card → Stats: this season's numbers from every final game (passing, rushing, receiving, defense, kicking),
 // only the groups he actually has, then a week-by-week log.
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '-');
 const per = (a, b) => (b ? (a / b).toFixed(1) : '-');
