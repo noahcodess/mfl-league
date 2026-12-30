@@ -91,7 +91,7 @@ function underFire(q, w, threat) {
   if (q.quick && !w.scramble && R.chance(0.6)) return toss(q, w);
   const run = clamp((q.legs - 38) / 55 + (q.p.style === 'scrambler' ? 0.22 : 0), 0.08, 0.7);
   if (!w.scramble && R.chance(run)) return flush(q, w, threat);
-  const out = Math.abs(q.y) > 4.6; if (R.chance(out ? 0.6 : 0.14 + skill(w.r(q, 'vision', 55)) * 0.14)) return toss(q, w);
+  const out = Math.abs(q.y) > 4.6; if (R.chance(q.must ? 0.85 : out ? 0.48 : 0.1 + skill(w.r(q, 'vision', 55)) * 0.12)) return toss(q, w);
   if (can && R.chance(0.07 + q.bold * 0.16)) fire(q, w, can.r, can.x, true);   // he forces one he shouldn't
 }
 
@@ -103,10 +103,16 @@ function flush(q, w, threat) {
   w.scramble = 'roll'; q.roll = threat ? (threat.d.y > q.y ? -1 : 1) : w.R.chance(0.5) ? 1 : -1; if (Math.abs(q.y) > 9) q.roll = -Math.sign(q.y) || 1; q.moving = q.roll;
   addEvent(w.play, 'pocket', w.t, { qb: q.id, move: 'escape' });
 }
-// Getting rid of it, unless that's the wrong thing to do right now.
+// Getting rid of it, unless that's the wrong thing to do right now. On 4th down (or the last snap) he never does: somebody gets a chance at it, covered
+// or not. On 3rd down he gives a man a shot at it too, or keeps the play alive. He only throws it away there when a sack would cost him the field goal or a safety.
 function toss(q, w) {
-  if (q.release || (q.eat && q.x + w.G.s.ballOn > 2)) return;
-  if (q.must) { const b = w.runners.map((r) => ({ r, x: room(w, r) })).filter((o) => !noWay(w, q, o.x) && o.x.d < 58).sort((m, n) => n.x.sep + (n.x.x >= w.G.s.toGo ? 1.5 : 0) - m.x.sep - (m.x.x >= w.G.s.toGo ? 1.5 : 0))[0]; if (b) return fire(q, w, b.r, b.x, true); }
+  const s = w.G.s, third = s.down === 3; if (q.release || (q.eat && q.x + s.ballOn > 2)) return;
+  if (q.must || third) {
+    const all = w.runners.map((r) => ({ r, x: room(w, r) })).filter((o) => o.x.d < 58), ok = all.filter((o) => !noWay(w, q, o.x)), worth = (o) => o.x.sep + (o.x.x >= s.toGo ? 1.5 : 0) - (o.x.x < 1 ? 1 : 0);
+    const b = (ok.length || !q.must ? ok : all).sort((m, n) => worth(n) - worth(m))[0];
+    if (b && (q.must || worth(b) > 0.4 - q.bold * 0.5)) return fire(q, w, b.r, b.x, true);
+    const costly = s.ballOn + q.x < 3 || (s.ballOn >= 60 && s.ballOn <= 72); if (q.must || (!costly && !w.R.chance(0.2))) return;
+  }
   q.release = { at: w.t + 0.15, r: null }; w.act('windup', { id: q.id });
 }
 

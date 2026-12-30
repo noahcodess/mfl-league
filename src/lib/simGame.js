@@ -65,8 +65,9 @@ export function stepGame(G) {
 // home, away: lineups from loadLineups. seed: any whole number.
 // opts: { quarterSeconds, rivalry, receiver ('home' | 'away', from the real coin flip),
 //   inputs: [{ n, kind, ... }] things people did live (simInputs) }.
-// A team's day: usually close to normal, but about 1 game in 9 a team comes out flat or plays out of its mind.
-const teamDay = (R) => R.gauss(0, 2.4) + (R.chance(0.11) ? (R.chance(0.5) ? 1 : -1) * (4 + R.r() * 3) : 0);
+// A team's day: usually close to normal, but about 1 game in 9 a team comes out flat or plays out of its mind. Both teams draw from the same small spread, and it's
+// kept small on purpose: it moves every player at once, so a wild one is a blowout nobody's ratings or coaching earned.
+const teamDay = (R) => R.gauss(0, 1.6) + (R.chance(0.11) ? (R.chance(0.5) ? 1 : -1) * (2.6 + R.r() * 2) : 0);
 
 export function createGame(home, away, seed, opts = {}) {
   const R = dice(seed), flip = R.chance(0.5) ? 'home' : 'away', receiver = opts.receiver || flip, qlen = opts.quarterSeconds || QUARTER_SECONDS;
