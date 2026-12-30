@@ -4,6 +4,7 @@
 import { GROWTH_RULES } from './growthRules.js';
 import { INJURIES } from './injuryTypes.js';
 
+const pct = (v) => Math.round(100 * Number(v));
 const wk = (n) => `${n} week${n === 1 ? '' : 's'}`;
 const weeks = (x) => (x.max >= 99 ? 'out for the season' : x.max === 0 ? 'can return the same game' : x.min === 0 ? `day to day, up to ${wk(x.max)}` : x.min === x.max ? wk(x.min) : `${x.min} to ${x.max} weeks`);
 
@@ -15,15 +16,17 @@ export const playerRules = (S) => [
     'Potential is how high his stars can ever go. Potential never changes once it\'s set.',
     'Once a player reaches his potential, it stops showing next to him.',
   ] },
-  { icon: '🌱', title: 'Growth', rules: GROWTH_RULES.map(([icon, head, text]) => `${icon} ${head} ${text}`) },
+  { icon: '🌱', title: 'Growth', rules: GROWTH_RULES },
   { icon: '📉', title: 'Regression', rules: [
     'Only players 25 to 27 who have already reached their potential can slow down. It happens on their birthday.',
-    '25: a small chance (backups and weaker players more likely, starters and stars less). 26: very likely. 27: always.',
+    ...(S('regression_from_season', 8) > S('current_season', 8) ? [`It starts in Season ${S('regression_from_season', 8)}. Nobody slips before that.`] : []),
+    'How likely: at 25 it depends on him, from about 5% for a star who starts to about 45% for a weak backup. At 26 it\'s 85% (72% for a 4.5★ or better). At 27 it always happens.',
     'A slowdown is half a star to a star and a half, and never more than 2 stars below his best or under 1 star.',
   ] },
   { icon: '👋', title: 'Retirement', rules: [
-    `Players who turn ${S('max_age', 27) + 1} retire.`,
-    `Players who turn ${S('max_age', 27)} have about a ${Math.round(100 * S('retire_chance_27', 0.2))}% chance to retire (stars a little less, fading low-paid players more).`,
+    `Nobody plays past ${S('max_age', 27)}. A player retires on the birthday he would turn ${S('max_age', 27) + 1}.`,
+    `Turning ${S('max_age', 27)}: ${pct(S('retire_chance_27', 0.2)) ? `about a ${pct(S('retire_chance_27', 0.2))}% chance to retire (stars a little less, fading low-paid players more).` : 'nobody retires yet.'}`,
+    `Turning ${S('max_age', 27) - 1}: ${pct(S('retire_chance_26', 0)) ? `about a ${pct(S('retire_chance_26', 0))}% chance to retire (stars a little less).` : 'nobody retires yet.'}`,
     'Retirements happen at Birthday & Farewell.',
     'Retired players keep having birthdays, a year older every season. Their height and weight never change.',
   ] },
@@ -32,7 +35,8 @@ export const playerRules = (S) => [
     'Moods move one step at a time, once a week, toward what the player feels.',
     'What moves it: winning (veterans and ring chasers care most), how much he plays, his contract, playing for his favorite team, and his personality. Young players on a rebuilding team are more patient.',
     'A good backup (3★ or better) gets unhappier the longer he sits. How much depends on how much he cares about playing time. One who mostly wants to win minds it half as much on a winning team.',
-    `Unhappy players may ask for a trade (about ${S('trade_request_unhappy_pct', 15)}% a week) and angry players almost always do (about ${S('trade_request_angry_pct', 90)}%), but only while trading is open before the deadline.`,
+    `When a player\'s mood drops to Unhappy there\'s a ${S('trade_request_unhappy_pct', 15)}% chance he asks for a trade, and a ${S('trade_request_angry_pct', 90)}% chance when it drops to Angry. It\'s decided once each time, not every week, and only while trading is open.`,
+    'Every player cares about money, playing time and winning in his own mix. That\'s what decides how he takes a season on the bench, a small contract or a losing team.',
     'A player with an open trade request can\'t be happier than Unhappy.',
   ] },
   { icon: '🏛️', title: 'The Hall of Fame', rules: [

@@ -77,7 +77,7 @@ export const seasonRules = (S) => [
   ] },
   { icon: '🎨', title: 'Specialty Games', rules: [
     'Each coach picks 2 specialty games a season for his alternate uniforms.',
-    'Specialty games are regular-season or playoff home games that haven\'t started yet.',
-    'Each alternate jersey can only be used in one specialty game.',
+    'Specialty games are regular season home games that haven\'t been played yet. Playoff home games are extra: those can use an alternate every time.',
+    'Each alternate jersey can only be used in one of the two.',
   ] },
 ];

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTradeMarks, toggleUntouchable, toggleTradeBlock, openTradeBuilder } from '../data/trades.js';
 
-// Buttons on a player card. Your player: untouchable (max 2), trade block (numbers are changed on his Drip tab); locked if he asked out. Someone else's: "Trade for him" (not if he's untouchable).
+// Buttons on a player card. Your player: untouchable, trade block (numbers are changed on his Drip tab); locked if he asked out. Someone else's: "Trade for him" (not if he's untouchable).
 export default function TradeActions({ player, myTeamId, onDone }) {
   const [version, setVersion] = useState(0);
   const [err, setErr] = useState('');

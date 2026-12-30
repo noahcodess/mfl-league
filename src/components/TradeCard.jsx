@@ -44,7 +44,7 @@ export default function TradeCard({ trade, myTeamId, commish, coached = [], onCh
           {trade.to === myTeamId && (
             <>
               <ConfirmButton className="btn good" label="Accept" title="Accept this trade?" yes="Accept the trade"
-                text="It goes through right away if both teams stay under the cap and the 45-man roster limit." onConfirm={() => done(() => respondTrade(trade.id, true))} />
+                text="It goes through right away if both teams stay under the cap and the roster limit." onConfirm={() => done(() => respondTrade(trade.id, true))} />
               <ConfirmButton className="btn ghost" label="Decline" title="Decline this trade?" yes="Decline" onConfirm={() => done(() => respondTrade(trade.id, false))} />
             </>
           )}

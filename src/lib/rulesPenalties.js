@@ -1,6 +1,7 @@
 // The Rulebook's penalties: every flag the game engine throws (simFlags, simKicks, simOnside) and how it's enforced. Keep it in
 // step with the engine. Each penalty: { name, on, yards, rule }.
-export const PENALTY_BASICS = [
+export const penaltyBasics = (S) => [
+  ...(Number(S('penalty_rate', 1)) === 0 ? ['The commissioner turned penalties off. The one flag left is delay of game, when a coach lets the play clock run out.'] : Number(S('penalty_rate', 1)) < 1 ? ['The commissioner asked for fewer flags than normal this season.'] : Number(S('penalty_rate', 1)) > 1 ? ['The commissioner asked for more flags than normal this season.'] : []),
   'A flagged play doesn\'t count: its yards and stats are wiped, and the penalty is enforced instead.',
   'Half the distance: no penalty can move the ball more than half the way to the goal line.',
   'Penalties stop the clock.',

@@ -8,11 +8,11 @@ const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissione
 
 // The 5 coach ratings that make up his stars. Every effect is slight.
 export const COACH_RATINGS = [
-  ['motivation', 'Motivation', 'His players develop a little faster.'],
-  ['clutch', 'Clutch', 'A small boost in clutch-time moments.'],
-  ['legacy', 'Legacy', 'All-time record, Craft Bowls won and more. Grows with his career.'],
-  ['recruiting', 'Recruiting', 'Free agents are a little more interested in his team.'],
-  ['game_planning', 'Game Planning', 'His scheme runs a little better on game day.'],
+  ['motivation', 'Motivation', 'Players are a little more likely to want to stay on his team.'],
+  ['clutch', 'Clutch', 'He keeps his nerve on the close 4th down calls.'],
+  ['legacy', 'Legacy', 'His all-time record and Craft Bowls. It grows with his career and only counts toward his stars.'],
+  ['recruiting', 'Recruiting', 'Signing players costs his team a little less, or more if it\'s low (7% at most).'],
+  ['game_planning', 'Game Planning', 'He figures out what the other team is doing faster, and adjusts.'],
 ];
 
 // Stars from the 5 ratings, on the same scale as players (matches the database's coach_stars).

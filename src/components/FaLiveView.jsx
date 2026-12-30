@@ -10,11 +10,11 @@ import FaClock from './FaClock.jsx';
 import { FA_JERSEY } from './FaOfferModal.jsx';
 import { useFaMarket, faPlayer } from '../data/faMarket.js';
 import { getFreeAgents } from '../data/players.js';
-import { currentSeason, getTeam } from '../data/teams.js';
+import { currentSeason, getTeam, leagueSetting } from '../data/teams.js';
 import { links } from '../lib/router.js';
 import { money, plural } from '../lib/format.js';
 
-const SAY = ['The big names go first. Every team gets 3 bids.', 'More bids for everybody, and prices are coming down.', 'Last call. Anybody still out there is a bargain.', 'All the bidding is done. The draft is next.'];
+const SAY = () => [`The big names go first. Every team gets ${plural(Number(leagueSetting('fa_offers_r1', 3)), 'bid')}.`, 'More bids for everybody, and prices are coming down.', 'Last call. Anybody still out there is a bargain.', 'All the bidding is done. The draft is next.'];
 
 // Live during free agency: the round that's on with the biggest names out there, how the coach's own bids stand, the players everybody wants,
 // and who signed where. Bidding itself happens on the Free agents tab: this is where the league watches it.
@@ -32,7 +32,7 @@ export default function FaLiveView({ viewer, canControl }) {
           <div className="fhero-say">
             <p>Season {currentSeason()}</p>
             <h1>Free agency</h1>
-            <p className="fhero-line">{SAY[Math.min(market.round, 3)]}</p>
+            <p className="fhero-line">{SAY()[Math.min(market.round, 3)]}</p>
             <FaClock market={market} />
             <a className="mt-go" href={team ? go : links.freeAgents}>{team && !market.over ? 'Go to bidding' : 'See every free agent'}</a>
           </div>

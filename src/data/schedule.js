@@ -71,6 +71,15 @@ export async function setLeagueNumber(key, value) {
   return data;
 }
 
+// Several league rules at once (LeagueRules): all of them save or none do. The league reloads after, so every screen and the Rulebook follow.
+export async function setLeagueRules(rules) {
+  if (DEMO) return rules;
+  const { data, error } = await db.rpc('set_league_rules', { p_rules: rules });
+  if (error) throw new Error(clean(error.message));
+  window.dispatchEvent(new Event('mfl-week-changed'));
+  return data;
+}
+
 // "2d 5h", "3h 12m", "14:05" (under an hour), "now".
 export function untilText(ms) {
   if (ms <= 0) return 'now';

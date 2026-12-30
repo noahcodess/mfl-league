@@ -3,6 +3,7 @@
 // run_fa_round_core, propose_trade, execute_trade, trade_request_holdouts...). S: leagueSetting(key, fallback).
 import { money } from './format.js';
 
+const mins = (sec) => { const m = Number(sec) / 60; return Number.isInteger(m) ? `${m} minute${m === 1 ? '' : 's'}` : m < 1 ? `${sec} seconds` : `${Math.floor(m)}:${String(sec % 60).padStart(2, '0')} minutes`; };
 const $ = (n) => money(n).replace('.00', '');
 
 export const teamRules = (S) => [
@@ -50,7 +51,7 @@ export const teamRules = (S) => [
     `Free agency is a bidding war in ${S('fa_rounds', 3)} rounds. Bids go up during a round, and every player with a bid decides when it ends.`,
     'Every bid is public. The board shows who a player likes most, and that team gets him. The most money doesn\'t always win.',
     'A free agent\'s interest in your team comes from your record over 4 seasons, your roster, your coach\'s Recruiting, his favorite team, and how he left you.',
-    'Bids a coach can have out: 3 in round 1, 10 in round 2, then up to his open roster spots.',
+    `Bids a coach can have out: ${S('fa_offers_r1', 3)} in round 1, ${S('fa_offers_r2', 10)} in round 2, then up to his open roster spots.`,
     'Bot teams put their bids up when a round opens, and they stay active while it\'s going. Each one gets one raise of its own and one answer to a coach\'s bid per player each round, and only up to what the player is worth to them.',
     'Bot teams never get the last word. They stop bidding on their own an hour before a round ends (the last third of a short round), and after that they only answer a coach\'s bid. Nobody bids when the round ends. The players just pick.',
     'Waiting doesn\'t help. Bot teams answer a late bid the same way as an early one, and in the last 10 minutes a bid has to take the lead (3% better than the best one).',
@@ -62,7 +63,6 @@ export const teamRules = (S) => [
     'Asking prices drop 9% every round after the first.',
     'An offer that would put a team over the cap or the roster limit is skipped.',
     'A coach\'s winning deal waits for the commissioner\'s approval. Bot teams sign right away.',
-    'Coaches can scout a limited number of free agents and draft prospects.',
     'Most good players sign in round 1. Some wait a round for more money: it depends on his personality, his patience, and how many teams want him. The further a bid is over his price, the less likely he waits, and 25% over always gets it done.',
   ] },
   { icon: '📜', title: 'The Draft', rules: [
@@ -70,21 +70,30 @@ export const teamRules = (S) => [
     'Order: teams that missed the playoffs first (fewest wins first, then point differential), then Quarterfinal losers, Semifinal losers, the Craft Bowl loser, and the champion last.',
     `The draft class has ${S('draft_class_size', 80)} prospects.`,
     'College grades can fool everyone: every class has a few busts who look like stars and a few steals who don\'t. A scout shows his real potential.',
-    'Pick clock: 4 minutes for the top 5 picks, 3 minutes for the rest of round 1, 2 minutes after that. If a coach runs out of time, the commissioner picks for him or lets auto pick take the best player on his watch list.',
+    `Pick clock: ${mins(S('draft_pick_seconds_top5', 240))} for the top 5 picks, ${mins(S('draft_pick_seconds_r1', 180))} for the rest of round 1, ${mins(S('draft_pick_seconds', 120))} in round 2 and ${mins(S('draft_pick_seconds_r3', 90))} in round 3. If a coach runs out of time, the commissioner picks for him or lets auto pick take the best player on his watch list.`,
     'The show speeds up as it goes: round 1 picks walk the stage and hold up their jersey, the first 6 picks of round 2 walk out quickly, and everybody after that is shown on the big screen. The next clock starts when the show is done.',
     'Draft picks can be traded until they are used or on the clock.',
+    'Every pick gets a grade from A+ to F. It looks at who else was still on the board, what the team needed, whether the team is winning now or rebuilding, and how much room he has to grow.',
+  ] },
+  { icon: '🔭', title: 'Scouting', rules: [
+    'A scout shows a player\'s real potential. Everybody else only sees his stars today.',
+    `Draft scouts: ${S('draft_scouts_r1', 2)} for every 1st-round pick you own in the next draft, and ${S('draft_scouts_later', 1)} for every 2nd and 3rd. New ones come every year.`,
+    `Free agent scouts: ${S('fa_scouts', 5)} a season.`,
+    'You always see the potential of your own players, and what your scouts find stays with your team.',
+    `Next year\'s draft class comes out in Week ${S('prospect_reveal_week', 2)}, so you can scout it all season.`,
   ] },
   { icon: '🔄', title: 'Trades', rules: [
-    'Trading is open from free agency through the regular season until the trade deadline: the date the commissioner sets on the schedule, or Week 9 if none is set.',
+    `Trading is open from free agency through the regular season until the trade deadline: the date the commissioner sets, or the end of Week ${S('trade_last_week', 8)} if he hasn\'t set one. It never goes past Week 12.`,
     'Trading is closed from the deadline through the playoffs and the start of the offseason. The commissioner can open or close it by hand.',
     `Each side of a trade needs at least 1 player or pick, and at most ${S('trade_max_items', 5)}.`,
     'A trade can\'t put either team over the salary cap or the roster limit.',
-    'The other coach accepts or declines. Accepted trades happen right away. Bot teams answer on their own within a few minutes.',
+    `The other coach accepts or declines. Accepted trades happen right away. Bot teams answer on their own, within ${mins(S('bot_reply_max_seconds', 360))}.`,
     `Each team can mark up to ${S('untouchable_max', 2)} players untouchable. Untouchable players can't be traded.`,
-    'The trade block shows players a team is willing to deal.',
+    `The trade block shows players a team is willing to deal. When a player with ${S('trade_block_alert_stars', 3.5)} stars or more goes on it, every coach hears about it.`,
+    'The commissioner can veto an offer that\'s still waiting. Once both teams said yes, it\'s done.',
   ] },
   { icon: '📣', title: 'Trade Requests and Holdouts', rules: [
-    'Unhappy players can ask for a trade while trading is open (before the deadline). Angry players are much more likely to.',
+    'Unhappy players can ask for a trade while trading is open (before the deadline). Angry players are much more likely to (see Morale).',
     'A player who asks for a trade is locked on his team\'s trade block and can\'t be made untouchable.',
     'His team has 2 weeks to trade him. Weeks count only while trading is open, and both game weeks and offseason steps count. The countdown pauses while trading is closed.',
     'The coach gets a notice when he asks, a warning with 1 week left, and a notice when he starts holding out.',

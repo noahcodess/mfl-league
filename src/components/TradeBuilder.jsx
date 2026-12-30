@@ -3,16 +3,15 @@ import Modal from './Modal.jsx';
 import TeamBadge from './TeamBadge.jsx';
 import TradeColumn from './TradeColumn.jsx';
 import CapBar from './CapBar.jsx';
-import { getTeams, getTeam, capLimit } from '../data/teams.js';
+import { getTeams, getTeam, capLimit, leagueSetting } from '../data/teams.js';
 import { teamCapUsed } from '../data/players.js';
 import { capHitOf } from '../data/contracts.js';
 import { teamAssets, proposeTrade, useTradeMarks } from '../data/trades.js';
 
-const MAX = 5;
 const pay = (list) => list.reduce((s, x) => s + (x.position ? capHitOf(x) : 0), 0);
 const heads = (list) => list.filter((x) => x.position).length;
 
-// Build a trade: pick a team, tap up to 5 things a side, check the cap and roster effect, add a note, send.
+// Build a trade: pick a team, tap a few things a side, check the cap and roster effect, add a note, send.
 export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose, onSent }) {
   const [partner, setPartner] = useState(partnerId || null);
   const [give, setGive] = useState([]);
@@ -20,7 +19,7 @@ export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose,
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const marks = useTradeMarks();
+  const marks = useTradeMarks(), MAX = Number(leagueSetting('trade_max_items', 5)), full = Number(leagueSetting('max_roster', 45));
   const me = getTeam(myTeamId);
   const them = partner ? getTeam(partner) : null;
   const toggle = (setter) => (x) => setter((list) => (list.some((c) => c.id === x.id) ? list.filter((c) => c.id !== x.id) : [...list, x]));
@@ -62,8 +61,8 @@ export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose,
       </div>
       <div className="timpact">
         <CapBar small used={myCap} limit={capLimit()} />
-        <span className={myRoster > 45 ? 'bad' : ''} title="Your roster after">👥 <b>{myRoster}</b>/45</span>
-        <span className={theirRoster > 45 ? 'bad' : ''} title="Their roster after">👥 <b>{theirRoster}</b>/45</span>
+        <span className={myRoster > full ? 'bad' : ''} title="Your roster after">👥 <b>{myRoster}</b>/{full}</span>
+        <span className={theirRoster > full ? 'bad' : ''} title="Their roster after">👥 <b>{theirRoster}</b>/{full}</span>
         <CapBar small used={theirCap} limit={capLimit()} />
       </div>
       <textarea className="tnote" maxLength={300} placeholder="💬 Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />

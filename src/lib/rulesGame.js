@@ -4,13 +4,13 @@
 import { COACHING_RULES } from './rulesCoaching.js';
 import { DIVING_RULES } from './rulesDiving.js';
 import { PLAY_CLOCK } from './simClock.js';
-import { QUARTER_SECONDS } from './simGame.js';
 
-const QMIN = QUARTER_SECONDS / 60;
+// A rule the commissioner can turn up, down or off (leagueRules): what to say when it's off, or not on normal.
+const dial = (v, off, normal, less, more) => (Number(v) === 0 ? off : Number(v) === 1 ? normal : Number(v) < 1 ? less : more);
 
 export const gameRules = (S) => [
   { icon: '🏟️', title: 'The Game', rules: [
-    `Four quarters of ${QMIN} minutes each on the game clock.`,
+    `Four quarters of ${S('quarter_minutes', 6)} minutes each on the game clock.`,
     'Each side plays 10 players at a time: 10 on offense, 10 on defense, 10 on every kicking unit.',
     'A coin toss decides who receives the opening kickoff. The team that received first kicks off to start the second half.',
     'Games can\'t end in a tie. A tie after four quarters goes to overtime.',
@@ -117,7 +117,7 @@ export const gameRules = (S) => [
   ] },
   { icon: '♾️', title: 'Overtime', rules: [
     'College-style overtime with no game clock. One coin toss decides who goes first, and the first team switches every overtime.',
-    'OT1: each team gets one possession starting at the other team\'s 30. A touchdown gets a normal try (kick or two).',
+    `OT1: each team gets one possession starting at ${Number(S('ot_start', 30)) === 50 ? 'midfield' : `the other team\'s ${S('ot_start', 30)}`}. A touchdown gets a normal try (kick or two).`,
     'OT2: same possessions, but a touchdown must go for two.',
     'OT3 and on: each overtime is one two-point try per team. Keep going (OT4, OT5...) until someone leads. There is no limit.',
     'If the team going second takes the lead with a touchdown, the game ends right there with no try.',
@@ -183,6 +183,7 @@ export const gameRules = (S) => [
   ] },
   { icon: '📣', title: 'Home Field and the Crowd', rules: [
     'The home crowd only matters when the visiting team has the ball.',
+    ...[dial(S('crowd_rate', 1), 'The commissioner turned the crowd\'s effect off this season, so the noise is just noise.', '', 'The commissioner turned the crowd\'s effect down this season.', 'The commissioner turned the crowd\'s effect up this season.')].filter(Boolean),
     'A loud crowd can cause false starts, delay of game, receivers running the wrong route and slightly shakier kicks.',
     'When the crowd causes a false start or delay of game, it feeds on it: the next snap is almost always at least as loud (unless the home fans have given up on the game).',
     'The crowd is louder on big downs (3rd and long, 4th down, late in a close game, the red zone, overtime), in rivalry and color games, and when the home team has momentum.',
@@ -190,8 +191,9 @@ export const gameRules = (S) => [
     'Momentum makes the crowd louder or quieter and nudges players: usually under half a rating point, never more than about one and a half, a little more for stars. A team that\'s well ahead barely gets any.',
   ] },
   { icon: '🩹', title: 'Injuries in a Game', rules: [
-    S('special_teams_injuries', 0) ? 'Players can get hurt on special teams plays too.' : 'Nobody can get hurt on a special teams play: kickoffs, punts, returns, field goals and extra points.',
-    'After every play a few players who took a hit (and sometimes one who didn\'t) have a tiny chance of getting hurt. It\'s rare: about 1 injury in a whole week of games.',
+    ...(Number(S('injury_rate', 1)) === 0 ? ['The commissioner turned injuries off, so nobody gets hurt right now.'] : []),
+    Number(S('special_teams_injuries', 0)) ? 'Players can get hurt on special teams plays too.' : 'Nobody can get hurt on a special teams play: kickoffs, punts, returns, field goals and extra points.',
+    `After every play a few players who took a hit (and sometimes one who didn\'t) have a tiny chance of getting hurt. It\'s rare: about ${dial(S('injury_rate', 1), '1 injury', '1 injury', '1 injury every couple of weeks, counting all the games', '2 injuries')}${Number(S('injury_rate', 1)) > 0 && Number(S('injury_rate', 1)) < 1 ? '' : ' in a whole week of games'}.`,
     'Toughness matters most: a tough player gets hurt a little less often than normal, a soft one a little more. Age and Durability only nudge it.',
     'Some injuries (cramps, a stinger, a bruise) can heal during the game, and the player may come back in.',
   ] },
