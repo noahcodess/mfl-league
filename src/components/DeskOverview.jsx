@@ -9,6 +9,7 @@ import TeamBadge from './TeamBadge.jsx';
 import LeagueLog from './LeagueLog.jsx';
 import { ago } from '../data/deskData.js';
 import { SCHEDULE_EVENTS, whenText, untilText } from '../data/schedule.js';
+import { useOnAir } from '../data/onAir.js';
 import { currentPhase, currentWeek, getTeam, leagueEvents } from '../data/teams.js';
 import { byNick } from './TeamPicker.jsx';
 import { roundOfWeek } from '../lib/playoffRounds.js';
@@ -17,12 +18,13 @@ import { links } from '../lib/router.js';
 const Side = ({ id, score, won }) => { const t = getTeam(id); return <span className={won ? 'won' : ''}>{t && <TeamBadge team={t} size="xs" />}<b>{t?.code}</b>{score != null && <em>{score}</em>}</span>; };
 
 function WeekGames({ week }) {
+  const { games: air } = useOnAir();
   const w = currentWeek(), done = week.filter((g) => g.status === 'final').length;
   return (
     <OfficePanel title={roundOfWeek(w)?.name || `Week ${week[0]?.week || w || 1}`} note={`${done} of ${week.length} played`}>
       <ul className="dk-games">{week.map((g) => {
-        const f = g.status === 'final', h = g.home_score, a = g.away_score;
-        return <li key={g.id}><a href={links.game(g.id)}><Side id={g.away} score={f ? a : null} won={f && a > h} /><i>at</i><Side id={g.home} score={f ? h : null} won={f && h > a} /><small className={g.status === 'live' ? 'live' : ''}>{f ? 'Final' : g.status === 'live' ? 'Live now' : g.starts_at ? whenText(g.starts_at) : 'No time yet'}</small></a></li>;
+        const f = g.status === 'final', on = !f && air.some((id) => String(id) === String(g.id)), h = g.home_score, a = g.away_score;
+        return <li key={g.id}><a href={links.game(g.id)}><Side id={g.away} score={f ? a : null} won={f && a > h} /><i>at</i><Side id={g.home} score={f ? h : null} won={f && h > a} /><small className={on ? 'live' : ''}>{f ? 'Final' : on ? 'Live now' : g.starts_at ? whenText(g.starts_at) : 'No time yet'}</small></a></li>;
       })}</ul>
       <p className="dk-tip">Tap a game to start it, resume it or quick sim it.</p>
     </OfficePanel>

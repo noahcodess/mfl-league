@@ -11,6 +11,7 @@ import PlayerEditList from '../components/PlayerEditList.jsx';
 import AwardsTab from '../components/AwardsTab.jsx';
 import CraftBowlList from '../components/CraftBowlList.jsx';
 import { useDesk } from '../data/deskData.js';
+import { useOnAir } from '../data/onAir.js';
 import { currentSeason, currentPhase, phaseName } from '../data/teams.js';
 import { inSandbox } from '../data/sandbox.js';
 import { deskSeason } from '../lib/deskSeason.js';
@@ -20,7 +21,7 @@ const SECTIONS = [['overview', '🏠', 'Overview'], ['games', '📅', 'Games'], 
 
 export default function CommissionerDeskPage({ canControl, reload, viewerKey, accountsReadOnly, testMode, section, sub }) {
   const desk = useDesk(viewerKey), at = SECTIONS.some(([k]) => k === section) ? section : 'overview', test = inSandbox();
-  const on = desk.coached.filter((id) => desk.presence[id]?.online).length, live = desk.week.filter((g) => g.status === 'live').length, p = { canControl, reload, desk, sub };
+  const on = desk.coached.filter((id) => desk.presence[id]?.online).length, live = useOnAir().games.length, p = { canControl, reload, desk, sub };
   const rail = useRef(null), names = deskSeason();   // Games and Trades are called what they are at this time of year
   useEffect(() => { const on = rail.current?.querySelector('.on'); if (on) rail.current.scrollLeft = on.offsetLeft - (rail.current.clientWidth - on.offsetWidth) / 2; }, [at]);   // phones: keep the open section in view
   return (

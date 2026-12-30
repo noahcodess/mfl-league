@@ -4,14 +4,17 @@ import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 import { useDraftLive } from './draftRoom.js';
 
+const FRESH = 6 * 60000;   // a game being played saves after every snap. No save in this long means it's paused, not on
+
+// Returns { games (the ids being played), game (the first one, or null), draft, on }.
 export function useOnAir() {
-  const [game, setGame] = useState(null), draft = useDraftLive(0, 60000);   // game: the id of one that's on, or null
+  const [games, setGames] = useState([]), draft = useDraftLive(0, 60000);
   useEffect(() => {
-    if (DEMO) { setGame(new URLSearchParams(window.location.search).get('onair')); return undefined; }
+    if (DEMO) { const id = new URLSearchParams(window.location.search).get('onair'); setGames(id ? [Number(id)] : []); return undefined; }
     let on = true;
-    const look = () => db.from('games').select('id').eq('status', 'live').limit(1).then(({ data }) => { if (on) setGame(data?.[0]?.id ?? null); }, () => null);
-    look(); const t = setInterval(look, 60000), now = () => look(); window.addEventListener('mfl-games-changed', now);
-    return () => { on = false; clearInterval(t); window.removeEventListener('mfl-games-changed', now); };
+    const look = () => db.from('game_state').select('game_id').eq('status', 'live').gte('updated_at', new Date(Date.now() - FRESH).toISOString()).then(({ data }) => { if (on && data) setGames(data.map((r) => r.game_id)); }, () => null);
+    look(); const t = setInterval(look, 60000); window.addEventListener('mfl-games-changed', look);
+    return () => { on = false; clearInterval(t); window.removeEventListener('mfl-games-changed', look); };
   }, []);
-  return { game, draft: !!draft?.open, on: !!game || !!draft?.open };
+  return { games, game: games[0] ?? null, draft: !!draft?.open, on: games.length > 0 || !!draft?.open };
 }
