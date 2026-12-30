@@ -19,8 +19,8 @@ export default function BirthdayStart({ at, left, ran, reload }) {
     playShow();
   };
   const start = (label, className) => (
-    <ConfirmButton className={className} label={label} title="Start Birthday & Farewell?" yes="Start it" onConfirm={run}
-      text="Get everyone in the Discord call and share your screen first. Every player turns a year older, retirements happen, and the show opens in full screen. It doesn't play until you press Start there. Coaches find out who retired when it reaches the last slide." />
+    <ConfirmButton className={className} label={label} title="Start Birthday & Farewell?" yes="Start it" tone="go" onConfirm={run}
+      text={['Get everyone in the Discord call and share your screen first.', 'Every player turns a year older and some retire. The show opens full screen and waits for you to press Start.', 'Coaches find out who retired when it reaches the last slide.']} />
   );
   if (ran) return <><button className="bfw-cta" onClick={playShow}>▶ Open the show</button><p className="bfw-tip">Coaches can't see who retired until the show reaches its last slide.</p></>;
   return (

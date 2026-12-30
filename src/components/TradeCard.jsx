@@ -2,6 +2,7 @@ import React from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import TradeAsset from './TradeAsset.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
+import { AskGame } from './AskArt.jsx';
 import { getTeam } from '../data/teams.js';
 import { respondTrade, cancelTrade, commishTrade } from '../data/trades.js';
 import { shortDate } from '../lib/format.js';
@@ -43,19 +44,19 @@ export default function TradeCard({ trade, myTeamId, commish, coached = [], onCh
         <div className="tcard-btns">
           {trade.to === myTeamId && (
             <>
-              <ConfirmButton className="btn good" label="Accept" title="Accept this trade?" yes="Accept the trade"
-                text="It goes through right away if both teams stay under the cap and the roster limit." onConfirm={() => done(() => respondTrade(trade.id, true))} />
-              <ConfirmButton className="btn ghost" label="Decline" title="Decline this trade?" yes="Decline" onConfirm={() => done(() => respondTrade(trade.id, false))} />
+              <ConfirmButton className="btn good" label="Accept" title="Accept this trade?" yes="Accept the trade" tone="go" art={<AskGame away={from} home={to} line="⇄" />}
+                text="It goes through right away, as long as both teams stay under the cap and the roster limit. You can't take it back." onConfirm={() => done(() => respondTrade(trade.id, true))} />
+              <ConfirmButton className="btn ghost" label="Decline" title="Decline this trade?" yes="Decline" art={<AskGame away={from} home={to} line="⇄" />} text="Their coach gets a notice. They can always send a new offer." onConfirm={() => done(() => respondTrade(trade.id, false))} />
             </>
           )}
-          {trade.from === myTeamId && <ConfirmButton className="btn ghost" label="Cancel offer" title="Cancel your trade offer?" yes="Cancel it" onConfirm={() => done(() => cancelTrade(trade.id))} />}
+          {trade.from === myTeamId && <ConfirmButton className="btn ghost" label="Cancel offer" title="Take your offer back?" yes="Take it back" no="Leave it" art={<AskGame away={from} home={to} line="⇄" />} onConfirm={() => done(() => cancelTrade(trade.id))} />}
           {commish && (
             <>
-              {toBot && !interim && <ConfirmButton className="btn small" label="⚡ Bot answers now" title="Have their coach answer right now?" yes="Answer now"
-                text="Skips the wait. The bot judges the offer the same way it always would." onConfirm={() => done(() => botAnswerNow(trade.id))} />}
-              <ConfirmButton className="btn small" label={`✅ Accept for ${to.code}`} title={`Accept this trade on behalf of the ${to.name}?`} yes="Accept for them"
-                text="Settles it yourself, for a reserved team or to overrule a bot." onConfirm={() => done(() => commishTrade(trade.id, true))} />
-              <ConfirmButton className="btn small ghost" label="⛔ Veto" title="Veto this trade?" yes="Veto it" text="Both coaches are told the commissioner vetoed it." onConfirm={() => done(() => commishTrade(trade.id, false))} />
+              {toBot && !interim && <ConfirmButton className="btn small" label="Bot answers now" title="Have their coach answer now?" yes="Answer now" art={<AskGame away={from} home={to} line="⇄" />}
+                text="It skips the wait. The bot judges the offer the same way it always would." onConfirm={() => done(() => botAnswerNow(trade.id))} />}
+              <ConfirmButton className="btn small" label={`Accept for ${to.code}`} title={`Accept it for the ${to.name}?`} yes="Accept for them" art={<AskGame away={from} home={to} line="⇄" />}
+                text="You're answering for them. The trade goes through right away." onConfirm={() => done(() => commishTrade(trade.id, true))} />
+              <ConfirmButton className="btn small ghost" label="Veto" title="Veto this trade?" yes="Veto it" tone="bad" art={<AskGame away={from} home={to} line="⇄" />} text="Both coaches are told the commissioner vetoed it." onConfirm={() => done(() => commishTrade(trade.id, false))} />
             </>
           )}
         </div>

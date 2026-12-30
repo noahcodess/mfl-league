@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Modal from './Modal.jsx';
+import Ask from './Ask.jsx';
+import { AskPlayer } from './AskArt.jsx';
 import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
 import { FA_JERSEY } from './FaOfferModal.jsx';
@@ -15,35 +17,26 @@ export default function CommishPickModal({ team, prospects, onPick, onClose, ini
     setBusy(true); setErr('');
     try { await onPick(sure); } catch (e) { setErr(e.message); setBusy(false); }
   };
+  if (sure) return (
+    <Ask title={`Draft ${sure.name}?`} art={<AskPlayer player={sure} team={team} line={`${sure.position}, ${sure.college}`} />} no="Back" yes="Make the pick" busyText="Sending..." {...{ busy, err }} onYes={go} onNo={() => setSure(null)} onClose={onClose}>
+      <p>He goes to the {team?.name}.</p>
+    </Ask>
+  );
   return (
     <Modal onClose={onClose} className="pick-for">
       <button className="modal-x" onClick={onClose} aria-label="Close">×</button>
       <h2>Pick for the {team?.name}</h2>
-      {!sure ? (
-        <>
-          <input className="search" autoFocus placeholder="Search a name, position or college" value={q} onChange={(e) => setQ(e.target.value)} />
-          <ul className="pick-list">
-            {hits.map((p) => (
-              <li key={p.id} onClick={() => setSure(p)}>
-                <Headshot player={p} team={FA_JERSEY} size={36} />
-                <span><b>{p.name}</b><small>{p.position} · {p.college}</small></span>
-                <StarRating value={p.stars} />
-              </li>
-            ))}
-            {!hits.length && <li className="dim">Nobody matches that.</li>}
-          </ul>
-        </>
-      ) : (
-        <div className="pick-sure">
-          <Headshot player={sure} team={team} size={96} />
-          <p>Draft <b>{sure.name}</b> ({sure.position}, {sure.college}) for the {team?.name}?</p>
-          {err && <p className="notice bad">{err}</p>}
-          <div className="confirm-actions">
-            <button className="btn ghost" disabled={busy} onClick={() => setSure(null)}>Back</button>
-            <button className="btn" disabled={busy} onClick={go}>{busy ? 'Sending...' : 'Yes, make the pick'}</button>
-          </div>
-        </div>
-      )}
+      <input className="search" autoFocus placeholder="Search a name, position or college" value={q} onChange={(e) => setQ(e.target.value)} />
+      <ul className="pick-list">
+        {hits.map((p) => (
+          <li key={p.id}><button type="button" onClick={() => setSure(p)}>
+            <Headshot player={p} team={FA_JERSEY} size={36} />
+            <span><b>{p.name}</b><small>{p.position}, {p.college}</small></span>
+            <StarRating value={p.stars} />
+          </button></li>
+        ))}
+        {!hits.length && <li className="dim">Nobody matches that.</li>}
+      </ul>
     </Modal>
   );
 }

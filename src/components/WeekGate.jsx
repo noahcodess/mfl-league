@@ -30,7 +30,7 @@ export function useWeekGate(game, season) {
   const ui = (
     <>
       {step === 1 && (
-        <Ask title={weeks.length > 1 ? `Weeks ${weeks.join(' and ')} aren't finished` : `Week ${weeks[0]} isn't finished`} no="Go play them" yes={left.length === 1 ? 'Sim it' : 'Sim them'} onYes={() => setStep(2)} onClose={() => setStep(0)}>
+        <Ask title={weeks.length > 1 ? `Weeks ${weeks[0]}${weeks.length > 2 ? ' to ' : ' and '}${weeks[weeks.length - 1]} aren't finished` : `Week ${weeks[0]} isn't finished`} no="Go play them" yes={left.length === 1 ? 'Sim it' : 'Sim them'} onYes={() => setStep(2)} onClose={() => setStep(0)}>
           <p>Earlier weeks come first. {left.length === 1 ? 'One game has' : `${left.length} games have`} to be played before Week {game.week}.</p>
           <Games list={left.map((g) => ({ g }))} />
         </Ask>

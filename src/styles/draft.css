@@ -10,10 +10,6 @@
 .dboard-top { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .search { flex: 1; min-width: 180px; padding: 8px 10px; background: #070b1a; color: var(--text); border: 2px solid var(--line); font-family: var(--label); font-size: 14px; }
 .board-empty { padding: 24px; text-align: center; }
-.pick-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
-.pick-list li { display: flex; align-items: center; gap: 10px; padding: 6px; cursor: pointer; border-bottom: 1px solid var(--line2); }
-.pick-list li:hover { background: var(--panel2); } .pick-list li > span:not(.stars) { flex: 1; display: flex; flex-direction: column; } .pick-list small { color: var(--dim); }
-.pick-sure { text-align: center; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* My Team → Draft tab */

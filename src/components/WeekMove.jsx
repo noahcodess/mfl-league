@@ -18,6 +18,8 @@ import { endSeason } from '../data/trophyCase.js';
 // After the award ceremony it moves the playoffs round by round (Quarterfinals, Semifinals, Craft Bowl), quick-simming any
 // game left in the round first. After the Craft Bowl it ends the season: the results become official and the offseason
 // opens with History updates.
+const TESTING = () => inSandbox() && 'You\'re in TEST mode, so it all goes back when you leave.';
+
 export default function WeekMove({ canControl, reload }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(''), [simming, setSimming] = useState(null), [mustLock, setMustLock] = useState(false);
@@ -58,6 +60,7 @@ export default function WeekMove({ canControl, reload }) {
     if (now != null && now > Math.min(12, cw || 1)) { setResult({ moved: now }); await reload?.(); return; }
     setResult(await advanceWeek()); await reload?.();
   };
+  const simFirst = (when) => left.length > 0 && <><b>{left.length === 1 ? `One game ${when} hasn't` : `${left.length} games ${when} haven't`} been played.</b> {left.length === 1 ? 'It gets' : 'They get'} simmed first, and the {left.length === 1 ? 'result is' : 'results are'} final.</>;
   const total = (games || []).filter((g) => (round ? g.kind === round.kind : g.kind === 'regular' && g.week === wk)).length, played = Math.max(0, total - left.length);
   return (
     <>
@@ -71,13 +74,16 @@ export default function WeekMove({ canControl, reload }) {
         <div className="ofc-acts">
         {canControl && wk === 1 && cw <= 1 && !played && <UndoStep canControl={canControl} at={wk} onDone={async () => { await reload?.(); }} />}
         {seasonOver ? <ConfirmButton className="ofc-main" label={bowlDone ? 'End the season' : 'Play the Craft Bowl first'} disabled={!canControl || !bowlDone} title={`End Season ${currentSeason()}?`} yes="End the season"
-          text={`${inSandbox() ? '🧪 TEST mode. ' : ''}The season becomes official: the champion, Commissioner's Cup, conference titles and every team's record are saved to League History. The offseason starts with History updates. Every coach gets a notice.`} onConfirm={finish} />
+          tone="go"
+          text={['The champion, the Commissioner\'s Cup, the conference titles and every team\'s record go into League History for good.', 'Then the offseason starts, and every coach gets a notice.', TESTING()]} onConfirm={finish} />
         : inPlayoffs ? <ConfirmButton className="ofc-main" label={seasonOver ? 'Season complete' : `${atAwards ? 'Start the playoffs' : `Go to the ${nextRound.name}`}`} disabled={!canControl || seasonOver || !!simming}
           title={atAwards ? 'Start the playoffs?' : `Finish the ${round?.name}?`} yes={atAwards ? 'Start the Quarterfinals' : `Set the ${nextRound?.name}`}
-          text={`${inSandbox() ? '🧪 TEST mode. ' : ''}${atAwards && cer && !cer.finished ? '⚠️ The award show hasn\'t run yet: starting the playoffs skips it. ' : ''}${left.length ? `${left.length} unplayed game${left.length === 1 ? '' : 's'} this round get${left.length === 1 ? 's' : ''} quick-simmed first (final results, no broadcast). ` : ''}${atAwards ? 'Seeds come from the final standings: 1 hosts 4 and 2 hosts 3 in each conference.' : nextRound?.kind === 'craft_bowl' ? 'The two conference champions meet in the Craft Bowl.' : 'The winners meet for each conference title, the better seed at home.'} Every coach gets a notice.`} onConfirm={goPlayoffs} />
+          tone="go"
+          text={[atAwards && cer && !cer.finished && <b>The award show hasn't run yet. Starting the playoffs skips it.</b>, simFirst('this round'), `${atAwards ? 'Seeds come from the final standings: 1 hosts 4 and 2 hosts 3 in each conference.' : nextRound?.kind === 'craft_bowl' ? 'The two conference champions meet in the Craft Bowl.' : 'The winners meet for each conference title, the better seed at home.'} Every coach gets a notice.`, TESTING()]} onConfirm={goPlayoffs} />
         : needAwards && !left.length ? <button className="ofc-main" disabled={!canControl} onClick={() => setMustLock(true)}>Go to the award ceremony</button>
         : <ConfirmButton className="ofc-main" label={toAwards ? 'Go to the award ceremony' : 'Go to next week'} disabled={!canControl || !inSeason || atAwards || !!simming} title={toAwards ? 'Finish the regular season?' : `Finish Week ${wk}?`} yes={toAwards ? 'Go to the award ceremony' : 'Go to next week'}
-          text={`${inSandbox() ? '🧪 TEST mode. ' : ''}${left.length ? `${left.length} unplayed game${left.length === 1 ? '' : 's'} this week get${left.length === 1 ? 's' : ''} quick-simmed first (final results, no broadcast). ` : ''}${toAwards ? 'The Live tab turns into the Award Ceremony. ' : ''}Every coach gets a notice, and the bots make their weekly moves.`} onConfirm={go} />}
+          tone="go"
+          text={[simFirst('this week'), `${toAwards ? 'The Live tab turns into the award ceremony. ' : ''}Every coach gets a notice, and the bots make their weekly moves.`, TESTING()]} onConfirm={go} />}
         </div>
       </div>
       {simming && <p className="dk-tip">⚡ Simming the games that are left: {simming}...</p>}

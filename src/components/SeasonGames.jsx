@@ -55,7 +55,7 @@ export default function SeasonGames({ canControl }) {
         <ConfirmButton className="ofc-btn" label="Best games to prime time" disabled={!canControl} title="Put the best games in prime time, every week?" yes="Do it" text="Each week's best game goes to Sunday night, the next one to Monday night, then Thursday and Saturday. It replaces the shows you picked by hand." onConfirm={bestFirst} />
         {week > 1 && <button type="button" className="ofc-btn" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week - 1)).then(() => setWeek(week - 1))}>Swap with week {week - 1}</button>}
         {week < 12 && <button type="button" className="ofc-btn" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week + 1)).then(() => setWeek(week + 1))}>Swap with week {week + 1}</button>}
-        {!played && <ConfirmButton className="ofc-btn" label="Make a new schedule" disabled={!canControl} title="Throw this schedule out and make a new one?" yes="Make a new one" text="Every kickoff time and show you picked is lost." onConfirm={() => act(generate)} />}
+        {!played && <ConfirmButton className="ofc-btn" label="Make a new schedule" disabled={!canControl} title="Throw this schedule out and make a new one?" tone="bad" yes="Make a new one" text="Every kickoff time and show you picked is lost." onConfirm={() => act(generate)} />}
       </div>
       {error && <p className="ofc-err">{error}</p>}
       <ol className="sg-list">

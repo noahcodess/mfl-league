@@ -3,6 +3,7 @@ import GameIntro from '../components/GameIntro.jsx';
 import KickoffClock, { useNow } from '../components/KickoffClock.jsx';
 import StartGameButton from '../components/StartGameButton.jsx';
 import QuickSimButton from '../components/QuickSimButton.jsx';
+import Ask from '../components/Ask.jsx';
 import FullScreenAsk from '../components/FullScreenAsk.jsx';
 import useFullScreen from '../components/useFullScreen.js';
 import GameFinal from '../components/GameFinal.jsx';
@@ -37,7 +38,7 @@ export default function GamePage({ id, canControl, teamId }) {
   const [version, setVersion] = useState(0);
   const live = useGameState(id, version);
   const [local, setLocal] = useState(null), [run, setRun] = useState(0), [kick, setKick] = useState(null), [resumeAt, setResumeAt] = useState(null), [handoff, setHandoff] = useState(null);
-  const [ask, setAsk] = useState(false), [full, goFull, leaveFull] = useFullScreen(), show = () => (full ? setRun((n) => n + 1) : setAsk(true));   // full: already there, or this device can't
+  const [blocked, setBlocked] = useState(false), [ask, setAsk] = useState(false), [full, goFull, leaveFull] = useFullScreen(), show = () => (full ? setRun((n) => n + 1) : setAsk(true));   // full: already there, or this device can't
   const gate = useWeekGate(found?.game || { week: 0 }, found?.season), plan = useCraftBowlPlan(currentSeason());
   if (!found) return <p className="dim">Looking for that game...</p>;
   const { game, season } = found, { home, away } = broadcastTeams(game, season), bc = broadcastFor(game, home);   // gold logos in the Craft Bowl
@@ -73,7 +74,7 @@ export default function GamePage({ id, canControl, teamId }) {
         <div className="gp-actions">
           {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
           {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} game={{ away, home }} />}
-          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => { if (!openGameBooth(id)) alert('Your browser blocked the booth window. Allow pop-ups for this site, then press it again.'); }} title="Opens your private window: drag it to your other monitor, then start the game">🎛️ Open the booth</button>}
+          {canControl && !final && <button className="btn ghost gp-booth" onClick={() => { if (!openGameBooth(id)) setBlocked(true); }} title="Opens your private window: drag it to your other monitor, then start the game">🎛️ Open the booth</button>}
           {canControl && !final && <QuickSimButton game={game} home={home} away={away} gate={gate.run} />}
           {canControl && final && real && isTestMode() && <button className="btn ghost small" title="Test mode only" onClick={() => unfinalizeGame(id).then(() => setVersion((v) => v + 1))}>Unplay (test)</button>}
           {mine && !final && (roomOpen ? <a className="btn gp-room" href={links.coaching(game.id)}>🎧 Enter the coaching room</a>
@@ -84,6 +85,7 @@ export default function GamePage({ id, canControl, teamId }) {
       {final && (real || import.meta.env.DEV) && <GameFinal key={version} game={game} home={home} away={away} />}
       {!final && <GameStars home={home} away={away} />}
       {gate.ui}
+      {blocked && <Ask title="Your browser blocked the booth" yes="Try again" onYes={() => { if (openGameBooth(id)) setBlocked(false); }} onClose={() => setBlocked(false)}><p>It opens in its own window. Allow pop-ups for this site (there's usually an icon in the address bar), then try again.</p></Ask>}
       {ask && <FullScreenAsk away={away} home={home} onPick={(yes) => { if (yes) goFull(); setAsk(false); setRun((n) => n + 1); }} />}
       {run > 0 && <GameIntro key={run} game={game} season={season} kick={kick} st={st} resume={resumeAt} onClose={() => { leaveFull(); setRun(0); setVersion((v) => v + 1); }} onReplay={() => setRun((n) => n + 1)}
         onFinal={(d) => { setHandoff(d); setTimeout(() => { setRun(0); setVersion((v) => v + 1); }, 450); }} />}   {/* the end-of-game show lands on this page */}

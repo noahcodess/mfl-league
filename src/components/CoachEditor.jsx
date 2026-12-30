@@ -48,7 +48,7 @@ export default function CoachEditor({ coach, team, onClose, onSaved }) {
           <div className="dim">{team.name} · {coachStars(r)}★ now · {pot}★ potential</div>
         </div>
         <div className="ceditor-tabs">
-          <Tabs tabs={[
+          <Tabs look="line" tabs={[
             { key: 'face', label: 'Face & hair', render: () => (
               <div>
                 <h4>Skin tone</h4>{swatches('skin', SKINS)}

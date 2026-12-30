@@ -21,7 +21,7 @@ export default function PreseasonGames({ canControl, teamId }) {
     <div className="pre-tools" onClick={(e) => e.stopPropagation()}>
       <Menu label="Broadcast" value={g.window || ''} options={WINDOW_OPTIONS} onPick={(v) => act(() => setGameWindow(g.id, v))} />
       <input type="datetime-local" aria-label="Kickoff" value={g.startsAt ? toInput(g.startsAt) : ''} onChange={(e) => act(() => setGameTime(g.id, e.target.value ? new Date(e.target.value).toISOString() : null))} />
-      <ConfirmButton className="mt-link" label="Remove" title="Remove this game?" yes="Remove it" text="It disappears from the Live tab." onConfirm={() => act(() => deletePreseason(g.id))} />
+      <ConfirmButton className="mt-link" label="Remove" title="Remove this game?" tone="bad" yes="Remove it" text="It disappears from the Live tab." onConfirm={() => act(() => deletePreseason(g.id))} />
     </div>
   );
   return (

@@ -37,7 +37,7 @@ export default function CoachModal({ coach, team, mine, start, onClose, onSaved 
           <div className="coach-scheme-line">🏈 {schemeName(OFFENSES, s.offense)} · 🛡️ {schemeName(DEFENSES, s.defense)}{s.auto !== false ? ' · Auto' : ''}</div>
         </div>
       </div>
-      <Tabs initial={start} tabs={[
+      <Tabs look="line" initial={start} tabs={[
         { key: 'ratings', label: 'Ratings', render: () => (
           <div className="coach-ratings">
             <AttributeBars defs={COACH_RATINGS.map(([k, label]) => [k, label])} ratings={coach.ratings} ceilings={ceilings} tips={tips} title={null} />

@@ -38,7 +38,7 @@ export default function DraftSettings({ canControl }) {
         {room && room.status !== 'done' && <span className="dstatus live">🔴 Draft in progress · pick #{room.pickNo}</span>}
         {room?.status === 'done' && <span className="dstatus done">✅ The Season {currentSeason()} draft is complete</span>}
         {room && inSandbox() && (
-          <ConfirmButton className="ofc-btn" label="Restart the draft (TEST)" disabled={!canControl} title="Take the whole draft back and start over?" yes="Restart it"
+          <ConfirmButton className="ofc-btn" label="Restart the draft (TEST)" disabled={!canControl} title="Take the whole draft back and start over?" tone="bad" yes="Restart it"
             text="Every rookie goes back on the board and undrafted players come back from free agency. Only works in TEST mode." onConfirm={async () => { await restartDraftTest(); setVersion((x) => x + 1); }} />
         )}
         <button type="button" className="ofc-btn" onClick={openDeskWindow}>Open the Commissioner Window</button>

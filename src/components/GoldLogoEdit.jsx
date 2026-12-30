@@ -23,7 +23,7 @@ export default function GoldLogoEdit({ team, canControl }) {
       </div>
       <div><b>🏆 Gold logo (Craft Bowl)</b><small>PNG with a see-through background. Used in every Craft Bowl this team plays. Without one, the normal logo is used.</small></div>
       <label className={`btn small${canControl && !busy ? '' : ' disabled'}`}>{busy ? 'Uploading…' : '📤 Upload gold PNG'}<input type="file" accept="image/png" hidden onChange={pick} disabled={!canControl || busy} /></label>
-      {gold && <ConfirmButton className="btn small ghost" label="✕ Remove" disabled={!canControl} title="Remove the gold logo?" yes="Remove it"
+      {gold && <ConfirmButton className="btn small ghost" label="✕ Remove" disabled={!canControl} title="Remove the gold logo?" tone="bad" yes="Remove it"
         text="The Craft Bowl goes back to this team's normal logo. You can upload again any time." onConfirm={async () => { setMsg(''); try { await removeGoldLogo(team.id); } catch (err) { setMsg(`⚠️ ${err.message}`); } }} />}
       {msg && <small className={msg.startsWith('✅') ? 'num-ok' : 'form-error'}>{msg}</small>}
     </div>

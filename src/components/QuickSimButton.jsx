@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import Ask from './Ask.jsx';
+import Modal from './Modal.jsx';
 import { AskGame } from './AskArt.jsx';
 import Gamecast from './Gamecast.jsx';
 import { simGameNow, playOfficial } from '../data/gameResults.js';
@@ -25,7 +25,7 @@ export default function QuickSimButton({ game, home, away, gate }) {
     for (const side of ['home', 'away']) { result.lineups[side].all.forEach((p) => { out[p.id] = { ...p, side }; }); ['kickoff', 'punt'].forEach((u) => { const k = result.lineups[side].kickTeams[u].players[0]; out[k.id] = { ...k, side }; }); }
     return out;
   }, [result]);
-  const g = result?.game, won = g && (g.score.home > g.score.away ? home : away);
+  const close = () => { setStep(0); setResult(null); }, g = result?.game, won = g && (g.score.home > g.score.away ? home : away);
   return (
     <>
       <button className="btn ghost gp-quick" onClick={() => (gate ? gate(() => setStep(1)) : setStep(1))}>⚡ Quick sim</button>
@@ -35,19 +35,17 @@ export default function QuickSimButton({ game, home, away, gate }) {
           <p>{game.kind === 'preseason' ? "It's preseason, so nothing counts. You still get a score and a stat sheet." : 'The result is final as soon as it\'s done.'}</p>
         </Ask>
       )}
-      {step === 2 && createPortal(<div className="qs-load"><b>Simulating</b><span>{away.name} at {home.name}</span><div className="qs-bar"><i /></div><small>Playing all four quarters…</small></div>, document.body)}
-      {step === 3 && g && createPortal(
-        <div className="qs-result">
-          <div className="qs-card">
-            <button className="intro-close" onClick={() => { setStep(0); setResult(null); }} aria-label="Close">✕</button>
-            <div className="qs-final">
-              <div className={`qs-side${won === away ? ' won' : ''}`} style={{ '--tc': away.color }}><img src={away.logo} alt="" /><span>{away.name}</span><b>{g.score.away}</b></div>
-              <em>{finalText(4 + (g.overtimes || 0)).toUpperCase()}</em>
-              <div className={`qs-side${won === home ? ' won' : ''}`} style={{ '--tc': home.color }}><img src={home.logo} alt="" /><span>{home.name}</span><b>{g.score.home}</b></div>
-            </div>
-            <Gamecast game={g} teams={{ home, away }} names={names} finished />
-          </div>
-        </div>, document.body)}
+      {step === 2 && (
+        <Modal className="ask"><AskGame away={away} home={home} /><div className="ask-say" role="status"><h2>Playing all four quarters</h2><div className="ask-prog run"><i /></div></div></Modal>
+      )}
+      {step === 3 && g && (
+        <Modal className="qs" labelledBy="qs-t" onClose={close}>
+          <button type="button" className="modal-x" onClick={close} aria-label="Close">×</button>
+          <div className="qs-final">{[[away, g.score.away], [home, g.score.home]].map(([t, n], i) => (
+            <React.Fragment key={t.id}>{i > 0 && <em id="qs-t">{finalText(4 + (g.overtimes || 0))}</em>}<div className={`qs-side${won === t ? ' won' : ''}`} style={{ '--tc': t.color }}><img src={t.logo} alt="" /><span>{t.name}</span><b>{n}</b></div></React.Fragment>))}</div>
+          <div className="qs-body"><Gamecast game={g} teams={{ home, away }} names={names} finished /></div>
+        </Modal>
+      )}
     </>
   );
 }

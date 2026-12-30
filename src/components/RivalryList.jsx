@@ -29,7 +29,7 @@ export default function RivalryList({ canControl }) {
             <li key={r.id}>
               {x && <TeamBadge team={x} size="sm" />}<b>{x?.name}</b><span className="vs">vs</span>{y && <TeamBadge team={y} size="sm" />}<b>{y?.name}</b>
               {r.name && <em>"{r.name}"</em>}
-              {canControl && <ConfirmButton className="ofc-btn" label="Remove" title="Remove this rivalry?" yes="Remove" text="Their games won't get the Rivalry badge anymore." onConfirm={() => act(() => removeRivalry(r.id))} />}
+              {canControl && <ConfirmButton className="ofc-btn" label="Remove" title="Remove this rivalry?" tone="bad" yes="Remove" text="Their games won't get the Rivalry badge anymore." onConfirm={() => act(() => removeRivalry(r.id))} />}
             </li>
           );
         })}

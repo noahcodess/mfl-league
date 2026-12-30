@@ -3,6 +3,7 @@ import Modal from './Modal.jsx';
 import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
+import { AskPlayer } from './AskArt.jsx';
 import { getTeams, getTeam } from '../data/teams.js';
 import { contractOf, yearsLeft } from '../data/contracts.js';
 import { ALL_POSITIONS } from '../data/positions.js';
@@ -85,10 +86,10 @@ export default function PlayerEditor({ player, canControl, onClose, onSaved }) {
       {ch.years_left != null && <p className="dim">Changing seasons left starts a fresh contract term this season.</p>}
       {error && <p className="form-error">{error}</p>}
       <div className="modal-actions">
-        {player.teamId && <ConfirmButton className="btn ghost danger" label="Release" disabled={!canControl || busy} title={`Release ${player.name}?`} yes="Release him"
+        {player.teamId && <ConfirmButton className="btn ghost danger" label="Release" disabled={!canControl || busy} title={`Release ${player.name}?`} tone="bad" art={<AskPlayer player={player} team={team} />} yes="Release him"
           text="His contract ends and he becomes a free agent right away." onConfirm={() => save({ team: '' })} />}
-        {player.teamId && <ConfirmButton className="btn ghost" label="📣 Make him ask out" disabled={!canControl || busy} title={`Make ${player.name} ask for a trade?`} yes="Do it"
-          text="He goes on his team's trade block, locked. If he isn't traded by the deadline, he's cut. You can call it off in the Trades tab."
+        {player.teamId && <ConfirmButton className="btn ghost" label="Make him ask out" disabled={!canControl || busy} title={`Make ${player.name} ask for a trade?`} yes="Make him ask" art={<AskPlayer player={player} team={team} />}
+          text="He goes on his team's trade block and stays there. If nobody trades for him in 2 weeks, he stops playing. You can call it off in Trades."
           onConfirm={async () => { setError(''); try { await forceTradeRequest(player.id); await onSaved?.(); onClose(); } catch (err) { setError(err.message); } }} />}
         <button className="btn ghost" onClick={onClose}>Cancel</button>
         <button className="btn" disabled={!canControl || busy || !Object.keys(ch).length} onClick={() => save(ch)}>{busy ? 'Saving...' : `Save${Object.keys(ch).length ? ` (${Object.keys(ch).length})` : ''}`}</button>

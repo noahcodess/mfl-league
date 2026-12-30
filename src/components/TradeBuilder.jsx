@@ -28,7 +28,7 @@ export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose,
     return (
       <Modal onClose={onClose} className="trade-modal">
         <button className="modal-x" onClick={onClose} aria-label="Close">×</button>
-        <h2>🔁 New trade: pick a team</h2>
+        <h2>Who do you want to trade with?</h2>
         <div className="tpick-grid">
           {getTeams().filter((t) => t.id !== myTeamId).map((t) => (
             <button key={t.id} className="tpick" style={{ '--team': t.color }} onClick={() => setPartner(t.id)}><TeamBadge team={t} size="md" /><span>{t.name}</span></button>
@@ -53,7 +53,7 @@ export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose,
         <div className="tbanner-mid"><span>TRADE</span><i>⇄</i>{!partnerId && <button className="btn small ghost" onClick={() => { setPartner(null); setGet([]); }} title="Change team">🔄</button>}</div>
         <div className="tbanner-team"><TeamBadge team={them} size="lg" /><b>{them.name}</b></div>
       </div>
-      {!marks.open && <p className="notice bad" title="You can still build it; sending is refused until it opens.">🔴 Trading is closed</p>}
+      {!marks.open && <p className="notice bad">Trading is closed right now. You can still build it, but it can't be sent.</p>}
       <div className="tcols">
         <TradeColumn title="You send" team={me} assets={teamAssets(myTeamId)} chosen={give} max={MAX} onToggle={toggle(setGive)} untouchables={marks.untouchables} block={marks.block} requests={marks.requests} />
         <div className="tswap">⇄</div>
@@ -65,11 +65,11 @@ export default function TradeBuilder({ myTeamId, partnerId, withPlayer, onClose,
         <span className={theirRoster > full ? 'bad' : ''} title="Their roster after">👥 <b>{theirRoster}</b>/{full}</span>
         <CapBar small used={theirCap} limit={capLimit()} />
       </div>
-      <textarea className="tnote" maxLength={300} placeholder="💬 Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <textarea className="tnote" maxLength={300} placeholder="Add a note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
       {err && <p className="notice bad">{err}</p>}
       <div className="confirm-actions">
         <button className="btn ghost" disabled={busy} onClick={onClose}>Cancel</button>
-        <button className="btn send-trade" disabled={busy || !give.length || !get.length} onClick={send}>{busy ? 'Sending...' : `🔁 Send to ${them.name}`}</button>
+        <button className="btn send-trade" disabled={busy || !give.length || !get.length} onClick={send}>{busy ? 'Sending...' : `Send it to the ${them.name}`}</button>
       </div>
     </Modal>
   );

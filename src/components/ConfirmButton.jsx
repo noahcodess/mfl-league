@@ -1,4 +1,4 @@
-// A button that asks first (Ask). Used for every move that matters. art, tone: see Ask.
+// A button that asks first (Ask). Used for every move that matters. text: one line or a list of them. art, tone: see Ask.
 import React, { useState } from 'react';
 import Ask from './Ask.jsx';
 
@@ -8,7 +8,7 @@ export default function ConfirmButton({ label, title, text, yes = 'Yes, do it', 
   return (
     <>
       <button type="button" className={className} disabled={disabled} onClick={() => { setErr(''); setOpen(true); }}>{label}</button>
-      {open && <Ask title={title} {...{ yes, no, art, tone, tc, busy, err }} onYes={go} onClose={() => setOpen(false)}>{text && <p>{text}</p>}</Ask>}
+      {open && <Ask title={title} {...{ yes, no, art, tone, tc, busy, err }} onYes={go} onClose={() => setOpen(false)}>{[text].flat().filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</Ask>}
     </>
   );
 }

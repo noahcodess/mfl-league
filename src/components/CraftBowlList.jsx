@@ -29,7 +29,7 @@ export default function CraftBowlList({ canControl }) {
             {getTeam(b.champion) && <TeamBadge team={getTeam(b.champion)} size="sm" />}
             <span><b>{getTeam(b.champion)?.name}</b><small>{[b.runnerUp && `beat ${getTeam(b.runnerUp)?.name}`, b.coach && `Coach ${b.coach}`, b.score].filter(Boolean).join(' · ') || 'Add the details'}</small></span>
             <button className="ofc-btn" disabled={!canControl} onClick={() => setF({ ...EMPTY, ...b, season: b.season ?? '', runnerUp: b.runnerUp || '', coach: b.coach || '', score: b.score || '', mvp: b.mvp || '' })}>Edit</button>
-            <ConfirmButton className="ofc-btn dk-bad" label="Remove" disabled={!canControl} title="Remove this Craft Bowl?" yes="Remove" text="The trophy comes off the team and coach." onConfirm={() => deleteCraftBowl(b.id)} />
+            <ConfirmButton className="ofc-btn dk-bad" label="Remove" disabled={!canControl} title="Remove this Craft Bowl?" tone="bad" yes="Remove" text="The trophy comes off the team and coach." onConfirm={() => deleteCraftBowl(b.id)} />
           </li>
         ))}
       </ul>
