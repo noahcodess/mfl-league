@@ -1,19 +1,19 @@
-/* The Rulebook: the search box, numbered rule sections (captions with emojis, Rule 3.2 tags) and the penalty cards. */
-.rb-head { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; } .rb-head h1 { margin-top: -2px; }
-.rb-search { width: 100%; max-width: 520px; margin: 4px 0 12px; padding: 10px 14px; border: 2px solid #000; border-radius: 10px; background: #1b130e; color: var(--text); font-size: 14px; box-shadow: 0 3px 0 #000; }
-.rb-sections { display: grid; gap: 14px; margin-top: 12px; }
-.rb-sec { background: linear-gradient(180deg, #2a1c12, #1d140e); border: 2px solid #000; border-radius: 12px; padding: 12px 16px 10px; box-shadow: 0 4px 0 #000; margin-top: 12px; }
-.rb-sections .rb-sec { margin-top: 0; }
-.rb-sec h2 { margin: 0 0 8px; font-family: var(--label); font-size: 17px; color: var(--gold); }
-.rb-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.rb-sec li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: baseline; line-height: 1.45; font-size: 14px; }
-.rb-num { font: 700 11px var(--label); letter-spacing: .06em; color: var(--dim); white-space: nowrap; }
-.rb-none { margin-top: 14px; }
-.rb-pens { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-.rb-pen { background: #ffffff08; border: 1px solid #ffffff1a; border-radius: 10px; padding: 10px 12px; }
-.rb-pen header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .rb-pen header b { font-family: var(--label); font-size: 15px; }
-.rb-pen p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--dim); }
-.rb-on, .rb-yds { font: 700 11px var(--label); padding: 2px 8px; border-radius: 999px; }
-.rb-on.off { background: #3a7bd533; color: #8fbaff; } .rb-on.def { background: #e0525233; color: #ff9a9a; }
-.rb-yds { background: #f5c54222; color: #ffd76a; margin-left: auto; }
-@media (max-width: 560px) { .rb-sec li { grid-template-columns: 1fr; gap: 0; } }
+/* The Rulebook, in My Team's style: the title and search in one header, the joined tab bar, then an index on the left and the rules on the right in columns that line up. */
+.rb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-bottom: 14px; padding: 22px 24px 22px 28px; border-radius: 24px; background: linear-gradient(100deg, #6b1d04, #2a130b 58%, #1a110d); } .rb-head h1 { margin: 0; color: #fff; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; }
+.rb-head input { flex: 0 1 340px; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background: #0009; color: #fff; font: 600 16px/1 var(--label); } .rb-head input::placeholder { color: #d6c3b7; opacity: 1; } .rb-head input:focus-visible { outline: 2px solid #ffb48a; }
+.rb-cols { display: grid; grid-template-columns: 216px minmax(0, 1fr); align-items: start; gap: 0 44px; margin-top: 8px; }
+.rb-index { position: sticky; top: 84px; display: grid; gap: 2px; max-height: calc(100dvh - 104px); padding: 4px; border-radius: 16px; background: #000; overflow-y: auto; scrollbar-width: none; }
+.rb-index button { display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 5px 13px; border: 0; border-radius: 3px; background: #1b120e; color: #b9aca1; font: 700 14px/1.2 var(--label); text-align: left; cursor: pointer; transition: background .16s, color .16s; } .rb-index button:first-child { border-radius: 12px 12px 3px 3px; } .rb-index button:last-child { border-radius: 3px 3px 12px 12px; } .rb-index button:only-child { border-radius: 12px; }
+.rb-index button:hover { background: #33190f; color: #fff; } .rb-index button.on { background: #8d2d0d; color: #fff; } .rb-index i, .rb-sec h2 i { flex: none; font-style: normal; }
+.rb-sec { padding: 4px 0 34px; } .rb-sec + .rb-sec { padding-top: 6px; } .rb-sec h2 { display: flex; align-items: center; gap: 11px; padding-bottom: 12px; border-bottom: 2px solid #ffffff1f; } .rb-sec h2 small { margin-left: auto; color: var(--soft); font: 600 14px/1 var(--label); }
+.rb-sec ol { margin: 0; padding: 0; list-style: none; } .rb-sec li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 12px 0; font-size: 15.5px; line-height: 1.5; color: #ded4cb; } .rb-sec li + li { border-top: 1px solid var(--line); } .rb-sec li b { color: #fff; font-weight: 700; } .rb-sec li b::after { content: ':'; }
+.rb-sec em { padding-top: 1px; color: #e58a5f; font: 700 14px/1.6 var(--label); font-variant-numeric: tabular-nums; } .rb mark { padding: 0 2px; border-radius: 3px; background: #ffd35c; color: #2b1d00; } .rb-none { padding: 26px 4px; }
+.rb-pen { display: grid; grid-template-columns: minmax(0, 210px) 104px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); color: #ded4cb; font-size: 15px; line-height: 1.5; } .rb-pen.head { padding: 12px 0 10px; border: 0; color: var(--soft); font: 700 13.5px/1 var(--label); }
+.rb-pen b { display: block; color: #fff; font: 700 15.5px/1.35 var(--label); } .rb-pen small { color: #8fbaff; font: 600 13.5px/1.4 var(--label); } .rb-pen small.def { color: #ff9a8a; } .rb-cost { color: #ffd76a; font: 700 15px/1.45 var(--label); }
+
+@media (max-width: 860px) {
+  .rb-head { padding: 20px 18px; } .rb-head input { flex: 1 1 100%; } .rb-cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rb-index { top: 74px; z-index: 4; display: flex; max-height: none; overflow-x: auto; box-shadow: 0 0 0 8px var(--bg); } .rb-index button { flex: none; white-space: nowrap; } .rb-index button:first-child { border-radius: 12px 3px 3px 12px; } .rb-index button:last-child { border-radius: 3px 12px 12px 3px; }
+  .rb-pen { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; } .rb-pen > span:last-child { grid-column: 1 / -1; } .rb-pen.head { display: none; } .rb-sec li { grid-template-columns: 38px minmax(0, 1fr); font-size: 15px; }
+}
+@media (max-width: 760px) { .rb-index { top: 125px; } }

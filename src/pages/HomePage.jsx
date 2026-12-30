@@ -7,14 +7,13 @@ import NewsRow from '../components/NewsRow.jsx';
 import { byNick } from '../components/TeamPicker.jsx';
 import { useTimeline } from '../data/leagueTimeline.js';
 import { useDraftLive } from '../data/draftRoom.js';
-import { useOnAir } from '../data/onAir.js';
 import { currentPhase, currentWeek, offseasonStep } from '../data/teams.js';
 import { liveStage } from '../lib/liveStage.js';
 import { nick } from '../lib/boothTips.js';
 import { links } from '../lib/router.js';
 
 export default function HomePage() {
-  const stories = useTimeline(), draft = useDraftLive(0, 60000), air = useOnAir(), stage = liveStage({ phase: currentPhase(), step: offseasonStep(), draft, week: currentWeek() });
+  const stories = useTimeline(), draft = useDraftLive(0, 60000), stage = liveStage({ phase: currentPhase(), step: offseasonStep(), draft, week: currentWeek() });
   const news = (stories || []).filter((s) => s.big).concat((stories || []).filter((s) => !s.big)).slice(0, 5);
   return (
     <div className="hm mt">
@@ -23,11 +22,10 @@ export default function HomePage() {
         <BecomeCoach />
         <div className="hm-say">
           <h1>Minecraft<br />Football League</h1>
-          <p>16 teams, real coaches, and every game played out live.</p>
-          <div className="hm-go"><a className="hm-league" href={links.league}>Go to the league</a>{air.on && <a className="hm-watch" href={air.game ? links.game(air.game) : links.live}><i />{air.game ? 'A game is on' : 'The draft is on'}</a>}</div>
+          <div className="hm-go"><a className="hm-league" href={links.league}>Go to the league</a></div>
         </div>
       </section>
-      <HomeNow stage={stage} air={air.on} />
+      <HomeNow stage={stage} />
       <div className="hm-two">
         <section className="mt-sec">
           <header><h2>📰 Latest news</h2><a className="mt-link see" href={links.leagueTab('news')}>All the news</a></header>

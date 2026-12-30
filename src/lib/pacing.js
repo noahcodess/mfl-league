@@ -4,7 +4,7 @@
 // Tuned so a full game runs about 30 minutes.
 // Flags get a close-up with the call. It only changes how the game is shown, never what happens, and it only changes the time between
 // plays: a play itself always runs at real speed, never slowed down and never hurried (only a replay, marked REPLAY, is slowed down).
-import { replayAngle } from './replayAngle.js';
+import { replayPlan } from './replayPlan.js';
 import { PLAY_CLOCK } from './simClock.js';
 import { RUSH_DEAD } from './sceneRush.js';
 
@@ -19,13 +19,6 @@ function big(p) {
     || (p.kind === 'fg' && kick?.dist >= 45) || (p.before.down >= 3 && p.result.firstDown) || p.headline === 'NO GOOD'
     || p.events.some((e) => e.type === 'catch' && e.line) || p.events.some((e) => e.type === 'tackle' && e.result === 'broken') || p.events.some((e) => e.type === 'catch' && e.contested && e.result === 'catch');
 }
-// Replay speed: super slow for the biggest moments, slower for a big catch or hit, a quicker look at the rest.
-function replaySpeed(p, mode) {
-  if (p.result.td || p.result.turnover || p.result.safety) return 0.38;
-  if (p.kind === 'sack' || p.result.gain >= 20) return 0.5;
-  return mode === 'cinematic' ? 0.55 : 0.7;
-}
-
 // How tense the moment is: 'fast' (a blowout), 'cinematic' (close and late, overtime, or a tight two-minute drill), or 'normal'.
 export function modeOf(play) {
   const b = play.before, diff = Math.abs(b.score.home - b.score.away), q = b.quarter, twoMin = (q === 2 || q === 4) && b.clock <= 120;
@@ -41,25 +34,18 @@ export function paceFor(play) {
   return { mode, T0, dead: play.hurry === 2 ? RUSH_DEAD : play.hurry === 1 ? Math.min(2.6, m.dead) : Math.max(m.dead + (play.result.td ? 1 : 0), play.kind === 'fg' || play.kind === 'xp' ? 3.1 : 0), keyPlay: key };
 }
 
-// After the scene is built: { replay: { from, to, speed } | null, flag: { x, y, text } | null, dur }.
+// After the scene is built: { replay: a plan (replayPlan) | null, flag: { x, y, text } | null, dur }.
 export function shotsFor(S, pace, names = {}) {
   const play = S.play, m = MODES[pace.mode], out = { replay: null, flag: null };
-  const res = play.events.find((e) => e.type === 'catch')?.result, caught = S.tCatch && res === 'catch';
-  const key = S.tBat ? S.tBat + 0.15 : caught ? S.tCatch : play.result.td || play.kind === 'sack' ? S.tEnd - 0.2 : S.tEnd - 0.6;
   const flag = play.events.find((e) => e.type === 'flag');
   if (flag) {
     const who = names[flag.on] || S.by[flag.on]?.p;
     out.flag = { x: S.flag?.x ?? S.los, y: S.flag?.y ?? 0, text: `FLAG: ${flag.name}${who ? `, #${who.number ?? ''} ${who.last || who.name || ''}` : ''} · ${flag.lossDown ? 'loss of down' : `${flag.yards} yards`}` };
   }
   let live = S.tEnd + pace.dead;
-  if (!play.hurry && m.replayFor(play)) { // the instant replay: the moment that mattered, slowed down, following whatever made the play (replayAngle)
-    const speed = replaySpeed(play, pace.mode), to = Math.min(S.tEnd + 0.5, key + 1.4);
-    let ang = replayAngle(S, play, key);
-    const budget = m.gap + 4 - (pace.T0 + (S.tEnd - S.T0) + pace.dead + (out.flag ? 2.4 : 0)) + (pace.keyPlay ? 8 : 0) + (ang.focus === 'route' ? 3 : 0);   // keep snap to snap near the limit
-    let from = Math.max(S.T0 - 0.2, ang.from ?? key - 2.2);
-    if (ang.focus === 'route' && (to - from) / speed > Math.max(0, budget)) { ang = { focus: 'ball', who: null, zoom: 1.6 }; from = Math.max(S.T0 - 0.2, key - 2.2); }   // no time to show the whole route
-    const len = Math.min(to - from, Math.max(0, budget) * speed);
-    if (len >= 1.2) out.replay = { from: to - len, to, speed, focus: ang.focus, who: ang.who, zoom: ang.zoom };
+  if (!play.hurry && m.replayFor(play)) { // the instant replay: follows whatever made the play, quick on the way there and slow when it happens
+    const room = m.gap + 4 - (pace.T0 + (S.tEnd - S.T0) + pace.dead + (out.flag ? 2.4 : 0)) + (pace.keyPlay ? 8 : 0);   // keep snap to snap near the limit
+    out.replay = replayPlan(S, play, Math.max(room + (play.result.td || play.result.gain >= 20 ? 3.5 : 1), 4.5));   // a big one gets longer
   }
   out.dur = live + (out.flag ? 2.4 : 0);
   return out;

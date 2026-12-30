@@ -25,6 +25,7 @@ export const playerRules = (S) => [
     `Players who turn ${S('max_age', 27) + 1} retire.`,
     `Players who turn ${S('max_age', 27)} have about a ${Math.round(100 * S('retire_chance_27', 0.2))}% chance to retire (stars a little less, fading low-paid players more).`,
     'Retirements happen at Birthday & Farewell.',
+    'Retired players keep having birthdays, a year older every season. Their height and weight never change.',
   ] },
   { icon: '😊', title: 'Morale', rules: [
     'Every player has a mood: Angry, Unhappy, Normal, Happy or Excited.',

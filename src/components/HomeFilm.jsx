@@ -1,65 +1,52 @@
-// The moving picture on the Home screen: short 8-bit plays, one after another, like a trailer that never ends. Two random teams, four plays, then two more teams. It stops
-// while nobody can see it, and holds one picture for anyone who asked their device for less motion.
+// The moving picture on the Home screen: the same 7 highlight plays over and over (homePlays.json), like a trailer that never ends. Each one is acted out live on this device by the
+// game's own animation, never a video: two real teams picked at random, in their real uniforms, with made-up players (homeCast). It stops while nobody can see it, and holds one
+// picture for anyone who asked their device for less motion.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GameField from './GameField.jsx';
-import { loadLineups } from '../data/gameLineups.js';
 import { useGameKits } from '../data/gameKits.js';
 import { whenQuiet } from '../data/loading.js';
 import { getTeams } from '../data/teams.js';
-import { everyone, makeLooks } from '../lib/gameLooks.js';
+import { makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
-import { drawScene } from '../lib/sceneDraw.js';
-import { camTarget } from '../lib/broadcastCam.js';
-import { VIEW_W } from '../lib/fieldLayout.js';
-import { homeReel, shuffled } from '../lib/homeReel.js';
+import { drawSmooth } from '../lib/sceneSmooth.js';
+import { castHome } from '../lib/homeCast.js';
+import { homeCam } from '../lib/homeCam.js';
 import { useImage } from '../lib/useImage.js';
 
-const T0 = 1.5, FADE = 0.3, still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const T0 = 1.3, FADE = 0.3, NONE = {}, still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const shuffled = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 
-function Reel({ teams, reel, lineups, onEnd, side }) {
-  const kits = useGameKits(teams.home, teams.away, null), lh = useImage(teams.home.logo), la = useImage(teams.away.logo), [n, setN] = useState(0), [dark, setDark] = useState(true);
-  const drips = useMemo(() => ({}), []), logos = useMemo(() => ({ home: lh, away: la }), [lh, la]);
-  const looks = useMemo(() => (kits ? makeLooks(lineups, kits, teams, drips, logos) : null), [lineups, kits?.home?.name, kits?.away?.name, logos]); // eslint-disable-line react-hooks/exhaustive-deps
-  const S = useMemo(() => buildScene(reel[n], lineups, { mode: 'normal', T0, dead: 2 }, 7 + n), [reel, n, lineups]), at = useRef({}), box = useRef(null), seen = useRef(true);
-  at.current = at.current.S === S ? at.current : { S, t: 0, last: 0, cur: S, len: S.tEnd + (reel[n].result.td ? 3.4 : 1.5) };
+function Clip({ teams, play, lineups, onEnd }) {
+  const kits = useGameKits(teams.home, teams.away, null), lh = useImage(teams.home.logo), la = useImage(teams.away.logo), [dark, setDark] = useState(true), box = useRef(null), seen = useRef(true), at = useRef(null);
+  const logos = useMemo(() => ({ home: lh, away: la }), [lh, la]), looks = useMemo(() => (kits ? makeLooks(lineups, kits, teams, NONE, logos) : null), [lineups, kits?.home?.name, kits?.away?.name, logos]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!at.current) { const S = buildScene(play, lineups, { mode: 'normal', T0, dead: 2, celeb: play.celeb }, 7); at.current = { t: 0, last: 0, cur: S, len: S.tEnd + (play.result.td ? 3.6 : play.kind === 'sack' ? 2.6 : 1.7), cam: homeCam(), dt: 0 }; }
   useEffect(() => { const o = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; }); o.observe(box.current); return () => o.disconnect(); }, []);
-  useEffect(() => {   // the cut between two plays happens in the dark
+  useEffect(() => {   // the cut to the next play happens in the dark
     if (!looks) return undefined;
-    const t = setInterval(() => {
-      const a = at.current; setDark(a.t < 0.12 || a.t > a.len - FADE);
-      if (a.t >= a.len && !a.over) { a.over = true; if (n + 1 < reel.length) setN(n + 1); else onEnd(); }
-    }, 60);
+    const t = setInterval(() => { const a = at.current; setDark(a.t < 0.1 || a.t > a.len - FADE); if (a.t >= a.len && !a.over) { a.over = true; onEnd(); } }, 50);
     return () => clearInterval(t);
-  }, [n, reel, looks]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [looks]); // eslint-disable-line react-hooks/exhaustive-deps
   const live = useMemo(() => ({
-    target() { const a = at.current, c = camTarget(a.S, a.cur, { phase: 'live', t: a.t }); return { ...c, x: c.x - (side.current ? (VIEW_W * 0.13) / c.zoom : 0) }; },   // the words are on the left, so the play sits right of the middle
+    target() { const a = at.current; return a.cam(a.cur, { w: box.current?.clientWidth, h: box.current?.clientHeight }, a.dt); },
     draw(ctx, cam) {
-      const a = at.current, now = performance.now(), dt = a.last && seen.current && !document.hidden ? Math.min(0.05, (now - a.last) / 1000) : 0; a.last = now;
-      if (looks && !(still() && a.t >= T0 + 1.2)) a.t = Math.min(a.len, a.t + dt);
-      a.cur = seek(a.cur, a.t); if (looks) drawScene(ctx, a.cur, cam, looks);
+      const a = at.current, now = performance.now(); a.dt = a.last && seen.current && !document.hidden && !(still() && a.t >= T0 + 1.2) ? Math.min(0.05, (now - a.last) / 1000) : 0; a.last = now;
+      if (!looks) return; a.t = Math.min(a.len, a.t + a.dt); a.cur = seek(a.cur, a.t); drawSmooth(ctx, a.cur, cam, looks, a.t);
     },
-  }), [looks]); // eslint-disable-line react-hooks/exhaustive-deps
-  const look = kits?.special?.look || {};
-  return <div ref={box} className={`hf-reel${dark || !looks ? ' dark' : ''}`}><GameField team={teams.home} look={look} live={live} /></div>;
+  }), [looks]);
+  return <div ref={box} className={`hf-reel${dark || !looks ? ' dark' : ''}`}><GameField team={teams.home} look={kits?.special?.look || NONE} live={live} /></div>;
 }
 
 export default function HomeFilm() {
-  const [show, setShow] = useState(null), order = useRef([]), side = useRef(true), on = useRef(true);
-  const next = async () => {
+  const [show, setShow] = useState(null), saved = useRef(null), count = useRef(-1), order = useRef([]);
+  const next = () => {
     if (order.current.length < 2) order.current = shuffled(getTeams());
-    const home = order.current.pop(), away = order.current.pop();
-    try {
-      const [h, a] = await loadLineups([home.id, away.id]); if (!on.current) return;
-      if (!everyone({ home: h }, 'home').length || !everyone({ away: a }, 'away').length) return;
-      const lineups = { home: h, away: a }; let reel = [];
-      for (let k = 0; k < 3 && reel.length < 2; k++) reel = homeReel(h, a, 1 + Math.floor(Math.random() * 1e6));
-      if (reel.length) setShow({ id: `${home.id}-${away.id}-${Date.now()}`, teams: { home, away }, lineups, reel });
-    } catch { /* no film: the hero stands on its own */ }
+    const home = order.current.pop(), away = order.current.pop(); if (!home || !away) return;
+    count.current += 1; setShow({ n: count.current, teams: { home, away }, ...castHome(saved.current, count.current) });
   };
   useEffect(() => {
-    on.current = true; const wide = window.matchMedia('(min-width: 861px)'), fit = () => { side.current = wide.matches; }; fit(); wide.addEventListener('change', fit);
-    const stop = whenQuiet(next);   // after the page itself is up
-    return () => { on.current = false; stop(); wide.removeEventListener('change', fit); };
+    let on = true;
+    const stop = whenQuiet(() => import('../data/homePlays.json').then((m) => { if (on) { saved.current = m.default; next(); } }).catch(() => {}));   // after the page itself is up. No film: the hero stands on its own
+    return () => { on = false; stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="hf" aria-hidden="true">{show && <Reel key={show.id} teams={show.teams} lineups={show.lineups} reel={show.reel} side={side} onEnd={next} />}</div>;
+  return <div className="hf" aria-hidden="true">{show && <Clip key={show.n} teams={show.teams} lineups={show.lineups} play={show.play} onEnd={next} />}</div>;
 }

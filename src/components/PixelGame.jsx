@@ -11,7 +11,8 @@ import { useDrips } from '../data/drip.js';
 import { useImage } from '../lib/useImage.js';
 import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
-import { drawScene } from '../lib/sceneDraw.js';
+import { drawSmooth } from '../lib/sceneSmooth.js';
+import { rateAt } from '../lib/replayPlan.js';
 import { yardX, MID_Y } from '../lib/fieldLayout.js';
 import { paceFor, shotsFor } from '../lib/pacing.js';
 import { whereTheyWere, rushTime } from '../lib/sceneRush.js';
@@ -108,7 +109,8 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       const { S: s, shots: sh } = ctl.current, c = clock.current; if (!s) return { x: yardX(50), y: MID_Y, zoom: 0.7 };
       const cp = c.phase === 'call' && live0.current?.callPose; if (cp) return callCam(cp);
       const hc = c.phase === 'cut' && HUDDLE_CUTS.has(cutRun.current?.kind) && huddleCam(live0.current || s); if (hc) return hc; const ic = /inj$/.test(c.phase) && injuryCam(live0.current, ctl.current.inj?.id); if (ic) return ic;   // the whiteout: tight on the visitors' huddle   // the close-up: the referee in the middle of the screen
-      return camTarget(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay });
+      const cut = c.cut; c.cut = false; if (cut) live0.current = seek(live0.current || s, c.rt);
+      return { ...camTarget(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay }), cut };
     },
     shake() {   // a loud house shakes the camera before the snap (the graphics don't shake, only the pulse meter)
       const { S: s, pz } = ctl.current, c = clock.current, hit = live0.current?.hit, n0 = performance.now();
@@ -119,7 +121,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
     },
     draw(ctx, cam) {
       const c = clock.current, now = performance.now(), { S: s, speed: sp, paused: p, shots: sh, pace: pc, sc } = ctl.current, dt = c.last ? Math.min(0.1, (now - c.last) / 1000) * sp : 0;
-      c.last = now; if (!s || !sh) { if (live0.current) drawScene(ctx, live0.current, cam, looks); return; }   // game over: everyone stays where the last play ended
+      c.last = now; if (!s || !sh) { if (live0.current) drawSmooth(ctx, live0.current, cam, looks, live0.current.t); return; }   // game over: everyone stays where the last play ended
       const next = (stung) => { if (ctl.current.inj && !c.injDone) { c.injDone = true; c.phase = 'toinj'; c.hold = 0; if (!stung) setSting((n) => n + 1); return; } c.t = 0; c.phase = 'live'; c.hold = 0; setI((n) => (n === ctl.current.i ? n + 1 : n)); };   // someone's hurt: the INJURY takeover first
       if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0) && !(ctl.current.kh && c.phase === 'live' && c.t >= 0.45 && c.t < s.T0 - 0.3)) {   // the booth can hold the snap (the play clock stops); a key play holds the huddle
         if ((c.phase === 'sting' || c.phase === 'replay') && !sh.replay) c.phase = 'live';   // jumped to a new play mid-replay (booth skip): pick the new one up live
@@ -130,8 +132,8 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         else if (c.phase === 'toinj' || c.phase === 'inj') { c.hold += dt / sp; c.t += dt; if (c.phase === 'toinj' && c.hold > STING_MID / 1000) { c.phase = 'inj'; c.hold = 0; } else if (c.phase === 'inj' && c.hold > INJ_LEN) { setSting((n) => n + 1); next(true); } }   // on him while he's down
         else if (c.phase === 'tocall') { c.hold += dt / sp; if (c.hold > STING_MID / 1000) { c.phase = 'call'; c.hold = 0; } }
         else if (c.phase === 'call') { c.hold += dt / sp; if (c.hold > CALL_LEN) { if (sh.replay) toReplay(); else { setSting((n) => n + 1); next(true); } } }
-        else if (c.phase === 'sting') { c.hold += dt; if (c.hold > STING_MID / 1000) { c.phase = 'replay'; c.rt = sh.replay.from; } }
-        else if (c.phase === 'replay') { c.rt += dt * sh.replay.speed; if (c.rt > sh.replay.to) { setSting((n) => n + 1); next(true); } }   // and the cut back
+        else if (c.phase === 'sting') { c.hold += dt; if (c.hold > STING_MID / 1000) { c.phase = 'replay'; c.rt = sh.replay.from; c.cut = true; } }
+        else if (c.phase === 'replay') { c.rt += dt * rateAt(sh.replay, c.rt); if (c.rt > sh.replay.to) { setSting((n) => n + 1); next(true); } }   // and the cut back
       }
       live0.current = seek(live0.current || s, c.phase === 'replay' ? c.rt : c.t);   // step the live play to now (a replay rewinds and replays it)
       const cs = ctl.current.call, R = live0.current.refs?.find((r) => r.code === 'R');
@@ -142,7 +144,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       if (sc?.type === 'fg' && c.tdAt == null && c.t >= s.tEnd - 0.15) c.tdAt = c.t;   // a good kick: right as it clears the bar
       if (td && c.tdAt == null && c.phase === 'live' && ((h && h.id === td.ids[0] && (way > 0 ? h.x > 100 : h.x < 0)) || c.t >= s.tEnd)) c.tdAt = c.t + (c.t >= s.tEnd ? 0 : 0.5);
       if (c.tdAt != null && !c.tdReal && c.t >= c.tdAt) c.tdReal = now;
-      drawScene(ctx, live0.current, cam, looks);
+      drawSmooth(ctx, live0.current, cam, looks, c.phase === 'replay' ? c.rt : c.t, c.phase === 'replay' ? sh.replay.who : null);
     },
   }), [looks]);
   const faces = key.faces(beat, play?.before.clock ?? 0, S?.T0 ?? 0), introNow = introCountdown(intros, i, clock.current, S, teams, done);

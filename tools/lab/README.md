@@ -19,3 +19,5 @@ Tackling and time to throw: `node tools/lab/contact.mjs 160`. Targets: 2.5 to 2.
 The coaches on their own: `node tools/lab/brain.mjs` puts a coach in dozens of situations and prints what he does and why.
 
 Screenshots: `npx vite --port 5199 --strictPort`, then `NODE_PATH=$(npm root -g) node tools/lab/shots_my_team.cjs '?demo=coach&step=2' 1200 o` or `shots_talks.cjs`.
+
+The Home screen's 7 plays: `node tools/lab/home_reel.mjs 450 list` invents two teams, plays 450 games and saves the best clip of each kind to `src/data/homePlays.json`. Only needed again if the engine changes a lot.

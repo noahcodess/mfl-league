@@ -14,13 +14,13 @@ const TOUR = ['wide', 'midfield', 'left', 'stands', 'right'];
 // shot: { from, to, k } runs a hands-off camera move instead (broadcast intros): no buttons, no dragging, and a screen 3x
 // (or 6x) the usual size so at the widest zoom every field pixel is exactly 2x2 (or 4x4) screen pixels and nothing shimmers.
 // crowd: 'normal', 'bloodbath', or a color every fan wears.
-// live: { target() -> camera spot, draw(ctx, cam), shake() -> { dx, dy } or null } lets a broadcast steer the camera and paint players over the field every frame.
+// live: { target() -> camera spot (plus k: how quickly it gets there, cut: jump there, free: it may look past the edge), draw(ctx, cam), shake() -> { dx, dy } or null } lets a broadcast steer the camera and paint players over the field every frame.
 export default function GameField({ team, look = {}, crowd = 'normal', shot = null, live = null }) {
   const liveRef = useRef(live); liveRef.current = live;
   const view = useRef(null);
   const world = useRef(null), base = useRef(null);
   const cam = useRef(shot?.from || SPOTS.wide.cam), target = useRef(shot?.to || SPOTS.wide.cam);
-  const [spot, setSpot] = useState('wide');
+  const drawn = useRef(0), [spot, setSpot] = useState('wide');
   const [demo, setDemo] = useState(false);
   const big = useMemo(() => (shotPixels() > 2880 ? 6 : live && shotPixels() <= VIEW_W * 2 ? 2 : 3), []); // eslint-disable-line react-hooks/exhaustive-deps -- a phone's live game doesn't draw pixels it can't show
   const teamLogo = useImage(team.logo), mfl = useImage(leagueLogo.light);
@@ -41,8 +41,9 @@ export default function GameField({ team, look = {}, crowd = 'normal', shot = nu
   useEffect(() => { // camera
     let raf, seen = performance.now();
     const paint = () => {
-      if (liveRef.current) target.current = clampCam(liveRef.current.target());
-      cam.current = glide(cam.current, target.current, liveRef.current ? 0.07 : shot?.k);
+      const now = performance.now(), n = Math.min(4, (now - (drawn.current || now - 16.7)) / 16.7), want = liveRef.current?.target(); drawn.current = now;   // n: how many 1/60ths since the last picture, so the camera is as quick on every screen
+      if (want) target.current = want.free ? want : clampCam(want);
+      cam.current = want?.cut ? target.current : glide(cam.current, target.current, want ? 1 - (1 - (want.k || 0.07)) ** n : shot?.k);   // cut: straight there
       if (view.current && world.current) {
         const ctx = view.current.getContext('2d'), sh = liveRef.current?.shake?.(), c = sh ? { ...cam.current, x: cam.current.x + sh.dx, y: cam.current.y + sh.dy } : cam.current;   // a loud crowd can shake the shot
         blit(ctx, world.current, c);

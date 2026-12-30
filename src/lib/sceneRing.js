@@ -6,6 +6,7 @@
 // Who wears the ring right now, or null.
 export function focusOf(S) {
   const t = S.t, b = S.ball, f = b.flight;
+  if (S.follow && S.by[S.follow]) return S.by[S.follow];                     // a replay is following him
   if (S.star && t >= S.star.at && !S.star.a.gone) return S.star.a;          // the defender who made the play
   if (b.holder?.code || f?.to?.code) return null;                            // an official has it (or it's on its way to him)
   if (f?.to && t >= Math.max(f.t0, f.t1 - 0.7)) return f.to;               // right before it gets to him

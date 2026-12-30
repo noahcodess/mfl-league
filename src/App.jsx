@@ -119,8 +119,8 @@ export default function App() {
   setViewer(step === 'ready' ? session.profile : null);   // before any screen renders, so cards know who's looking
   usePresenceHeartbeat(step === 'ready');
   useLeagueTick(reload);
-  const boot = !loaded || step === 'loading', screen = `${route.page}-${route.id || ''}-${route.page === 'control' ? '' : route.tab || ''}-${step}`;
-  if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} boot /></div>;   // nothing half-loaded ever shows
+  const boot = !loaded || step === 'loading', place = `${route.page}-${route.id || ''}`, screen = `${place}-${route.page === 'control' ? '' : route.tab || ''}-${step}`;
+  if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} page={place} boot /></div>;   // nothing half-loaded ever shows
   return (
     <div className={`app${inSandbox() ? ' sandbox' : ''}`} style={inSandbox() ? undefined : brandColors(myTeam)}>
       {!route.stage && <Header page={route.page} session={session} ready={step === 'ready'} live={live} />}
@@ -131,7 +131,7 @@ export default function App() {
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
       {step === 'ready' || session.status === 'out' ? <BirthdayShowGate version={version} reload={reload} /> : null}
-      {!route.stage && <LoadingScreen key="ld" screen={screen} />}
+      {!route.stage && <LoadingScreen key="ld" screen={screen} page={place} />}
       <main className="main"><div className="page" key={screen}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );
