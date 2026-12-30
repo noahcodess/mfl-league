@@ -1,34 +1,31 @@
+// The top bar, for whoever is looking. Everybody gets League and Live (its dot goes red only while a game or the draft is on). A fan gets Home and Log in, a coach gets My Team
+// in Home's place with his team's logo by his name (the MFL logo still takes him to Home), and the commissioner gets Home and his Desk. Phones: the tabs sit in their own row and always fit.
 import React from 'react';
 import { links } from '../lib/router.js';
-import { currentSeason, phaseName } from '../data/teams.js';
+import { currentSeason, phaseName, getTeam } from '../data/teams.js';
 import { leagueLogo } from '../data/logos.js';
 import { signOut } from '../data/session.js';
 import { useInbox } from '../data/inbox.js';
+import { useOnAir } from '../data/onAir.js';
 
-// Top bar: MFL logo, main navigation, live-data light, the inbox bell, the commissioner's TEST switch, and who's logged in.
+const LEAGUE = ['league', 'history', 'hall', 'rulebook', 'team'], LIVE = ['live', 'draft', 'freeAgents', 'game', 'coaching'];
+
 export default function Header({ page, session, ready, live }) {
-  const p = session.profile;
-  const isCommish = ready && (p?.role === 'commissioner' || p?.site_owner);
-  const myTeam = ready && p?.role === 'coach' && p.team_id;
-  const { unread } = useInbox(ready ? p?.user_id : null);
+  const p = ready ? session.profile : null, desk = p?.role === 'commissioner' || p?.site_owner, team = p?.role === 'coach' ? getTeam(p.team_id) : null, { unread } = useInbox(p?.user_id || null), air = useOnAir();
+  const tabs = [team ? { to: links.home, label: 'My Team', on: ['home', 'trades'].includes(page) } : { to: links.home, label: 'Home', on: ['home', 'welcome'].includes(page) }, { to: links.league, label: 'League', on: LEAGUE.includes(page) },
+    { to: links.live, label: 'Live', on: LIVE.includes(page), dot: true }, desk && { to: links.control, label: 'Commissioner\'s Desk', short: 'Desk', on: ['control', 'draftDesk', 'gameBooth'].includes(page) }].filter(Boolean);
   return (
-    <header className="header">
-      <a className="brand" href={links.home}><img src={leagueLogo.light} alt="" /><span>MFL</span></a>
-      <nav className="nav">
-        {myTeam && <a className={['home', 'trades'].includes(page) ? 'on' : ''} href={links.home}>My Team</a>}
-        {!myTeam && <a className={page === 'home' ? 'on' : ''} href={links.home}>Home</a>}
-        <a className={['league', 'history', 'hall', 'rulebook', 'team'].includes(page) ? 'on' : ''} href={links.league}>League</a>
-        <a className={`nav-live${['live', 'draft', 'freeAgents', 'game', 'coaching'].includes(page) ? ' on' : ''}`} href={links.live}><i className="live-pulse" />Live</a>
-        {isCommish && <a className={page === 'control' ? 'on' : ''} href={links.control}>Commissioner's Desk</a>}
-      </nav>
-      <div className="header-right">
-        <span className="season" title={live ? 'Live league data' : 'Offline copy of the league data'}>
-          <span className={`live-dot${live ? ' on' : ''}`} /> Season {currentSeason()} · {phaseName()}
-        </span>
-        {ready && <a className={`bell${page === 'inbox' ? ' on' : ''}`} href={links.inbox} title="Inbox">🔔{unread > 0 && <span className="bell-n">{unread > 9 ? '9+' : unread}</span>}</a>}
+    <header className="hd">
+      <a className="hd-brand" href={team ? links.welcome : links.home} aria-label="Home"><img src={leagueLogo.light} alt="" /></a>
+      <nav className="hd-nav" aria-label="Main">{tabs.map((t) => (
+        <a key={t.label} href={t.to} className={t.on ? 'on' : ''} aria-current={t.on ? 'page' : undefined}>{t.dot && <i className={air.on ? 'air' : ''} />}{t.short ? <><b className="hd-long">{t.label}</b><b className="hd-short">{t.short}</b></> : <b>{t.label}</b>}</a>
+      ))}</nav>
+      <div className="hd-right">
+        <span className="hd-when" title={live ? 'Live league data' : 'The league couldn\'t be reached, so this is a saved copy'}><b>Season {currentSeason()}</b><small>{phaseName()}{!live && <i>, saved copy</i>}</small></span>
+        {p && <a className={`hd-bell${page === 'inbox' ? ' on' : ''}`} href={links.inbox} title="Inbox" aria-label={unread ? `Inbox, ${unread} new` : 'Inbox'}>🔔{unread > 0 && <em>{unread > 9 ? '9+' : unread}</em>}</a>}
         {session.status === 'in' ? (
-          <span className="who">{p.site_owner && <span className="owner-tag" title={p.test_commish ? 'Testing: seeing the site as the commissioner' : session.unlocked ? 'Test mode: full commissioner powers' : 'Site owner: you can see everything, change nothing'}>{p.test_commish ? 'COMMISH · TEST' : session.unlocked ? 'OWNER · TEST' : 'OWNER'}</span>}<b>{p.username}</b><button className="btn small ghost" onClick={() => signOut(p.role === 'commissioner' && !p.test_commish)}>Log out</button></span>
-        ) : session.status === 'out' && <a className="btn small" href={links.login}>Log in</a>}
+          <span className="hd-me" title={p?.site_owner ? (p.test_commish ? 'Testing: seeing the site as the commissioner' : session.unlocked ? 'Test mode: full commissioner powers' : 'Site owner') : undefined}>{team && <img src={team.logo} alt="" />}<b>{session.profile?.username}</b><button type="button" onClick={signOut}>Log out</button></span>
+        ) : <a className="hd-login" href={links.login}>Log in</a>}
       </div>
     </header>
   );

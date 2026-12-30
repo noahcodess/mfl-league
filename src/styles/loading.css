@@ -1,0 +1,7 @@
+/* The loading screen (LoadingScreen): the page blurs behind the football, and clears as its pixels fly off. .ld-part: the small one inside a card or pop-up. */
+.ld { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #0d0806b8; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: ld-in .16s ease-out both; } .ld.first { animation: none; } .ld.boot { background: #0d0806; }
+.ld.out { pointer-events: none; background: #0d080600; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); transition: background .34s ease-out .06s, backdrop-filter .34s ease-out .06s, -webkit-backdrop-filter .34s ease-out .06s; }
+.ld-ball { width: 810px; height: 690px; max-width: none; image-rendering: pixelated; } .ld > .ld-ball { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); } @media (max-width: 640px), (max-height: 620px) { .ld-ball { width: 540px; height: 460px; } }
+.ld-part { display: grid; place-items: center; padding: 14px 0; } .ld-ball.small { width: 80px; height: 100px; } .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes ld-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ld.out { transition: none; } }

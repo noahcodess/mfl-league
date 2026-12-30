@@ -20,7 +20,7 @@ a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 /* Pixel font for titles only; small text uses a clean font so numbers and labels are easy to read. */
 /* The pixel font is rare on purpose: big page titles and the logo only. */
-h1, .brand { font-family: var(--pixel); letter-spacing: .4px; }
+h1{ font-family: var(--pixel); letter-spacing: .4px; }
 h2, h3 { font-family: var(--label); font-weight: 800; letter-spacing: .2px; }
 .badge, .count, .lvl, .pos, .btn { font-family: var(--label); font-weight: 700; letter-spacing: .2px; }
 body { font-variant-numeric: tabular-nums; }
@@ -32,21 +32,6 @@ h3 { font-size: 15px; margin: 0 0 12px; color: var(--gold); font-weight: 500; te
 .app { --brand-soft: color-mix(in srgb, var(--brand) 30%, var(--panel)); }
 
 /* Header */
-.header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: 8px 20px;
-  background: #120a06f0; border-bottom: 3px solid var(--brand); box-shadow: 0 3px 0 #000; backdrop-filter: blur(6px); }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 18px; font-weight: 600; }
-.brand:hover { text-decoration: none; }
-.brand img { width: 38px; height: 40px; image-rendering: pixelated; }
-.nav { display: flex; gap: 4px; }
-.nav a { color: var(--dim); padding: 7px 11px; font-family: var(--label); font-weight: 600; font-size: 14px; border: 2px solid transparent; }
-.nav a.on, .nav a:hover { color: var(--text); background: var(--panel2); border-color: var(--line); text-decoration: none; }
-.nav a.on { border-bottom-color: var(--brand); }
-.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.season { color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; }
-.live-dot { width: 8px; height: 8px; background: var(--faint); box-shadow: 0 0 0 2px #000; }
-.live-dot.on { background: var(--good); }
-.who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.who b { font-family: var(--label); font-weight: 700; }
 
 /* Panels, notices, layout */
 .page-head { margin-bottom: 16px; }
@@ -83,9 +68,9 @@ h3 { font-size: 15px; margin: 0 0 12px; color: var(--gold); font-weight: 500; te
 
 @media (max-width: 860px) {
   .two-col, .two-col.wide-left { grid-template-columns: 1fr; }
-  .season, .brand span { display: none; }
-  .header { gap: 8px 10px; padding: 8px 12px; flex-wrap: wrap; }
-  .header .nav { order: 3; width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .header-right { gap: 8px; }
+  
+  
+  
+  
   .sandbox-banner { position: static; }
 }

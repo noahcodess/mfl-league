@@ -38,6 +38,7 @@ import QuarterRecap from './QuarterRecap.jsx';
 import useBoothRemote from './useBoothRemote.js';
 import useCrowdSound from './useCrowdSound.js';
 import useKeyPlay from './useKeyPlay.js';
+import { QUICK_T0 } from '../lib/keyClock.js';
 import { KEY_DEMO } from '../data/keyPlayDemo.js';
 import KeyPlayTag from './KeyPlayTag.jsx';
 import GameControls from './GameControls.jsx';
@@ -68,9 +69,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const cuts = useMemo(() => cutPlan(game.plays, teams.home, kits, game.seed || 1), [teams.home, kits?.special, kits?.home?.name, game.plays]), shownCut = useRef(new Set()), cutRun = useRef(null);   // a cutscene, once per play it's planned for
   const intros = useMemo(() => (bc.bug === 'snf' ? introPlan(game.plays, cuts) : {}), [bc.bug, game.plays, cuts]);   // SNF's starting lineup showcases
   const play = game.plays[i], done = i >= game.plays.length, ending = done && !!finale, hud = HUDDLE_CUTS.has(cuts[i]), ix = intros[i];
+  const [quick, setQuick] = useState(null);   // the play they hurry out of the huddle for (a late key play call)
   const live0 = useRef(null);   // the play as it's being acted out right now (after the last one: frozen where it ended)
   const pace = useMemo(() => { const pc = play && { ...paceFor(play), tdNo: game.plays.slice(0, i).filter((p) => p.result.td).length }; if (pc && play.rush === 2 && !hud && !ix) { const from = whereTheyWere(live0.current, game.plays[i - 1]); return { ...pc, from, T0: Math.max(pc.T0, rushTime(play, from, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))))) }; }   // no huddle: they run up from where the last play left them
-    return pc && (hud || ix) ? { ...pc, T0: Math.max(pc.T0, ix ? INTRO_T0 : 5.4), huddleD: hud } : pc; }, [play, hud, ix]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (pc && quick === i) return { ...pc, T0: QUICK_T0, huddleD: hud };
+    return pc && (hud || ix) ? { ...pc, T0: Math.max(pc.T0, ix ? INTRO_T0 : 5.4), huddleD: hud } : pc; }, [play, hud, ix, quick]); // eslint-disable-line react-hooks/exhaustive-deps
    // a stadium cutscene: both teams in a real huddle; a showcase: room before the snap
   const S = useMemo(() => (play ? buildScene(play, lineupsAt(lineups, game.injuries, play.n), pace, game.seed || 1) : null), [play, lineups, pace, game.seed, game.injuries]), shots = useMemo(() => S && shotsFor(S, pace), [S, pace]);
   useEffect(() => { if (done) onDone?.(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -87,7 +90,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const fresh = i === 0 || i === marks.half || i === marks.ot;   // the scorebug builds in again for these kickoffs
   const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
   const go = (to) => setI((n) => (to < n ? (key.lock ? n : Math.max(0, to)) : key.stop(n, Math.min(to, game.plays.length))));   // next, back and every skip: a key play that's a coach's to call can't be skipped
-  const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput });   // a key play: the huddle holds while the coach picks
+  const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput, T0: S?.T0, onQuick: setQuick });   // a key play: the huddle holds while the coach picks
   const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, season: facts }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v) },
     read: () => boothSnapshot({ i, total: game.plays.length, play, b: beat, T0: S?.T0, faces, paused, speed, brk: brk?.kind || null, key, pre: g.pre, pace, intro: introNow, marks, playerOf, ended: `${teams.away.name} ${game.score.away}, ${teams.home.name} ${game.score.home}`, sound: sound ? snd.on : null,
       score: (beat.post ? play?.after?.score : play?.before.score) || game.score, to: { home: tos('home'), away: tos('away') },

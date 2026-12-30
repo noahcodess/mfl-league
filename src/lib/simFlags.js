@@ -12,11 +12,12 @@ const LINE = ['OT1', 'OG1', 'C', 'OG2', 'OT2'];
 const sloppy = (G, R) => LINE.map((k) => ({ p: G.O[k], v: val(G, G.O[k], 'discipline', 60) + R.int(0, 40) })).sort((a, b) => a.v - b.v)[0].p;
 
 // Before the snap. Returns null, or { name, on (player), side, yards } after writing it into the report.
-export function preSnapFlag(G, play) {
+// called: a coach's key play call is in, so the play clock can't run out on it.
+export function preSnapFlag(G, play, called = false) {
   const { R, s } = G, roll = R.r();
   if (owedFalseStart(G)) return crowdFalseStart(G, play);
-  if (roll > 0.0145) return crowdFlag(G, play);
-  if (roll >= 0.012) return delayOfGame(G, play, false);   // the play clock ran out on them
+  if (roll > 0.0145) return crowdFlag(G, play, called);
+  if (roll >= 0.012) return called ? null : delayOfGame(G, play, false);   // the play clock ran out on them
   const off = roll < 0.0095, p = off ? sloppy(G, R) : G.D[R.pick(['DE1', 'DE2', 'DT1', 'DT2', 'DL'])], side = off ? s.poss : G.defSide;
   const yards = off ? Math.min(5, Math.floor(s.ballOn / 2)) : Math.min(5, Math.floor((100 - s.ballOn) / 2)), name = off ? 'False start' : 'Offside';
   addEvent(play, 'flag', 0, { name, on: p.id, team: side, yards, accepted: true }); stat(play, p, 'pen'); stat(play, p, 'penyds', yards);
@@ -34,13 +35,13 @@ export function delayOfGame(G, play, crowd) {   // on the offense, 5 yards; the 
   return { name: 'Delay of game', on: qb, side: s.poss, yards, off: true };
 }
 const FS_RATE = 0.03;   // tuned so a sold-out house averages about one crowd false start a game
-function crowdFlag(G, play) {
+function crowdFlag(G, play, called) {
   const p = G.pul?.p || 0, { R, s } = G;
   if (p < 0.2) return null;
   const v = G.pul?.v || 0, full = (G.opts.crowd?.fill ?? 0.7) ** 6, r = R.r();   // a packed house rattles them far more than a half-empty one
   const fs = FS_RATE * p ** 0.4 * full * (v >= 88 ? 1.35 : v >= 72 ? 1.18 : 1), dog = 0.036 * p * p;   // DEAFENING and ELECTRIC: false starts come a bit easier
   if (r < fs) return crowdFalseStart(G, play);
-  if (r < fs + dog && !G.s.rush) return delayOfGame(G, play, true);
+  if (r < fs + dog && !G.s.rush && !called) return delayOfGame(G, play, true);
   return null;
 }
 function crowdFalseStart(G, play) {

@@ -26,6 +26,7 @@ export function parseHash(hash) {
   if (h === 'draft') return { page: 'draft' };
   if (h === 'trades') return { page: 'trades' };
   if (h === 'my-contracts' || h === 'my-locker') return { page: 'home', tab: 'overview' };   // My Team, at the contracts
+  if (h === 'welcome') return { page: 'welcome' };   // Home the way a fan sees it (a coach's Home is My Team; the logo brings him here)
   if (h.startsWith('my-')) return { page: 'home', tab: h.slice(3) };
   if (h === 'inbox') return { page: 'inbox' };
   if (h === 'draft-stage') return { page: 'draft', stage: true };
@@ -45,6 +46,7 @@ export function useHashRoute() {
 
 export const links = {
   home: '#home',
+  welcome: '#welcome',
   league: '#league',
   leagueTab: (tab) => (tab === 'overview' ? '#league' : `#league-${tab}`),
   history: '#history',

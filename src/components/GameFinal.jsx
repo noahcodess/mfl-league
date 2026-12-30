@@ -1,5 +1,6 @@
 // Below a final game: the Player of the Game (tap for his card), then the stat sheet in tabs: the score by quarter with the team totals, each team's
 // players, and the scoring plays.
+import { Loading } from './LoadingScreen.jsx';
 import React, { useMemo } from 'react';
 import Headshot from './Headshot.jsx';
 import StarRating from './StarRating.jsx';
@@ -18,7 +19,7 @@ const say = (feat) => feat.charAt(0) + feat.slice(1).toLowerCase();   // "3 TOUC
 export default function GameFinal({ game, home, away }) {
   const box = useGameBox(game.id, true, game.kind === 'preseason', home.id, away.id);
   const people = useMemo(() => Object.fromEntries(getAllPlayers().map((p) => [p.id, p])), []);
-  if (!box) return <p className="mt-none">Loading the stat sheet...</p>;
+  if (!box) return <Loading />;
   if (!box.result) return <p className="mt-none">No stats were saved for this game.</p>;
   const R = box.result, teams = { home, away }, side = (tid) => (tid === home.id ? 'home' : 'away');
   const potg = playerOfGame(box.rows, R.home_score > R.away_score ? home.id : away.id), star = potg && people[potg.player_id], team = potg && teams[side(potg.team_id)];

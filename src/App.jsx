@@ -25,6 +25,7 @@ import InboxPage from './pages/InboxPage.jsx';
 import TradeLauncher from './components/TradeLauncher.jsx';
 import PlayerCardHost from './components/PlayerCardHost.jsx';
 import { setViewer } from './data/viewer.js';
+import LoadingScreen from './components/LoadingScreen.jsx';
 import SandboxBanner from './components/SandboxBanner.jsx';
 import DraftAlert from './components/DraftAlert.jsx';
 import KeyPlayWatch from './components/KeyPlayWatch.jsx';
@@ -53,9 +54,10 @@ function Screen({ route, session, step, reload, keyState }) {
     return <CommissionerDeskPage canControl={p.role === 'commissioner' || session.unlocked} reload={reload} viewerKey={`${p.user_id}-${session.unlocked}`}
       accountsReadOnly={p.role !== 'commissioner' && !session.unlocked} testMode={p.site_owner && session.unlocked} section={route.tab} sub={route.sub} />;
   }
+  if (route.page === 'welcome') return <HomePage />;
   if (route.page === 'home') {
     const p = step === 'ready' ? session.profile : null;
-    return p?.role === 'coach' && p.team_id ? <MyTeamPage viewer={p} reload={reload} initialTab={route.tab} /> : <HomePage signedIn={!!p} />;
+    return p?.role === 'coach' && p.team_id ? <MyTeamPage viewer={p} reload={reload} initialTab={route.tab} /> : <HomePage />;
   }
   if (route.page === 'team') return <TeamPage teamId={route.id} viewer={step === 'ready' ? session.profile : null} />;
   if (route.page === 'draft') {
@@ -107,16 +109,18 @@ export default function App() {
   const route = useHashRoute();
   const session = useSession();
   const step = loginStep(session);
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(false), [loaded, setLoaded] = useState(false);   // loaded: the league (or the copy that ships with the site, if the database can't be reached) is in
   const [version, setVersion] = useState(0);
   const [keyState, setKeyState] = useState({});   // the coach's key plays right now (KeyPlayWatch)
   const reload = async () => { setLive(await loadLeague()); setVersion((v) => v + 1); };
-  useEffect(() => { loadLeague().then(setLive); }, []);
+  useEffect(() => { const slow = setTimeout(() => setLoaded(true), 10000); loadLeague().then((ok) => { setLive(ok); setLoaded(true); clearTimeout(slow); }); return () => clearTimeout(slow); }, []);
   useEffect(() => { const on = () => loadLeague().then(setLive); window.addEventListener('mfl-week-changed', on); return () => window.removeEventListener('mfl-week-changed', on); }, []);   // simming moved the week
   const myTeam = step === 'ready' && session.profile?.role === 'coach' ? getTeam(session.profile.team_id) : null;
   setViewer(step === 'ready' ? session.profile : null);   // before any screen renders, so cards know who's looking
   usePresenceHeartbeat(step === 'ready');
   useLeagueTick(reload);
+  const boot = !loaded || step === 'loading', screen = `${route.page}-${route.id || ''}-${route.page === 'control' ? '' : route.tab || ''}-${step}`;
+  if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} boot /></div>;   // nothing half-loaded ever shows
   return (
     <div className={`app${inSandbox() ? ' sandbox' : ''}`} style={inSandbox() ? undefined : brandColors(myTeam)}>
       {!route.stage && <Header page={route.page} session={session} ready={step === 'ready'} live={live} />}
@@ -127,7 +131,8 @@ export default function App() {
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
       {step === 'ready' || session.status === 'out' ? <BirthdayShowGate version={version} reload={reload} /> : null}
-      <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.page === 'control' ? '' : route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
+      {!route.stage && <LoadingScreen key="ld" screen={screen} />}
+      <main className="main"><div className="page" key={screen}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );
 }

@@ -1,43 +1,43 @@
+// Home: the league for a fan. Plays looping behind the name of the league, where the league is right now, the latest news and all 16 teams. (A coach's Home is My Team.)
 import React from 'react';
-import TeamWall from '../components/TeamWall.jsx';
-import ComingUp from '../components/ComingUp.jsx';
-import { getTeams, currentSeason, phaseName } from '../data/teams.js';
-import { useOpenTeams } from '../data/openTeams.js';
-import { leagueLogo } from '../data/logos.js';
+import HomeFilm from '../components/HomeFilm.jsx';
+import HomeNow from '../components/HomeNow.jsx';
+import BecomeCoach from '../components/BecomeCoach.jsx';
+import NewsRow from '../components/NewsRow.jsx';
+import { byNick } from '../components/TeamPicker.jsx';
+import { useTimeline } from '../data/leagueTimeline.js';
+import { useDraftLive } from '../data/draftRoom.js';
+import { useOnAir } from '../data/onAir.js';
+import { currentPhase, currentWeek, offseasonStep } from '../data/teams.js';
+import { liveStage } from '../lib/liveStage.js';
+import { nick } from '../lib/boothTips.js';
 import { links } from '../lib/router.js';
 
-// Front door for visitors: "Play MFL", how many teams are open, every team, and how to join.
-export default function HomePage({ signedIn }) {
-  const teams = getTeams();
-  const openIds = useOpenTeams();
+export default function HomePage() {
+  const stories = useTimeline(), draft = useDraftLive(0, 60000), air = useOnAir(), stage = liveStage({ phase: currentPhase(), step: offseasonStep(), draft, week: currentWeek() });
+  const news = (stories || []).filter((s) => s.big).concat((stories || []).filter((s) => !s.big)).slice(0, 5);
   return (
-    <div className="home">
-      <section className="hero">
-        <img className="hero-logo" src={leagueLogo.light} alt="MFL" />
-        <div className="hero-text">
-          <div className="hero-kicker">Season {currentSeason()} · {phaseName()}</div>
-          <h1 className="hero-title">PLAY MFL</h1>
-          <p className="hero-tag">A virtual football league. Real coaches, simulated games, streamed live every week.</p>
-          <div className="hero-open">
-            <span className="open-count">{openIds ? openIds.length : '…'}</span>
-            <span>{openIds && openIds.length === 1 ? 'team open' : 'teams open'}</span>
-          </div>
-          <div className="hero-actions">
-            {!signedIn && <a className="btn" href={links.login}>Coach log in</a>}
-            <a className="btn ghost" href={links.league}>Browse the league</a>
-          </div>
+    <div className="hm mt">
+      <section className="hm-hero">
+        <HomeFilm />
+        <BecomeCoach />
+        <div className="hm-say">
+          <h1>Minecraft<br />Football League</h1>
+          <p>16 teams, real coaches, and every game played out live.</p>
+          <div className="hm-go"><a className="hm-league" href={links.league}>Go to the league</a>{air.on && <a className="hm-watch" href={air.game ? links.game(air.game) : links.live}><i />{air.game ? 'A game is on' : 'The draft is on'}</a>}</div>
         </div>
       </section>
-      <ComingUp />
-      {!signedIn && <section className="card join">
-        <h3>How to join</h3>
-        <ol className="join-steps">
-          <li><b>Pick an open team</b><span>Any team tagged OPEN below is free to claim.</span></li>
-          <li><b>Ask the commissioner</b><span>Message him on Discord. He sends you a one-time passcode, and you make your own username and password with it.</span></li>
-          <li><b>Run your franchise</b><span>Set your depth chart, sign players, make trades and call key plays on game day.</span></li>
-        </ol>
-      </section>}
-      <TeamWall teams={teams} openIds={openIds} />
+      <HomeNow stage={stage} air={air.on} />
+      <div className="hm-two">
+        <section className="mt-sec">
+          <header><h2>📰 Latest news</h2><a className="mt-link see" href={links.leagueTab('news')}>All the news</a></header>
+          {news.length ? <ul className="nwss short">{news.map((s) => <NewsRow key={s.id} s={s} />)}</ul> : <p className="mt-none">{stories ? 'Quiet so far. Trades, signings and big moments show up here.' : 'Loading the news...'}</p>}
+        </section>
+        <section className="mt-sec">
+          <header><h2>🛡️ The teams</h2></header>
+          <nav className="hm-teams" aria-label="Teams">{byNick().map((t) => <a key={t.id} href={links.team(t.id)} title={t.name} style={{ '--c': t.color }}><img src={t.logo} alt="" /><b>{nick(t)}</b></a>)}</nav>
+        </section>
+      </div>
     </div>
   );
 }

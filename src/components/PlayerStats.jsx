@@ -1,3 +1,4 @@
+import { Loading } from './LoadingScreen.jsx';
 import React from 'react';
 import { usePlayerSeasonStats } from '../data/playerStats.js';
 import { currentSeason } from '../data/teams.js';
@@ -18,7 +19,7 @@ const quick = (s) => GROUPS.filter(([, has]) => has(s)).map(([, , cols]) => cols
 
 export default function PlayerStats({ player }) {
   const data = usePlayerSeasonStats(player.id, currentSeason());
-  if (!data) return <p className="dim">Loading stats...</p>;
+  if (!data) return <Loading />;
   if (!data.games.length) return <p className="dim pstats-none">📊 No games played yet this season.</p>;
   const s = data.total, groups = GROUPS.filter(([, has]) => has(s));
   return (

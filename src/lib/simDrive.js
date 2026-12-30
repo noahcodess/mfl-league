@@ -82,7 +82,7 @@ export function scrimmage(G) {
   const call = called || offenseCall(G), def = defenseCall(G, call); if (called) play.coachCall = true;
   const pul = G.pul = pulseNow(G, call);   // how loud the house is for this snap (Stadium Pulse): the crowd sees the punt team coming on
   if (mine?.kind === 'delay') play.coachDelay = true;   // the play clock ran out on the coach's key play: 5 yards, and the bot calls the next snap
-  const pre = play.coachDelay ? delayOfGame(G, play, false) : preSnapFlag(G, play);
+  const pre = play.coachDelay ? delayOfGame(G, play, false) : preSnapFlag(G, play, !!mine?.play);
   if (pre) { // five yards and replay the down
     if (pre.off) { s.ballOn -= pre.yards; s.toGo += pre.yards; } else { s.ballOn += pre.yards; s.toGo -= pre.yards; if (s.toGo <= 0) { s.down = 1; s.toGo = Math.min(10, 100 - s.ballOn); play.result.firstDown = true; } }
     s.running = false; play.result.endOn = s.ballOn; stampPulse(G, play, pul); return log(G, play, 0);

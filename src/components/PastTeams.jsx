@@ -1,3 +1,4 @@
+import { Loading } from './LoadingScreen.jsx';
 import React from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { usePlayerHistory, DEAL_SOURCE } from '../data/playerHistory.js';
@@ -30,7 +31,7 @@ function stretches(stints, moves, player) {
 // seasons and team, how he got there, his deal and his age then.
 export default function PastTeams({ player }) {
   const history = usePlayerHistory(player);
-  if (!history) return <p className="dim">Loading his history...</p>;
+  if (!history) return <Loading />;
   const { segs, older } = stretches(history.stints, history.moves, player), d = history.drafted, ageAt = (s) => (player.age != null ? player.age - (currentSeason() - s) : null);
   const items = segs.map((g) => {
     const team = getTeam(g.teamId) || { name: g.teamId, code: g.teamId }, a = ageAt(g.from), b = ageAt(g.to);

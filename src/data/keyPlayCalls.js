@@ -5,6 +5,7 @@ import { db } from './supabase.js';
 import { DEMO } from './demo.js';
 import { KEY_DEMO, demoRpc } from './keyPlayDemo.js';
 import { steady } from '../lib/steadyTimer.js';
+import { GRACE } from '../lib/keyClock.js';
 import { keyPlayKeys, TEST_MOMENTS } from '../lib/keyPlays.js';
 
 const LIVE = !DEMO || KEY_DEMO;
@@ -27,10 +28,10 @@ const demoState = () => { const moment = TEST_MOMENTS[Number(demoKey) || 0]; ret
 // The coach's side, wherever he is on the site. Returns { live, game, off, misses, key: { n, moment, options, ends }, pick(play), opt(off) }.
 export function useMyKeyPlay(on) {
   const [st, setSt] = useState({ live: false }), done = useRef(new Set()), kick = useRef(null);
-  const take = useCallback((d) => {   // ends: the deadline on this device's own clock (the server sends seconds left)
+  const take = useCallback((d) => {   // ends: the deadline on this device's own clock (the server sends seconds left, plus a moment of grace he never sees)
     const k = d?.key && !done.current.has(`${d.game}-${d.key.n}`) ? d.key : null;
     setSt((was) => (!k && was.key && !done.current.has(`${was.game}-${was.key.n}`) && (was.key.sent || Date.now() > was.key.ends - 1500) ? { ...d, game: was.game, key: was.key }   // just called or just ran out: leave the "play called" note up
-      : { ...d, key: k && (was.key?.n === k.n && was.game === d.game ? was.key : { ...k, ends: Date.now() + k.left * 1000 }) }));
+      : { ...d, key: k && (was.key?.n === k.n && was.game === d.game ? was.key : { ...k, ends: Date.now() + (k.left - GRACE) * 1000 }) }));
   }, []);
   useEffect(() => {
     if (!on) { setSt({ live: false }); return undefined; }

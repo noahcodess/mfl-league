@@ -1,3 +1,4 @@
+import { Loading } from './LoadingScreen.jsx';
 import React from 'react';
 import AttributeBars from './AttributeBars.jsx';
 import { usePlayerAttributes } from '../data/attributes.js';
@@ -8,7 +9,7 @@ import { STYLES } from '../lib/attributeDefs.js';
 // tags, then every rating as one thin row.
 export default function PlayerSkills({ player, potential }) {
   const { ratings, peaks, ceilings, style, rank, loaded } = usePlayerAttributes(player, potential);
-  if (!loaded) return <p className="dim">Loading skills...</p>;
+  if (!loaded) return <Loading />;
   if (!ratings) return null;
   const { strengths, weaknesses } = strengthsAndWeaknesses(player.position, ratings);
   return (
