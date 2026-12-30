@@ -18,7 +18,6 @@
 .cu-clock { font-family: var(--label); font-weight: 900; font-size: 20px; color: var(--gold); }
 .cu-clock.soon { color: #ff6b4a; animation: blink 1.4s ease-in-out infinite; }
 .career-tag { background: var(--good); color: #000; font-weight: 800; font-size: 11px; padding: 1px 6px; }
-.sched-seasons { max-width: 320px; margin-bottom: 8px; }
 
 /* Commissioner desk window: plain and technical on purpose */
 .desk-page { padding: 12px; font-size: 13px; }

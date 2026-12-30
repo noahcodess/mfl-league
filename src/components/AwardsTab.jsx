@@ -2,6 +2,7 @@
 // add to; only each list's top 3 are finalists. Plus how long last season's awards stay on the League tab. The numbers'
 // lists save themselves until he edits one; after that his order stands until he hits "Use the numbers".
 import React, { useEffect, useState } from 'react';
+import Menu from './Menu.jsx';
 import AwardList from './AwardList.jsx';
 import CeremonyDesk from './CeremonyDesk.jsx';
 import { AWARDS } from '../lib/awardRank.js';
@@ -51,13 +52,13 @@ export default function AwardsTab({ canControl }) {
   const change = (key, list, ed) => { setData((d) => ({ ...d, lists: { ...d.lists, [key]: list }, edited: { ...d.edited, [key]: ed } })); saveAward(season, key, list, ed).catch((e) => setErr(e.message)); };
   const poolFor = (a) => (!data?.pool ? [] : POOL[a.key] ? data.pool[POOL[a.key]] : a.kind === 'team' ? data.pool.team : a.kind === 'game' ? data.pool.game : data.pool.player);
   return (
-    <div className="aw-tab">
+    <div className="aw-tab ofc-panel"><header><h2>Season awards</h2></header><div className="ofc-body">
       <div className="aw-bar">
-        <label>Season <select value={season} onChange={(e) => setSeason(Number(e.target.value))}>{Array.from({ length: currentSeason() }, (_, k) => currentSeason() - k).map((s) => <option key={s} value={s}>Season {s}</option>)}</select></label>
-        <label>Show the award race on the League tab <select value={until} disabled={!canControl} onChange={(e) => { const w = Number(e.target.value); setUntil(w); setAwardsUntil(w).catch((x) => setErr(x.message)); }}>{UNTIL.map(([w, t]) => <option key={w} value={w}>{t}</option>)}</select></label>
-        <button className="btn small ghost" onClick={() => load()}>↻ Recalculate</button>
+        <Menu label="Season" value={season} options={Array.from({ length: currentSeason() }, (_, k) => currentSeason() - k).map((x) => ({ value: x, label: `Season ${x}` }))} onPick={setSeason} />
+        <label>Show last season's awards on the League tab <Menu label="Until" value={until} disabled={!canControl} options={UNTIL.map(([w, l]) => ({ value: w, label: l }))} onPick={(w) => { setUntil(w); setAwardsUntil(w).catch((x) => setErr(x.message)); }} /></label>
+        <button className="ofc-btn" onClick={() => load()}>Recalculate</button>
       </div>
-      <p className="dim aw-intro">The numbers rank a top 5 for each award; the top 3 are the finalists (shaded), and only they are ever shown. Drag rows (or use ▲▼) to reorder; to bring someone else in, 🔄 Replace #4 or #5. Tap ❓ for how each one is calculated.</p>
+      <p className="dk-tip aw-intro">The stats pick a top 5 for each award, and the top 3 are the finalists. Drag to change the order, or swap #4 or #5 for someone else.</p>
       {data?.pool && <CeremonyDesk season={season} state={cer} lists={data.lists} canControl={canControl} reload={async () => setCv((n) => n + 1)}
         due={season === currentSeason() && ceremonyTime(games, null, currentWeek())} />}
       {err && <p className="error">{err}</p>}
@@ -67,6 +68,6 @@ export default function AwardsTab({ canControl }) {
             onChange={(list, ed) => change(a.key, list, ed)} onReset={() => change(a.key, data.calc[a.key], false)} />)}
         </div>
       )}
-    </div>
+    </div></div>
   );
 }

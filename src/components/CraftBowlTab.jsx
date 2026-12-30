@@ -5,7 +5,7 @@ import { useCraftBowlPlans, randomizePlan, AHEAD } from '../data/craftBowlPlans.
 import { useStadiums } from '../data/stadiums.js';
 import { getTeams, currentSeason } from '../data/teams.js';
 
-// Commissioner's Desk → Craft Bowl: this season's and the next 6 Craft Bowls as tiles. Tap one to edit its logo, colors and
+// Commissioner's Desk → Games → Craft Bowls: this season's and the next 6 Craft Bowls as tiles. Tap one to edit its logo, colors and
 // stadium. The dice spins the tile through stadium names (fast, then slowing) and lands on the server's pick.
 export default function CraftBowlTab({ canControl }) {
   const plans = useCraftBowlPlans(), stadiums = useStadiums();
@@ -29,7 +29,7 @@ export default function CraftBowlTab({ canControl }) {
   });
   return (
     <div className="cb-tab">
-      <p className="dim">🏆 The next {AHEAD} Craft Bowls plus this season's. Each one: logo, colors (the playoff bracket wears them), a stadium and a network. A stadium can't host again within 3 seasons, and a network can't air it two seasons in a row.</p>
+      <p className="dk-tip">This season's Craft Bowl and the ones after it. A stadium can't host again within 3 seasons, and a network can't air it two seasons in a row.</p>
       <div className="cb-grid">
         {list.map((p) => <CraftBowlTile key={p.season} plan={p} stadiums={stadiums} on={plan?.season === p.season} onClick={() => setSel(p.season)}
           rolling={roll.season === p.season} shown={roll.season === p.season ? roll.shown : undefined} />)}

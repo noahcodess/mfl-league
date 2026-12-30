@@ -19,9 +19,9 @@ export function usePreseason(teamId) {
   const todo = [
     !made && { text: `Make the Season ${currentSeason()} schedule`, note: '96 games in one click', to: links.deskSchedule },
     made && !one.some((g) => g.prime) && { text: 'Pick who plays in prime time', note: 'One button does every week', to: links.deskSchedule },
-    !start && { text: 'Put a date on Week 1', note: 'Schedule, League calendar', to: links.deskSchedule },
-    { text: 'Go over the league rules and settings', note: 'Offseason tab', to: links.deals },
-    { text: 'Start the season', note: made ? 'Run Training camp when you\'re ready' : 'The schedule has to be made first', to: links.deals },
+    !start && { text: 'Put a date on Week 1', note: 'Games, Dates', to: links.desk('dates') },
+    { text: 'Go over the league rules and settings', note: 'Settings', to: links.desk('settings') },
+    { text: 'Start the season', note: made ? 'On your Desk when you\'re ready' : 'The schedule has to be made first', to: links.control },
   ].filter(Boolean);
   return { pre, played: pre.filter((g) => g.status === 'final').length, made, start, startText: start && whenText(start), opener, todo };
 }

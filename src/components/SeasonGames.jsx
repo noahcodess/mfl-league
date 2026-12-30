@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
 import GameOdds from './GameOdds.jsx';
-import { useSeasonGames, setWeekOrder, setGameTime, setGameWindow, swapWeeks, WINDOWS } from '../data/games.js';
-import { currentSeason } from '../data/teams.js';
+import Menu from './Menu.jsx';
+import { OfficePanel } from './OfficeKit.jsx';
+import { WINDOW_OPTIONS } from '../data/preseason.js';
+import { useSeasonGames, setWeekOrder, setGameTime, setGameWindow, swapWeeks } from '../data/games.js';
+import { currentSeason, currentWeek } from '../data/teams.js';
 import { generateSeasonSchedule, bestGamesToPrimetime } from '../data/scheduleMaker.js';
 const toInput = (iso) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
-// Commissioner's Desk → Schedule → Regular season games. Generate the 96 games (12 each: 7 conference, 5 other, 6 home),
+// Commissioner's Desk → Games → Regular season. Generate the 96 games (12 each: 7 conference, 5 other, 6 home),
 // then shape each week: drag games into order, send the best matchups to prime time, pick each game's broadcast window
 // (Thursday/Saturday/Sunday/Monday night or day games), set kickoff times, or swap whole weeks. Every game shows its rating and each team's chance to win.
 export default function SeasonGames({ canControl }) {
   const season = currentSeason();
   const [version, setVersion] = useState(0);
-  const [week, setWeek] = useState(1);
+  const [week, setWeek] = useState(Math.min(12, currentWeek() || 1));
   const [drag, setDrag] = useState(null);
   const [error, setError] = useState('');
   const all = useSeasonGames(season, version);
@@ -25,16 +28,16 @@ export default function SeasonGames({ canControl }) {
   // Best game of each week → Sunday night, next → Monday night, then Thursday and Saturday night; rivalries count as better.
   const bestFirst = () => act(() => bestGamesToPrimetime(season, games));
 
-  if (!games) return <p className="dim">Loading the schedule...</p>;
+  if (!games) return <p className="ofc-none">Loading the schedule...</p>;
   if (!games.length) {
     return (
-      <section className="card sg-empty">
-        <h3>🏈 Season {season} regular season</h3>
-        <p>No schedule yet. The generator makes 96 games: every team plays <b>12</b> (<b>7</b> in its conference, <b>5</b> against the other), <b>6 home and 6 away</b>, once a week for 12 weeks. Teams with a better record last season lean toward playing each other.</p>
-        <ConfirmButton className="btn big" label="🎲 Generate the schedule" disabled={!canControl} title={`Generate the Season ${season} schedule?`} yes="Generate"
-          text="Every coach gets a notice. You can regenerate any time before a game is played." onConfirm={() => act(generate)} />
-        {error && <p className="form-error">{error}</p>}
-      </section>
+      <div className="ofc-now hot dk-now"><div>
+        <h3>There's no Season {season} schedule yet</h3>
+        <p>One click makes all 96 games: 12 for every team, 6 at home and 6 away, 7 of them inside its conference. Better teams play each other a bit more.</p></div>
+        <div className="ofc-acts"><ConfirmButton className="ofc-main" label="Make the schedule" disabled={!canControl} title={`Make the Season ${season} schedule?`} yes="Make it"
+          text="Every coach gets a notice. You can regenerate any time before a game is played." onConfirm={() => act(generate)} /></div>
+        {error && <p className="ofc-err">{error}</p>}
+      </div>
     );
   }
   const wk = games.filter((g) => g.week === week);
@@ -46,20 +49,15 @@ export default function SeasonGames({ canControl }) {
     act(() => setWeekOrder(season, week, ids));
   };
   return (
-    <div className="season-games">
-      <div className="sg-tools">
-        <button className="btn small" disabled={!canControl} onClick={bestFirst}>⭐ Best matchups to prime time (every week)</button>
-        {!played && <ConfirmButton className="btn small ghost" label="🎲 Regenerate" disabled={!canControl} title="Throw this schedule out and make a new one?" yes="Regenerate"
-          text="All kickoff times and Thursday picks are lost." onConfirm={() => act(generate)} />}
-        <span className="dim">The best games land late in the week: Sunday night, then Monday night. Drag games to reorder a week by hand.</span>
+    <OfficePanel title={`Week ${week}`} note={`${wk.filter((g) => g.status === 'final').length} of ${wk.length} played`}>
+      <div className="dk-weeks" role="group" aria-label="Week">{Array.from({ length: 12 }, (_, i) => <button key={i} type="button" aria-label={`Week ${i + 1}`} aria-pressed={week === i + 1} className={`${week === i + 1 ? 'on' : ''}${currentWeek() === i + 1 ? ' now' : ''}`} onClick={() => setWeek(i + 1)}>{i + 1}</button>)}</div>
+      <div className="dk-tools">
+        <ConfirmButton className="ofc-btn" label="Best games to prime time" disabled={!canControl} title="Put the best games in prime time, every week?" yes="Do it" text="Each week's best game goes to Sunday night, the next one to Monday night, then Thursday and Saturday. It replaces the shows you picked by hand." onConfirm={bestFirst} />
+        {week > 1 && <button type="button" className="ofc-btn" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week - 1)).then(() => setWeek(week - 1))}>Swap with week {week - 1}</button>}
+        {week < 12 && <button type="button" className="ofc-btn" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week + 1)).then(() => setWeek(week + 1))}>Swap with week {week + 1}</button>}
+        {!played && <ConfirmButton className="ofc-btn" label="Make a new schedule" disabled={!canControl} title="Throw this schedule out and make a new one?" yes="Make a new one" text="Every kickoff time and show you picked is lost." onConfirm={() => act(generate)} />}
       </div>
-      <div className="sg-weeks">{Array.from({ length: 12 }, (_, i) => <button key={i} className={week === i + 1 ? 'on' : ''} onClick={() => setWeek(i + 1)}>W{i + 1}</button>)}</div>
-      <div className="sg-weekhead">
-        <h3>Week {week}</h3>
-        {week > 1 && <button className="btn small ghost" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week - 1)).then(() => setWeek(week - 1))}>⬆ Swap with week {week - 1}</button>}
-        {week < 12 && <button className="btn small ghost" disabled={!canControl} onClick={() => act(() => swapWeeks(season, week, week + 1)).then(() => setWeek(week + 1))}>⬇ Swap with week {week + 1}</button>}
-      </div>
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="ofc-err">{error}</p>}
       <ol className="sg-list">
         {wk.map((g) => (
           <li key={g.id} draggable={canControl} onDragStart={() => setDrag(g.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => drop(g.id)}
@@ -67,16 +65,14 @@ export default function SeasonGames({ canControl }) {
             <span className="sg-grip" title="Drag to reorder">⠿</span>
             <GameOdds game={g} />
             <span className="sg-controls">
-              <select value={g.prime || ''} disabled={!canControl} onChange={(e) => act(() => setGameWindow(g.id, e.target.value))} title="Broadcast window">
-                <option value="">📺 Pick a broadcast window</option>
-                {WINDOWS.map(([k, label, net]) => <option key={k} value={k}>{label}{net ? ` (${net})` : ' (FOX/CBS)'}</option>)}
-              </select>
-              <input type="datetime-local" value={toInput(g.starts_at)} disabled={!canControl}
+              <Menu label="Broadcast" value={g.prime || ''} disabled={!canControl} options={WINDOW_OPTIONS} onPick={(v) => act(() => setGameWindow(g.id, v))} />
+              <input type="datetime-local" aria-label="Kickoff" value={toInput(g.starts_at)} disabled={!canControl}
                 onChange={(e) => act(() => setGameTime(g.id, e.target.value ? new Date(e.target.value).toISOString() : null))} />
             </span>
           </li>
         ))}
       </ol>
-    </div>
+      <p className="dk-tip">Drag a game by its dots to change the order.</p>
+    </OfficePanel>
   );
 }

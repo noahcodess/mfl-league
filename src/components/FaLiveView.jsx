@@ -40,7 +40,7 @@ export default function FaLiveView({ viewer, canControl }) {
         </div>
         <FaStages market={market} picked={round} onPick={(r) => { setRound(r); document.getElementById('fa-signed')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
       </header>
-      {canControl && <div className="needs"><ul><li><a href={links.deals}><span>{market.over ? 'Every round is done. Move on when you\'re ready' : `Run round ${market.round + 1} from the Commissioner's Desk`}</span><small>{market.over ? 'Next: the draft' : `${plural(Object.keys(market.bids).length, 'player')} with bids`}</small></a></li></ul></div>}
+      {canControl && <div className="needs"><ul><li><a href={links.control}><span>{market.over ? 'Every round is done. Move on when you\'re ready' : `Run round ${market.round + 1} from the Commissioner's Desk`}</span><small>{market.over ? 'Next: the draft' : `${plural(Object.keys(market.bids).length, 'player')} with bids`}</small></a></li></ul></div>}
       {team && !market.over && <div className="needs"><ul><li><a href={go}><b>{n}</b><span>{n ? `of your ${market.offers_max ?? n} bids ${n === 1 ? 'is' : 'are'} out` : 'bids out. Nobody knows you\'re interested yet'}</span>{n > 0 && <small>{top ? `Leading on ${top}` : 'Not leading on anybody'}</small>}</a></li></ul></div>}
       {hot.length > 0 && !market.over && (
         <section className="mt-sec">

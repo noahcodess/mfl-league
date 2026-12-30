@@ -10,6 +10,5 @@ body:has(.app.sandbox) { background-image: radial-gradient(#ffffff08 1px, transp
 .step-live.real { background: #3a1010; color: var(--bad); }
 .step-live.test { background: #10301e; color: #8ff0b4; }
 
-/* Commissioner's Desk → Test mode */
-.test-status.on { border-color: #2fbf71; }
+
 .ct-row { display: flex; flex-wrap: wrap; gap: 10px; }

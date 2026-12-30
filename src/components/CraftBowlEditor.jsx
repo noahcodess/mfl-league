@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Menu from './Menu.jsx';
 import { prepareLogo } from '../lib/logoCheck.js';
 import { getTeams } from '../data/teams.js';
 import { savePlan, uploadPlanLogo, openStadiums, roman, CB_NETWORKS, takenNetworks, setPlanNetwork } from '../data/craftBowlPlans.js';
@@ -25,30 +26,26 @@ export default function CraftBowlEditor({ plan, plans, stadiums, canControl, onR
   const changed = JSON.stringify({ ...draft, network: null }) !== JSON.stringify({ ...plan, network: null });
   return (
     <section className="card cb-edit" style={{ '--cb1': draft.primary, '--cb2': draft.secondary }}>
-      <h3>🏆 Craft Bowl {roman(plan.season)} <small className="dim">Season {plan.season}</small></h3>
+      <h3>Craft Bowl {roman(plan.season)} <small className="dim">Season {plan.season}</small></h3>
       <div className="cb-fields">
-        <label className="cb-field"><span>🖼️ Logo</span>
-          <input type="file" accept="image/*" disabled={!canControl} onChange={pickFile} />
-          {draft.logo && <button type="button" className="btn ghost small" disabled={!canControl} onClick={() => { setFile(null); set('logo', null); }}>✕ Remove</button>}
-        </label>
+        <div className="cb-field"><span>🖼️ Logo</span>
+          <label className={`btn small${canControl ? '' : ' disabled'}`}>Upload a picture<input hidden type="file" accept="image/*" disabled={!canControl} onChange={pickFile} /></label>
+          {draft.logo && <button type="button" className="btn ghost small" disabled={!canControl} onClick={() => { setFile(null); set('logo', null); }}>Remove</button>}
+        </div>
         <label className="cb-field"><span>🎨 Primary</span><input type="color" value={draft.primary} disabled={!canControl} onChange={(e) => set('primary', e.target.value)} /><code>{draft.primary}</code></label>
         <label className="cb-field"><span>🎨 Secondary</span><input type="color" value={draft.secondary} disabled={!canControl} onChange={(e) => set('secondary', e.target.value)} /><code>{draft.secondary}</code></label>
-        <label className="cb-field cb-where-pick"><span>📍 Stadium</span>
-          <select value={draft.stadium || ''} disabled={!canControl || rolling} onChange={(e) => set('stadium', e.target.value || null)}>
-            <option value="">Pick a stadium</option>
-            {teams.map((t) => <option key={t.id} value={t.id} disabled={!open.has(t.id)}>{stadiums[t.id]?.name || t.name} ({t.code}){open.has(t.id) ? '' : ' · hosted within 3 seasons'}</option>)}
-          </select>
-          <button type="button" className={`btn cb-dice${rolling ? ' spin' : ''}`} disabled={!canControl || rolling} onClick={roll} title="Pick a random stadium (follows the 3-season rule)">🎲 Randomize</button>
-        </label>
-        <label className="cb-field"><span>📺 Network</span>
-          <select value={plan.network || ''} disabled={!canControl} onChange={(e) => e.target.value && pickNet(e.target.value)}>
-            {!plan.network && <option value="">Pick a network</option>}
-            {CB_NETWORKS.map(([k, name]) => <option key={k} value={k} disabled={taken.includes(k) && k !== plan.network}>{name}{taken.includes(k) ? ' · has the season before or after' : ''}</option>)}
-          </select>
-        </label>
+        <div className="cb-field cb-where-pick"><span>📍 Stadium</span>
+          <Menu label="Stadium" value={draft.stadium || ''} disabled={!canControl || rolling} onPick={(v) => set('stadium', v || null)}
+            options={[{ value: '', label: 'Pick a stadium' }, ...teams.map((t) => ({ value: t.id, label: stadiums[t.id]?.name || t.name, color: t.color, off: !open.has(t.id), note: open.has(t.id) ? t.code : 'Hosted lately' }))]} />
+          <button type="button" className={`btn cb-dice${rolling ? ' spin' : ''}`} disabled={!canControl || rolling} onClick={roll} title="Pick a random stadium (follows the 3-season rule)">Randomize</button>
+        </div>
+        <div className="cb-field"><span>📺 Network</span>
+          <Menu label="Network" value={plan.network || ''} disabled={!canControl} onPick={(v) => v && pickNet(v)}
+            options={[...(plan.network ? [] : [{ value: '', label: 'Pick a network' }]), ...CB_NETWORKS.map(([k, name]) => ({ value: k, label: name, off: taken.includes(k) && k !== plan.network, note: taken.includes(k) ? 'Season before or after' : undefined }))]} />
+        </div>
       </div>
       <div className="cb-save">
-        <button className="btn" disabled={!canControl || busy || rolling || !changed} onClick={save}>{busy ? 'Saving…' : '💾 Save'}</button>
+        <button className="btn" disabled={!canControl || busy || rolling || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
         {changed && <button className="btn ghost" onClick={() => { setDraft(plan); setFile(null); }}>Undo</button>}
         {msg && <span className={msg.startsWith('⚠️') ? 'warn' : 'good'}>{msg}</span>}
       </div>

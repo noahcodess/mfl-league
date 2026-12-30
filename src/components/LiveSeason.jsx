@@ -29,7 +29,7 @@ export default function LiveSeason({ preview, canControl, teamId }) {
             <h1>Week {n}</h1>
             <p className="fhero-line">{line}</p>
             {!here && <button className="mt-go" onClick={() => setSel(null)}>Back to Week {season.current}</button>}
-            {here && canControl && !preview && all > 0 && done === all && <a className="mt-go" href={links.deskSchedule}>Go to the next week</a>}
+            {here && canControl && !preview && all > 0 && done === all && <a className="mt-go" href={links.control}>Go to the next week</a>}
           </div>
           <WeekFeature week={week} teamId={teamId} />
         </div>

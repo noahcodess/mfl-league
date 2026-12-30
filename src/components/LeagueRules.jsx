@@ -1,47 +1,38 @@
+// The Commissioner's Desk → Settings → League rules: only what he can change, one line each. How the rules work is in the Rulebook.
 import React, { useState } from 'react';
+import { OfficePanel, OfficeSwitch } from './OfficeKit.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
-import MoraleRules from './MoraleRules.jsx';
-import DripRules from './DripRules.jsx';
-import { GROWTH_RULES } from '../lib/growthRules.js';
 import { useLeagueNumbers, setLeagueNumber } from '../data/schedule.js';
 import { currentSeason } from '../data/teams.js';
+import { links } from '../lib/router.js';
 
-// Commissioner's Desk → Offseason → League rules: growth, when regression starts, the aging rules in plain words, special teams injuries, morale, and drip.
+// key, name, what it does, default, unit, lowest, highest
+const NUMBERS = [
+  ['regression_from_season', 'Older players start slipping', 'The first season players 25 and up can lose stars on their birthday.', 8, 'season', 1, 99],
+  ['trade_request_angry_pct', 'Angry players ask for a trade', 'The chance an angry player asks out while trading is open.', 90, '%', 0, 100],
+  ['trade_request_unhappy_pct', 'Unhappy players ask for a trade', 'The same, for a player who\'s only unhappy.', 15, '%', 0, 100],
+  ['drip_cooldown', 'Wait between gear changes', 'How long a player waits before his gear or number can change again.', 2, 'weeks', 0, 12],
+];
+
 export default function LeagueRules({ canControl }) {
-  const [version, setVersion] = useState(0);
-  const nums = useLeagueNumbers(['regression_from_season', 'special_teams_injuries'], version), kicks = Number(nums?.special_teams_injuries ?? 0) === 1;
-  const [draft, setDraft] = useState('');
-  const from = nums?.regression_from_season ?? 8;
-  const value = draft === '' ? from : Number(draft);
+  const [version, setVersion] = useState(0), [draft, setDraft] = useState({}), nums = useLeagueNumbers([...NUMBERS.map(([k]) => k), 'special_teams_injuries'], version), kicks = Number(nums?.special_teams_injuries ?? 0) === 1, again = () => setVersion((v) => v + 1);
+  if (!nums) return <p className="ofc-none">Loading the rules...</p>;
   return (
-    <div className="rules">
-      <section className="card">
-        <h3>📈 Growth</h3>
-        <ul className="rules-list">{GROWTH_RULES.map(([icon, who, text]) => <li key={who}>{icon} <b>{who}</b> {text}</li>)}</ul>
-      </section>
-      <section className="card">
-        <h3>📉 Regression</h3>
-        <ul className="rules-list">
-          <li><b>25:</b> a bit under 40% slip half a star (backups and weaker players more, starters and stars less). The ones who don't slip still get +1 star.</li>
-          <li><b>26:</b> most slip (about 8 in 10), at least half a star. Stars hold on more often.</li>
-          <li><b>27:</b> everyone slips. Never more than 2 stars below their best; most end up 1 to 1.5 down.</li>
-          <li>Lost stars show in <span className="bad">red</span>. A 26 who drops a full star on a small contract is twice as likely to retire early.</li>
-        </ul>
-        <div className="rules-row">
-          <label>Regression starts at the Season <input type="number" min="1" max="99" value={value} disabled={!canControl} onChange={(e) => setDraft(e.target.value)} /> birthday</label>
-          <ConfirmButton className="btn small" label="Save" disabled={!canControl || value === from} title={`Start regression at the Season ${value} birthday?`} yes="Save"
-            text={value > currentSeason() ? `No one regresses until Season ${value}. Good for easing the league in.` : 'Players regress at the next Birthday & Farewell.'}
-            onConfirm={async () => { await setLeagueNumber('regression_from_season', value); setDraft(''); setVersion((v) => v + 1); }} />
-        </div>
-        <p className="dim">Heads up: the league has a big group of 26 year olds right now, so the first regression birthday hits hard (most current 5★ players slip). Starting a season later spreads it out.</p>
-      </section>
-      <section className="card">
-        <h3>Injuries on special teams</h3>
-        <p>{kicks ? 'Players can get hurt on kickoffs, punts, returns and field goals.' : 'Nobody can get hurt on kickoffs, punts, returns, field goals or extra points.'}</p>
-        <div className="rules-row"><button type="button" className="btn small" role="switch" aria-checked={kicks} disabled={!canControl || !nums} onClick={async () => { await setLeagueNumber('special_teams_injuries', kicks ? 0 : 1); setVersion((v) => v + 1); }}>{kicks ? 'Turn injuries off' : 'Turn injuries on'}</button></div>
-      </section>
-      <MoraleRules canControl={canControl} />
-      <DripRules canControl={canControl} />
-    </div>
+    <OfficePanel title="League rules" tools={<a className="dk-link" href={links.rulebook}>Open the Rulebook</a>}>
+      <ul className="dk-rules">
+        {NUMBERS.map(([k, name, help, def, unit, min, max]) => {
+          const cur = nums[k] ?? def, val = draft[k] ?? cur, bad = val === '' || Number(val) < min || Number(val) > max, early = k === 'regression_from_season' && Number(val) <= currentSeason();
+          return (
+            <li key={k}>
+              <span><b>{name}</b><small>{help}</small></span>
+              <label><input type="number" min={min} max={max} aria-label={name} value={val} disabled={!canControl} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))} /> {unit}</label>
+              <ConfirmButton className="ofc-main" label="Save" disabled={!canControl || bad || Number(val) === cur} title={`${name}: ${unit === 'season' ? `Season ${val}` : `${val}${unit === '%' ? '%' : ` ${unit}`}`}?`} yes="Save" text={early ? 'Players can slip at the very next birthday step.' : 'It counts from now on.'}
+                onConfirm={async () => { await setLeagueNumber(k, Number(val)); setDraft((d) => ({ ...d, [k]: undefined })); again(); }} />
+            </li>
+          );
+        })}
+      </ul>
+      <OfficeSwitch on={kicks} disabled={!canControl} label="Injuries on kicks" help={kicks ? 'Players can get hurt on kickoffs, punts, returns and field goals.' : 'Nobody gets hurt on kickoffs, punts, returns, field goals or extra points.'} onChange={async (v) => { await setLeagueNumber('special_teams_injuries', v ? 1 : 0); again(); }} />
+    </OfficePanel>
   );
 }

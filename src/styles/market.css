@@ -3,10 +3,6 @@
 
 .deal-kind { font-family: var(--label); font-weight: 700; font-size: 12px; padding: 0 5px; margin-left: 4px; border: 1px solid #000; background: var(--panel); color: var(--dim); }
 .deal-kind.free_agency { background: #10263a; color: #8ac8ff; }
-.fa-pips { display: flex; gap: 6px; margin: -4px 0 10px; }
-.fa-pips span { width: 26px; height: 8px; background: var(--panel2); border: 2px solid #000; }
-.fa-pips span.done { background: var(--good); }
-.fa-pips span.now { background: var(--gold); animation: blink 1.4s ease-in-out infinite; }
 
 .board { margin: 12px 0; padding: 10px; background: var(--panel); border: 2px solid #000; }
 .board-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }

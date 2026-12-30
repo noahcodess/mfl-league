@@ -18,7 +18,7 @@ export default function InviteModal({ invite, onClose }) {
         <li>They enter this passcode once.</li>
         <li>They make their own username and password and use those from then on.</li>
       </ol>
-      <p className="secret-warn">This is the only time the passcode is shown. It works once and expires {shortDate(invite.expires_at)}. Lost it? Cancel it below and make a new one.</p>
+      <p className="secret-warn">This is the only time the passcode is shown. It works once and expires {shortDate(invite.expires_at)}. Lost it? Cancel it from the coach list and make a new one.</p>
       <div className="modal-actions"><button className="btn" onClick={onClose}>Done</button></div>
     </Modal>
   );

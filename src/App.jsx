@@ -51,7 +51,7 @@ function Screen({ route, session, step, reload, keyState }) {
     const p = session.profile;
     if (p.role !== 'commissioner' && !p.site_owner) return <div className="notice bad">Commissioner only.</div>;
     return <CommissionerDeskPage canControl={p.role === 'commissioner' || session.unlocked} reload={reload} viewerKey={`${p.user_id}-${session.unlocked}`}
-      accountsReadOnly={p.role !== 'commissioner' && !session.unlocked} testMode={p.site_owner && session.unlocked} initialTab={route.tab} />;
+      accountsReadOnly={p.role !== 'commissioner' && !session.unlocked} testMode={p.site_owner && session.unlocked} section={route.tab} sub={route.sub} />;
   }
   if (route.page === 'home') {
     const p = step === 'ready' ? session.profile : null;
@@ -127,7 +127,7 @@ export default function App() {
       <TradeLauncher myTeamId={myTeam?.id} />
       <PlayerCardHost viewer={step === 'ready' ? session.profile : null} />
       {step === 'ready' || session.status === 'out' ? <BirthdayShowGate version={version} reload={reload} /> : null}
-      <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
+      <main className="main"><div className="page" key={`${route.page}-${route.id || ''}-${route.page === 'control' ? '' : route.tab || ''}-${step}`}><Screen route={route} session={session} step={step} reload={reload} keyState={keyState} /></div></main>
     </div>
   );
 }

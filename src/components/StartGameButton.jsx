@@ -17,7 +17,7 @@ export default function StartGameButton({ startsAt, now, onStart, gate }) {
         <Modal onClose={() => !busy && setAsk(false)} className="confirm-modal">
           <h2>{ready ? 'Start the game' : '⚠️ Start the game early?'}</h2>
           {!ready && <p>{at ? "You're more than 10 minutes away from the start time." : "This game doesn't have a start time yet."} Your league mates may not know the game is on.
-            {at ? '' : ' Set a start time in Commissioner’s Desk → Schedule so everyone gets a countdown.'}</p>}
+            {at ? '' : ' Set a start time in Commissioner’s Desk → Games so everyone gets a countdown.'}</p>}
           {err && <p className="notice bad">{err}</p>}
           <div className="confirm-actions"><button className="btn ghost" disabled={busy} onClick={() => setAsk(false)}>Cancel</button><button className="btn" disabled={busy} onClick={go}>{busy ? 'Starting...' : 'Start the game'}</button></div>
         </Modal>

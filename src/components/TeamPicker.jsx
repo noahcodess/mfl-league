@@ -6,6 +6,11 @@ import { links } from '../lib/router.js';
 
 export const byNick = () => [...getTeams()].sort((a, b) => nick(a).localeCompare(nick(b)) || a.name.localeCompare(b.name));
 
+// The team you looked at last (this browser), so the Teams button drops you back there. First time ever: the first one in the bar.
+const SEEN = 'mfl-last-team';
+export const seeTeam = (id) => { try { localStorage.setItem(SEEN, id); } catch { /* no storage: always the first team */ } };
+export const lastTeam = () => { let id = null; try { id = localStorage.getItem(SEEN); } catch { /* same */ } return getTeams().some((t) => t.id === id) ? id : byNick()[0]?.id; };
+
 export default function TeamPicker({ teamId }) {
   return (
     <div className="tmb">

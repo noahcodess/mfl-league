@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Modal from './Modal.jsx';
 import { inSandbox, enterSandbox, exitSandbox } from '../data/sandbox.js';
 
-// The TEST mode switch (only in Commissioner's Desk → Test), with a warning before turning it on or off.
+// The TEST mode switch (only in Commissioner's Desk → Settings), with a warning before turning it on or off.
 export default function SandboxButton({ onChanged, label }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);

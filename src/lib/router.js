@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 
-// Tiny hash router: '' = home, '#league', '#history' (League History), '#hall' (Hall of Fame), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk; '#console' redirects to its Accounts tab).
+// Shortcuts to a spot inside one of the Desk's sections (sub: the tab in it). 'accounts' and 'schedule' are the names older notices link to.
+const DESK = { deals: { tab: 'trades', sub: 'deals' }, requests: { tab: 'trades', sub: 'requests' }, dates: { tab: 'games', sub: 'dates' }, preseason: { tab: 'games', sub: 'preseason' }, playoffs: { tab: 'games', sub: 'playoffs' }, bowls: { tab: 'games', sub: 'bowls' }, accounts: { tab: 'coaches' }, schedule: { tab: 'games' }, offseason: { tab: 'overview' }, draft: { tab: 'settings', sub: 'draft' }, test: { tab: 'settings', sub: 'test' } };
+
+// Tiny hash router: '' = home, '#league', '#history' (League History), '#hall' (Hall of Fame), '#rulebook', '#team-<id>' = roster, '#game-<id>' = a game, '#coaching' = your coaching room, '#free-agents', '#login', '#control' (Commissioner's Desk, '#control-<section>' for its sections).
 export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
-  if (h === 'teams') return { page: 'team' };   // League → Teams: pick one
+  if (h === 'teams') return { page: 'team' };   // League → Teams: the team you looked at last
   if (h.startsWith('team-')) return { page: 'team', id: h.slice(5) };
   if (h === 'booth') return { page: 'gameBooth', stage: true };   // the booth for whatever game is on (to keep open in another browser)
   if (h.startsWith('game-booth-')) return { page: 'gameBooth', id: h.slice(11), stage: true };   // the commissioner's Broadcast Booth window
@@ -12,12 +15,8 @@ export function parseHash(hash) {
   if (h.startsWith('coaching-')) return { page: 'coaching', id: h.slice(9) };
   if (h === 'live') return { page: 'live' };
   if (h === 'login') return { page: 'login' };
-  if (h === 'control') return { page: 'control' };
-  if (h === 'control-accounts') return { page: 'control', tab: 'accounts' };
-  if (h === 'control-deals') return { page: 'control', tab: 'offseason' };   // the deals waiting for approval
-  if (h === 'control-schedule') return { page: 'control', tab: 'schedule' };
-  if (h === 'control-trades') return { page: 'control', tab: 'trades' };
-  if (h === 'control-awards') return { page: 'control', tab: 'awards' };
+  if (h === 'control') return { page: 'control', tab: 'overview' };
+  if (h.startsWith('control-')) return { page: 'control', ...DESK[h.slice(8)] || { tab: h.slice(8) } };   // a section of the Commissioner's Desk
   if (h === 'league') return { page: 'league', tab: 'overview' };
   if (h.startsWith('league-')) return { page: 'league', tab: h.slice(7) };   // League → Standings, Stats, Players, News
   if (h === 'history') return { page: 'history' };
@@ -58,6 +57,7 @@ export const links = {
   live: '#live',
   login: '#login',
   control: '#control',
+  desk: (section) => `#control-${section}`,
   accounts: '#control-accounts',
   awards: '#control-awards',
   deals: '#control-deals',

@@ -9,10 +9,6 @@
 .grating.great { background: #b8860b; color: #000; } .grating.good { background: #2e7d4f; } .grating.okay { background: #3d4a5c; }
 .grating.bad { background: #4a3a3a; color: #ccc; } .grating.blowout { background: #7a1f2b; }
 
-.sg-tools, .sg-weekhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .sg-weekhead h3 { margin: 0 8px 0 0; }
-.sg-weeks { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
-.sg-weeks button { padding: 6px 10px; background: var(--panel2); border: 2px solid #000; color: var(--text); font-weight: 800; cursor: pointer; }
-.sg-weeks button.on { background: var(--gold); color: #000; }
 .sg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: slot; }
 .sg-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--panel2); border: 2px solid #000; counter-increment: slot; animation: tab-in .25s ease-out both; }
 .sg-list li::before { content: counter(slot); width: 22px; color: var(--dim); font-weight: 800; text-align: center; }
@@ -20,7 +16,6 @@
 .sg-list li.prime { background: linear-gradient(90deg, #1b1840, var(--panel2)); } .sg-list li.dragging { opacity: .4; }
 .sg-grip { cursor: grab; color: var(--dim); font-size: 18px; user-select: none; }
 .sg-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .sg-controls input { max-width: 210px; }
-.sg-empty p { max-width: 640px; } .sg-empty .btn.big { font-size: 18px; padding: 12px 22px; }
 
 @media (max-width: 640px) {
 
