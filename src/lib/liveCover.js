@@ -20,9 +20,10 @@ export function setCover(w, press = {}) {
       const r = O[j.man]; if (!w.runners.includes(r)) { d.job = { zone: [6, r.y0 * 0.4], free: true }; setZone(w, d, eye, 0); continue; }   // his man stayed in to block: he helps in the middle
       const cov = w.r(d, 'man_cover', 50) * 0.7 + w.r(d, 'agility', rec) * 0.3, rt = w.r(r, 'route_running', 55) * 0.75 + w.r(r, 'agility', 60) * 0.25;
       d.man = r; d.lag = clamp(0.195 + (rt - cov) / 88 + feel * 0.065 + R.gauss(0, 0.05), 0.05, 0.6); d.lev = d.key.startsWith('CB') ? -Math.sign(r.y0 || 1) * (R.chance(0.65) ? 1 : -1) : Math.sign(-r.y0 || 1);
+      d.soft = press[k] ? 0 : clamp((r.top - d.top) * 1.5 + (def.shade === j.man ? 0.5 * (def.wary || 0) : 0), 0, 2.6);   // he knows who's faster than him: he gives ground and turns to run sooner
       if (press[k]) jam(w, r, d);
       d.brain = manUp;
-    } else { if (j.star) d.job = { ...j, on: G.O.star === 'WR2' ? 'WR2' : 'WR1' }; setZone(w, d, eye, zone ? feel : 0); }
+    } else { if (j.star) d.job = { ...j, on: def.shade || (G.O.star === 'WR2' ? 'WR2' : 'WR1'), lean: 9 }; else if (j.free && def.shade) d.job = { ...j, on: def.shade, lean: 8 * (def.wary || 0) }; setZone(w, d, eye, zone ? feel : 0); }   // the safety cheats toward the man they're worried about
   }
 }
 export const presses = (w, k, cb) => w.jobs?.[k]?.man && w.G.R.chance(clamp((w.r(cb, 'press', 50) - 56) / 60, 0.04, 0.45));
@@ -37,12 +38,12 @@ function manUp(d, w) {
   const lag = d.lag + (d.pressed === 'beat' && t < 1.6 ? 0.16 : 0), [x, y, vx, vy] = past(r, lag), cush = d.x - r.x, help = w.jobs.SS?.free && !w.D.SS.job?.man;
   const guess = 0.75, px = x + vx * lag * guess, py = y + vy * lag * guess;
   if (r.x < 0.5 && r.key === 'RB') { d.doing = 'shuffle'; steer(d, 2.2, py + clamp(vy * 0.35, -2, 2), 0.9, true); return; }   // the back hasn't come out yet: mirror him, don't chase him into the pocket
-  if (cush > 2.4 && r.route?.i === 0 && !d.turned) {   // backing up in front of him, square, giving his cushion away slowly
-    d.doing = vx > 1.5 ? 'backpedal' : 'shuffle'; steer(d, d.x + 3, py + d.lev * 0.4, clamp((vx - (cush - 2.4) * 0.5) / d.top, 0.06, 0.68)); return;
+  const near = 2.4 + (d.soft || 0); if (cush > near && r.route?.i === 0 && !d.turned) {   // backing up in front of him, square, giving his cushion away slowly
+    d.doing = vx > 1.5 ? 'backpedal' : 'shuffle'; steer(d, d.x + 3, py + d.lev * 0.4, clamp((vx - (cush - near) * 0.5) / d.top, 0.06, 0.72)); return;
   }
   d.turned = true;
   // hip to hip: on top of him with nobody deep behind him, even with him when there's help. If he's beaten he chases for all he's worth
-  const over = cush > -0.4 && vx > 3 ? (help ? 0.6 : 1.2) : 0.15, beat = cush < -1.2 && vx > 5 ? 0.28 : 0.18;
+  const over = cush > -0.4 && vx > 3 ? (help ? 0.6 : 1.2) + (d.soft || 0) * 0.5 : 0.15, beat = cush < -1.2 && vx > 5 ? 0.28 : 0.18;
   steer(d, px + over + vx * beat, py + d.lev * 0.6 + vy * beat, 1);
 }
 

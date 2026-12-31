@@ -2,6 +2,7 @@
 // insider (his own team, the commissioner, his scouts) also sees his price and what he cares about.
 import React from 'react';
 import MoraleBox from './MoraleBox.jsx';
+import CutPlayer from './CutPlayer.jsx';
 import { contractOf, yearsLeft, isExpiring } from '../data/contracts.js';
 import { maxAge } from '../data/players.js';
 import { currentSeason, resignOpen } from '../data/teams.js';
@@ -40,7 +41,7 @@ function Next({ player, potential, insider, traits }) {
 
 // What matters to him, most to least, and how hard he bargains.
 function Cares({ player, traits }) {
-  const t = traits || traitsFor(player), list = [['Money', t.money], ['Playing time', t.playingTime], ['A winning coach', t.legacy]].sort((a, b) => b[1] - a[1]);
+  const t = traits || traitsFor(player), list = [['Money', t.money], ['Playing time', t.playingTime], ['Winning', t.legacy]].sort((a, b) => b[1] - a[1]);
   const deal = t.greed >= 1.1 ? 'Wants every dollar.' : t.greed <= 0.95 ? 'Will take a little less.' : 'Asks for a fair price.';
   return (
     <section>
@@ -51,7 +52,7 @@ function Cares({ player, traits }) {
   );
 }
 
-export default function ContractTab({ player, potential, insider, traits }) {
+export default function ContractTab({ player, potential, insider, traits, onDone }) {
   const next = marketValue(player) != null && !(player.age >= maxAge() && yearsLeft(player) > 0);   // a last-season player has no next deal
   return (
     <div className="ct">
@@ -60,6 +61,7 @@ export default function ContractTab({ player, potential, insider, traits }) {
       {next && insider && <Cares player={player} traits={traits} />}
       {player.notes.length > 0 && <ul className="pcard-flags">{player.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
       <MoraleBox player={player} />
+      <CutPlayer player={player} onDone={onDone} />
     </div>
   );
 }

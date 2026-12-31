@@ -22,6 +22,7 @@ import './styles/header.css';
 import './styles/calendar.css';
 import './styles/trades.css';
 import './styles/coaches.css';
+import './styles/coachCard.css';
 import './styles/draft.css';
 import './styles/draftShow.css';
 import './styles/live.css';

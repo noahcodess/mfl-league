@@ -8,6 +8,8 @@ import FaStages from '../components/FaStages.jsx';
 import FaClock from '../components/FaClock.jsx';
 import BidRows from '../components/BidRows.jsx';
 import BidTeams from '../components/BidTeams.jsx';
+import CoachMarket from '../components/CoachMarket.jsx';
+import Switch from '../components/Switch.jsx';
 import CheckLine from '../components/CheckLine.jsx';
 import PosFilter from '../components/PosFilter.jsx';
 import { getFreeAgents, getPlayers } from '../data/players.js';
@@ -24,8 +26,9 @@ const holes = (teamId) => { const mine = getPlayers(teamId); return new Set(SPOT
 // Every unsigned player (highest rated first, equal ones in a fresh random order each visit so it never hints at who's secretly good; tap a column to sort it). While free agency
 // is on this is the bidding room: the rounds, the coach's own bids and where they stand, then the market with what each player wants from
 // this team and who's after him. Potential is never a column: a coach only knows it for the few players he scouted.
+// The other side of the switch is coach free agency (#free-agents-coaches, #my-fa-coaches).
 export default function FreeAgentsPage({ viewer }) {
-  const [pos, setPos] = useState('ALL'), [only, setOnly] = useState(false), [open, setOpen] = useState(null), [offer, setOffer] = useState(null), [version, setVersion] = useState(0);
+  const [who, setWho] = useState(() => (window.location.hash.endsWith('-coaches') ? 'coaches' : 'players')), [pos, setPos] = useState('ALL'), [only, setOnly] = useState(false), [open, setOpen] = useState(null), [offer, setOffer] = useState(null), [version, setVersion] = useState(0);
   const viewerKey = viewer ? `${viewer.user_id}-${viewer.team_id}-${viewer.role}` : null, potentials = usePotentials(viewerKey && `${viewerKey}-${version}`), market = useFaMarket();
   const myTeam = viewer?.role === 'coach' && viewer.team_id ? getTeam(viewer.team_id) : null, scouts = useMyScouts(myTeam ? viewerKey : null, version), scouted = scouts?.scouted || [], live = market && !market.over;
   const bump = () => { setVersion((v) => v + 1); refreshMarket().catch(() => null); };
@@ -39,6 +42,9 @@ export default function FreeAgentsPage({ viewer }) {
     : live ? '' : p.previousTeamId ? `Was with the ${getTeam(p.previousTeamId)?.nickname || p.previousTeamId}` : p.nationality && p.nationality !== 'USA' ? `From ${p.nationality}` : '');
   return (
     <div className="mt market" style={myTeam ? { '--tc': myTeam.color, '--ta': myTeam.accent, '--team': myTeam.color, '--team-accent': myTeam.accent } : undefined}>
+      <Switch label="Free agents" value={who} onChange={setWho} options={[['players', 'Players'], ['coaches', 'Coaches']]} />
+      {who === 'coaches' && <CoachMarket viewer={viewer} />}
+      {who === 'players' && <>
       {market && <div className="froom"><FaStages market={market} />{live && <FaClock market={market} />}</div>}
       {market && myTeam && <BidRows market={market} team={myTeam} onOpen={setOffer} />}
       <section className="mt-sec">
@@ -47,6 +53,7 @@ export default function FreeAgentsPage({ viewer }) {
         <PlayerTable key={`${pos}${only}`} players={shown} jersey={FA_JERSEY} onOpen={tap} shuffle size={!live} extra={extra} sub={sub}
           tags={live && myTeam ? (p) => <button type="button" className={`row-btn${mine.has(p.id) ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOffer(p); }}>{market.shut(p.id) ? 'Closed' : mine.has(p.id) ? 'Your bid' : 'Bid'}</button> : null} />
       </section>
+      </>}
       {open && (
         <PlayerModal player={open} team={{ ...FA_JERSEY, name: 'Free agent' }} myTeamId={myTeam?.id} canSeePotential={pot != null} potential={pot ?? null} onClose={() => setOpen(null)}
           extra={myTeam && scouts && <div className="fa-card-acts"><ScoutButton player={open} left={scouts.fa} scouted={scouted.includes(open.id)} known={pot != null} onScouted={bump} /></div>} />

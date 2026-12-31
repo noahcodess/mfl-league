@@ -88,7 +88,7 @@ function Screen({ route, session, step, reload, keyState }) {
   if (route.page === 'rulebook') return <RulebookPage />;
   if (route.page === 'freeAgents') {
     const p = step === 'ready' ? session.profile : null;
-    return p?.role === 'coach' && p.team_id ? <Redirect to={links.myTab('fa')} /> : <FreeAgentsPage viewer={p} />;   // a coach has it in My Team
+    return p?.role === 'coach' && p.team_id ? <Redirect to={links.myTab(window.location.hash.endsWith('-coaches') ? 'fa-coaches' : 'fa')} /> : <FreeAgentsPage viewer={p} />;   // a coach has it in My Team
   }
   if (route.page === 'game') {
     const p = step === 'ready' ? session.profile : null;
@@ -119,6 +119,7 @@ export default function App() {
   setViewer(step === 'ready' ? session.profile : null);   // before any screen renders, so cards know who's looking
   usePresenceHeartbeat(step === 'ready');
   useLeagueTick(reload);
+  useEffect(() => { window.addEventListener('mfl-league-changed', reload); return () => window.removeEventListener('mfl-league-changed', reload); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const boot = !loaded || step === 'loading', place = `${route.page}-${route.id || ''}`, screen = `${place}-${route.page === 'control' ? '' : route.tab || ''}-${step}`;
   if (boot) return <div className="app"><LoadingScreen key="ld" screen={screen} boot /></div>;   // nothing half-loaded ever shows
   return (

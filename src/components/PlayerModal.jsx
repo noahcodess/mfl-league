@@ -55,7 +55,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
         <Tabs look="line" tabs={[
           { key: 'skills', label: 'Skills', render: () => <PlayerSkills player={player} potential={canSeePotential ? potential : null} /> },
           ...(player.teamId ? [{ key: 'stats', label: 'Stats', render: () => <PlayerStats player={player} /> }, ...(drip ? [{ key: 'drip', label: 'Drip', render: () => <DripTab player={player} /> }] : [])] : []),
-          ...(gone ? [] : [{ key: 'contract', label: player.teamId ? 'Contract & mood' : 'Contract', render: () => <ContractTab player={player} potential={canSeePotential ? potential : null} insider={canSeePotential} traits={traits} /> }]),
+          ...(gone ? [] : [{ key: 'contract', label: player.teamId ? 'Contract & mood' : 'Contract', render: () => <ContractTab player={player} potential={canSeePotential ? potential : null} insider={canSeePotential} traits={traits} onDone={onClose} /> }]),
           { key: 'past', label: 'History', render: () => <PlayerHistory player={player} /> },
         ]} />
     </Modal>

@@ -49,8 +49,8 @@ export function pursue(w, d) {
   const c = w.carrier; if (!c) return; const t = w.t;
   if (d.off === c.off) return;
   if (d.bite > t && d.x > 1) { d.doing = 'shuffle'; steer(d, d.x - 0.4, d.y + clamp(c.y - d.y, -1, 1) * 0.5, 0.3); return; }
-  const g = gap(c, d), iq = d.iq ||= 0.62 + 0.4 * skill(w.r(d, 'pursuit', 58), 40, 92); let s = Math.min(1.6, g / d.top);
-  for (let i = 0; i < 2; i++) s = Math.min(1.7, Math.hypot(c.x + c.vx * s * iq - d.x, c.y + c.vy * s * iq - d.y) / d.top);
+  const g = gap(c, d), iq = d.iq ||= 0.62 + 0.4 * skill(w.r(d, 'pursuit', 58), 40, 92), far = 1.1 + d.iq * 1.9; let s = Math.min(far, g / d.top);   // far: how many seconds ahead he can see it, so he takes a deep enough angle on a man who's faster than him
+  for (let i = 0; i < 3; i++) s = Math.min(far, Math.hypot(c.x + c.vx * s * iq - d.x, c.y + c.vy * s * iq - d.y) / d.top);
   let x = c.x + c.vx * s * iq, y = clamp(c.y + c.vy * s * iq, -WIDE, WIDE);
   const ahead = (d.x - c.x) * w.dir, last = ahead > 3 && !w.list.some((o) => o !== d && o.off === d.off && o.down <= t && !o.tie && (o.x - d.x) * w.dir > 0.5);
   if (last && ahead > 4.5) { x = Math.max(x * w.dir, (d.x - 1.5 * w.dir) * w.dir) * w.dir; steer(d, x + (g < 9 ? 1.2 * w.dir : 0), y, g > 12 ? 0.55 : 0.8); return; }   // stays over the top until he can close

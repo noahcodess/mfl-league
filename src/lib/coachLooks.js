@@ -1,5 +1,5 @@
 // What a coach can wear (6 shirts, 6 pants, a color palette, sunglasses) and how a coach looks by default.
-// The face is generated like a player's (seeded by team) unless the commissioner set it; the outfit starts in team colors.
+// The face is generated like a player's (seeded by who he is, so it goes with him to a new team) unless the commissioner set it; the outfit starts in team colors.
 import { looksFor } from './portraitLooks.js';
 import { seeded } from './seed.js';
 
@@ -10,8 +10,7 @@ export const OUTFIT_COLORS = ['#1b1b1f', '#f2f2f2', '#7d838c', '#1f2f5c', '#2f6f
   '#5d4037', '#c8b48a', '#3a4a2a', '#0f4c5c'];
 
 export function coachLooks(coach, team) {
-  const face = looksFor({ id: `coach-${coach.team_id || coach.teamId}`, nationality: 'USA' });
-  const r = seeded(`coach-outfit-${coach.team_id || coach.teamId}`);
+  const who = coach.looks?.seed || coach.coach_id || coach.team_id || coach.teamId, face = looksFor({ id: `coach-${who}`, nationality: 'USA' }), r = seeded(`coach-outfit-${who}`);   // his own face, wherever he coaches
   const outfit = {
     shirt: SHIRTS[r(SHIRTS.length)][0], shirtColor: team?.color || '#1f2f5c',
     pants: ['khakis', 'slacks', 'sweats', 'jeans'][r(4)], pantsColor: ['#c8b48a', '#1b1b1f', '#7d838c', '#1f2f5c'][r(4)],

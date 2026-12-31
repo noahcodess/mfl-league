@@ -1,5 +1,5 @@
 // Loads what the game engine needs to line two teams up: every player's ratings and archetype plus his injury ratings,
-// and each team's coach (scheme, personality, coach ratings) for the play callers, then builds both lineups and kick
+// and each team's coach (scheme, personality, coach ratings with his assistant's help) for the play callers, then builds both lineups and kick
 // teams with the returner each coach picked (the injured and holdouts sit). Works offline in demo mode with stand-in ratings and default coaches.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
@@ -10,6 +10,7 @@ import { buildLineup } from '../lib/simLineup.js';
 import { buildKickTeams } from '../lib/simKickTeams.js';
 import { activeInjuries } from './injuries.js';
 import { activeHoldouts } from './holdouts.js';
+import { withAssistant } from './coaches.js';
 
 const chunks = (a, n) => a.length ? [a.slice(0, n), ...chunks(a.slice(n), n)] : [];
 
@@ -29,8 +30,8 @@ async function fetchLineups(teamIds) {
     await Promise.all(chunks(ids, 150).flatMap((part) => [
       db.from('player_attributes').select('player_id, ratings, style').in('player_id', part).then(({ data }) => (data || []).forEach((r) => { attrs[r.player_id] = r; })),
       db.from('player_injury_ratings').select('player_id, durability, recovery').in('player_id', part).then(({ data }) => (data || []).forEach((r) => { inj[r.player_id] = r; })),
-    ]).concat(db.from('team_specialists').select('team_id, returner').in('team_id', teamIds).then(({ data }) => (data || []).forEach((r) => { returners[r.team_id] = r.returner; })), db.from('coaches').select('team_id, scheme, ratings, brain').in('team_id', teamIds)
-      .then(({ data }) => (data || []).forEach((c) => { coaches[c.team_id] = { scheme: c.scheme, ratings: c.ratings, archetype: c.brain?.archetype }; }))));
+    ]).concat(db.from('team_specialists').select('team_id, returner').in('team_id', teamIds).then(({ data }) => (data || []).forEach((r) => { returners[r.team_id] = r.returner; })), Promise.all([db.from('coaches').select('team_id, scheme, ratings, brain').in('team_id', teamIds), db.from('coach_assistants').select('team_id, ratings').in('team_id', teamIds)])
+      .then(([{ data }, { data: help }]) => (data || []).forEach((c) => { coaches[c.team_id] = { scheme: c.scheme, ratings: withAssistant(c.ratings, help?.find((a) => a.team_id === c.team_id)?.ratings), archetype: c.brain?.archetype }; }))));
   }
   return teamIds.map((id, i) => {
     const lineup = buildLineup(getTeam(id), rosters[i], attrs, inj), out = getPlayers(id).filter((p) => hurt[p.id]);

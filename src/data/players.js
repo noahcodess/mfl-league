@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { contractOf, capHitOf } from './contracts.js';
+import { deadCap } from './cuts.js';
 
 // Loads players and works out contract numbers. Reads from the store (live database copy when loaded).
 export function getPlayers(teamId) {
@@ -15,8 +16,9 @@ export function getFreeAgents() {
   return store.league.players.filter((p) => p.status === 'free_agent');
 }
 
+// Everyone's pay this season, plus what's still owed to players the team cut.
 export function teamCapUsed(teamId) {
-  return getPlayers(teamId).reduce((sum, p) => sum + capHitOf(p), 0);
+  return getPlayers(teamId).reduce((sum, p) => sum + capHitOf(p), 0) + deadCap(teamId);
 }
 
 export function getVacancies(teamId) {

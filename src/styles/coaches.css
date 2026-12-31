@@ -1,22 +1,12 @@
-/* Coaches: the coach card on team pages, his profile popup (sprite, ratings), and the outfit picker. */
+/* Coaches: the coach card on team pages, his scheme and outfit pickers and the commissioner's coach editor (the card itself: coachCard.css). */
 .coach-sprite { image-rendering: pixelated; display: block; filter: drop-shadow(3px 4px 0 #0008); }
 .coach-sprite.bob { animation: coach-bob 2.6s ease-in-out infinite; }
 @keyframes coach-bob { 50% { transform: translateY(-3px); } }
-.coach-modal { max-width: 640px; }
-.coach-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .coach-stage { padding: 10px 26px 4px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--team) 55%, transparent), transparent 70%), #0b0f1d; border: 2px solid #000; outline: 2px solid var(--team); outline-offset: -6px; }
-.coach-role { font-family: var(--label); text-transform: uppercase; letter-spacing: 2px; font-weight: 800; color: var(--gold); font-size: 12px; }
-.coach-head h2 { margin: 4px 0 8px; font-size: 28px; }
-.coach-stars { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-family: var(--label); } .coach-stars span { width: 70px; color: var(--dim); font-size: 13px; }
-.coach-ratings { display: grid; gap: 10px; }
-.cbar { height: 12px; background: #000; border: 2px solid #000; margin: 3px 0; } .cbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--team), var(--gold)); animation: grow .7s ease-out both; }
-@keyframes grow { from { width: 0 !important; } }
 .outfit h4 { margin: 12px 0 6px; font-family: var(--label); }
 .ocolors { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .ocolors button { width: 26px; height: 26px; border: 2px solid #000; cursor: pointer; } .ocolors button.on { outline: 3px solid var(--gold); outline-offset: 1px; }
 .ocolors .team-swatch { width: auto; padding: 0 8px; color: #fff; font-size: 11px; font-weight: 800; text-shadow: 1px 1px 0 #000; }
-.who-tag { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; font-size: 11px; font-weight: 800; letter-spacing: 1px; border: 2px solid currentColor; font-family: var(--label); }
-.who-tag.person { color: var(--good); } .who-tag.bot { color: var(--dim); }
 .coach-editor { max-width: 980px; width: 96vw; }
 .ceditor { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
 .ceditor-preview { display: flex; flex-direction: column; gap: 10px; align-items: center; position: sticky; top: 0; align-self: start; }
@@ -26,19 +16,12 @@
 .echips button.on { border-color: var(--gold); background: #ffd23f1f; color: var(--gold); }
 .eratings { display: grid; gap: 10px; } .eratings label { display: grid; grid-template-columns: 130px 1fr 40px; align-items: center; gap: 10px; font-family: var(--label); }
 .eratings select { background: #000; color: var(--text); border: 2px solid var(--line); padding: 4px; }
-.coach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }
-.coach-tile { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--panel2); border: 2px solid #000; border-left: 5px solid var(--team); color: var(--text); font: inherit; font-family: var(--label); cursor: pointer; text-align: left; }
-.coach-tile:hover:not(:disabled) { filter: brightness(1.15); } .coach-tile > div { display: flex; flex-direction: column; gap: 3px; } .coach-tile .who-tag { margin: 0; align-self: flex-start; }
 
 @media (max-width: 760px) { .ceditor { grid-template-columns: 1fr; } .ceditor-preview { position: static; } }
 
 /* Coach profile v2: compact head, scheme sides with pills, Auto switch, outfit pills, sprite swap pop */
 @keyframes coach-swap { 0% { transform: translateY(6px) scale(.94); opacity: .4; } 60% { transform: translateY(-2px) scale(1.03); opacity: 1; } 100% { transform: none; } }
 .coach-sprite { animation: coach-swap .32s ease-out; } .coach-sprite.bob { animation: coach-swap .32s ease-out, coach-bob 2.6s ease-in-out .32s infinite; }
-.coach-id { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .coach-id h2 { margin: 2px 0 0; }
-.coach-scheme-line { margin-top: 4px; font-family: var(--label); font-size: 13px; color: var(--dim); }
-.coach-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--dim); } .coach-legend b { color: var(--text); margin-right: 4px; }
-.coach-ratings .attrs { margin: 0; }
 .sside { padding: 12px; margin-top: 10px; background: var(--panel2); border: 2px solid #000; border-left: 4px solid var(--team, var(--gold)); }
 .sside-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-family: var(--label); }
 .sside-head span { color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; }
@@ -55,21 +38,3 @@
 .outfit .seg { max-width: 380px; } .outfit-styles { margin-top: 12px; } .outfit .ocolors { margin-top: 12px; }
 .oname { display: flex; align-items: center; gap: 10px; font-family: var(--label); width: 100%; } .oname input { flex: 1; min-width: 0; background: #000; color: var(--text); border: 2px solid var(--line); padding: 6px 8px; font: inherit; }
 
-/* Front Office tab: the bot brain (personality, plan, values, read of the roster, trade style) */
-.who-tag.interim { color: var(--gold); }
-.cbrain { display: grid; gap: 12px; } .cbrain h4 { margin: 4px 0 0; font-family: var(--label); }
-.cbrain-note { margin: 0; padding: 8px 12px; background: #35d07f14; border-left: 4px solid var(--good); }
-.cbrain-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.cbrain-card { padding: 12px; background: var(--panel2); border: 2px solid #000; border-left: 4px solid var(--team, var(--gold)); animation: tab-in .3s ease-out both; }
-.cbrain-card + .cbrain-card { animation-delay: .08s; }
-.cbrain-card span, .cbrain-needs span, .cbrain-trade span { display: block; color: var(--dim); font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 11px; }
-.cbrain-card b { display: block; margin: 4px 0; font-size: 20px; font-family: var(--label); } .cbrain-card p { margin: 0; font-size: 14px; }
-.cbrain-vals { display: grid; gap: 6px; }
-.cbrain-val { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; font-family: var(--label); font-size: 14px; }
-.cbrain-val .cbar i { animation-delay: calc(var(--i) * .08s); }
-.cbrain-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
-.cbrain-needs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .cbrain-needs span { margin-right: 4px; }
-.cbrain-needs b { padding: 2px 8px; background: #000; border: 2px solid var(--bad); color: var(--text); font-family: var(--label); font-size: 13px; }
-.cbrain-trade { padding: 10px 12px; background: #000; border: 2px solid var(--line); }
-.cbrain-trade b { font-size: 20px; font-family: var(--label); } .cbrain-trade b.good { color: var(--good); } .cbrain-trade b.bad { color: var(--bad); } .cbrain-trade b.gold { color: var(--gold); }
-.cbrain-trade p { margin: 4px 0 0; font-size: 13px; }

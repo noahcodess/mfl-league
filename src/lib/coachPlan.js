@@ -1,5 +1,5 @@
 // Each coach's game plan, built at kickoff, plus the scouting report he keeps during the game. The plan: his offensive and
-// defensive scheme (Auto reads his roster), his personality (from his archetype), how sharp he is (Game Planning and Clutch),
+// defensive scheme (Auto reads his roster), his personality (from his archetype), how sharp he is (Game Day),
 // and whether his team is the favorite or the underdog today. The report: what's working for his offense, what the other
 // defense keeps calling, and what the other offense likes on each down. Bot and human coaches use the same brain.
 import { autoScheme } from './schemes.js';
@@ -15,7 +15,7 @@ const STYLE = {
 
 const asRoster = (lineup) => (lineup.all || []).map((p) => ({ position: p.pos, stars: p.stars || 2 }));
 
-// coach: { scheme: { offense, defense, auto }, ratings: { game_planning, clutch }, archetype } (any part may be missing).
+// coach: { scheme: { offense, defense, auto }, ratings: { game_day }, archetype } (any part may be missing).
 export function makePlan(lineup, opp, coach = {}) {
   const auto = autoScheme(asRoster(lineup)), sc = coach.scheme || {}, useAuto = sc.auto !== false;
   const style = STYLE[coach.archetype] || STYLE.caretaker, r = coach.ratings || {};
@@ -25,7 +25,7 @@ export function makePlan(lineup, opp, coach = {}) {
     off: useAuto ? auto.offense : sc.offense || 'balanced', def: useAuto ? auto.defense : sc.defense || 'balanced',
     // underdogs need more variance to win (go for it, take shots); favorites lean on being better and keep it simple
     aggression: style.aggression - edge * 0.12, risk: style.risk - edge * 0.1, run: style.run + edge * 0.02,
-    sharp: 0.5 + (r.game_planning ?? 60) / 100, clutch: (r.clutch ?? 60) / 100, edge,
+    sharp: 0.5 + (r.game_day ?? 62) / 100, clutch: (r.game_day ?? 62) / 100, edge,
     report: { fam: {}, oppDef: { plays: 0, blitz: 0, zone: 0, deepHelp: 0 }, oppOff: {}, oppForm: {}, myForm: {}, sig: { off: 0, def: 0, n: 0, dn: 0 } },
   };
 }

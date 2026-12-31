@@ -11,7 +11,7 @@ export function watch(plan, call, play, res) {
   const rep = plan.report; if (call.type !== 'pass') return;
   const hit = play.kind === 'sack' ? 1 : play.events.some((e) => e.type === 'pressure') ? 0.35 : 0;
   rep.fire = (rep.fire ?? 0.16) * 0.88 + hit * 0.12;                                      // the last dozen dropbacks or so, newest first
-  if (play.targetSlot) { const t = ((rep.slots ||= {})[play.targetSlot] ||= { n: 0, yds: 0 }); t.n += 1; t.yds += res.turnover ? -10 : clamp(res.gain || 0, -5, 25); }
+  if (play.targetSlot) { const t = ((rep.slots ||= {})[play.targetSlot] ||= { n: 0, yds: 0, all: 0 }); t.n += 1; t.yds += res.turnover ? -10 : clamp(res.gain || 0, -5, 25); t.all = (t.all || 0) + Math.max(0, res.gain || 0); }
 }
 // How much trouble the protection is in, 0 (fine) to 1 (he's getting killed). About two quick sacks gets it to a half.
 export const underFire = (plan) => clamp(((plan?.report?.fire ?? 0.16) - 0.2) / 0.3, 0, 1);
@@ -22,6 +22,18 @@ export function likes(G, slot) {
   const p = G.O[slot], c = G.D[FACES[slot]], paper = raw(p, { route_running: 0.4, speed: 0.3, release: 0.15, catching: 0.15 }) - raw(c, { man_cover: 0.35, zone_cover: 0.35, speed: 0.3 });
   const t = G.teams[G.s.poss].plan?.report?.slots?.[slot], today = t ? (t.yds - 7 * t.n) / (t.n + 5) : 0;   // yards a throw over a normal 7, slow to believe
   return Math.exp(clamp(paper / 55, -0.4, 0.4) + clamp(today / 14, -0.25, 0.25));
+}
+
+// The one man a defense can't let beat it, and how much it worries about him (0 to 1): the scouting report on him against the man who covers him, then what he's done to them today.
+// Every defense does this to every offense, so nobody's star is treated differently than anybody else's.
+export function threat(G) {
+  const seen = G.teams[G.s.poss].plan?.report?.slots || {}; let who = null, much = 0;
+  for (const slot of ['WR1', 'WR2', 'TE']) {
+    const p = G.O[slot], c = G.D[FACES[slot]]; if (!p || !c) continue; const t = seen[slot], fast = (p.r.speed ?? 50) - (c.r.speed ?? 50);
+    const paper = clamp((raw(p, { route_running: 0.35, speed: 0.45, run_after_catch: 0.2 }) - 72) / 34, 0, 0.75) + clamp(fast / 60, -0.12, 0.25), today = t ? clamp(((t.all || 0) - 45) / 110, 0, 0.55) + clamp((t.all || 0) / (t.n + 4) / 30 - 0.35, 0, 0.3) : 0;
+    const m = clamp(paper + today, 0, 1); if (m > much) { much = m; who = slot; }
+  }
+  return { slot: who, much };
 }
 
 // What the offense across from him has been hurting him with: { run, deep, short } around 0 (plus means it's working on him).

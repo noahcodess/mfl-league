@@ -6,34 +6,40 @@ import { DEMO } from './demo.js';
 
 const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissioner can do this.' : msg.replace(/^.*?ERROR:\s*/, '') || 'Could not reach the league server.');
 
-// The 5 coach ratings that make up his stars. Every effect is slight.
+// The 5 coach ratings that make up his stars, and what each one does. Every effect is small: the players decide games.
 export const COACH_RATINGS = [
-  ['motivation', 'Motivation', 'Players are a little more likely to want to stay on his team.'],
-  ['clutch', 'Clutch', 'He keeps his nerve on the close 4th down calls.'],
-  ['legacy', 'Legacy', 'His all-time record and Craft Bowls. It grows with his career and only counts toward his stars.'],
-  ['recruiting', 'Recruiting', 'Signing players costs his team a little less, or more if it\'s low (7% at most).'],
-  ['game_planning', 'Game Planning', 'He figures out what the other team is doing faster, and adjusts.'],
+  ['offense', 'Offense', 'His offense plays a little sharper on game day.'],
+  ['defense', 'Defense', 'His defense plays a little sharper on game day.'],
+  ['game_day', 'Game day', 'He figures out the other team faster, and makes better 4th down and clock decisions.'],
+  ['development', 'Development', 'His veterans are a little less likely to get worse.'],
+  ['recruiting', 'Recruiting', 'Players sign and stay with him for a little less.'],
 ];
 
-// Stars from the 5 ratings, on the same scale as players (matches the database's coach_stars).
+// Stars from the 5 ratings, on the same scale as players (matches the database's coach_star).
 export function coachStars(r = {}) {
-  const avg = COACH_RATINGS.reduce((s, [k]) => s + (Number(r[k]) || 50), 0) / COACH_RATINGS.length;
+  const avg = COACH_RATINGS.reduce((s, [k]) => s + (Number(r?.[k]) || 50), 0) / COACH_RATINGS.length;
   return Math.max(0.5, Math.min(5, Math.round(((avg - 28) / 13) * 2) / 2));
 }
+// What the team really gets: an assistant covers half the gap wherever he's better than the head coach (matches coach_rating).
+export const withAssistant = (own = {}, helper) => (helper ? Object.fromEntries(COACH_RATINGS.map(([k]) => { const v = Number(own[k]) || 62; return [k, v + Math.max(0, (Number(helper[k]) || v) - v) / 2]; })) : own);
 
-const DEMO_COACH = (teamId) => ({ team_id: teamId, name: teamId === 'snm' ? 'Noah' : 'Andre Irby', potential: teamId === 'snm' ? 5 : 3,
-  ratings: { motivation: 72, clutch: 68, legacy: 58, recruiting: 75, game_planning: 71 },
+const DEMO_COACH = (teamId) => ({ team_id: teamId, coach_id: teamId === 'snm' ? 'p-snm' : `c-${teamId}`, name: teamId === 'snm' ? 'Noah' : 'Andre Irby', potential: teamId === 'snm' ? 5 : 3,
+  ratings: teamId === 'snm' ? { offense: 78, defense: 63, game_day: 72, development: 66, recruiting: 75 } : { offense: 61, defense: 74, game_day: 66, development: 70, recruiting: 58 },
+  stints: [{ t: 'ocn', from: 5, to: 6 }, { t: teamId, from: 7, to: null }],
   looks: teamId === 'snm' ? { skin: '#f3cfb3', hair: '#d9b871', style: 'messy', head: 'oval', eyes: '#4f7fa8', mouth: 'smirk', beard: 'none', glasses: 'sun', shirt: 'hoodie', shirtColor: '#2f6fd6', pants: 'sweats', pantsColor: '#1b1b1f' } : {} });
 
-// Every coach, as teamId -> coach. Refreshes when `version` changes.
+// Every coach, as teamId -> coach, with his assistant on him if he has one. Refreshes when `version` changes, or when somebody's hired or let go here.
 export function useCoaches(version = 0) {
-  const [map, setMap] = useState(null);
+  const [map, setMap] = useState(null), [n, setN] = useState(0);
+  useEffect(() => { const again = () => setN((v) => v + 1); window.addEventListener('mfl-coaches-changed', again); return () => window.removeEventListener('mfl-coaches-changed', again); }, []);
   useEffect(() => {
     let live = true;
     if (DEMO) { setMap(Object.fromEntries(['snm', 'crf', 'lsc', 'dst', 'ocn', 'ntw'].map((t) => [t, DEMO_COACH(t)]))); return undefined; }
-    db.from('coaches').select('*').then(({ data }) => { if (live) setMap(Object.fromEntries((data || []).map((c) => [c.team_id, c]))); });
+    Promise.all([db.from('coaches').select('*'), db.from('coach_assistants').select('*')]).then(([{ data }, { data: help }]) => {
+      const by = Object.fromEntries((help || []).map((a) => [a.team_id, a])); if (live) setMap(Object.fromEntries((data || []).map((c) => [c.team_id, { ...c, assistant: by[c.team_id] || null }])));
+    });
     return () => { live = false; };
-  }, [version]);
+  }, [version, n]);
   return map;
 }
 

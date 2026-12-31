@@ -4,6 +4,7 @@ import CoachModal from './CoachModal.jsx';
 import CoachCareer from './CoachCareer.jsx';
 import Modal from './Modal.jsx';
 import { useCoaches } from '../data/coaches.js';
+import { useCoachMarket } from '../data/coachMarket.js';
 import { getTeam } from '../data/teams.js';
 
 // League History, Coaches: every coach's record, seasons, titles, Commissioner's Cups and playoff trips, counted from
@@ -11,10 +12,10 @@ import { getTeam } from '../data/teams.js';
 const COLS = [['w', '📊', 'Record'], ['seasons', '📅', 'Seasons'], ['titles', '🏆', 'Champions'], ['cups', '🥇', "Commish's Cup"], ['playoffs', '🏅', 'Playoffs']];
 
 export default function HistoryCoaches({ tc, start }) {
-  const coaches = useCoaches(), [open, setOpen] = useState(start || null);   // start: a search result opens his profile right away
+  const coaches = useCoaches(), market = useCoachMarket(), [open, setOpen] = useState(start || null);   // start: a search result opens his profile right away
   if (!tc) return <p className="dim">Opening the coaches' records...</p>;
   if (!tc.coaches?.length) return <p className="dim">Coach records start when the first season ends on the site.</p>;
-  const now = open && Object.values(coaches || {}).find((c) => c.name === open), team = now && getTeam(now.team_id);
+  const now = open && Object.values(coaches || {}).find((c) => c.name === open), team = now && getTeam(now.team_id), free = open && !now && market?.pool.find((c) => c.name === open);
   return (
     <div className="hft-wrap">
       <table className="hft htr hct">
@@ -30,7 +31,8 @@ export default function HistoryCoaches({ tc, start }) {
         })}</tbody>
       </table>
       {open && (now && team ? <CoachModal coach={now} team={team} start="career" onClose={() => setOpen(null)} />
-        : <Modal onClose={() => setOpen(null)} className="coach-modal"><button className="modal-x" onClick={() => setOpen(null)} aria-label="Close">×</button><h2>Coach {open}</h2><p className="dim">Not coaching a team right now.</p><CoachCareer name={open} /></Modal>)}
+        : free ? <CoachModal coach={free} role="Free agent" start="career" onClose={() => setOpen(null)} />
+        : <Modal onClose={() => setOpen(null)} className="pcard" style={{ '--team': '#5b4a3c' }}><button className="modal-x" onClick={() => setOpen(null)} aria-label="Close">×</button><div className="pcard-head"><div><div className="pcard-num">Not coaching right now</div><h2>Coach {open}</h2></div></div><div className="ccard-gone"><CoachCareer name={open} /></div></Modal>)}
     </div>
   );
 }

@@ -18,8 +18,14 @@ import { applyInputs } from './simInputs.js';
 export const QUARTER_SECONDS = 360;
 const dummy = (side, key) => ({ id: `${side}-sub-${key}`, name: 'Emergency Sub', last: 'Sub', pos: key.replace(/\d/, ''), r: {}, mood: 'normal', side, stars: 1 });
 
+// The soft spot for upsets: on Sundays the best and the worst are a touch closer than their stars say (about 2 points for every star away from an average player, out of 13). The same for every player on every team.
+const close = (p) => (p.stars == null || p.pos === 'K' ? 0 : (3.4 - p.stars) * 2.1);
+// What a coach is worth to each of his players: his Offense and Defense ratings move everybody on that side a little (about a point at the very most).
+const taught = (coach, p) => { const v = coach?.ratings?.[DEF_POS.has(p.pos) ? 'defense' : 'offense']; return v == null || p.pos === 'K' ? 0 : Math.max(-1.1, Math.min(1.1, (v - 64) * 0.036)); };
+const DEF_POS = new Set(['DE', 'DT', 'DL', 'LB', 'CB', 'SS']);
+
 function team(lineup, side, R) {
-  const tag = (p) => ({ ...p, side, tune: starTruth(p), form: R.gauss(0, 3.2) + (R.chance(0.08) ? (R.chance(0.5) ? 1 : -1) * R.int(5, 9) : 0) }), seen = {}, one = (p) => (seen[p.id] ||= tag(p));   // every player has his own day
+  const tag = (p) => ({ ...p, side, tune: starTruth(p) + close(p) + taught(lineup.coach, p), form: R.gauss(0, 3.8) + (R.chance(0.08) ? (R.chance(0.5) ? 1 : -1) * R.int(5, 9) : 0) }), seen = {}, one = (p) => (seen[p.id] ||= tag(p));   // every player has his own day
   const slots = (list) => Object.fromEntries(list.map(({ key, player }) => [key, player ? one(player) : dummy(side, key)]));
   const O = slots(lineup.offense), D = slots(lineup.defense), G0 = { mom: 0 };
   const kick = Object.fromEntries(Object.entries(lineup.kickTeams).map(([k, u]) => [k, { ...u, players: u.players.map(one), kicker: u.kicker && one(u.kicker), punter: u.punter && one(u.punter), returner: u.returner && one(u.returner), holder: u.holder && one(u.holder) }]));
@@ -67,7 +73,7 @@ export function stepGame(G) {
 //   inputs: [{ n, kind, ... }] things people did live (simInputs) }.
 // A team's day: usually close to normal, but about 1 game in 9 a team comes out flat or plays out of its mind. Both teams draw from the same small spread, and it's
 // kept small on purpose: it moves every player at once, so a wild one is a blowout nobody's ratings or coaching earned.
-const teamDay = (R) => R.gauss(0, 1.6) + (R.chance(0.11) ? (R.chance(0.5) ? 1 : -1) * (2.6 + R.r() * 2) : 0);
+const teamDay = (R) => R.gauss(0, 2.2) + (R.chance(0.11) ? (R.chance(0.5) ? 1 : -1) * (2.6 + R.r() * 2) : 0);
 
 export function createGame(home, away, seed, opts = {}) {
   const R = dice(seed), flip = R.chance(0.5) ? 'home' : 'away', receiver = opts.receiver || flip, qlen = opts.quarterSeconds || QUARTER_SECONDS;

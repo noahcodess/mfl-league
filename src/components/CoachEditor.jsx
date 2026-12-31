@@ -6,6 +6,7 @@ import ConfirmButton from './ConfirmButton.jsx';
 import { SKINS, HAIR } from '../lib/portraitLooks.js';
 import { SHIRTS, PANTS, GLASSES, OUTFIT_COLORS, coachLooks } from '../lib/coachLooks.js';
 import { COACH_RATINGS, coachStars, saveCoach } from '../data/coaches.js';
+import { useCoachMarket } from '../data/coachMarket.js';
 
 const STYLES = ['short', 'messy', 'side', 'curtains', 'crew', 'buzz', 'fade', 'spiky', 'curly', 'waves', 'flattop', 'hightop', 'afro', 'twists',
   'braids', 'locs', 'mohawk', 'manbun', 'mullet', 'long', 'bald'];
@@ -21,10 +22,11 @@ const EYE_COLORS = ['#3b2414', '#5a3a22', '#7a5a32', '#4f7fa8', '#5f8f6a', '#7d8
 
 // Commissioner's coach maker: build any coach's look (skin, hair, face, outfit), name, 5 ratings and potential, with a live preview.
 export default function CoachEditor({ coach, team, onClose, onSaved }) {
+  const seen = useCoachMarket(team.id)?.pots?.[coach.coach_id], bot = !String(coach.coach_id).startsWith('p-');
   const [L, setL] = useState(() => coachLooks(coach, team));
   const [name, setName] = useState(coach.name);
   const [r, setR] = useState(() => ({ ...coach.ratings }));
-  const [pot, setPot] = useState(Number(coach.potential));
+  const [typed, setPot] = useState(null), pot = typed ?? seen ?? Number(coach.potential);
   const set = (k, v) => setL((x) => ({ ...x, [k]: v }));
   const chips = (k, list, label = (v) => v) => (
     <div className="echips">{list.map((v) => <button key={v} type="button" className={L[k] === v ? 'on' : ''} onClick={() => set(k, v)}>{label(v)}</button>)}</div>
@@ -45,7 +47,7 @@ export default function CoachEditor({ coach, team, onClose, onSaved }) {
         <div className="ceditor-preview">
           <div className="coach-stage"><CoachSprite coach={coach} team={team} looks={L} height={224} bob /></div>
           <label className="oname"><span>First name</span><input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} /></label>
-          <div className="dim">{team.name} · {coachStars(r)}★ now · {pot}★ potential</div>
+          <div className="dim">{team.name} · {coachStars(r)} stars{bot ? `, can reach ${pot}` : ''}</div>
         </div>
         <div className="ceditor-tabs">
           <Tabs look="line" tabs={[
@@ -75,7 +77,7 @@ export default function CoachEditor({ coach, team, onClose, onSaved }) {
                 {COACH_RATINGS.map(([k, label]) => (
                   <label key={k}><span>{label}</span><input type="range" min="1" max="99" value={r[k] ?? 50} onChange={(e) => setR((x) => ({ ...x, [k]: Number(e.target.value) }))} /><b>{r[k] ?? 50}</b></label>
                 ))}
-                <label><span>Potential</span><select value={pot} onChange={(e) => setPot(Number(e.target.value))}>{[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((v) => <option key={v} value={v}>{v}★</option>)}</select></label>
+                {bot && <label><span>Potential</span><select value={pot} onChange={(e) => setPot(Number(e.target.value))}>{[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((v) => <option key={v} value={v}>{v}★</option>)}</select></label>}
               </div>
             ) },
           ]} />

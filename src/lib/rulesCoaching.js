@@ -7,8 +7,10 @@ export const COACHING_RULES = [
     'Nobody goes for it on 4th and long unless it\'s about the last chance they\'ll get.',
     'Inside the other team\'s 40 a coach kicks it or goes for it, he almost never punts. The shakier his kicker is from that distance, the more he leans toward going for it.',
     'Coaches adjust to what\'s happening. If inside runs aren\'t working he leans away from them (he doesn\'t quit on them), if his quarterback keeps getting hit he calls quicker throws and screens, and he likes a receiver who has a good matchup. The defense adjusts too.',
+    'The defense knows who the other team\'s most dangerous receiver is. The better he is than the man on him, and the more he\'s hurting them that day, the more a safety leans his way and the more room his corner gives him deep. That leaves less help on everybody else.',
     'A coach only knows what a real one would: the ratings and what has already happened. He never knows the coverage, who\'s having a good day, or how a play will turn out.',
     'Teams and players have good days and bad days. Both teams draw from the same small range before kickoff, whoever they are, and a wild day for a whole team is rare.',
+    'On game day the best and the worst players are a touch closer than their stars say, the same for every team. The better team wins about 7 times out of 10. Nothing ever picks a winner.',
   ] },
   { icon: '♟️', title: 'Late-Game Decisions', rules: [
     'About to punt or kick on 4th down, tied or ahead late: he lets the clock run down first. The kicking unit only hurries on when his own team needs the time.',

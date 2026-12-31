@@ -28,8 +28,8 @@
 .tab-bar button { transition: color .15s, background .15s, border-color .15s; }
 .btn { transition: transform .08s, box-shadow .08s, filter .15s; }
 .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-.tcard, .recap-team, .coach-tile, .tpick, .tasset.click, .results-list li.made { transition: transform .15s, filter .15s; }
-.recap-team:hover, .coach-tile:hover:not(:disabled), .tpick:hover { transform: translateY(-2px); }
+.tcard, .recap-team, .tpick, .tasset.click, .results-list li.made { transition: transform .15s, filter .15s; }
+.recap-team:hover:hover:not(:disabled), .tpick:hover { transform: translateY(-2px); }
 .spills button.on, .echips button.on, .seg button.on, .ocolors button.on { animation: picked .25s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {

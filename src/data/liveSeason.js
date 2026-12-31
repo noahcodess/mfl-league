@@ -33,7 +33,7 @@ const card = (g) => ({
 export const preseasonWeek = (games) => ({ week: 0, games: (games || []).filter((g) => g.kind === 'preseason').sort((a, b) => (Date.parse(a.starts_at) || 9e15) - (Date.parse(b.starts_at) || 9e15) || a.id - b.id).map(card) });   // in kickoff order
 
 // weeks: the 12 regular-season weeks (records and standings only ever count these). playoffs: each round once it's set. preseason: games that never count.
-function fromGames(games, lines = {}) {
+export function fromGames(games, lines = {}) {
   const weeks = Array.from({ length: 12 }, (_, i) => ({ week: i + 1, games: [] }));
   games.filter((g) => g.kind === 'regular' && g.week >= 1 && g.week <= 12).forEach((g) => weeks[g.week - 1].games.push({ ...card(g), lines: lines[g.id] || [] }));
   const playoffs = ROUNDS.map((r) => ({ ...r, games: games.filter((g) => g.kind === r.kind).map(card) })).filter((r) => r.games.length);

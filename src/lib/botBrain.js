@@ -1,4 +1,4 @@
-// Words for a bot coach's brain: personality types, team modes, the four values, and the Player/Bot/Interim tag.
+// Words for a bot coach's brain: personality types, team modes, and the four values.
 
 export const ARCHETYPES = {
   gunslinger: { name: 'The Gunslinger', icon: '🎲', line: 'Swings big. Moves picks for stars and lives with the bill.', trade: 'Easiest to deal with if you bring talent' },
@@ -21,13 +21,6 @@ export const MODES = {
 export const teamMode = (key) => MODES[key] || MODES.balanced;
 
 export const VALUES = [['picks', 'Draft picks'], ['youth', 'Young talent'], ['stars', 'Star power'], ['cap', 'Cap savings']];
-
-// 'person' | 'bot' | 'interim' (reserved seat, no head coach yet) with its label.
-export function whoTag({ human, reserved }) {
-  if (human) return { cls: 'person', label: '👤 Player' };
-  if (reserved) return { cls: 'interim', label: '🪑 Reserved' };
-  return { cls: 'bot', label: '🤖 Bot' };
-}
 
 // Short situation bullets a coach would say about his own team.
 export function situationLines(s) {

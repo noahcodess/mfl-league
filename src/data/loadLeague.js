@@ -32,7 +32,7 @@ const toPick = (p) => ({ id: p.id, ownerId: p.owner_id, originalCode: p.original
 // Returns true if the live data loaded. If the database can't be reached, the bundled import stays in place.
 export async function loadLeague() {
   try {
-    const [teams, players, picks, settings, contracts, events, farewell, order] = await Promise.all([
+    const [teams, players, picks, settings, contracts, events, farewell, order, dead] = await Promise.all([
       db.from('teams').select('*'),
       selectAll(() => db.from('players').select('*').in('status', ['active', 'free_agent']).order('id')),
       db.from('picks').select('*'),
@@ -41,6 +41,7 @@ export async function loadLeague() {
       db.from('league_events').select('*').order('id', { ascending: false }).limit(80),
       readFarewell(true).catch(() => null),
       db.rpc('pick_order'),
+      db.from('dead_cap').select('team_id, player_id, name, season, amount'),
     ]);
     const failed = [teams, players, picks, settings, contracts].find((r) => r.error);
     if (failed) throw failed.error;
@@ -55,6 +56,7 @@ export async function loadLeague() {
       players: players.data.map((p) => ({ ...toPlayer(p), contract: byPlayer[p.id] || null })),
       picks: picks.data.map(toPick),
       pickOrder: Object.fromEntries((order.data || []).map((o) => [`${o.season}-${o.team}`, o.slot])),
+      deadCap: dead.data || [],
       vacancies: store.league.vacancies, // still from the import until roster editing exists
     };
     store.events = events.error ? [] : events.data.map(toEvent);

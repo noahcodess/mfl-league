@@ -14,12 +14,19 @@ export const teamRules = (S) => [
     'Jersey numbers are 0 to 99, and no two players on a team can wear the same number. Number changes need the commissioner\'s okay.',
   ] },
   { icon: '💰', title: 'Salary Cap and Contracts', rules: [
-    `The salary cap is ${$(S('cap_limit', 4000000))} a season. It counts every active contract plus deals waiting for the commissioner.`,
+    `The salary cap is ${$(S('cap_limit', 4000000))} a season. It counts every active contract, deals waiting for the commissioner, and money still owed to players the team cut.`,
     'Contracts are 1 to 3 years.',
     'The minimum salary is $10K a year. The most anybody can be paid is $1M a year.',
     `A contract can't run past the max age (${S('max_age', 27)}): a 26-year-old can sign for 2 years at most, a 27-year-old for 1.`,
     'Coaches don\'t promise a starting job. The best players start, and what counts in talks is how much a player really played last season.',
     'Better players, younger players with high potential, and some positions cost more. Kickers cost the least.',
+  ] },
+  { icon: '✂️', title: 'Cutting Players', rules: [
+    'A coach can cut any of his players from the Contract tab on his card. He\'s a free agent right away, and it can\'t be undone.',
+    'Half of his yearly pay stays on the cap this season, and a quarter of it next season if his deal ran longer. The rest of the deal is gone.',
+    'A deal of $30K a year or less costs nothing to cut.',
+    'During the season you can\'t go under the number of starters at a position, and nobody gets cut while your game is on.',
+    'Bot teams pay the same dead money. The commissioner releasing a player to fix a mistake costs the team nothing.',
   ] },
   { icon: '🎓', title: 'Rookie Contracts', rules: [
     'Drafted players sign their rookie contract automatically. Coaches don\'t negotiate them.',
@@ -87,6 +94,7 @@ export const teamRules = (S) => [
     `Trading is open from free agency through the regular season until the trade deadline: the date the commissioner sets, or the end of Week ${S('trade_last_week', 8)} if he hasn\'t set one. It never goes past Week 12.`,
     'Trading is closed from the deadline through the playoffs and the start of the offseason. The commissioner can open or close it by hand.',
     `Each side of a trade needs at least 1 player or pick, and at most ${S('trade_max_items', 5)}.`,
+    'A traded player\'s whole contract goes with him: his new team pays all of it from that moment, for every season left, and his old team pays nothing.',
     'A trade can\'t put either team over the salary cap or the roster limit.',
     `An offer stays between the two teams until it\'s done. The commissioner only gets told when he has to answer it. The other coach accepts or declines. Accepted trades happen right away. Bot teams answer on their own, within ${mins(S('bot_reply_max_seconds', 360))}.`,
     `Each team can mark up to ${S('untouchable_max', 2)} players untouchable. Untouchable players can't be traded.`,

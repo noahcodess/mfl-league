@@ -21,6 +21,6 @@ export function mailGo(m, commish) {
   if (k === 'resign') return ['Start re-signing', links.contracts]; if (k === 'trade_request' && !m.toAll && !commish) return ['Find him a trade', links.trades];
   if (['week', 'kickoff', 'preseason', 'injury'].includes(k) && m.data.game) return ['Go to the game', links.game(m.data.game)]; if (['award', 'calendar', 'season'].includes(k)) return ['Go to Live', links.live];
   if ((k === 'draft' || k === 'draft_class') && !commish) return ['Open your draft tab', links.myTab('picks')]; if (k === 'schedule') return ['See the schedule', links.myTab('schedule')]; if (k === 'record') return ['See the records', links.history];
-  if (k === 'data_issue' || k === 'auto_failed') return ['Go to the Desk', links.control]; if (k === 'coach_joined' && m.data.team) return ['See the team', links.team(m.data.team)]; if (k === 'welcome') return ['Go to My Team', links.home];
+  if (k === 'data_issue' || k === 'auto_failed') return ['Go to the Desk', links.control]; if (k === 'coach_joined' && m.data.team) return ['See the team', links.team(m.data.team)]; if (k === 'coach_news') return ['See who\'s available', links.coachMarket]; if (k === 'welcome') return ['Go to My Team', links.home];
   return null;
 }

@@ -7,17 +7,18 @@ import CoachSprite from './CoachSprite.jsx';
 import CoachModal from './CoachModal.jsx';
 import { capLimit } from '../data/teams.js';
 import { teamCapUsed } from '../data/players.js';
+import { deadCap } from '../data/cuts.js';
 import { useFanSupport } from '../data/fanSupport.js';
 import { useCoaches } from '../data/coaches.js';
 import { useCoachedTeams } from '../data/coached.js';
-import { ordinal } from '../lib/format.js';
+import { money, ordinal } from '../lib/format.js';
 
 // The top of a team: logo, name, its ranks and star ratings, its fans, the cap, and its coach on a button of his own (his profile). slim: one line, for
 // every My Team tab after Home.
 export default function TeamHead({ team, mine, slim }) {
   const [version, setVersion] = useState(0), [open, setOpen] = useState(false);
   const fans = useFanSupport().map?.[team.id], coach = useCoaches(version)?.[team.id], human = useCoachedTeams().includes(team.id), empty = team.reserved && !human;
-  const ranks = [['Overall', team.overall], ['Offense', team.offense], ['Defense', team.defense]].filter(([, r]) => r), style = { '--tc': team.color, '--ta': team.accent }, cap = <CapBar used={teamCapUsed(team.id)} limit={capLimit()} small={slim} />;
+  const ranks = [['Overall', team.overall], ['Offense', team.offense], ['Defense', team.defense]].filter(([, r]) => r), style = { '--tc': team.color, '--ta': team.accent }, gone = deadCap(team.id), cap = <CapBar used={teamCapUsed(team.id)} limit={capLimit()} small={slim} note={gone > 0 ? `${money(gone)} of it for ${mine || slim ? 'players you cut' : 'players they cut'}` : undefined} />;
   if (slim) return <header className="th slim" style={style}><TeamBadge team={team} size="md" /><b>{team.name}</b>{cap}</header>;
   return (
     <header className="th" style={style}>

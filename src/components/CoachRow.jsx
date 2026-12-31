@@ -8,10 +8,11 @@ import { ago } from '../data/deskData.js';
 import UsernameAsk from './UsernameAsk.jsx';
 import { AskTeam } from './AskArt.jsx';
 import { resetCoach, moveCoach, removeCoach, cancelInvite, renameCoach, renameInvite } from '../data/accounts.js';
+import { letCoachGo } from '../data/coachMarket.js';
 import { getTeam } from '../data/teams.js';
 import { shortDate } from '../lib/format.js';
 
-export default function CoachRow({ team, coach, account, invite, presence, taken, readOnly, canControl, onEdit, onInvite, onSecret, reload }) {
+export default function CoachRow({ team, coach, account, invite, presence, taken, readOnly, canControl, onEdit, onInvite, onHire, onSecret, reload }) {
   const [open, setOpen] = useState(false), [to, setTo] = useState(''), [rename, setRename] = useState(false), a = account, done = (fn) => async () => { await fn(); await reload(); };
   const state = invite ? ['wait', 'Passcode not used yet'] : !a ? ['', team?.reserved ? 'Saved for a coach' : 'Bot'] : a.must_change_password ? ['wait', 'Hasn\'t logged in yet'] : presence?.online ? ['on', 'Online now'] : ['off', ago(presence?.lastSeen) ? `On ${ago(presence.lastSeen)}` : a.last_sign_in_at ? `Last login ${shortDate(a.last_sign_in_at)}` : 'Not on'];
   return (
@@ -25,7 +26,11 @@ export default function CoachRow({ team, coach, account, invite, presence, taken
         <div className="dk-acts">
           {team && coach && <button type="button" className="ofc-btn" disabled={!canControl} onClick={onEdit}>Edit look and ratings</button>}
           {readOnly ? null : invite ? <><button type="button" className="ofc-btn" onClick={() => setRename(true)}>Change username</button><ConfirmButton className="ofc-btn" label="Cancel the passcode" title={`Cancel Coach ${invite.coach_name}'s passcode?`} yes="Cancel it" text="The passcode stops working right away. You can make a new one." tone="bad" no="Keep it" onConfirm={done(() => cancelInvite(invite.id))} /></>
-            : !a ? <button type="button" className="ofc-main" onClick={onInvite}>Add a coach here</button> : (
+            : !a ? <>
+              <button type="button" className="ofc-main" onClick={onInvite}>Add a real coach here</button>
+              {!team?.reserved && <button type="button" className="ofc-btn" onClick={onHire}>Hire a bot coach</button>}
+              {!team?.reserved && <ConfirmButton className="ofc-btn dk-bad" label="Fire him" title={`Fire Coach ${coach?.name}?`} yes="Fire him" tone="bad" no="Keep him" text="He goes to coach free agency, and the team hires the best coach it can find." onConfirm={done(() => letCoachGo(team.id))} />}
+            </> : (
               <>
                 <ConfirmButton className="ofc-btn" label="Reset password" title={`Reset ${a.username}'s password?`} yes="Reset it" text="The old one stops working right away. You get a temporary one to send them." onConfirm={async () => { onSecret(await resetCoach(a.user_id)); await reload(); }} />
                 <button type="button" className="ofc-btn" onClick={() => setRename(true)}>Change username</button>

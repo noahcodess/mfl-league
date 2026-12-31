@@ -23,7 +23,8 @@ export function parseHash(hash) {
   if (h === 'history') return { page: 'history' };
   if (h === 'hall') return { page: 'hall' };
   if (h === 'rulebook') return { page: 'rulebook' };
-  if (h === 'free-agents') return { page: 'freeAgents' };
+  if (h === 'free-agents' || h === 'free-agents-coaches') return { page: 'freeAgents' };
+  if (h === 'my-fa-coaches') return { page: 'home', tab: 'fa' };   // My Team → Free agents, on the coaches
   if (h === 'draft') return { page: 'draft' };
   if (h === 'trades') return { page: 'trades' };
   if (h === 'my-contracts' || h === 'my-locker') return { page: 'home', tab: 'overview' };   // My Team, at the contracts
@@ -69,6 +70,7 @@ export const links = {
   deskSchedule: '#control-schedule',
   contracts: '#my-contracts',
   freeAgents: '#free-agents',
+  coachMarket: '#free-agents-coaches',
   draft: '#draft',
   trades: '#trades',
   myTab: (tab) => `#my-${tab}`,
