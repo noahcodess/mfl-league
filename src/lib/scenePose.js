@@ -51,7 +51,7 @@ export function lookAt(a, t, S, holder) {
   else pose = t < S.T0 ? a.idle : mine ? (a.ready ? 'basket' : 'glance') : a.ready ? 'track' : 'stand';
   if (moving && !SQUARE.has(pose) && pose !== 'heldB' && Math.abs(a.vx) > 0.8) face = a.vx > 0 ? 1 : -1;   // running straight across the field he keeps facing the way he was
   if (SQUARE.has(pose) || (t < S.T0 && !moving)) face = a.lookTo || a.homeFace;
-  if (pose === 'spin') { const k = Math.min(3, Math.floor(((t - a.poseAt) / 0.4) * 4)); face = (k === 1 || k === 2 ? -1 : 1) * (a.vis?.face || 1); pose = k === 0 || k === 3 ? 'plantc' : 'lowc'; a.vis = { face: a.vis?.face || 1 }; return { face, pose, frame: k * 3 }; }   // all the way around
+  if (pose === 'spin') { const k = Math.min(3, Math.floor(((t - a.poseAt) / 0.32) * 4)); face = (k === 1 || k === 2 ? -1 : 1) * (a.vis?.face || 1); pose = k === 0 || k === 3 ? 'plantc' : 'lowc'; a.vis = { face: a.vis?.face || 1 }; return { face, pose, frame: k * 3 }; }   // all the way around
   if (a.headTurn && speed < 1.2) face = a.headTurn;   // looking around for somebody
   a.vis = { face }; a.shown = pose;
   return melt(a, { face, pose, ...frameFor(a, pose, t, start(a)) }, t);

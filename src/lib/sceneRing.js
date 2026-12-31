@@ -1,6 +1,6 @@
 // The rings on the grass around the players who matter right now (ringWho), like Madden: each in the color of the jersey he's wearing, the main man's a little thicker, with "F. LAST"
 // riding on it (ringNames). They fade in and out. Drawn on the broadcast canvas: the rings under the players, the names on top so nobody hides them.
-import { ringWho } from './ringWho.js';
+import { ringWho, crowded } from './ringWho.js';
 import { placeNames, drawName } from './ringNames.js';
 import { brightness } from './pixels.js';
 
@@ -11,7 +11,7 @@ const grassy = (hex) => { const n = parseInt(String(hex).slice(1, 7), 16), r = n
 export function drawRing(ctx, S, v, looks) {
   const R = (S.rings ||= { t: S.t, tags: new Map() }), gone = S.t - R.t, dt = gone > 0 && gone < 0.3 ? gone : 0; R.t = S.t;
   const on = (a) => R.tags.get(a.id)?.want === 1, who = ringWho(S, on);
-  for (const g of R.tags.values()) g.want = who.includes(g.a) || (g.want && S.t - g.born < STAY && !g.a.gone && who.length) ? 1 : 0;
+  for (const g of R.tags.values()) g.want = who.includes(g.a) || (g.want && S.t - g.born < STAY && !g.a.gone && who.length && !crowded(who, g.a)) ? 1 : 0;
   who.forEach((a) => { if (!R.tags.has(a.id) && looks[a.id]) R.tags.set(a.id, { a, k: 0, want: 1, born: S.t, seen: 0 }); });
   const rank = (g) => { const i = who.indexOf(g.a); return i < 0 ? 9 : i; }, tags = [...R.tags.values()].sort((a, b) => rank(a) - rank(b) || a.born - b.born);
   const rx = 1.15 * v.yd * v.px, ry = rx * 0.42, size = Math.max(10, Math.round(5.6 * v.px)), ring = (x, y) => ({ cx: v.sx(x), cy: v.sy(y), rx: rx + 2.2 * v.px, ry: ry + 1.6 * v.px });

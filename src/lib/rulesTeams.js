@@ -88,7 +88,7 @@ export const teamRules = (S) => [
     'Trading is closed from the deadline through the playoffs and the start of the offseason. The commissioner can open or close it by hand.',
     `Each side of a trade needs at least 1 player or pick, and at most ${S('trade_max_items', 5)}.`,
     'A trade can\'t put either team over the salary cap or the roster limit.',
-    `The other coach accepts or declines. Accepted trades happen right away. Bot teams answer on their own, within ${mins(S('bot_reply_max_seconds', 360))}.`,
+    `An offer stays between the two teams until it\'s done. The commissioner only gets told when he has to answer it. The other coach accepts or declines. Accepted trades happen right away. Bot teams answer on their own, within ${mins(S('bot_reply_max_seconds', 360))}.`,
     `Each team can mark up to ${S('untouchable_max', 2)} players untouchable. Untouchable players can't be traded.`,
     `The trade block shows players a team is willing to deal. When a player with ${S('trade_block_alert_stars', 3.5)} stars or more goes on it, every coach hears about it.`,
     'The commissioner can veto an offer that\'s still waiting. Once both teams said yes, it\'s done.',

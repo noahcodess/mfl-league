@@ -3,7 +3,7 @@
 // hit ends it right there. And a strong, heavy runner at full speed can go right over a man. Big hits can knock the ball out, and then it belongs to whoever gets to it.
 import { addEvent, mph } from './simReport.js';
 import { clamp, odds, top, stat, val } from './simCore.js';
-import { WIDE, gap } from './liveWorld.js';
+import { WIDE, skill, gap } from './liveWorld.js';
 import { slides, sitsDown } from './smartSlide.js';
 import { seize, wrestle, runsOver, legs, grip as hands } from './liveHold.js';
 import { dives, flying } from './liveDive.js';
@@ -41,6 +41,7 @@ function attempt(w, d, c, { held, dive, front }) {
   if (held) p *= 0.09; else if (dive) p *= 0.6; if (w.t < (c.tk || 0) && !front) p *= 0.7;
   p = 1 - (1 - p) * (dive ? 0.76 : held ? 1 : w.kick ? 0.9 : 0.47);   // getting there is most of it: some of these he still has to fight out of
   if (R.chance(p)) {
+    if (!held && w.phase !== 'pocket' && WIDE - Math.abs(c.y) < (c.vy * Math.sign(c.y) > 1 ? 2.6 : 1.1) && R.chance(0.75)) return ride(w, d, c);
     const edge = legs(w, c) - hands(w, d), closing = -((c.vx - d.vx) * (c.x - d.x) + (c.vy - d.vy) * (c.y - d.y)) / (gap(c, d) || 1), pop = (w.r(d, 'hit_power', 52) - 50) / 45;
     if (dive) {
       if (R.chance(clamp(0.4 + edge / 70, 0.12, 0.7))) return trip(w, d, c, edge);
@@ -52,10 +53,16 @@ function attempt(w, d, c, { held, dive, front }) {
   d.noTry = w.t + (held ? 0.7 : 1.1); if (held) return false;
   const over = !dive && front && sp > 4 && R.chance(runsOver(w, c, d, sp)), move = dive ? 'outrun' : over ? 'truck' : DODGE.map(([k, m]) => [c.p.r[k] ?? 0, m]).sort((a, b) => b[0] - a[0])[R.chance(0.68) ? 0 : 1][1], at = Math.round(w.dir > 0 ? c.x : w.intAt - c.x);
   addEvent(play, 'tackle', w.t, { def: d.id, carrier: c.id, result: 'broken', move, at }); stat(play, c.p, 'brk'); stat(play, d.p, 'miss');
-  w.act('broken', { id: c.id, d: d.id, move, dive: !!dive, side: Math.sign(d.y - c.y) || 1 });
+  w.act('broken', { id: c.id, d: d.id, move, dive: !!dive, side: Math.sign(d.y - c.y) || 1, feet: Math.round(100 * skill(w.r(c, 'elusiveness', w.r(c, 'agility', 50)), 50, 94)) / 100, done: w.t - (c.juked ?? -9) < 0.4 });
   const keep = move === 'truck' ? 0.66 : move === 'stiff arm' ? 0.86 : 0.76; if (!dive) { c.vx *= keep; c.vy *= keep; if (move === 'juke' || move === 'spin' || move === 'shake') c.vy -= (Math.sign(d.y - c.y) || 1) * (1.8 + c.cut * 1.6); }
   if (dive || over || R.chance(0.55)) w.fall(d, over ? 1.7 : 1.3, { whiff: true, over }); else { d.stun = w.t + 0.55; w.pose(d, 'stumble', 0.5); }
   w.hits = (w.hits || 0) + 0.5; return false;
+}
+
+// He's up against the sideline: the tackler doesn't have to bring him down, just shove him out.
+function ride(w, d, c) {
+  const { play } = w; w.spot = c.x; w.tackler = d; c.vy += Math.sign(c.y) * 2;
+  addEvent(play, 'tackle', w.t, { def: d.id, carrier: c.id, result: 'made', at: Math.round(w.dir > 0 ? c.x : w.intAt - c.x), move: 'pushed out' }); stat(play, d.p, 'tkl'); w.finish('oob', { forced: true, by: d }); return true;
 }
 
 // He got a hand on his foot: the runner stumbles, nearly goes down, catches himself and keeps going (most of the time).

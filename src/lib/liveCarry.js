@@ -1,17 +1,16 @@
-// Running with the ball, live. The carrier looks at the grass in front of him and takes the lane that gets him the most
-// (better Vision sees it clearer), cutting only as hard as his legs allow. Defenders take real angles at their own speed.
+// Running with the ball, live. The carrier takes the lane that gets him the most (liveLane), makes a move on a man who squares him up (liveJuke), and cuts only as hard as his legs allow. Defenders take real angles at their own speed.
 // Blockers go find somebody. How far he gets is wherever they catch him (liveTackle).
 import { clamp } from './simCore.js';
 import { DT, WIDE, steer, skill, gap } from './liveWorld.js';
+import { lane } from './liveLane.js';
+import { feint } from './liveJuke.js';
+import { edgeSense } from './edgeSense.js';
 import { downfield } from './liveTrench.js';
-import { clockGoal } from './simClock.js';
-
-const FAN = [-1.35, -1.05, -0.8, -0.58, -0.38, -0.2, 0, 0.2, 0.38, 0.58, 0.8, 1.05, 1.35], LOOK = [0.2, 0.45, 0.75, 1.1, 1.55, 2.1];
 
 // Gives him the ball and sends everybody after him (or in front of him).
 export function take(w, c, aim = null) {
   w.phase = 'run'; w.carrier = c; w.give(c); c.brain = runner; c.aim = aim; c.lane = null; c.next = 0; c.from = c.x; c.gone0 = w.t; c.start = [c.x, c.y]; c.dist = 0;
-  c.see = (1 - skill(w.r(c, 'vision', w.r(c, 'run_after_catch', 58)), 48, 88)) * 4.2 + 0.2; c.sharp = w.R.chance(0.25 + 0.75 * skill(w.r(c, 'vision', 58), 48, 85)); w.goal = c.off && w.G.s ? clockGoal(w.G) : null;
+  c.see = (1 - skill(w.r(c, 'vision', w.r(c, 'run_after_catch', 58)), 48, 88)) * 4.2 + 0.2; c.sharp = w.R.chance(0.25 + 0.75 * skill(w.r(c, 'vision', 58), 48, 85)); c.feel = skill(w.r(c, 'vision', w.r(c, 'run_after_catch', 58)), 42, 84); w.edge = c.off && w.G.s && w.dir > 0 ? edgeSense(w.G) : null;
   const turned = w.dir < 0;
   if (w.running && !turned) return;   // a handoff: the blocks are already on and every defender is already reading it
   for (const x of w.duels || []) if (x.on && !x.beat && !turned) x.until = w.t + 0.2 + w.R.r() * 0.6;   // the men still locked up come off it a beat later (liveTrench)
@@ -31,6 +30,7 @@ export function runner(c, w) {
     if (past || shut) c.aim = null; else { steer(c, hx, hy, c.patient ? 0.8 : 0.95); return; }
   }
   if (t >= c.next || !c.lane) { c.next = t + 0.08 + c.see * 0.045; const was = c.lane; c.lane = lane(c, w); if (was) footwork(w, c, was, sp); }
+  feint(w, c);
   steer(c, c.x + c.lane[0] * 5, c.y + c.lane[1] * 5, 1);
 }
 
@@ -38,31 +38,9 @@ export function runner(c, w) {
 // through a pile, or a hand in the face of somebody running alongside.
 function footwork(w, c, was, sp) {
   if (w.t < c.cutAt + 0.5 || sp < 3.2 || w.G.opts?.noFilm) return; const turn = Math.abs(Math.atan2(was[0] * c.lane[1] - was[1] * c.lane[0], was[0] * c.lane[0] + was[1] * c.lane[1])), foes = (c.off ? w.dee : w.off).filter((d) => d.down <= w.t && gap(d, c) < 3.6), foot = c.lane[1] > was[1] ? -1 : 1;
-  if (turn > 0.55) { c.cutAt = w.t; if (c.cut > 0.45 && foes.some((d) => (d.x - c.x) * w.dir > 0.4)) w.pose(c, turn > 1 ? 'jumpcut' : 'rockstep', 0.32); else w.act('plant', { id: c.id, foot, dur: 0.3 - 0.13 * c.cut }); return; }
+  if (turn > 0.55) { c.cutAt = w.t; if (c.cut > 0.45 && foes.some((d) => (d.x - c.x) * w.dir > 0.4)) w.act('juke', { id: c.id, how: turn > 1 ? 'hopcut' : 'jab', go: -foot }); else w.act('plant', { id: c.id, foot, dur: 0.2 - 0.08 * c.cut }); return; }
   const side = foes.find((d) => !d.tie && gap(d, c) < 1.9 && Math.abs(d.x - c.x) < 1.2); if (side && sp > 5) { c.cutAt = w.t + 1; w.pose(c, 'stiffrun', 0.4); return; }
   if (w.list.filter((b) => b !== c && gap(b, c) < 1.5).length > 2) { c.cutAt = w.t; w.pose(c, 'highstep', 0.34); }
-}
-
-// Tries every direction he could go and picks the one that gains the most before somebody gets him.
-function lane(c, w) {
-  const v = Math.max(5.5, Math.hypot(c.vx, c.vy) * 0.5 + c.top * 0.5), foes = [], end = w.dir > 0 ? w.toGoal : w.toGoal - 100, now = c.lane ? Math.atan2(c.lane[1], c.lane[0] * w.dir) : Math.atan2(c.vy, Math.max(0.5, c.vx * w.dir));
-  for (const d of c.off ? w.dee : w.off) { if (d.down > w.t) continue; const g = gap(c, d); if (g < 24) foes.push(d); }
-  const walls = w.list.filter((b) => b !== c && b.down <= w.t && gap(b, c) < 5 && (b.tie || b.off === c.off));
-  let best = 0, bs = -1e9;
-  for (const h of FAN) {
-    const ux = Math.cos(h) * w.dir, uy = Math.sin(h); let got = LOOK.length, s = 0;
-    for (let i = 0; i < LOOK.length && got === LOOK.length; i++) {
-      const T = LOOK[i], x = c.x + ux * v * T, y = c.y + uy * v * T; if (Math.abs(y) > WIDE - 0.4) { got = i; if (w.goal !== 'stop') s -= 1.4; break; }
-      if ((x - end) * w.dir >= 0) { s += 12; break; }
-      for (const d of foes) { const reach = d.tie ? 0.95 : 0.9 + Math.max(0, T - 0.12) * d.top * (d.stun > w.t ? 0.4 : 0.82); if (Math.hypot(x - d.x, y - d.y) < reach) { got = i; break; } }
-    }
-    const T = got >= LOOK.length ? 2.6 : got ? (LOOK[got - 1] + LOOK[got]) / 2 : 0.1; s += Math.cos(h) * v * T;
-    for (const b of walls) { const rx = b.x - c.x, ry = b.y - c.y, al = rx * ux + ry * uy, si = Math.abs(rx * uy - ry * ux); if (al > 0.2 && al < 4 && si < 0.8) s -= (4.4 - al) * 0.85; }
-    s += w.R.gauss(0, c.see) - Math.abs(h - now) * (1.1 - c.cut * 0.5);
-    if (w.goal === 'stop' && c.x > 4 && uy * c.y > 0) s += Math.abs(uy) * 1.6; else if (w.goal === 'run' && Math.abs(c.y) > 14 && uy * c.y > 0) s -= 3;
-    if (s > bs) { bs = s; best = h; }
-  }
-  return [Math.cos(best) * w.dir, Math.sin(best)];
 }
 
 // Chasing him down: a good pursuer runs to where the runner will be, a poor one runs to where he was. The last man back

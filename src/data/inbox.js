@@ -1,4 +1,4 @@
-// The inbox. One shared copy for the bell and the page, checked every 30 seconds. A message is new until you open it or mark everything read. The broken-record spam from before the redo is left out.
+// The inbox. One shared copy for the bell and the page, checked every 30 seconds. A message is new until you open it or mark everything read. Left out: the broken-record spam from before the redo, and copies of other teams' offers the commissioner used to get.
 import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
@@ -17,7 +17,7 @@ async function load() {
     db.from('inbox_opened').select('mail_id').eq('user_id', user).order('mail_id', { ascending: false }).limit(300),
   ]);
   if (user !== who || mail.error) return;
-  box = { mail: mail.data.map(toMail), lastRead: Math.max(box.lastRead, read.data?.last_read_id || 0), opened: new Set([...box.opened, ...(opened.data || []).map((x) => x.mail_id)]) }; tell();
+  box = { mail: mail.data.map(toMail).filter((m) => !(m.kind === 'trade_offer' && m.toCommish && !m.data.answer)), lastRead: Math.max(box.lastRead, read.data?.last_read_id || 0), opened: new Set([...box.opened, ...(opened.data || []).map((x) => x.mail_id)]) }; tell();
 }
 export const refreshInbox = () => load().catch(() => null);
 export const isNew = (m) => m.id > box.lastRead && !box.opened.has(m.id);

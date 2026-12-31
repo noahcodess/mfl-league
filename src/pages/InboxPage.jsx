@@ -8,7 +8,8 @@ import { useCoaches } from '../data/coaches.js';
 import { getAllPlayers } from '../data/players.js';
 import { getTeam } from '../data/teams.js';
 import { senderOf, mailTab } from '../lib/mailSender.js';
-import { envelope, pigeon } from '../lib/pixelMail.js';
+import { envelope, pigeon, arrowLeft } from '../lib/pixelMail.js';
+import { links } from '../lib/router.js';
 
 const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const ago = (iso) => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 6e4); return m < 1 ? 'Now' : m < 60 ? `${Math.floor(m)}m` : m < 1440 ? `${Math.floor(m / 60)}h` : m < 1440 * 6 ? `${Math.floor(m / 1440)}d` : new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
@@ -29,6 +30,7 @@ export default function InboxPage({ viewer }) {
   return (
     <div className={`ibx${open && m ? ' reading' : ''}`} style={{ '--tc': myTeam?.color || 'var(--brand)' }}>
       <header className="ibx-top">
+        <button type="button" className="ibx-back" onClick={() => (window.history.length > 1 ? window.history.back() : window.location.assign(links.home))} aria-label="Back"><PixelArt art={arrowLeft} size={3} /></button>
         <Envelope sealed={unread > 0} />
         <div><h1>Inbox</h1><p>{!mail ? 'Getting your mail...' : unread ? `${unread} new` : 'You\'re all caught up'}</p></div>
         <span className={`ibx-bird${unread ? '' : ' asleep'}`} title={unread ? 'Poppy has mail for you' : 'Shh. Poppy is asleep'}>{!unread && <i aria-hidden="true">z</i>}<PixelArt art={pigeon(!unread)} size={3} /></span>

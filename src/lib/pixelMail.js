@@ -37,3 +37,6 @@ const BIRD = { K: '#1d2127', G: '#8e98a5', D: '#5f6975', L: '#c3cbd4', T: '#3fa5
 const AWAKE = ['......KKKK........', '.....KTTTTK.......', '....KTEKTTTK......', '...BBTKKTTTK......', '....KTTTTTTK......', '.....KVVVVTK......', '.....KGVVVGGKK....', '....KGGGGGGGDDKK..', '....KGLLGGGDDDDDK.', '....KGLLLGGGDDDDDK', '.....KGLLLGGGGDKK.', '......KGGGGGGKK...', '.......KKKKKK.....', '........P..P......', '.......PP.PP......'];
 const ASLEEP = ['..................', '..................', '......KKKK........', '.....KTTTTK.......', '....KTTTTTTK......', '...BBKKTTTTKKK....', '....KTTTTTVGGGKK..', '....KVVVVVVGGDDDK.', '....KGLLGGGGDDDDDK', '....KGLLLGGGGDDDDK', '....KGGLLLGGGGDKK.', '.....KGGGGGGGKK...', '......KKKKKKK.....', '..................', '..................'];
 export function pigeon(asleep) { const c = new Map(); stamp(c, asleep ? ASLEEP : AWAKE, BIRD, 0, 0); return [18, 15, runs(c)]; }
+
+// The back arrow.
+export const arrowLeft = [9, 9, [[4, 0, 1, '#fff'], [3, 1, 2, '#fff'], [2, 2, 2, '#fff'], [1, 3, 8, '#fff'], [0, 4, 9, '#fff'], [1, 5, 8, '#fff'], [2, 6, 2, '#fff'], [3, 7, 2, '#fff'], [4, 8, 1, '#fff']]];

@@ -97,7 +97,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       score: (beat.post ? play?.after?.score : play?.before.score) || game.score, to: { home: tos('home'), away: tos('away') },
       flash: { scoring: scoreUp, score: g.score?.type, flag: flagUp, called: beat.phase === 'call' && beat.hold > CALL_PANEL && callOf ? /FLAG: (.*)$/.exec(play.text)?.[1] || callOf.name : null, hurt: beat.phase === 'inj' && inj ? playerOf(inj.id) : null, tout: toutBar && tout ? { team: teams[tout.side], left: tos(tout.side) } : null, warn: beat.phase === 'cut' && ck === 'tmw' } }) });
   const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kl: key.snapIn, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
-  useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false, cutAt: 0 }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
+  useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false, cutAt: 0, out: 0 }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
     if (cuts[i] && !shownCut.current.has(i)) { shownCut.current.add(i); cutRun.current = { i, kind: cuts[i] }; clock.current.phase = 'cut'; setSting((n) => n + 1); }   // cut away
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
@@ -125,15 +125,16 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       const next = (stung) => { if (ctl.current.inj && !c.injDone) { c.injDone = true; c.phase = 'toinj'; c.hold = 0; if (!stung) setSting((n) => n + 1); return; } c.t = 0; c.phase = 'live'; c.hold = 0; setI((n) => (n === ctl.current.i ? n + 1 : n)); };   // someone's hurt: the INJURY takeover first
       if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0) && !(ctl.current.kh && c.phase === 'live' && c.t >= 0.45 && c.t < s.T0 - 0.3)) {   // the booth can hold the snap (the play clock stops); a key play holds the huddle
         if ((c.phase === 'sting' || c.phase === 'replay') && !sh.replay) c.phase = 'live';   // jumped to a new play mid-replay (booth skip): pick the new one up live
+        const leave = () => { if (!c.out) { c.out = 0.001; setSting((n) => n + 1); } else if ((c.out += dt / sp) > STING_MID / 1000) { c.out = 0; next(true); } };   // the picture keeps going until the transition covers it, then the next play is there
         const toReplay = () => { c.phase = 'sting'; c.hold = 0; setSting((n) => n + 1); };   // the network transition covers the cut to the replay
         if (c.phase === 'live') { c.t += dt; const kl = ctl.current.kl; if (kl != null && c.t < s.T0 - kl - 0.3) { if (!c.cutAt) { c.cutAt = now; setSting((n) => n + 1); } else if (now - c.cutAt > STING_MID) { c.t = s.T0 - Math.max(0.35, kl - STING_MID / 1000); c.cutAt = 0; } } if (c.t > Math.max(s.tEnd + pc.dead, live0.current?.partyEnd ?? 0) && (c.tdAt == null || (c.tdReal && now - c.tdReal > (sc?.type === 'fg' ? 3300 : 3700)))) {   // the scoring takeover runs its full length at any speed
           if (sh.flag && ctl.current.call) { c.phase = 'tocall'; c.hold = 0; setSting((n) => n + 1); } else if (sh.replay) toReplay(); else next(); } }   // a flag: transition to the referee's call
         else if (c.phase === 'cut') { const K = CUT[cutRun.current?.kind] || CUT.tmw, h0 = c.hold; c.hold += dt / sp; if (h0 < K.back && c.hold >= K.back) setSting((n) => n + 1); if (c.hold > K.len) { c.phase = 'live'; c.hold = 0; } }   // stadium shot, back to the huddle
-        else if (c.phase === 'toinj' || c.phase === 'inj') { c.hold += dt / sp; c.t += dt; if (c.phase === 'toinj' && c.hold > STING_MID / 1000) { c.phase = 'inj'; c.hold = 0; } else if (c.phase === 'inj' && c.hold > INJ_LEN) { setSting((n) => n + 1); next(true); } }   // on him while he's down
+        else if (c.phase === 'toinj' || c.phase === 'inj') { c.hold += dt / sp; c.t += dt; if (c.phase === 'toinj' && c.hold > STING_MID / 1000) { c.phase = 'inj'; c.hold = 0; } else if (c.phase === 'inj' && c.hold > INJ_LEN) leave(); }   // on him while he's down
         else if (c.phase === 'tocall') { c.hold += dt / sp; if (c.hold > STING_MID / 1000) { c.phase = 'call'; c.hold = 0; } }
-        else if (c.phase === 'call') { c.hold += dt / sp; if (c.hold > CALL_LEN) { if (sh.replay) toReplay(); else { setSting((n) => n + 1); next(true); } } }
+        else if (c.phase === 'call') { c.hold += dt / sp; if (c.hold > CALL_LEN) { if (sh.replay) toReplay(); else leave(); } }
         else if (c.phase === 'sting') { c.hold += dt; if (c.hold > STING_MID / 1000) { c.phase = 'replay'; c.rt = sh.replay.from; c.cut = true; } }
-        else if (c.phase === 'replay') { c.rt += dt * rateAt(sh.replay, c.rt); if (c.rt > sh.replay.to) { setSting((n) => n + 1); next(true); } }   // and the cut back
+        else if (c.phase === 'replay') { c.rt += dt * rateAt(sh.replay, c.rt); if (c.rt > sh.replay.to) leave(); }   // and the cut back
       }
       live0.current = seek(live0.current || s, c.phase === 'replay' ? c.rt : c.t);   // step the live play to now (a replay rewinds and replays it)
       const cs = ctl.current.call, R = live0.current.refs?.find((r) => r.code === 'R');

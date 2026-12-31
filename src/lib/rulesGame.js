@@ -2,7 +2,7 @@
 // livePlay, simKicks, simOnside, simOvertime, simKickTeams, stadiumPulse, simInjury). Keep it in step with the engine: when a game
 // rule changes, change it here too. Sections: { icon, title, rules: [text] }.
 import { COACHING_RULES } from './rulesCoaching.js';
-import { DIVING_RULES } from './rulesDiving.js';
+import { RUNNING_RULES } from './rulesRunning.js';
 import { PLAY_CLOCK } from './simClock.js';
 
 // A rule the commissioner can turn up, down or off (leagueRules): what to say when it's off, or not on normal.
@@ -154,7 +154,7 @@ export const gameRules = (S) => [
     'The quarterback only has as long as the first blocker to lose, so with a decent line he gets about 3 to 4 seconds before he\'s sacked.',
     'He feels the pocket closing, and a smarter one feels it sooner. He gets the ball out faster, rolls out to throw on the run, or takes off if he sees a lane.',
     'Up front, the pass rusher\'s moves go against the blocker\'s Pass Block, Footwork, Anchor and Strength. On runs it\'s Run Block against Run Stopping and Block Shedding.',
-    'A runner looks for the lane with the most open grass. Better Vision finds it sooner. Tackling and the angle decide whether a tackler brings him down.',
+    'Tackling and the angle decide whether a tackler brings a runner down.',
     'A big man up front who isn\'t getting home gets his hands up when the ball comes out. About 2 of every 100 passes get batted at the line. Height, jumping and a low throw decide it. Some go straight into the ground, some pop up in the air, and whoever gets under one of those can pick it off.',
     'Plays always run at real speed. How close the game is only changes the time between plays. Only a replay is ever slowed down.',
     'Play action freezes linebackers and safeties. Good Play Recognition gets them out of it faster.',
@@ -170,7 +170,7 @@ export const gameRules = (S) => [
     'A quarterback who sees his man being held may throw it up over both of them to get the flag. Better Reading Defenses sees it more. Sometimes he\'s wrong, or the flag never comes.',
     'Quarterbacks get rid of the ball in about 2.5 seconds on average (the NFL is 2.9). Past that every block starts to give, and nobody holds it for 6.',
   ] },
-  ...DIVING_RULES,
+  ...RUNNING_RULES,
   { icon: '👥', title: 'Who Plays', rules: [
     'Starters come from the depth chart. The best backup at that spot fills in when a starter can\'t play.',
     'Injured players sit until they heal. Players holding out over a trade request never play, not even if someone gets hurt.',

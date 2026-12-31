@@ -45,7 +45,7 @@ export function shotsFor(S, pace, names = {}) {
   let live = S.tEnd + pace.dead;
   if (!play.hurry && m.replayFor(play)) { // the instant replay: follows whatever made the play, quick on the way there and slow when it happens
     const room = m.gap + 4 - (pace.T0 + (S.tEnd - S.T0) + pace.dead + (out.flag ? 2.4 : 0)) + (pace.keyPlay ? 8 : 0);   // keep snap to snap near the limit
-    out.replay = replayPlan(S, play, Math.max(room + (play.result.td || play.result.gain >= 20 ? 3.5 : 1), 4.5));   // a big one gets longer
+    const big = play.result.td || play.result.turnover || play.result.gain >= 20; out.replay = replayPlan(S, play, Math.max(big ? 4.5 : 3.4, Math.min(big ? 6 : 4.4, room + 1)));   // short: in, show it, out. A big one gets a little longer
   }
   out.dur = live + (out.flag ? 2.4 : 0);
   return out;

@@ -2,7 +2,8 @@
 // covering him once the ball is on its way (never before the throw, so it doesn't give anything away), a rusher about to get home, and the tackler with the man he brought down.
 import { dist } from './sceneCore.js';
 
-const MOST = 4, BUSY = new Set(['anchor', 'driven', 'held', 'heldB', 'block', 'drive', 'seal']);   // tied up with a blocker
+const MOST = 5, MANY = 3, AREA = 8,   // the most rings at once, and the most within AREA yards of each other (three in one spot is plenty, two more across the field is fine)
+   BUSY = new Set(['anchor', 'driven', 'held', 'heldB', 'block', 'drive', 'seal']);   // tied up with a blocker
 
 // The closest men to `a` from the other team, nearest first. on: who already has a ring (he keeps it a little longer, so rings don't flicker between two men).
 function near(S, a, reach, n, on, side = a.side) {
@@ -10,8 +11,10 @@ function near(S, a, reach, n, on, side = a.side) {
     .filter(([, g]) => g < reach).sort((x, y) => x[1] - y[1]).slice(0, n).map(([d]) => d);
 }
 
+export const crowded = (list, a) => list.filter((o) => o !== a && dist(o.x, o.y, a.x, a.y) < AREA).length >= MANY;
+
 export function ringWho(S, on = () => false) {
-  const t = S.t, b = S.ball, f = b.flight, out = [], add = (...l) => l.flat().forEach((a) => { if (a && !a.code && !a.gone && !out.includes(a) && out.length < MOST) out.push(a); });
+  const t = S.t, b = S.ball, f = b.flight, out = [], add = (...l) => l.flat().forEach((a) => { if (a && !a.code && !a.gone && !out.includes(a) && out.length < MOST && !crowded(out, a)) out.push(a); });
   const h = b.holder && !b.holder.code ? (S.lastHolder = b.holder) : null, thr = S.tThrow != null && t >= S.tThrow ? (S.thrown ||= S.play?.film?.acts?.find((x) => x.kind === 'throw')) : null, to = thr && !thr.away ? S.by[thr.to] : null;
   if (S.follow) add(S.by[S.follow]);   // a replay is following him
   if (S.star && t >= S.star.at && !S.star.a.gone) {   // the man who made the play, and the man he made it on

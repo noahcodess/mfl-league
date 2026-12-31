@@ -7,7 +7,8 @@ export function demoMail() {
   const commish = /demo=commish/.test(window.location.search);
   const m = (id, h, kind, from, title, body, data = {}) => ({ id, kind, from, title, body, data, toCommish: commish && kind === 'number_request', at: ago(h) });
   return [
-    m(14, 0.2, 'trade_offer', 'coach:crf', `What would it take to get ${b.name}?`, `I'll send you my Season 9 1st (No. 4 pick). I want ${b.position} ${b.name} (${b.stars}★).\n\nI know he's your guy. Tell me what's missing.`, { trade: 1 }),
+    !commish && m(15, 0.05, 'trade_sent', 'league', 'Offer sent', 'The Foxes have it. Their coach usually answers in 2 to 6 minutes. Other teams can\'t see it.', { trade: 3 }),
+    !commish && m(14, 0.2, 'trade_offer', 'coach:crf', `What would it take to get ${b.name}?`, `I'll send you my Season 9 1st (No. 4 pick). I want ${b.position} ${b.name} (${b.stars}★).\n\nI know he's your guy. Tell me what's missing.`, { trade: 1 }),
     m(13, 0.8, 'fa', `agent:${fa.id}`, `${fa.name} has a better offer`, 'The Foxes just came in at 3 years, $330K a year. He likes theirs more than your 3 years, $315K a year. Can you do better?', { player: fa.id, team: 'tga' }),
     m(12, 3, 'trade_request', `player:${c.id}`, 'Coach, I want a trade', 'I need a fresh start somewhere else. I\'m on your block until you move me. If I\'m still here after 2 weeks of open trading, I\'m not suiting up, and I won\'t re-sign.', { player: c.id }),
     m(11, 5, 'week', 'staff:assistant', 'Week 5: we\'re at the Dragons', `We beat the Golems 24-17, so we're 3-1. Out this week: ${a.name} (hamstring strain, back in Week 7). The Dragons are 2-2. Kickoff is Sat, Jan 2 at 8:00 PM ET.`, { week: 5, team: 'crf' }),

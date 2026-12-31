@@ -9,6 +9,7 @@ import { stageHands } from './sceneHands.js';
 import { stageEnd, stageMiss } from './sceneTackle.js';
 import { grab, letGo } from './sceneLayers.js';
 import { stageDive, stageLayout } from './sceneDive.js';
+import { startJuke, jukeSway, JUKE_LONG } from './jukePoses.js';
 
 const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle', set: 'kickstep', bull: 'bull', rip: 'rip', seal: 'seal', held: 'held', heldB: 'heldB', hug: 'hug', hugB: 'hugB', hugLow: 'hugLow', trip: 'trip', jersey: 'jersey', chop: 'chop' };
 export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : /^(LB|PR|BLK)/.test(k) ? 'lbset' : k.startsWith('GUN') ? 'wrset' : k.startsWith('PL') ? 'olset' : /^(K|RET)$/.test(k) ? 'stand' : 'cbset');
@@ -31,7 +32,7 @@ export function buildFilm(S, lineups, { kick = false } = {}) {
     a.roll = (s) => {
       const q = (s.t - T0) / F.dt - 1, k = Math.floor(q), u = q - k; if (q < -1) return;
       const x = curve(at(k - 1, i, 0), at(k, i, 0), at(k + 1, i, 0), at(k + 2, i, 0), u), y = curve(at(k - 1, i, 1), at(k, i, 1), at(k + 1, i, 1), at(k + 2, i, 1), u);
-      a.x = S.los + dir * x; a.y = y;
+      a.x = S.los + dir * x; a.y = y + jukeSway(a, s.t);
       const doing = DOING[F.code[clamp(k, 0, last) * N + i]] || ''; if (doing === 'backpedal') a.backUntil = s.t + 0.08;
       if (!a.down && !(a.held > s.t)) { const p = POSE[doing] || null; if (p !== a.pose) { a.pose = p; a.poseAt = s.t; } }
     };
@@ -57,6 +58,7 @@ const ACT = {
   downed: (x, c) => c.on(x, (s) => { holdPose(s, c.by[x.id], 'scoop', 0.7); if (s.ball.loose) s.loose(0, 0, 0); }, 0.05),
   pose: (x, c) => (x.name === 'handsup' || x.name === 'batreach') && c.F.acts.some((b) => b.kind === 'bat' && b.id === x.id) ? null : c.on(x, (s) => holdPose(s, c.by[x.id], x.name, x.hold)),
   plant: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) { a.plantAt = s.t; a.plantDur = x.dur; a.plantFoot = x.foot * c.dir; } }),
+  juke: (x, c) => { c.on(x, (s) => { const a = c.by[x.id]; if (a) holdPose(s, a, startJuke(a, x.how, x.go, s.t), JUKE_LONG[x.how]); }, 0.09); if (x.bites) c.on(x, (s) => holdPose(s, c.by[x.d], 'stumble', 0.26)); },   // a move in the open field
   jolt: (x, c) => c.on(x, (s) => { s.hit = { t: s.t, amp: x.amp }; }),
   windup: (x, c) => c.on(x, (s) => holdPose(s, c.qb, 'throw', 0.6), 0.09),
   pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },

@@ -5,13 +5,16 @@ import { holdPose, coast } from './sceneFilm.js';
 import { scoreTD } from './sceneScore.js';
 import { lerpTo, fallKind, takeDown } from './sceneFalls.js';
 import { landDive, skid, wasDive } from './sceneDive.js';
+import { startJuke, JUKE_LONG } from './jukePoses.js';
 
-const MOVE = { juke: 'juke', shake: 'stutter', 'stiff arm': 'stiff', truck: 'truck', spin: 'spin', shed: 'shed' };
+const MOVE = { shake: 'stutter', 'stiff arm': 'stiff', truck: 'truck', spin: 'spin', shed: 'shed' };
 
 // A tackle that didn't happen: the runner's move and the man left grabbing air.
+const HOLD = { spin: 0.32, truck: 0.42, hurdle: 0.46, deadleg: 0.2, jumpcut: 0.22, rockstep: 0.2 };
 export function stageMiss(x, c) {
-  const { by } = c, r = by[x.id], d = by[x.d], back = r && (r.p.pos || r.p.position) === 'RB', alt = x.move === 'juke' ? Math.round(x.t * 20) % (back ? 5 : 3) : 0, move = alt === 1 ? 'deadleg' : alt === 2 && !x.dive ? 'hurdle' : alt === 3 ? 'jumpcut' : alt === 4 ? 'rockstep' : MOVE[x.move];
-  if (r && move) c.on(x, (s) => { holdPose(s, r, move, move === 'spin' || move === 'truck' ? 0.42 : move === 'hurdle' ? 0.46 : 0.34); if (move === 'truck') s.hit = { t: s.t, amp: 1.8 }; if (move === 'hurdle') r.hop = { t0: s.t, dur: 0.46, h: 0.7 }; }, move === 'shed' ? 0 : 0.13);
+  const { by } = c, r = by[x.id], d = by[x.d], back = r && (r.p.pos || r.p.position) === 'RB', alt = x.move === 'juke' && !x.done ? Math.round(x.t * 20) % (back ? 7 : 6) : 0, how = (x.feet ?? 0.5) > 0.78 ? 'joystick' : x.feet > 0.38 ? (alt === 5 ? 'hopcut' : 'dart') : 'jab';
+  const move = x.move !== 'juke' ? MOVE[x.move] : alt === 1 ? 'deadleg' : alt === 2 && !x.dive ? 'hurdle' : alt === 6 ? 'jumpcut' : how;
+  if (r && move && !x.done) c.on(x, (s) => { const juke = JUKE_LONG[move]; holdPose(s, r, juke ? startJuke(r, move, -x.side, s.t) : move, juke || HOLD[move] || 0.34); if (move === 'truck') s.hit = { t: s.t, amp: 1.8 }; if (move === 'hurdle') r.hop = { t0: s.t, dur: 0.46, h: 0.7 }; }, move === 'shed' ? 0 : JUKE_LONG[move] ? 0.08 : 0.13);
   if (d && x.move !== 'shed') c.on(x, (s) => holdPose(s, d, x.move === 'trip' ? 'spear' : x.dive || alt === 2 ? 'layout' : x.move === 'truck' ? 'square' : 'tackle', x.move === 'truck' ? 0.12 : 0.3), 0.12);
 }
 

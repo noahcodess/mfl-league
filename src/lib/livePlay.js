@@ -48,7 +48,7 @@ export function livePass(G, play, call, def) {
 // Where each run is meant to hit: yards across from the center, on the side it's called to.
 export function liveRun(G, play, call, def, { who = 'RB', side = 1, sneak = false } = {}) {
   const { R } = G, md = call.mods || {}, outside = call.sub === 'outside', w = build(G, play, call, def, sneak), { O, D } = w, c = O[who], qb = O.QB, short = G.s.toGo <= 2 ? md.short || 0 : 0;
-  const box = def.box || 0, lean = (md.yds || 0) * 0.55 + short * 0.4 - box * 0.55 + (def.blitz ? (md.vsRush || 0) * 0.5 - 0.1 : 0) - (who === 'QB' && def.robber ? 0.35 : 0) - (outside ? 0.22 : 0), hole = side * (sneak ? 0.5 : outside ? 6.4 + R.r() * 2.6 : 0.6 + R.r() * 2.4);
+  const box = def.box || 0, lean = (md.yds || 0) * 0.55 + short * 0.4 - box * 0.55 + (def.blitz ? (md.vsRush || 0) * 0.5 - 0.1 : 0) - (who === 'QB' && def.robber ? 0.35 : 0) - (outside ? 0.22 : 0), hole = side * (sneak ? 0.5 : outside ? 6.2 + R.r() ** 1.5 * 6.5 : 0.6 + R.r() * 2.4);
   if (sneak) c.top *= 0.62;   // pushing a pile, not running
   w.running = true; setRunBlocks(w, hole, lean);
   // linebackers and the safety read it: good ones diagnose it right away, misdirection freezes them

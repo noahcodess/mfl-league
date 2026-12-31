@@ -4,6 +4,7 @@
 // Running is made from a real stride (footstrike, push, toe off, heel to the hip, knee drive), 16 pictures to a cycle, and
 // different men run differently: a back stays low and churns, a big man lumbers, a quarterback runs tall, receivers stride out.
 import { CONTACT } from './contactPoses.js';
+import { JUKES } from './jukePoses.js';
 
 const P = (...a) => a;
 const LEG = [[38, 12], [25, -12], [4, -16], [-22, -36], [-38, -68], [-14, -100], [30, -72], [55, -14]];   // one leg through a whole stride
@@ -53,7 +54,6 @@ export const POSES = {
   reach: [P(10, 80, 100, 75, 95, 30, -5, -20, -40)],
   drop: [P(-4, 84, 70, 50, 30, 15, -5, -10, -25), P(-6, 165, 250, 160, 245, 5, 0, -5, -2)],
   cut: [P(24, -46, 0, 54, 96, 62, 22, -44, -62)],
-  juke: [P(-8, -50, -10, 30, 118, 62, 24, -48, -56)],
   stiff: [P(16, -44, -12, 94, 94, 52, 4, -36, -80)],
   kneel: [P(5, -26, 10, 20, 70, 90, 0, 0, -90)],
   refback2: [P(14, -20, 40, 26, 76, 40, -14, -8, -40), P(14, -8, 50, 18, 66, -8, -40, 40, -14)],
@@ -93,7 +93,7 @@ POSES.stutter = [P(14, 0, 0, 30, 60, 40, -30, 20, -40), P(16, 0, 0, 30, 60, 20, 
 POSES.shuffle = [P(20, -40, 14, 34, 76, 48, -30, 22, -38), P(20, -34, 18, 38, 80, 22, -38, 50, -28)];                    // low, feet moving, reading it
 POSES.deadleg = [tuck(P(4, 0, 0, 55, 80, 70, -20, -20, -70)), tuck(P(10, 0, 0, 60, 85, 20, -80, 10, -10))];             // shows him a leg and takes it away
 POSES.hurdle = [tuck(P(14, -40, 10, 60, 60, 84, 20, -30, -100)), tuck(P(22, -54, 0, 70, 50, 62, -10, -10, -96))];                 // up and over him
-Object.assign(POSES, cycles, CONTACT, {
+Object.assign(POSES, cycles, CONTACT, JUKES, {
   // the quarterback: getting down feet first, and picking his way out
   slide: [tuck(P(-14, -50, 10, 0, 0, 62, 20, 20, -70)), tuck(P(-42, -76, -34, 0, 0, 82, 62, 58, -62)), tuck(P(-56, -86, -52, 0, 0, 88, 78, 64, -58))],
   escape: [hold(P(16, 0, 0, 0, 0, 56, 0, -34, -70)), hold(P(10, 0, 0, 0, 0, 10, -60, 24, -10))],
@@ -129,7 +129,7 @@ Object.assign(POSES, cycles, CONTACT, {
   tossref: [P(10, -30, 10, 14, 40, 14, -6, -16, -22), P(-2, 6, 14, 62, 88, 16, -4, -18, -24), P(-2, 6, 14, 84, 104, 12, -4, -14, -18)],
 });
 for (const k of ['plant']) POSES[`${k}c`] = POSES[k].map(tuck);   // the same cut with the ball tucked
-export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'juke', 'slide', 'held', 'heldB', 'trip', 'shed', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun']));   // the ball is in his front arm
+export const TUCKED = new Set([...STRIDES].filter((k) => k.endsWith('c')).concat(['plantc', 'stutter', 'truck', 'deadleg', 'hurdle', 'slide', 'held', 'heldB', 'trip', 'shed', 'jumpcut', 'highstep', 'rockstep', 'glance', 'tossref', 'stiffrun', ...Object.keys(JUKES)]));   // the ball is in his front arm
 export const GROUND_HANDS = new Set(['olset', 'dlset']), SEATED = new Set(['slide', 'lowscoop']);   // hands down, or his seat on the grass
 // How he carries the ball in each pose: both hands on it, in his near hand (throwing), or tucked in his near arm because the far one is busy. Everything else: tucked in his front arm.
 export const TWO_HANDS = new Set(['battwo', 'hands', 'shoulder', 'highpoint', 'scoop', 'catch', 'rollout', 'basket', 'punthold', 'qbready', 'qbpat', 'dropback', 'escape', 'reach', 'stretch', 'superman', 'layout', 'lowscoop']);
