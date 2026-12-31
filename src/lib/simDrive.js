@@ -4,6 +4,7 @@ import { newPlay } from './simReport.js';
 import { clamp, other, stat } from './simCore.js';
 import { runPlay } from './simRun.js';
 import { passPlay } from './simPass.js';
+import { fumbleText } from './liveFumble.js';
 import { kickoff, punt, fieldGoal, extraPoint } from './simKicks.js';
 import { onsideKick } from './simOnside.js';
 import { offenseCall } from './simCalls.js';
@@ -60,7 +61,7 @@ export function twoPoint(G, side) {
   const ctx = { short: true, red: true, goal: true }, call = G.R.chance(0.55) ? pickPlay(G, 'pass', G.R.chance(0.6) ? 'quick' : 'short', ctx) : pickPlay(G, 'run', 'any', ctx), def = defenseCall(G, call);
   play.call = call; play.defCall = def;
   const res = call.type === 'pass' ? passPlay(G, play, call.sub, def, call) : runPlay(G, play, call.sub, call, def);
-  const touch = play.foul?.kind === 'touch', good = !touch && !res.turnover && !res.fumble?.lost && !res.incomplete && (res.td || res.gain >= 3);
+  const touch = play.foul?.kind === 'touch', good = !touch && !res.turnover && !res.fumble && !res.incomplete && (res.td || res.gain >= 3);
   play.kind = 'two'; play.text = `Two-point try: ${play.text} ${touch ? 'He was out of bounds first: illegal touching. ' : ''}${good ? 'GOOD!' : 'No good.'}`; play.headline = good ? '2-PT GOOD' : '2-PT FAILED';
   if (good) score(G, play, side, 2, 'two-point try');
   log(G, play, 0); return good;
@@ -107,6 +108,7 @@ export function scrimmage(G) {
     res = call.type === 'run' ? runPlay(G, play, call.sub, call, def) : passPlay(G, play, call.sub, def, call);
     scout(G, o, call, def, res, play); remember(G, o, call, play, res);
     secs = res.time; play.result.gain = res.gain; play.result.oob = !!res.oob; if (res.incomplete) play.result.incomplete = true; if (res.forced) play.result.forced = true;
+    const fum = res.fumble; if (fum) { play.text += ` ${fumbleText(fum)}`; if (!fum.lost) { res.gain = Math.round(fum.at); res.td = false; res.oob = fum.oob; play.result.gain = res.gain; play.result.oob = !!fum.oob; play.headline = 'FUMBLE'; } }   // his team got it back: the ball is wherever that was
     const flag = postPlayFlag(G, play, res, call), spot = s.ballOn + res.gain;
     if (flag) { // the play doesn't count
       play.result.played = res.gain;   // what the play gained before the flag (the broadcast shows the play as it happened)
@@ -119,9 +121,8 @@ export function scrimmage(G) {
       if (res.retTd) { touchdown(d, 'interception return'); play.headline = 'PICK SIX'; stat(play, res.by, 'dtd'); } else give(G, d, at <= 0 ? 20 : at);
     } else if (res.fumble?.lost) {
       play.result.turnover = 'fumble'; play.headline = 'FUMBLE'; ended = 'fumble';
-      const at = 100 - clamp(Math.round(s.ballOn + (res.fumble.at ?? res.gain)), 1, 99); play.text += ` FUMBLE! Recovered by ${res.fumble.recoveredBy.last}.`;
-      if (at >= 100) touchdown(d, 'fumble return'); else give(G, d, at);
-    } else if (res.td || spot >= 100) { play.result.gain = 100 - s.ballOn; if (!res.td) creditTd(play); touchdown(o, call.type === 'run' || play.scramble ? 'run' : 'pass'); }
+      if (fum.td) { stat(play, fum.recoveredBy, 'dtd'); play.headline = fum.ran ? 'SCOOP AND SCORE' : 'FUMBLE'; touchdown(d, 'fumble return'); } else give(G, d, fum.touchback ? 20 : 100 - clamp(Math.round(s.ballOn + fum.at), 1, 99));
+    } else if (res.td || spot >= 100) { play.result.gain = 100 - s.ballOn; if (!res.td && !fum) creditTd(play); touchdown(o, fum ? 'fumble recovery' : call.type === 'run' || play.scramble ? 'run' : 'pass'); }
     else if (spot <= 0) { score(G, play, d, 2, 'safety'); play.result.safety = true; play.headline = 'SAFETY'; s.phase = 'kickoff'; s.kicker = o; s.freeKick = true; ended = 'safety'; }
     else {
       s.ballOn = spot;

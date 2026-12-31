@@ -62,7 +62,7 @@ function owedFalseStart(G) {
 
 // After a run or pass. May change the result: returns null, or { name, yards, off, auto1st } with the play's stats wiped.
 export function postPlayFlag(G, play, res, call) {
-  const { R, s } = G, k = G.opts?.penaltyRate ?? 1, clean = !res.turnover && !res.fumble?.lost;
+  const { R, s } = G, k = G.opts?.penaltyRate ?? 1, clean = !res.turnover && !res.fumble;
   const wipe = (name, p, side, yards, extra) => {
     play.stats = []; play.noStats = false; stat(play, p, 'pen'); stat(play, p, 'penyds', yards);
     addEvent(play, 'flag', res.time || 3, { name, on: p.id, team: side, yards, accepted: true, ...extra });

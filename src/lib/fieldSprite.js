@@ -51,6 +51,7 @@ const TURNED = {
   overtop: (l, f, s, o) => tipped(rig(l, 'overtop', f, s, o), [16, 58, 96][f] * s, 0.9),               // up, over and headfirst
   copter: (l, f, s, o) => tipped(rig(l, 'stumble', f & 1, s, o), [70, 16, -74, -20][f] * s, 0.95),     // spun around in the air
   downR: (l, f, s, o) => lying(rig(l, 'superman', 0, s, o), 82 * s),               // face down with his arms still out
+  smother: (l, f, s, o) => lying(rig(l, 'curl', 0, s, { ...o, ball: false }), 74 * s),               // curled up around a loose ball: nobody's getting that
   pancake: (l, f, s) => lying(rigFrame(l, 'pancake', f, s), 30 * s),                                // on top of the man he just flattened
   waveoff: (l, f) => frontRig(l, { rU: LET_GO[f], rF: LET_GO[f], lU: LET_GO[f], lF: LET_GO[f] }),
   cheer: (l, f) => frontRig(l, HANDS_UP[f % 2]),

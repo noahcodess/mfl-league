@@ -1,5 +1,6 @@
 // What the stands are doing right now, one fan at a time. The home crowd and the visiting fans each have a mood (crowdTake): just watching, making noise before a big snap, cheering, going
 // crazy, groaning or stunned. How many of them join in and how hard depends on how big the moment is, and nobody's in step with the fan next to him.
+import { YD, yardX } from './fieldLayout.js';
 import { POSE as P, CW, CH, FOOT, PEOPLE } from './fanArt.js';
 
 const wave = (t, f, ms) => Math.floor(t / ms + f.ph * 17);
@@ -17,11 +18,19 @@ function fanPose(f, m, t) {
   const b = wave(t, f, 420) % 23; return b === 0 ? [P.clapA, 0] : b === 1 ? [P.clapB, 0] : b < 5 || f.ph > 0.8 ? [P.lean, 0] : [P.sit, b === 9 ? 1 : 0];   // just watching
 }
 
+// The fans he's right in front of. reach: going up for him (or the ball). grab: all over him, jumping. boo: letting the visitors have it (their own fans love it).
+function closeUp(f, act, d, t) {
+  const q = ((t + f.ph * 300) % 360) / 360, hop = Math.round(Math.max(0, Math.sin(q * Math.PI * 2)) * (6 - d * 3));
+  if (act === 'reach') return [wave(t, f, 130) % 3 ? P.up : P.wide, 3 + Math.round((1 - d) * 4)];
+  if (act === 'grab') return [wave(t, f, 120) % 4 === 0 ? P.fist : wave(t, f, 120) % 2 ? P.up : P.waveA, 3 + hop];
+  if (f.away) return [wave(t, f, 170) % 2 ? P.up : P.clapA, 2 + (hop >> 1)]; const s = f.ph * 9 % 1; return [s < 0.45 ? P.yell : s < 0.75 ? (wave(t, f, 210) % 2 ? P.fist : P.yell) : wave(t, f, 260) % 2 ? P.wide : P.head, 2 + (wave(t, f, 190) % 2)];
+}
 // Draws the ones the camera can see. sheets: fanArt's. moods: { home, away }. box: { x0, x1, y0, y1 } in the world.
 export function drawFans(ctx, fans, sheets, moods, t, box) {
+  const q = moods.spot, S = q && box.L && { x: yardX(q.x), y: box.L.mid + q.lat * YD * box.L.q - (q.up || 0) * YD, r: q.r * YD };   // right where a player is celebrating with them (sceneCrowd)
   for (const f of fans) {
     if (f.x < box.x0 || f.x > box.x1 || f.y < box.y0 || f.y > box.y1) continue;
-    const [pose, up] = fanPose(f, f.away ? moods.away : moods.home, t);
+    const d = S ? Math.hypot(f.x + 4 - S.x, (f.y + 4 - S.y) * 1.15) / S.r : 9, [pose, up] = d < 1 && (!f.away || q.act === 'boo') ? closeUp(f, q.act, d, t) : fanPose(f, f.away ? moods.away : moods.home, t);
     ctx.drawImage(f.back ? sheets.back : sheets.front, pose * CW, (f.away ? PEOPLE.home + f.who : f.who) * CH, CW, CH, f.x - 4, f.y - FOOT + 1 - up, CW, CH - (f.back ? 0 : 3));
   }
 }

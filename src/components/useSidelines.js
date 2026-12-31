@@ -20,7 +20,7 @@ export default function useSidelines({ teams, lineups, looks, kits, sound, seed,
   const side = useMemo(() => makeSidelines({ lineups, teams, seed, coaches: coaches ? Object.fromEntries(['home', 'away'].map((s) => [s, coaches[teams[s].id] && { looks: coachLooks(coaches[teams[s].id], teams[s]), key: coaches[teams[s].id].coach_id || teams[s].id }])) : {} }), [lineups, teams.home.id, teams.away.id, coaches, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const moods = () => {
     const { play, prev, S, c, over } = read.current(); if (!S || !play) return WATCHING; const now = c.phase === 'replay' ? S.tEnd + 1.5 : c.t + (c.phase === 'live' ? 0 : c.hold || 0);   // during a replay they're still talking about it
-    return crowdTake({ play, prev, t: now, T0: S.T0, tEnd: S.tEnd ?? 99, at: c.tdAt, over });
+    const spot = read.current().scene?.fanSpot; return { spot, ...crowdTake({ play, prev, t: now, T0: S.T0, tEnd: S.tEnd ?? 99, at: c.tdAt, over }) };
   };
   side.set({ looks, take: moods() });
   const look = useMemo(() => ({ ...stadium, ...(kits?.special?.look || {}) }), [stadium, kits?.special?.look]), house = useMemo(() => ({ fill: TRY?.[0] ?? sound?.fill ?? 0.85, visitors: TRY?.[1] ?? sound?.visitors ?? 0.06, seed: sound?.seed ?? seed }), [sound, seed]);

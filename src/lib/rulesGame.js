@@ -4,6 +4,7 @@
 import { COACHING_RULES } from './rulesCoaching.js';
 import { RUNNING_RULES } from './rulesRunning.js';
 import { KEY_PLAY_RULES } from './rulesKeyPlays.js';
+import { FUMBLE_RULES } from './rulesFumbles.js';
 import { PLAY_CLOCK } from './simClock.js';
 
 // A rule the commissioner can turn up, down or off (leagueRules): what to say when it's off, or not on normal.
@@ -23,7 +24,8 @@ export const gameRules = (S) => [
     'Two-point try: 2 points, one play from the 3-yard line.',
     'Field goal: 3 points.',
     'Safety: 2 points for the defense, and the team that gave it up free kicks from its own 20.',
-    'Touchdown celebrations are just for show: 10 solo and 4 with teammates (chest bump, bowling, row the boat, team photo), and a game rarely shows the same one twice.',
+    'Touchdown celebrations are just for show: 10 solo and 4 with teammates (chest bump, bowling, row the boat, team photo), and a game rarely shows the same one twice. A home player might leap into the stands or throw the ball to the fans, and a visitor might let the crowd hear about it.',
+    'A team that\'s way behind celebrates less: hardly ever when it\'s down 35 or more. A comeback brings it back.',
     'The defense has its own after a sack, a stop or a pass broken up: strapping up and a high five, no fly zone, and a selfie with the quarterback, to name a few.',
     'After a first down, players usually make a quick signal (a point, a high five, two taps on the helmet). Bigger moments get bigger ones, and a first down that wins the game can get a touchdown celebration. Unhappy players never celebrate a first down. Sacks, takeaways, big stops and big kicks have their own.',
     'Touchdowns can come on runs, catches, kickoff returns, punt returns, interception returns and fumble returns.',
@@ -37,8 +39,8 @@ export const gameRules = (S) => [
   { icon: '⏱️', title: 'Game Clock', rules: [
     `The play clock is ${PLAY_CLOCK} seconds and starts at the whistle. If it hits 0 before the snap, it's delay of game.`,
     'The clock keeps running after a run, a completed catch, a sack and a kneel-down.',
-    'The clock stops after an incomplete pass, a score, a turnover, a change of possession, a penalty, an injury and a timeout.',
-    'Out of bounds stops the clock only in the last 2 minutes of the 2nd and 4th quarters. Before that the clock keeps running.',
+    'The clock stops the moment a pass hits the ground, and it stays stopped until the next snap. It also stops after a score, a turnover, a change of possession, a penalty, an injury and a timeout.',
+    'Out of bounds works like the NFL: in the last 2 minutes of the 2nd and 4th quarters it stops the clock until the next snap. The rest of the game, the clock starts back up as soon as the ball is spotted.',
     'A first down does not stop the clock.',
     'After a stoppage, the clock starts again on the next snap.',
     'If a quarter ends on a touchdown, the try after it still happens.',
@@ -114,8 +116,8 @@ export const gameRules = (S) => [
   { icon: '🔁', title: 'Turnovers', rules: [
     'Interception: the defense returns it, and can score. An interception in its own end zone is a touchback at the 20.',
     'Fumble: whoever recovers it gets the ball, and the defense can return it for a touchdown.',
-    'Ball security against hit power decides fumbles.',
   ] },
+  FUMBLE_RULES,
   { icon: '♾️', title: 'Overtime', rules: [
     'College-style overtime with no game clock. One coin toss decides who goes first, and the first team switches every overtime.',
     `OT1: each team gets one possession starting at ${Number(S('ot_start', 30)) === 50 ? 'midfield' : `the other team\'s ${S('ot_start', 30)}`}. A touchdown gets a normal try (kick or two).`,

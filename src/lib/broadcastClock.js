@@ -30,6 +30,6 @@ export function clockFace(game, i, t, S, phase, dead) {
     return { clock: b4 + pre - gone(pre, S.T0, t), playClock: Math.round(pcStart - gone(Math.max(0, pcStart - snapPc), S.T0, t)), running: prevRun > 0 && !play.tmwBefore };
   }
   if (t < S.tEnd || phase !== 'live' && t < S.tEnd) return { clock: b4 - gone(Math.max(0, b4 - af), S.tEnd - S.T0, t - S.T0), playClock: snapPc, running: true };
-  const off = phase === 'live' ? gone(post, dead, t - S.tEnd) : post;            // after the whistle
-  return { clock: af - off, playClock: nextRun ? Math.round(PC - off) : PC, running: nextRun > 0 && phase === 'live' };
+  const wait = play.result?.oob ? Math.min(1.2, dead * 0.4) : 0, off = phase === 'live' ? gone(post, dead - wait, Math.max(0, t - S.tEnd - wait)) : post;   // after the whistle (out of bounds: it holds until the ball is spotted)
+  return { clock: af - off, playClock: nextRun ? Math.round(PC - off) : PC, running: nextRun > 0 && phase === 'live' && t - S.tEnd >= wait };
 }

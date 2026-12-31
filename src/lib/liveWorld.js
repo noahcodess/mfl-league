@@ -33,7 +33,7 @@ export class World {
   // On the ground for a while (up: when he's back on his feet).
   fall(b, up = 1.2, o = {}) { b.down = this.t + up; b.vx *= 0.3; b.vy *= 0.3; b.tie = null; this.act('fall', { id: b.id, up, ...o }); }
   give(b) { this.ball.holder = b; this.ball.fly = null; this.act('give', { id: b.id }); }
-  finish(why, o = {}) { if (this.over) return; this.over = true; Object.assign(this.out, { why, t: this.t, ...o }); }
+  finish(why, o = {}) { if (this.over) return; if (this.settle) { const z = this.settle(why); why = z.why; o = { by: z.by }; } this.over = true; Object.assign(this.out, { why, t: this.t, ...o }); }   // settle: there was a fumble, and this is how that part ended (liveFumble)
 
   step() {
     this.t += DT; this.n++;

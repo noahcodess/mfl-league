@@ -34,7 +34,7 @@ function sideBody(L) {
   B.set(19, 13, EYE); B.row(11, 18, 20, shade(L.hair, L.style === 'bald' ? 0.7 : 0.9)); if (L.glasses === 'sun') { B.row(12, 16, 20, '#0d0d10'); B.row(13, 18, 20, '#0d0d10'); B.set(19, 12, '#6f7a86'); } else if (L.glasses === 'clear') { B.row(12, 16, 20, '#101010'); B.set(18, 13, '#101010'); B.row(14, 18, 20, '#101010'); }
   B.row(17, 19, 20, shade(sk, 0.66)); if (beard) { for (let y = 16; y <= 19; y++) B.row(y, 14, 20, y === 16 ? null : L.hair); B.row(17, 19, 20, shade(sk, 0.6)); } if (L.beard === 'mustache') B.row(16, 19, 21, L.hair); if (L.beard === 'stubble') B.row(18, 15, 20, shade(sk, 0.8));
   neck(B, L, 15, 18); shirt(B, L, (y) => [y < 25 ? 13 : 12, y >= 26 && y <= 34 ? 21 : 20], false);
-  B.row(5, 14, 16, SET); for (let y = 6; y <= 11; y++) B.set(15, y, SET); for (let y = 12; y <= 15; y++) B.row(y, 14, 16, PAD); B.row(16, 16, 18, SET); B.set(19, 17, SET); B.set(20, 17, '#c9ced6');   // the headset, over his ear with the mic in front of his mouth
+  if (L.bare) return B; B.row(5, 14, 16, SET); for (let y = 6; y <= 11; y++) B.set(15, y, SET); for (let y = 12; y <= 15; y++) B.row(y, 14, 16, PAD); B.row(16, 16, 18, SET); B.set(19, 17, SET); B.set(20, 17, '#c9ced6');   // the headset, over his ear with the mic in front of his mouth
   return B;
 }
 function limbs(L, m, tone, side) {   // one arm and one leg. m: turns a column around for the other side. side: seen from the side

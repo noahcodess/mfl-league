@@ -72,10 +72,10 @@ function gear(r, L, side) {   // what's lying around a sideline: water coolers o
 const markers = (r, L) => { for (let yd = 0; yd <= 100; yd += 10) for (const y of [L.top - (BORDER + 5) * L.q, L.bottom + (BORDER + 9) * L.q]) { const x = yardX(yd); r(x - 4, y, 8, 2, 'rgba(0,0,0,0.3)'); r(x - 3, y - 8, 7, 8, '#ff7a1a'); r(x - 3, y - 8, 7, 1, '#ffb066'); r(x - 1, y - 6, 3, 4, '#f7f7f2'); } };
 
 // Everything that stands up. ctx already has the ground and the field for this picture.
-export function paintStadium(ctx, team, style, L) {
+export function paintStadium(ctx, team, style, L, empty = false) {   // empty: nobody's playing on it, so the posts are part of the picture
   const r = brush(ctx), wood = style === 'spruce';
   stands(r, team, L, wood); farWall(r, team, L, wood); nearAndSides(r, team, L, wood); markers(r, L); gear(r, L, -1); gear(r, L, 1);
   BENCHES.forEach((b) => bench(r, yardX(b.at - BENCH_LONG / 2), L.mid + FAR_BENCH * YD * L.q, BENCH_LONG * YD, team, wood, true));
-  [[yardX(0), 0], [yardX(100), 0], [FX0, 1], [FX1, 1]].forEach(([x]) => [L.top, L.bottom].forEach((y) => { r(x - 2, y - 6, 5, 7, '#ff7a1a'); r(x - 2, y - 6, 2, 7, '#ffb066'); }));   // pylons
-  paintGoalPost(r, -1, L); paintGoalPost(r, 1, L);
+  [yardX(0), yardX(100), FX0, FX1].forEach((x) => (empty ? [L.top, L.bottom] : [L.top]).forEach((y) => { r(x - 2, y - 6, 5, 7, '#ff7a1a'); r(x - 2, y - 6, 2, 7, '#ffb066'); }));   // pylons
+  paintGoalPost(r, -1, L, empty); paintGoalPost(r, 1, L, empty);
 }

@@ -11,7 +11,7 @@ import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawSmooth } from '../lib/sceneSmooth.js';
 import { rateAt } from '../lib/replayPlan.js';
-import { yardX, MID_Y } from '../lib/fieldLayout.js'; import { paceFor, shotsFor } from '../lib/pacing.js';
+import { yardX, MID_Y } from '../lib/fieldLayout.js'; import { paceFor, shotsFor, streakOf } from '../lib/pacing.js';
 import { whereTheyWere, rushTime } from '../lib/sceneRush.js';
 import { clockFace } from '../lib/broadcastClock.js';
 import { camTarget } from '../lib/broadcastCam.js';
@@ -68,7 +68,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const play = game.plays[i], done = i >= game.plays.length, ending = done && !!finale, hud = HUDDLE_CUTS.has(cuts[i]), ix = intros[i];
   const [quick, setQuick] = useState(null);   // the play they hurry out of the huddle for (a late key play call)
   const live0 = useRef(null);   // the play as it's being acted out right now (after the last one: frozen where it ended)
-  const pace = useMemo(() => { const pc = play && { ...paceFor(play), tdNo: game.plays.slice(0, i).filter((p) => p.result.td).length }; if (pc && play.rush === 2 && !hud && !ix) { const from = whereTheyWere(live0.current, game.plays[i - 1]); return { ...pc, from, T0: Math.max(pc.T0, rushTime(play, from, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))))) }; }   // no huddle: they run up from where the last play left them
+  const pace = useMemo(() => { const pc = play && { ...paceFor(play), tdNo: game.plays.slice(0, i).filter((p) => p.result.td).length, streak: streakOf(game.plays, i) }; if (pc && play.rush === 2 && !hud && !ix) { const from = whereTheyWere(live0.current, game.plays[i - 1]); return { ...pc, from, T0: Math.max(pc.T0, rushTime(play, from, Object.fromEntries(['home', 'away'].flatMap((s) => everyone(lineups, s).map((p) => [p.id, p]))))) }; }   // no huddle: they run up from where the last play left them
     if (pc && quick === i) return { ...pc, T0: QUICK_T0, huddleD: hud };
     return pc && (hud || ix) ? { ...pc, T0: Math.max(pc.T0, ix ? INTRO_T0 : 5.4), huddleD: hud } : pc; }, [play, hud, ix, quick]); // eslint-disable-line react-hooks/exhaustive-deps
    // a stadium cutscene: both teams in a real huddle; a showcase: room before the snap
@@ -96,11 +96,11 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { Object.assign(clock.current, { t: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0, injDone: false, cutAt: 0, out: 0 }); setBeat({ post: false, phase: 'live', i }); cutRun.current = null;
     if (cuts[i] && !shownCut.current.has(i)) { shownCut.current.add(i); cutRun.current = { i, kind: cuts[i] }; clock.current.phase = 'cut'; setSting((n) => n + 1); }   // cut away
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
+  const snd = useCrowdSound(sound, game.seed || 1, () => ({ play, S, scene: live0.current, c: clock.current, brk: !!brk?.live, paused, done, cut: cutRun.current?.i === i ? cutRun.current.kind : null, tout: toutBar, next: game.plays[i + 1] || 'end' }));
   useEffect(() => { // the play clock, scorebug flip and which shot we're in, a few times a second
     return steady(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(ctl.current.game, n, c.t, s, c.phase, pc.dead) }); }, 100);
   }, []);
-  const scene = useSidelines({ teams, lineups, looks, kits, sound, seed: game.seed || 1, at: () => ({ play: game.plays[Math.min(i, game.plays.length - 1)], prev: game.plays[i - 1], S: S || live0.current, c: done ? { ...clock.current, t: 99 } : clock.current, over: done }) }), around = useRef(scene); around.current = scene;
+  const scene = useSidelines({ teams, lineups, looks, kits, sound, seed: game.seed || 1, at: () => ({ play: game.plays[Math.min(i, game.plays.length - 1)], prev: game.plays[i - 1], S: S || live0.current, scene: live0.current, c: done ? { ...clock.current, t: 99 } : clock.current, over: done }) }), around = useRef(scene); around.current = scene;
   const live = useMemo(() => ({
     moods: () => around.current.moods(),
     target() {   // the camera operator (broadcastCam, or wideCam for the broadcast angle) decides the shot

@@ -3,6 +3,8 @@
 // than his own top speed, so nobody teleports. Runs and passes are played on the live field (liveWorld) and shown from its film;
 // the brains here run the huddle, kicks, celebrations and everything after the whistle. The ball flies in an arc, sits in a carrier's hands, or bounces and rolls when it's loose.
 
+import { follow } from './sceneFumble.js';
+
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 const rating = (p, k) => p?.r?.[k] ?? 60;
@@ -100,7 +102,7 @@ export const B = {
 };
 
 // How high a hopping player is off the ground right now (yards).
-export const hopAt = (a, t) => { const h = a.hop; if (!h || t < h.t0 || t > h.t0 + h.dur) return 0; const u = (t - h.t0) / h.dur; return 4 * h.h * u * (1 - u); };
+export const hopAt = (a, t) => { if (a.perch) return a.perch; const h = a.hop; if (!h || t < h.t0 || t > h.t0 + h.dur) return 0; const u = (t - h.t0) / h.dur; return 4 * h.h * u * (1 - u); };
 
 // The ball starts from his hand (up as high as he's jumped).
 export const fromHand = (S, a) => { if (!a) return; S.ball.x = a.x + (a.vis?.face || a.face) * 0.35; S.ball.y = a.y; S.ball.h = 2.6 + hopAt(a, S.t); };
@@ -119,8 +121,8 @@ export class Scene {
   when(t, fn) { this.timers.push({ t, fn, fired: false }); }   // do fn at time t
   setPose(a, name, hold) { if (!a) return; a.pose = name; a.poseAt = this.t; if (hold) this.when(this.t + hold, () => { if (a.pose === name) a.pose = null; }); }
   // Down he goes: he falls over through a few frames (forward, or onto his back), lies there, and gets up through a knee.
-  knock(a, upAfter = null, { back = false, dur = 0.3, face = null, slide = false, hug = false, over = false, low = false, out = false, roll = false } = {}) {   // out: his arms stretched out from a dive. roll: he rolls over through it. hug: with his arms around somebody. over: run over. low: hanging on to a leg. face: which way he falls (1 right, -1 left), if not the way he's facing. slide: feet first
-    if (!a) return; a.down = true; a.pose = null; a.downAt = this.t; a.poseAt = this.t; a.fall = { t0: this.t, dur, back, face, slide, hug, over, low, out, roll };
+  knock(a, upAfter = null, { back = false, dur = 0.3, face = null, slide = false, hug = false, over = false, low = false, out = false, roll = false, curl = false } = {}) {   // curl: wrapped around a loose ball. out: his arms stretched out from a dive. roll: he rolls over through it. hug: with his arms around somebody. over: run over. low: hanging on to a leg. face: which way he falls (1 right, -1 left), if not the way he's facing. slide: feet first
+    if (!a) return; a.down = true; a.pose = null; a.downAt = this.t; a.poseAt = this.t; a.fall = { t0: this.t, dur, back, face, slide, hug, over, low, out, roll, curl };
     if (upAfter) this.when(this.t + upAfter, () => { if (a.hurt) return; a.down = false; a.brain = B.idle(); this.setPose(a, 'kneel', 0.35); });
   }
   update(dt) {
@@ -132,7 +134,7 @@ export class Scene {
       else if (a.pre && this.t < this.T0) { if (this.t > (a.pre.at ?? 0.4)) stepTo(a, a.pre.x, a.pre.y, a.pre.speed, dt); }   // in the huddle, then jogging to his spot
       else if (a.blockedUntil > this.t && !a.down) { this.setPose(a, 'block'); }   // engaged with a blocker: he's going nowhere for now
       else if (a.brain && !a.down) a.brain(a, dt, this);
-      const edge = a.oobOK || this.t > (this.tEnd ?? 99) ? 29 : 26.4; a.y = clamp(a.y, -edge, edge);   // nobody leaves the field mid-play unless the play goes out
+      const edge = a.free ? 40 : a.oobOK || this.t > (this.tEnd ?? 99) ? 29 : 26.4; a.y = clamp(a.y, -edge, edge);   // nobody leaves the field mid-play unless the play goes out
       a.vx = (a.x - ox) / dt; a.vy = (a.y - oy) / dt; const v = Math.hypot(a.vx, a.vy); a.step = (a.step || 0) + (v * dt * 8) / (2.1 + 0.32 * v);   // his stride: legs turn over with the ground he covers, so his feet never slide
     }
     const b = this.ball;
@@ -142,7 +144,9 @@ export class Scene {
       if (u >= 1) { b.flight = null; b.spin = false; b.last = f; f.land?.(this); }
     } else if (b.holder) { b.x = b.holder.x; b.y = b.holder.y; b.h = b.holder.down ? 0.25 : 0.62; }
     if (this.tick) this.tick(this, dt);   // the officials (sceneRefs)
-    if (b.loose && !b.flight && !b.holder) { // bounces, then rolls to a stop
+    if (b.caught) { b.x = b.caught.x; b.y = b.caught.y; b.h = b.caught.h + 0.3 * Math.abs(Math.sin((this.t - b.caught.t) * 8)); }   // a fan has it
+    else if (b.track) follow(b, this.t);   // a fumble: it bounces the way it really did (sceneFumble)
+    else if (b.loose && !b.flight && !b.holder) { // bounces, then rolls to a stop
       const L = b.loose; L.vh -= 26 * dt; b.x += L.vx * dt; b.y += L.vy * dt; b.h += L.vh * dt;
       if (L.pass) { b.y = clamp(b.y, -29, 29); if (b.x > 113 || b.x < -13) { b.x = clamp(b.x, -13, 113); L.vx *= -0.25; } }   // the wall behind the end zone
       if (b.h <= 0.12) { b.h = 0.12; L.clean = false; if (Math.abs(L.vh) > 1.5) { L.vh = -L.vh * L.k; L.vx *= 0.65; L.vy *= 0.65; L.wild = !L.wild; } else { L.vh = 0; L.vx *= 1 - dt * 3; L.vy *= 1 - dt * 3; } }
@@ -154,7 +158,7 @@ export class Scene {
     const b = this.ball; b.holder = null; b.loose = null; b.spin = true; b.wobble = !!opts.wobble; b.twist = opts.twist || 0; b.kick = !!opts.kick;
     b.flight = { x0: b.x, y0: b.y, h0: b.h, x1, y1, h1, t0: this.t, t1: this.t + dur, apex, land, to: opts.to || null };   // to: whose hands it ends up in
   }
-  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.spin = false; b.wobble = false; b.twist = 0; }
+  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.track = null; b.caught = null; b.spin = false; b.wobble = false; b.twist = 0; }
   // Nobody touched it: a pass keeps going the way it was flying, hits the grass past him and skips away.
   flyOn() { const f = this.ball.flight || this.ball.last; if (!f) return; const d = Math.max(0.2, f.t1 - f.t0); this.loose(((f.x1 - f.x0) / d) * 0.8, ((f.y1 - f.y0) / d) * 0.8, (f.h1 - f.h0 - 4 * f.apex) / d, 0.4); Object.assign(this.ball.loose, { pass: true, clean: true }); }
   loose(vx, vy, vh, k = 0.45) { const b = this.ball; b.holder = null; b.flight = null; b.spin = false; b.twist = 0; b.loose = { vx, vy, vh, k }; }   // k: how lively it bounces

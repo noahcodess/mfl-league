@@ -6,6 +6,7 @@ import { MOVES, moveAt } from './celebMoves.js';
 import { pickCelebration } from './celebrations.js';
 import { TEAM_ACTS } from './celebTeam.js';
 import { lerpTo } from './sceneFalls.js';
+import { crowdTD, isCrowd } from './sceneCrowd.js';
 
 const EASE = 8.5, SOLO = 3.7;   // how hard he slows down (yards per second, per second), how long a celebration gets
 
@@ -33,6 +34,12 @@ const CUES = {
   spin: (s, c) => { if (s.ball.holder === c) { s.loose(0, 0, 0); s.ball.h = 0.12; s.ball.y = c.y + 0.75; s.ball.top = true; } },
 };
 
+// Way behind, and it doesn't feel like much: he eases up, drops the ball for the official, a pat on the back, and everybody heads off.
+function quiet(S, c, spot, dir, mates) {
+  S.party = { x: spot[0], y: spot[1], plane: S.party.plane, dir, who: c }; c.brain = easeTo(spot[0], spot[1], 6.5, (a, s) => { if (s.ball.holder === a) s.loose(-dir * 1.2, 0.8, 1.6); a.brain = easeTo(a.x - dir * 9, a.y * 0.8, 2.6); });
+  mates.slice(0, 3).forEach((a, i) => { if (!a.down) { a.pose = null; a.brain = easeTo(spot[0] - dir * (3 + i * 1.6), clamp(spot[1] + (i - 1) * 1.8, -23, 23), a.max * 0.5, (me) => { me.brain = easeTo(me.x - dir * 8, me.y * 0.85, 2.6); }); } }); S.partyEnd = S.t + 2.2;
+}
+
 export function scoreTD(S, c, plane, dir, down = false) {
   const past = (a = c) => (a.x - plane) * dir, at = (deep, y) => [plane + dir * clamp(deep, 1.3, 8.8), clamp(y, -23.5, 23.5)];
   const mates = S.actors.filter((a) => a !== c && a.side === c.side && !a.hurt), speed = Math.hypot(c.vx || 0, c.vy || 0);
@@ -42,8 +49,10 @@ export function scoreTD(S, c, plane, dir, down = false) {
   }));
 
   const late = down ? 1.5 : 0, deep = down ? 4.6 : clamp(past() + (speed * speed) / (2 * EASE), 4.8, 7), spot = at(deep, c.y * 0.94);
-  const eta = (a) => late + dist(a.x, a.y, spot[0], spot[1]) / (a.max * 0.85) + 0.35, near = mates.filter((a) => !a.down || a === c).sort((m, n) => eta(m) - eta(n)), pick = pickCelebration(S, c, near.map((a) => eta(a) - late), down), team = TEAM_ACTS[pick];
+  const eta = (a) => late + dist(a.x, a.y, spot[0], spot[1]) / (a.max * 0.85) + 0.35, near = mates.filter((a) => !a.down || a === c).sort((m, n) => eta(m) - eta(n)), pick = pickCelebration(S, c, near.map((a) => eta(a) - late), down || !!c.laid), team = TEAM_ACTS[pick];
   S.celebration = pick;
+  if (pick === 'quiet') { quiet(S, c, spot, dir, mates); return; }
+  if (isCrowd(pick)) { crowdTD(S, c, { act, easeTo, mates: near, plane, dir, name: pick }); return; }
   const cast = team ? near.slice(0, team.max).filter((a, i) => i < team.min || eta(a) - late < 3) : [], begin = S.t + late;
   const stop = team ? at(team.deep, clamp(c.y * 0.94, -20, 20)) : spot;
   Object.assign(S.party, { x: stop[0] - dir * (team ? team.wide / 2 : 0), y: stop[1] });

@@ -1,12 +1,13 @@
 // Tackling, live. Whoever actually gets to him takes his shot: his Tackling and angle against the runner's moves and power. A clean shot is a
 // pair of arms around him (liveHold): he gets dragged down, or he breaks out of it. A dive can take his legs, trip him for a second, or miss. A big
-// hit ends it right there. And a strong, heavy runner at full speed can go right over a man. Big hits can knock the ball out, and then it belongs to whoever gets to it.
+// hit ends it right there. And a strong, heavy runner at full speed can go right over a man. Big hits can knock the ball out, and so can a punch (liveFumble).
 import { addEvent, mph } from './simReport.js';
 import { clamp, odds, top, stat, val } from './simCore.js';
 import { WIDE, skill, gap } from './liveWorld.js';
 import { slides, sitsDown } from './smartSlide.js';
 import { seize, wrestle, runsOver, legs, grip as hands } from './liveHold.js';
 import { dives, flying } from './liveDive.js';
+import { jarred, punches, fumble } from './liveFumble.js';
 
 const DODGE = [['elusiveness', 'juke'], ['break_tackle', 'stiff arm'], ['run_after_catch', 'stiff arm'], ['agility', 'spin'], ['break_sack', 'shake']];
 
@@ -16,7 +17,7 @@ export function contact(w) {
   if (Math.abs(c.y) > WIDE) { const by = (c.off ? w.dee : w.off).filter((d) => d.down <= t && gap(d, c) < 2.2)[0]; w.spot = c.x; return w.finish('oob', { forced: !!by, by }); }
   if (c.hold) {   // somebody already has him: he fights it, and anybody close jumps on
     const by = wrestle(w, c); if (by) return bring(w, by, c, Math.hypot(c.vx, c.vy)); if (!c.hold) return;
-    for (const d of c.off ? w.dee : w.off) if (c.hold.men.length < 3 && d.down <= t && d.stun <= t && d.tie !== c.tie && (!d.tie || w.R.chance(0.1)) && gap(d, c) < 1.45 && w.R.chance(0.5)) seize(w, d, c, (d.x - c.x) * w.dir > 0.2 ? 'hug' : 'back');
+    for (const d of c.off ? w.dee : w.off) if (c.hold.men.length < 3 && d.down <= t && d.stun <= t && d.tie !== c.tie && (!d.tie || w.R.chance(0.1)) && gap(d, c) < 1.45 && w.R.chance(0.5)) { const p = punches(w, d, c, true); if (p === 'out') { w.spot = c.x; w.tackler = d; fumble(w, d, c, 'punch'); return; } if (p) { d.noTry = d.stun = t + 0.45; continue; } seize(w, d, c, (d.x - c.x) * w.dir > 0.2 ? 'hug' : 'back'); }
     return;
   }
   if (sitsDown(w, c) || slides(w, c) || dives(w, c)) return;
@@ -40,7 +41,8 @@ function attempt(w, d, c, { held, dive, front }) {
   if (d.key === 'K') p *= 0.5;   // kickers aren't tacklers
   if (held) p *= 0.09; else if (dive) p *= 0.6; if (w.t < (c.tk || 0) && !front) p *= 0.7;
   p = 1 - (1 - p) * (dive ? 0.76 : held ? 1 : w.kick ? 0.9 : 0.47);   // getting there is most of it: some of these he still has to fight out of
-  if (R.chance(p)) {
+  const swing = !dive && !held ? punches(w, d, c, false) : null; if (swing === 'out') { w.spot = c.x; w.tackler = d; fumble(w, d, c, 'punch'); return true; }   // he went for the ball, not the man
+  if (swing ? R.chance(p * 0.3) : R.chance(p)) {
     if (!held && w.phase !== 'pocket' && WIDE - Math.abs(c.y) < (c.vy * Math.sign(c.y) > 1 ? 2.6 : 1.1) && R.chance(0.75)) return ride(w, d, c);
     const edge = legs(w, c) - hands(w, d), closing = -((c.vx - d.vx) * (c.x - d.x) + (c.vy - d.vy) * (c.y - d.y)) / (gap(c, d) || 1), pop = (w.r(d, 'hit_power', 52) - 50) / 45;
     if (dive) {
@@ -51,7 +53,7 @@ function attempt(w, d, c, { held, dive, front }) {
     seize(w, d, c, held ? 'arm' : (d.x - c.x) * w.dir > 0.2 ? 'hug' : 'back'); return true;
   }
   d.noTry = w.t + (held ? 0.7 : 1.1); if (held) return false;
-  const over = !dive && front && sp > 4 && R.chance(runsOver(w, c, d, sp)), move = dive ? 'outrun' : over ? 'truck' : DODGE.map(([k, m]) => [c.p.r[k] ?? 0, m]).sort((a, b) => b[0] - a[0])[R.chance(0.68) ? 0 : 1][1], at = Math.round(w.dir > 0 ? c.x : w.intAt - c.x);
+  const over = !swing && !dive && front && sp > 4 && R.chance(runsOver(w, c, d, sp)), move = swing ? 'shed' : dive ? 'outrun' : over ? 'truck' : DODGE.map(([k, m]) => [c.p.r[k] ?? 0, m]).sort((a, b) => b[0] - a[0])[R.chance(0.68) ? 0 : 1][1], at = Math.round(w.dir > 0 ? c.x : w.intAt - c.x);
   addEvent(play, 'tackle', w.t, { def: d.id, carrier: c.id, result: 'broken', move, at }); stat(play, c.p, 'brk'); stat(play, d.p, 'miss');
   w.act('broken', { id: c.id, d: d.id, move, dive: !!dive, side: Math.sign(d.y - c.y) || 1, feet: Math.round(100 * skill(w.r(c, 'elusiveness', w.r(c, 'agility', 50)), 50, 94)) / 100, done: w.t - (c.juked ?? -9) < 0.4 });
   const keep = move === 'truck' ? 0.66 : move === 'stiff arm' ? 0.86 : 0.76; if (!dive) { c.vx *= keep; c.vy *= keep; if (move === 'juke' || move === 'spin' || move === 'shake') c.vy -= (Math.sign(d.y - c.y) || 1) * (1.8 + c.cut * 1.6); }
@@ -92,23 +94,6 @@ function down(w, d, c, spot, how = null) {
   const ran = w.dir > 0 ? c.dist : 0; if (ran >= 8) addEvent(play, 'speed', w.t, { id: c.id, mph: mph(val(G, c.p, 'speed', 50), c.ran), yards: Math.round(ran) });
   const help = h?.men[1]?.d || (c.off ? w.dee : w.off).find((b) => b !== d && b.down <= w.t && !b.tie && gap(b, c) < 1.9);
   w.act('tackle', { id: c.id, d: d.id, dive: !!dive, fwd: Math.round((spot - c.x) * w.dir * 100) / 100, hard: how === 'hit', how: h ? h.men[0].how : how, men: h ? h.men.map((m) => m.d.id) : [d.id], back: on < 0.8, front: (c.x - d.x) * w.dir < 0, help: help?.id || null, sack });
-  const pf = grip(w, c) * (sack ? 0.074 : clamp(0.0122 * (w.reach ? 1.6 : w.stretch ? 1.9 : 1) * (1 + (w.r(d, 'hit_power', 55) - 60) / 70) * (1 - (w.r(c, 'carrying', 62) - 60) / 80), 0.002, 0.034));
-  if (w.dir > 0 && !td && R.chance(pf)) return fumble(w, d, c);
+  if (!td && jarred(w, d, c, how, h?.men.length || 1, sack)) return fumble(w, d, c, sack ? 'strip' : (h?.men.length || 1) > 1 ? 'pile' : how === 'hit' || how === 'air' || how === 'dive' || h?.men[0].how === 'hug' ? 'hit' : 'punch');
   w.finish(td ? 'td' : sack ? 'sack' : 'down', { by: d });
-}
-
-// After a fumble everybody wraps two hands around it: that team is about half as likely to put it on the ground again for each one
-// it's had today, and for the next few plays nobody on either side is loose with it.
-function grip(w, c) {
-  const f = w.G.loose, side = c.off ? w.play.off : w.play.def; if (!f) return 1;
-  return 0.5 ** (f[side] || 0) * (w.play.n - f.n <= 6 ? 0.25 : 1);
-}
-
-// The ball's out: whoever gets there first has the best shot at it.
-function fumble(w, d, c) {
-  const { R, play } = w, bx = w.spot + R.gauss(0.4 * w.dir, 1.3), by = clamp(c.y + R.gauss(0, 1.4), -26, 26), near = w.list.filter((b) => b.down <= w.t || b === c).map((b) => ({ b, s: Math.hypot(b.x - bx, b.y - by) / b.top + (b === c ? 0.35 : b.tie ? 0.3 : 0) + R.r() * 0.75 })).sort((m, n) => m.s - n.s)[0].b, lost = near.off !== c.off;
-  addEvent(play, 'fumble', w.t, { by: c.id, forcedBy: d.id, recoveredBy: near.id, lost }); w.act('fumble', { id: c.id, x: bx, y: by, by: near.id });
-  w.G.loose = { ...w.G.loose, n: play.n, [c.off ? play.off : play.def]: (w.G.loose?.[c.off ? play.off : play.def] || 0) + 1 };
-  stat(play, c.p, 'fum'); stat(play, d.p, 'ff'); if (lost) { stat(play, c.p, 'fuml'); stat(play, near.p, 'fr'); }
-  w.fum = { lost, at: bx, forcedBy: d.p, recoveredBy: near.p }; w.finish(w.phase === 'pocket' ? 'sack' : 'down', { by: d });
 }

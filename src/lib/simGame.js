@@ -57,10 +57,10 @@ export function stepGame(G) {
     const stop = clockStop(G), g = gear(G), hurried = g.goal === 'stop';
     if (stop?.kind === 'timeout') { s.clock -= stop.burn || 0; s.to[stop.side] -= 1; cool(G, 0.88); s.snapClock = G.R.int(10, 16); G.timeouts.push({ n: G.plays.length + 1, side: stop.side, quarter: s.quarter, clock: s.clock }); }
     else {
-      let run = stop ? Math.min(Math.max(6, s.clock - 3), stop.burn || G.R.int(6, 8)) : canKneel(G) ? PLAY_CLOCK - 1 : tempo(G), warn = false;
+      let run = stop ? Math.min(Math.max(6, s.clock - 3), stop.burn || G.R.int(6, 8)) : canKneel(G) ? PLAY_CLOCK - 1 : tempo(G), warn = false; const spotted = G.plays[G.plays.length - 1]?.result?.oob && !stop && run >= 8 ? 3 : 0; run -= spotted;   // out of bounds earlier in the half: the clock waits while they spot the ball, then it starts back up
       if (hurried && run >= s.clock && s.clock >= 6) run = s.clock - 1;                 // out of time: everybody sprints and it's snapped with a second left
       if ((s.quarter === 2 || s.quarter === 4) && s.clock > 120 && s.clock - run <= 120) { run = s.clock - 120; warn = true; }   // the clock stops at 2:00: the two-minute warning (the snap starts it again)
-      s.snapClock = warn ? G.R.int(8, 13) : Math.max(1, PLAY_CLOCK - run); if (warn) G.tmw = true; if (run >= s.clock) { s.clock = 0; return endQuarter(G); } s.clock -= run;
+      s.snapClock = warn ? G.R.int(8, 13) : Math.max(1, PLAY_CLOCK - run - spotted); if (warn) G.tmw = true; if (run >= s.clock) { s.clock = 0; return endQuarter(G); } s.clock -= run;
       if (!warn) { s.rush = stop ? (run < 10 ? 2 : 0) : g.rush; G.spikeNow = !!stop; const last = G.plays[G.plays.length - 1]; if (s.rush && last) last.hurry = s.rush; }   // hurry: the play before a no-huddle snap ends in a hurry too
     }
   } else s.snapClock = G.R.int(8, 13);   // after a stoppage the 24 starts fresh and most snaps come with about 10 left

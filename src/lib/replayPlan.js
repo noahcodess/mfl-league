@@ -27,6 +27,7 @@ function moments(S, play, ang, key) {
     const until = S.tThrow ?? key - 0.6, open = openSince(P, until), cut = cutOf(P, S.T0 + 0.45, open != null && open > S.T0 + 0.9 ? Math.min(until, open + 0.35) : until, 1.2);
     if (cut) add(cut.t, slow + 0.06, 0.12, 0.3, 1);
   }
+  if (S.tLoose) { add(S.tLoose, 0.5, 0.2, 0.4, 0); if (S.tGot) add(S.tGot, 0.62, 0.25, 0.2, 1); return out; }   // the ball coming out, then whoever ends up with it
   if (S.tBat) add(S.tBat, slow, 0.15, 0.5, 0); else if (S.tCatch && cat) add(S.tCatch, slow, 0.18, cat.result === 'catch' ? 0.18 : 0.4, 0);
   const runner = play.kind === 'run' || play.scramble ? play.carrier : cat?.result === 'catch' ? cat.target : cat?.result === 'int' ? cat.def : null, after = S.tCatch && play.kind !== 'run' ? S.tCatch : S.T0 + 0.5;
   if (runner) {
@@ -40,9 +41,9 @@ function moments(S, play, ang, key) {
 // room: how many real seconds the replay can take. S: the play's scene. Returns the plan, or null if there's no room for a real one.
 export function replayPlan(S, play, room = 5) {
   const caught = S.tCatch && play.events.find((e) => e.type === 'catch')?.result === 'catch', big = play.result.td || play.result.turnover || play.result.gain >= 20;
-  const key = S.tBat ? S.tBat + 0.15 : caught ? S.tCatch : play.result.td || play.kind === 'sack' ? S.tEnd - 0.2 : S.tEnd - 0.6;
+  const key = S.tLoose ? S.tLoose + 0.3 : S.tBat ? S.tBat + 0.15 : caught ? S.tCatch : play.result.td || play.kind === 'sack' ? S.tEnd - 0.2 : S.tEnd - 0.6;
   const ang = replayAngle(S, play, key), run = caught && S.tEnd - S.tCatch > 1.6 && (ang.focus !== 'ball' || play.result.td);   // what he did with it afterwards is part of the story
-  const all = moments(S, play, ang, key), to = run ? S.tEnd + 0.5 : Math.min(S.tEnd + 0.5, key + 1.2), told = all.filter((b) => b.t < to + 0.1), first = told[0]?.t ?? key;
+  const all = moments(S, play, ang, key), to = S.tLoose ? Math.min(S.tEnd + 0.5, play.result.td ? 99 : (S.tGot ?? S.tEnd) + 0.9) : run ? S.tEnd + 0.5 : Math.min(S.tEnd + 0.5, key + 1.2), told = all.filter((b) => b.t < to + 0.1), first = told[0]?.t ?? key;
   const from = Math.max(S.T0 - 0.1, ang.from ?? key - 2.5, Math.min(first, key) - (ang.focus === 'route' ? 1.4 : 2.1)), rp = (o) => ({ focus: ang.focus, who: ang.who, zoom: ang.zoom, from, to, quick: QUICK, beats: told, ...o }); let p = rp();
   const cut = (o) => { p = rp({ from: p.from, to: p.to, quick: p.quick, beats: p.beats, ...o }); }, over = () => lengthOf(p) > room;
   while (over() && p.quick < 1.4) cut({ quick: p.quick + 0.05 });   // tight on time: a little quicker through the quiet parts

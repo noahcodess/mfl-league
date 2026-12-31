@@ -15,9 +15,9 @@ import { steady } from '../lib/steadyTimer.js';
 const TOUR = ['wide', 'midfield', 'left', 'stands', 'right'], FULL = { fill: 0.9, visitors: 0.06, seed: 3 };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // One picture of the stadium (L: straight down or the broadcast angle): everything that never moves, and who's in which seat.
-function picture(L, ground, team, style, house) {
+function picture(L, ground, team, style, house, empty) {
   const base = canvas(WORLD_W, L.H), b = base.getContext('2d'), h0 = FIELD.floorBottom - FIELD.floorTop; b.imageSmoothingEnabled = L.q !== 1; b.imageSmoothingQuality = 'high';
-  b.drawImage(ground, 0, FIELD.floorTop, WORLD_W, h0, 0, L.floorTop, WORLD_W, L.floorBottom - L.floorTop); b.imageSmoothingEnabled = false; paintStadium(b, team, style, L);
+  b.drawImage(ground, 0, FIELD.floorTop, WORLD_W, h0, 0, L.floorTop, WORLD_W, L.floorBottom - L.floorTop); b.imageSmoothingEnabled = false; paintStadium(b, team, style, L, empty);
   return { L, base, world: canvas(WORLD_W, L.H), fans: fillSeats(L, house, PEOPLE), fresh: true };
 }
 
@@ -39,12 +39,12 @@ export default function GameField({ team, away = null, look = {}, crowd = 'norma
 
   useEffect(() => { // paint the stadium once (each angle the first time it's needed), then keep the fans moving
     const ground = canvas(WORLD_W, FIELD.H), g = ground.getContext('2d'); paintGround(g, team); drawField(g, team, { teamLogo, leagueLogo: mfl }, look);
-    const sheets = fanSheets(team, away, crowd), made = {}, of = (wide) => (made[wide ? 1 : 0] ||= picture(wide ? WIDE : FIELD, ground, team, look.style, seats));
+    const sheets = fanSheets(team, away, crowd), made = {}, of = (wide) => (made[wide ? 1 : 0] ||= picture(wide ? WIDE : FIELD, ground, team, look.style, seats, !live));
     pics.current = of; let last = 0;
     const beat = () => {   // only the part he can see. A crowd that's jumping around moves twice as fast as one that's just sitting there
       const now = performance.now(), moods = liveRef.current?.moods?.() || WATCHING, calm = [moods.home, moods.away].every((m) => m.act === 'watch'); if (now - last < (calm ? 190 : 85) && last) return; last = now;
       const c = cam.current, p = of(c.wide), w = VIEW_W / c.zoom, h = VIEW_H / c.zoom, pad = 90, x0 = p.fresh ? 0 : Math.max(0, Math.floor(c.x - w * 0.55 - pad)), y0 = p.fresh ? 0 : Math.max(0, Math.floor(c.y - h / 2 - pad)), x1 = p.fresh ? WORLD_W : Math.min(WORLD_W, Math.ceil(c.x + w * 0.55 + pad)), y1 = p.fresh ? p.L.H : Math.min(p.L.H, Math.ceil(c.y + h / 2 + pad)), ctx = p.world.getContext('2d');
-      p.fresh = false; if (x1 <= x0 || y1 <= y0) return; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.drawImage(p.base, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); drawFans(ctx, p.fans, sheets, moods, now, { x0: x0 - 14, x1: x1 + 14, y0: y0 - 26, y1: y1 + 26 }); ctx.restore();
+      p.fresh = false; if (x1 <= x0 || y1 <= y0) return; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.drawImage(p.base, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); drawFans(ctx, p.fans, sheets, moods, now, { L: p.L, x0: x0 - 14, x1: x1 + 14, y0: y0 - 26, y1: y1 + 26 }); ctx.restore();
     };
     beat();
     const id = setInterval(beat, 45);

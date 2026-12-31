@@ -1,5 +1,5 @@
 // Both sidelines: everybody who isn't in the game right now, and the two head coaches. The home team is on the far side, the visitors on ours. The unit that's off the field is on its own
-// bench with its backups on the one next to it, a few more stand up front to watch, and they get up when something great happens for them. Drawn by sceneDraw: the far side behind the
+// bench with its backups on the one next to it, everybody's sitting, and they get up when something great happens for them. Drawn by sceneDraw: the far side behind the
 // play, the near side in front of it. The coaches' feet and hands: coachFeet.
 import { sprite } from './fieldSprite.js';
 import { brush, YD } from './fieldLayout.js';
@@ -8,6 +8,7 @@ import { BENCH } from './benchPoses.js';
 import { bench } from './stadiumFloor.js';
 import { GESTURES, newCoach, stepCoach, stressOf } from './coachFeet.js';
 import { coachFigure, coachShot } from './coachFigure.js';
+import { drawPress } from './pressRow.js';
 
 const DEF = new Set(['DE', 'DT', 'DL', 'LB', 'CB', 'SS']), hash = (n) => ((Math.imul(n + 77, 0x5bd1e995) >>> 0) % 1000) / 1000;
 
@@ -15,9 +16,9 @@ const DEF = new Set(['DE', 'DT', 'DL', 'LB', 'CB', 'SS']), hash = (n) => ((Math.
 function spots(lineup, z, seed) {
   const starters = (list) => list.map((s) => s.player).filter(Boolean), off = starters(lineup.offense), def = starters(lineup.defense), rest = lineup.bench || [], groups = { off, def, off2: rest.filter((p) => !DEF.has(p.pos)), def2: rest.filter((p) => DEF.has(p.pos)) }, out = [];
   BENCHES.forEach(({ key, at }, b) => {
-    const step = BENCH_LONG / SEATS, list = groups[key], stand = list.length > SEATS ? list.length - SEATS : key.endsWith('2') ? Math.min(3, Math.floor(list.length / 3)) : 0;
+    const list = groups[key], stand = Math.max(list.length - SEATS, key.endsWith('2') && list.length > 6 && hash(b * 97 + seed) < 0.55 ? 1 : 0), step = Math.min(1.15, (BENCH_LONG - 0.9) / Math.max(1, list.length - stand));   // everybody sits. Now and then one of the backups is up watching
     list.forEach((p, i) => {
-      const h = hash(i * 31 + b * 211 + seed), up = i < stand, x = up ? at + (i - (stand - 1) / 2) * 2.3 + (h - 0.5) * 1.2 : at + ((i - stand) - (Math.min(list.length - stand, SEATS) - 1) / 2) * step;
+      const h = hash(i * 31 + b * 211 + seed), up = i < stand, x = up ? at + (i - (stand - 1) / 2) * 2.3 + (h - 0.5) * 1.2 : at + ((i - stand) - (list.length - stand - 1) / 2) * step;
       out.push({ id: p.id, x: x + (up ? 0 : (h - 0.5) * 0.25), lat: up ? z * (EDGE + 2.1 + h * 1.3) : z < 0 ? FAR_BENCH + 0.05 : NEAR_BENCH - 0.05, sit: !up, h, face: h < 0.5 ? -1 : 1 });
     });
   });
@@ -58,6 +59,7 @@ export function makeSidelines({ lineups, coaches = {}, teams, wood = false, seed
         const dt = last == null || S.t < last || S.t - last > 0.4 ? 0 : S.t - last, b = S.play?.before; last = S.t;
         for (const c of Object.values(boss)) if (c) stepCoach(c, dt, { n: S.play?.n, t: S.t, T0: S.T0, tEnd: S.tEnd ?? 99, los: S.los ?? S.ball.x, ball: S.ball.x, dir: S.dir || 1, mine: S.play?.off === c.side ? 'off' : 'def', down: b?.down, feel: (c.side === 'home' ? 1 : -1) * (take?.feel || 0), since: take?.since ?? 99, stress: stressOf(b, c.side) });
       }
+      drawPress(ctx, v, { put, seen, shadow }, z > 0, t, Math.abs(take?.feel || 0) > 0.8 ? take.since : null);
       const c = boss[side], list = men[side]; if (z > 0 && c) coach(ctx, v, c, z);
       for (const m of list) player(ctx, v, m, side, t);
       if (z < 0 && c) coach(ctx, v, c, z); if (z > 0) { const img = nearBench(); for (const b of BENCHES) { const k = v.px * v.k(NEAR_BENCH); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(v.sx(b.at - BENCH_LONG / 2, NEAR_BENCH)), Math.round(v.sy(NEAR_BENCH) - 16 * v.px), Math.round(img.width * k), Math.round(20 * v.px)); } }

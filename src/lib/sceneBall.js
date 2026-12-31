@@ -34,7 +34,7 @@ export function drawBall(ctx, S, v) {
   }
   const gx = v.sx(b.x, b.y), gy = v.sy(b.y), lift = (h) => h * v.yd * v.px, hy = gy - lift(b.h), f = b.flight;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';                                                     // its shadow on the grass
-  const sw = Math.max(3, 8 - b.h * 0.35) * v.sp; ctx.fillRect(Math.round(gx - sw / 2), Math.round(gy - v.sp), Math.round(sw), Math.round(2 * v.sp));
+  const sw = Math.max(3, 8 - b.h * 0.35) * v.sp; if (Math.abs(b.y) < 34 && b.x > -17 && b.x < 117) ctx.fillRect(Math.round(gx - sw / 2), Math.round(gy - v.sp), Math.round(sw), Math.round(2 * v.sp));
   if (f && !b.kick) { // a short fading trail so you can see where the throw is going
     const n = long ? 10 : 5;
     for (let k = n; k >= 1; k--) {

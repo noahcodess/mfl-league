@@ -27,6 +27,11 @@ export function modeOf(play) {
   return 'normal';
 }
 
+// Points in a row for whoever scores on play i, before he does: is his team on its way back? (celebrations.js)
+export function streakOf(plays, i) {
+  const p = plays[i], a = p?.after?.score, b = p?.before.score; if (!a || (a.home === b.home && a.away === b.away)) return 0; const me = a.home > b.home ? 'home' : 'away', foe = me === 'home' ? 'away' : 'home'; let k = i;
+  while (k > 0 && plays[k - 1].before.score[foe] === b[foe]) k -= 1; return b[me] - plays[k].before.score[me];
+}
 // Before the scene is built: { mode, T0 (seconds before the snap), dead (seconds after the whistle), keyPlay }.
 export function paceFor(play) {
   const mode = modeOf(play), m = MODES[mode], key = !!play.keyPlay && !play.rush;

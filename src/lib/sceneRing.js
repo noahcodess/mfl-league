@@ -16,6 +16,7 @@ export function drawRing(ctx, S, v, looks) {
   const rank = (g) => { const i = who.indexOf(g.a); return i < 0 ? 9 : i; }, tags = [...R.tags.values()].sort((a, b) => rank(a) - rank(b) || a.born - b.born);
   const rx = 1.15 * v.yd * v.px, ry = rx * 0.42, size = Math.max(10, Math.round(5.6 * v.px)), ring = (x, y) => ({ cx: v.sx(x, y), cy: v.sy(y), rx: rx + 2.2 * v.px, ry: ry + 1.6 * v.px });
   for (const g of tags) {
+    if (g.a.perch) { R.tags.delete(g.a.id); continue; }   // up in the stands
     g.k = Math.max(0, Math.min(1, g.k + (g.want ? 3 : -3) * dt)); if (!g.want && g.k <= 0) { R.tags.delete(g.a.id); continue; }
     g.thick = (g.thick ?? (rank(g) ? 1.9 : 2.8)) + ((rank(g) ? 1.9 : 2.8) - (g.thick ?? 2.4)) * Math.min(1, dt * 5);
     const { a } = g, sp = Math.hypot(a.vx || 0, a.vy || 0), go = sp < 15 && !a.down ? SOON : 0; g.r = ring(a.x, a.y); g.soon = ring(a.x + (a.vx || 0) * go, a.y + (a.vy || 0) * go); g.size = size;

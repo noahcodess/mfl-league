@@ -13,6 +13,7 @@ import { tipped } from './liveBat.js';
 import { squeeze } from './liveBounds.js';
 import { take, pursue } from './liveCarry.js';
 import { contact } from './liveTackle.js';
+import { scramble, fumbleFilm } from './liveFumble.js';
 import { val, clamp } from './simCore.js';
 
 const MAX = 16;   // seconds: a safety net, never a real play
@@ -24,9 +25,9 @@ function build(G, play, call, def, under) {
   w.ball.holder = w.O.QB; return w;
 }
 function go(w) {
-  while (!w.over && w.t < MAX) { w.step(); if (w.over) break; if (w.phase === 'air') flight(w); else if (w.phase === 'tip') tipped(w, picked); else if (w.phase === 'pocket') { if (w.runners) squeeze(w, w.runners, w.dee); pocket(w); } else if (w.carrier) contact(w); }
-  if (!w.over) { w.spot = w.carrier ? w.carrier.x : w.O.QB.x; w.finish('down', { by: null }); }
-  if (!w.G.opts?.noFilm) { w.play.film = w.film(); w.play.film.scored = w.out.why === 'td'; }
+  while (!w.over && w.t < (w.fum ? MAX + 12 : MAX)) { w.step(); if (w.over) break; if (w.phase === 'loose' || w.phase === 'pile') scramble(w); else if (w.phase === 'air') flight(w); else if (w.phase === 'tip') tipped(w, picked); else if (w.phase === 'pocket') { if (w.runners) squeeze(w, w.runners, w.dee); pocket(w); } else if (w.carrier) contact(w); }
+  if (!w.over) { w.spot = w.carrier ? w.carrier.x : w.fum ? w.fum.spot : w.O.QB.x; w.finish('down', { by: null }); }
+  if (!w.G.opts?.noFilm) { w.play.film = w.film(); w.play.film.scored = w.fum ? !!w.fum.td : w.out.why === 'td'; w.play.film.fum = fumbleFilm(w); }
   return w;
 }
 // A free rusher close enough to the quarterback goes for him.

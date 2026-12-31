@@ -14,6 +14,7 @@ import { stageInjury } from './sceneInjury.js';
 import { addNet } from './kickNet.js';
 import { handBack } from './sceneToss.js';
 import { celebratePlay } from './celebPlay.js';
+import { tryOf } from './devTry.js';
 
 // A flag before the snap: the offender jumps early, the flag flies, everyone stands up.
 function buildPenalty(S, lineups) {   // before the snap: a lineman jumps (false start, offside), the flag flies half a second later
@@ -32,7 +33,7 @@ function buildPenalty(S, lineups) {   // before the snap: a lineman jumps (false
 // play: one play report. lineups: { home, away }. pace: { T0 } from the pacing director. seed: so a rewind plays the same.
 export function buildScene(play, lineups, pace = {}, seed = 1) {
   const S = new Scene(play, (seed * 7919 + play.n * 104729) >>> 0);
-  S.gameSeed = seed; S.tdNo = pace.tdNo; S.forceCeleb = pace.celeb; S.T0 = pace.T0 || 2.8; S.huddleD = !!pace.huddleD; frame(S, play);
+  S.gameSeed = seed; S.tdNo = pace.tdNo; S.streak = pace.streak || 0; S.forceZone = tryOf('demozone'); S.forceCeleb = pace.celeb || tryOf('democeleb'); S.T0 = pace.T0 || 2.8; S.huddleD = !!pace.huddleD; frame(S, play);
   if (play.kind === 'kickoff') buildKickoff(S, lineups);
   else if (play.kind === 'punt') buildPunt(S, lineups);
   else if (play.film) buildFilm(S, lineups);

@@ -39,7 +39,7 @@ export function lookAt(a, t, S, holder) {
   if (a.down) {   // going down: the fall frames, then lying there (face down, on his back, or sitting where he slid)
     const f = a.fall || {}; if (f.face == null) f.face = a.vis?.face || a.face || 1;
     const k = f.t0 != null && t - f.t0 < f.dur ? Math.floor(((t - f.t0) / f.dur) * FALL_FRAMES) : FALL_FRAMES;
-    face = f.face; pose = f.out && t - f.t0 < 0.42 && f.roll ? (t - f.t0 < 0.12 ? 'downR' : t - f.t0 < 0.28 ? 'down' : 'downB') : f.out ? (f.roll ? 'downB' : 'downR') : f.slide ? (k < FALL_FRAMES ? 'slide' : 'downS') : f.hug ? (k < FALL_FRAMES ? 'fallH' : 'downH') : f.over ? (k < FALL_FRAMES ? 'flatB' : 'downB') : f.low ? 'ankles' : k < FALL_FRAMES ? (f.back ? 'fallB' : 'fallF') : f.back ? 'downB' : 'down'; if (f.flat) pose = 'pancake';
+    face = f.face; pose = f.out && t - f.t0 < 0.42 && f.roll ? (t - f.t0 < 0.12 ? 'downR' : t - f.t0 < 0.28 ? 'down' : 'downB') : f.out ? (f.roll ? 'downB' : 'downR') : f.curl ? 'smother' : f.slide ? (k < FALL_FRAMES ? 'slide' : 'downS') : f.hug ? (k < FALL_FRAMES ? 'fallH' : 'downH') : f.over ? (k < FALL_FRAMES ? 'flatB' : 'downB') : f.low ? 'ankles' : k < FALL_FRAMES ? (f.back ? 'fallB' : 'fallF') : f.back ? 'downB' : 'down'; if (f.flat) pose = 'pancake';
     a.vis = { face }; a.shown = pose; return melt(a, { face, pose, frame: f.flat ? 0 : f.low ? Math.floor(t * 3) & 1 : Math.min(FALL_FRAMES - 1, k), ...(pose === 'slide' ? frameFor(a, pose, t, 0) : {}) }, t);
   }
   if (a.pose === 'tackle') pose = 'dive';

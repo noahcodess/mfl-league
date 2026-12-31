@@ -10,6 +10,7 @@ import { stageEnd, stageMiss } from './sceneTackle.js';
 import { grab, letGo } from './sceneLayers.js';
 import { stageDive, stageLayout } from './sceneDive.js';
 import { startJuke, jukeSway, JUKE_LONG } from './jukePoses.js';
+import { FUMBLE_ACTS } from './sceneFumble.js';
 
 const POSE = { block: 'block', drive: 'drive', anchor: 'anchor', driven: 'driven', swim: 'swim', rush: 'rush', breakdown: 'breakdown', stumble: 'stumble', press: 'jam', shuffle: 'shuffle', set: 'kickstep', bull: 'bull', rip: 'rip', seal: 'seal', held: 'held', heldB: 'heldB', hug: 'hug', hugB: 'hugB', hugLow: 'hugLow', trip: 'trip', jersey: 'jersey', chop: 'chop' };
 export const STANCE = (k) => (/^(OT|OG|C$)/.test(k) || k === 'TE' ? 'olset' : k === 'QB' ? 'qbset' : k === 'RB' ? 'rbset' : k.startsWith('WR') ? 'wrset' : /^D/.test(k) ? 'dlset' : /^(LB|PR|BLK)/.test(k) ? 'lbset' : k.startsWith('GUN') ? 'wrset' : k.startsWith('PL') ? 'olset' : /^(K|RET)$/.test(k) ? 'stand' : 'cbset');
@@ -41,7 +42,7 @@ export function buildFilm(S, lineups, { kick = false } = {}) {
   S.lines = kick ? null : { los: S.los, first: play.before.ballOn + play.before.toGo < 100 ? S.los + dir * play.before.toGo : null };
   if (!kick) S.when(T0, (s) => s.give(s.actors.find((a) => a.qb)));
   const ctx = { S, F, T0, dir, by: S.by, on: (x, fn, early = 0) => S.when(Math.max(T0 + 0.01, T0 + x.t - early), fn), qb: S.actors.find((a) => a.qb) };
-  for (const x of F.acts) (ACT[x.kind] || (() => {}))(x, ctx);
+  for (const x of F.acts) (ACT[x.kind] || FUMBLE_ACTS[x.kind] || (() => {}))(x, ctx);
   S.tEnd = S.filmEnd;
   stageHands(ctx); stageEnd(ctx);
 }
@@ -64,7 +65,7 @@ const ACT = {
   pump: (x, c) => { c.S.pumpAt = c.T0 + x.t; c.on(x, (s) => holdPose(s, c.qb, 'pump', 0.4)); },
   handoff: (x, c) => c.on(x, (s) => holdPose(s, c.by[x.qb], 'reach', 0.34), 0.14),
   fake: (x, c) => c.on(x, (s) => { holdPose(s, c.qb, 'reach', 0.34); const rb = c.by[x.id]; if (rb) holdPose(s, rb, 'truck', 0.45); }, 0.12),
-  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back || !!x.over, over: !!x.over, low: !!x.low, out: !!x.lay, dur: x.lay ? 0.08 : x.over ? 0.3 : x.whiff ? 0.22 : 0.32 }); if (x.lay) a.laid = null; a.fall.flat = !!x.flat; } }); },
+  fall: (x, c) => { if (x.dive) return; c.on(x, (s) => { const a = c.by[x.id]; if (a) { s.knock(a, x.up, { back: !!x.back || !!x.over, over: !!x.over, low: !!x.low, out: !!x.lay && !x.ball, curl: !!x.ball, dur: x.lay ? 0.08 : x.over ? 0.3 : x.whiff ? 0.22 : 0.32 }); if (x.lay) a.laid = null; a.fall.flat = !!x.flat; } }); },
   tuck: (x, c) => c.on(x, (s) => { const a = c.by[x.id]; if (a) a.tucked = true; }),
   broken: (x, c) => stageMiss(x, c),
   dive: (x, c) => stageDive(x, c),
