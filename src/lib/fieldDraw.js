@@ -1,8 +1,7 @@
 // Paints the field. Every stadium's field is the same (same grass, lines, numbers, MFL logos painted on both 25s); only the midfield
-// logo and the two end zones change with the home team (left: the team's location, right: its nickname; see endZoneDraw.js).
+// logo and the two end zones change with the home team (left: its location, right: its nickname; see endZoneDraw.js). The goal posts stand up off it, so stadiumFloor paints those.
 import { drawPixelText } from './pixelFont.js';
 import { drawEndZone, endZoneWords } from './endZoneDraw.js';
-import { paintGoalPost } from './goalPost.js';
 import { paintLogo } from './fieldPaint.js';
 import { YD, FX0, FY0, FX1, FY1, FW, FH, BORDER, MID_Y, HASH_TOP, HASH_BOTTOM, yardX, rng, brush } from './fieldLayout.js';
 
@@ -44,5 +43,4 @@ export function drawField(ctx, team, art = {}, look = {}) {
 
   [[yardX(0), FY0], [yardX(0), FY1], [FX0, FY0], [FX0, FY1], [yardX(100), FY0], [yardX(100), FY1], [FX1, FY0], [FX1, FY1]]
     .forEach(([x, y]) => { r(x - 3, y - 3, 6, 6, '#ff7a1a'); r(x - 3, y - 3, 3, 3, '#ffb066'); }); // pylons
-  paintGoalPost(r, -1); paintGoalPost(r, 1);
 }

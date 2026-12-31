@@ -1,6 +1,4 @@
-// The pixel broadcast: plays a finished sim back on the stadium field, one play at a time. Players line up, run the play
-// the report describes, and the network scorebug follows along. Pause, change speed, or skip ahead. It only shows a game
-// the engine already played; nothing here can change what happens.
+// The pixel broadcast: plays a finished sim back on the stadium field, one play at a time. Pause, change speed, or skip ahead. It only shows a game the engine already played.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GameField from './GameField.jsx';
 import Scorebug from './Scorebug.jsx';
@@ -13,19 +11,18 @@ import { everyone, makeLooks } from '../lib/gameLooks.js';
 import { buildScene, seek } from '../lib/sceneBuild.js';
 import { drawSmooth } from '../lib/sceneSmooth.js';
 import { rateAt } from '../lib/replayPlan.js';
-import { yardX, MID_Y } from '../lib/fieldLayout.js';
-import { paceFor, shotsFor } from '../lib/pacing.js';
+import { yardX, MID_Y } from '../lib/fieldLayout.js'; import { paceFor, shotsFor } from '../lib/pacing.js';
 import { whereTheyWere, rushTime } from '../lib/sceneRush.js';
 import { clockFace } from '../lib/broadcastClock.js';
 import { camTarget } from '../lib/broadcastCam.js';
-import NetStinger from './NetStinger.jsx';
-import { STING_MID } from '../lib/pixelSwarm.js';
+import { wideTarget, toWide } from '../lib/wideCam.js';
+import useSidelines from './useSidelines.js';
+import NetStinger from './NetStinger.jsx'; import { STING_MID } from '../lib/pixelSwarm.js';
 import BroadcastSlot, { slotCard, slotBusy } from './BroadcastSlot.jsx';
 import ScoreTakeover from './ScoreTakeover.jsx';
 import TimeoutTakeover from './TimeoutTakeover.jsx';
 import StadiumPulse from './StadiumPulse.jsx';
-import RefCall from './RefCall.jsx';
-import { penaltyCall } from '../lib/penaltyCall.js';
+import RefCall from './RefCall.jsx'; import { penaltyCall } from '../lib/penaltyCall.js';
 import { callStage, callCam, CALL_LEN, CALL_PANEL } from '../lib/refCallShow.js';
 import { planGraphics } from '../lib/broadcastGfx.js';
 import { boothSnapshot } from '../lib/boothSnapshot.js';
@@ -52,9 +49,8 @@ import InjuryTakeover from './InjuryTakeover.jsx';
 import InjuryReport from './InjuryReport.jsx';
 import { lineupsAt, injuryCam, reportPlays, INJ_LEN, REPORT_IN } from '../lib/injuryShow.js';
 
-// game: a result from playGame. teams: { home, away }. lineups: from useGameLineups. match: the scheduled game (its network and
-// uniforms), if it's a real one. full: fills the broadcast screen with the controls on top. onDone: called once the last play is shown.
-// startAt: the play to open on (a resumed game). onPlay(i): called as each play starts (saves where a paused game is).
+// game: a result from playGame. teams: { home, away }. lineups: from useGameLineups. match: the scheduled game, if it's a real one. full: fills the broadcast screen with the controls on
+// top. onDone: called once the last play is shown. startAt: the play to open on (a resumed game). onPlay(i): called as each play starts (saves where a paused game is).
 // rec: { teamId: record } for the scorebugs. boothId: links this broadcast to the commissioner's Broadcast Booth window;
 // onInput(input): a timeout from the booth (the game replays from there). sound: the game's crowd, for the
 // commissioner's crowd sound (null: silent). facts: the season and the coaches, for his tips (data/boothFacts). Pre-play cutscenes (cutPlan): the Creepers whiteout, a Bloodbath opener and
@@ -92,8 +88,8 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   const jumpTo = (k) => { const q = play?.before.quarter ?? 1, at = k === 'half' ? marks.half : k === 'nextq' ? game.plays.findIndex((p, n) => n > i && p.before.quarter > q) : -1; go(at > i ? at : game.plays.length); };
   const go = (to) => setI((n) => (to < n ? (key.lock ? n : Math.max(0, to)) : key.stop(n, Math.min(to, game.plays.length))));   // next, back and every skip: a key play that's a coach's to call can't be skipped
   const key = useKeyPlay({ gameId: boothId && (isRealGame(boothId) || KEY_DEMO) ? boothId : null, game, i, ready: beat.phase === 'live' && !beat.post && !brk && (beat.t ?? 0) >= 0.3, teams, onInput, T0: S?.T0, onQuick: setQuick });   // a key play: the huddle holds while the coach picks
-  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, season: facts }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v) },
-    read: () => boothSnapshot({ i, total: game.plays.length, play, b: beat, T0: S?.T0, faces, paused, speed, brk: brk?.kind || null, key, pre: g.pre, pace, intro: introNow, marks, playerOf, ended: `${teams.away.name} ${game.score.away}, ${teams.home.name} ${game.score.home}`, sound: sound ? snd.on : null,
+  const booth = useBoothRemote({ gameId: boothId, game, i, people, sideOf, facts: { teams, lineups, season: facts }, act: { setPaused, setSpeed, go, jumpTo, onInput, keyRefresh: key.refresh, sound: (v) => snd.setOn(v), angle: (v) => around.current.setAngle(v), zoom: (v) => around.current.setZoom(v) },
+    read: () => boothSnapshot({ i, total: game.plays.length, play, b: beat, T0: S?.T0, faces, paused, speed, brk: brk?.kind || null, key, pre: g.pre, pace, intro: introNow, marks, playerOf, ended: `${teams.away.name} ${game.score.away}, ${teams.home.name} ${game.score.home}`, sound: sound ? snd.on : null, cam: around.current?.cam,
       score: (beat.post ? play?.after?.score : play?.before.score) || game.score, to: { home: tos('home'), away: tos('away') },
       flash: { scoring: scoreUp, score: g.score?.type, flag: flagUp, called: beat.phase === 'call' && beat.hold > CALL_PANEL && callOf ? /FLAG: (.*)$/.exec(play.text)?.[1] || callOf.name : null, hurt: beat.phase === 'inj' && inj ? playerOf(inj.id) : null, tout: toutBar && tout ? { team: teams[tout.side], left: tos(tout.side) } : null, warn: beat.phase === 'cut' && ck === 'tmw' } }) });
   const clock = useRef({ t: 0, last: 0, phase: 'live', rt: 0, hold: 0, tdAt: null, tdReal: 0 }), ctl = useRef({}); ctl.current = { game, inj, speed, paused: paused || !!brk?.live, S, i, shots, pace, sc: g.score, fresh, hold: booth.hold, kh: key.hold, kl: key.snapIn, pz: play?.pulse, tout: key.held < 3 && !!(game.timeouts || []).find((x) => x.n === i + 1), call: callOf };
@@ -104,13 +100,15 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   useEffect(() => { // the play clock, scorebug flip and which shot we're in, a few times a second
     return steady(() => { const { S: s, i: n, pace: pc } = ctl.current, c = clock.current; if (s) setBeat({ i: n, post: c.t >= s.tEnd, t: c.t, tdAt: c.tdAt, phase: c.phase, hold: c.hold, ...clockFace(ctl.current.game, n, c.t, s, c.phase, pc.dead) }); }, 100);
   }, []);
+  const scene = useSidelines({ teams, lineups, looks, kits, sound, seed: game.seed || 1, at: () => ({ play: game.plays[Math.min(i, game.plays.length - 1)], prev: game.plays[i - 1], S: S || live0.current, c: done ? { ...clock.current, t: 99 } : clock.current, over: done }) }), around = useRef(scene); around.current = scene;
   const live = useMemo(() => ({
-    target() {   // the camera operator (broadcastCam) decides the shot
-      const { S: s, shots: sh } = ctl.current, c = clock.current; if (!s) return { x: yardX(50), y: MID_Y, zoom: 0.7 };
-      const cp = c.phase === 'call' && live0.current?.callPose; if (cp) return callCam(cp);
-      const hc = c.phase === 'cut' && HUDDLE_CUTS.has(cutRun.current?.kind) && huddleCam(live0.current || s); if (hc) return hc; const ic = /inj$/.test(c.phase) && injuryCam(live0.current, ctl.current.inj?.id); if (ic) return ic;   // the whiteout: tight on the visitors' huddle   // the close-up: the referee in the middle of the screen
+    moods: () => around.current.moods(),
+    target() {   // the camera operator (broadcastCam, or wideCam for the broadcast angle) decides the shot
+      const { S: s, shots: sh } = ctl.current, c = clock.current, w = around.current.wide.current, as = (x, body) => (w ? toWide(x, 0.95, body) : x); if (!s) return w ? { ...toWide({ x: yardX(50), y: MID_Y, zoom: 0.9 }) } : { x: yardX(50), y: MID_Y, zoom: 0.7 };
+      const cp = c.phase === 'call' && live0.current?.callPose; if (cp) return as(callCam(cp), 5);
+      const hc = c.phase === 'cut' && HUDDLE_CUTS.has(cutRun.current?.kind) && huddleCam(live0.current || s); if (hc) return as(hc, 8); const ic = /inj$/.test(c.phase) && injuryCam(live0.current, ctl.current.inj?.id); if (ic) return as(ic, 4);   // the whiteout: tight on the visitors' huddle   // the close-up: the referee in the middle of the screen
       const cut = c.cut; c.cut = false; if (cut) live0.current = seek(live0.current || s, c.rt);
-      return { ...camTarget(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay }), cut };
+      const shot = (w ? wideTarget : camTarget)(s, live0.current || s, { phase: c.phase, t: c.phase === 'replay' ? c.rt : c.t, first: ctl.current.fresh, flag: sh?.flag, replay: sh?.replay }); return { ...shot, zoom: shot.zoom * (c.phase === 'live' ? around.current.close : 1), cut };
     },
     shake() {   // a loud house shakes the camera before the snap (the graphics don't shake, only the pulse meter)
       const { S: s, pz } = ctl.current, c = clock.current, hit = live0.current?.hit, n0 = performance.now();
@@ -121,7 +119,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
     },
     draw(ctx, cam) {
       const c = clock.current, now = performance.now(), { S: s, speed: sp, paused: p, shots: sh, pace: pc, sc } = ctl.current, dt = c.last ? Math.min(0.1, (now - c.last) / 1000) * sp : 0;
-      c.last = now; if (!s || !sh) { if (live0.current) drawSmooth(ctx, live0.current, cam, looks, live0.current.t); return; }   // game over: everyone stays where the last play ended
+      c.last = now; if (!s || !sh) { if (live0.current) drawSmooth(ctx, live0.current, cam, looks, live0.current.t, null, around.current.side); return; }   // game over: everyone stays where the last play ended
       const next = (stung) => { if (ctl.current.inj && !c.injDone) { c.injDone = true; c.phase = 'toinj'; c.hold = 0; if (!stung) setSting((n) => n + 1); return; } c.t = 0; c.phase = 'live'; c.hold = 0; setI((n) => (n === ctl.current.i ? n + 1 : n)); };   // someone's hurt: the INJURY takeover first
       if (!p && !(ctl.current.hold && c.phase === 'live' && c.t >= s.T0 - 0.5 && c.t < s.T0) && !(ctl.current.kh && c.phase === 'live' && c.t >= 0.45 && c.t < s.T0 - 0.3)) {   // the booth can hold the snap (the play clock stops); a key play holds the huddle
         if ((c.phase === 'sting' || c.phase === 'replay') && !sh.replay) c.phase = 'live';   // jumped to a new play mid-replay (booth skip): pick the new one up live
@@ -145,7 +143,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
       if (sc?.type === 'fg' && c.tdAt == null && c.t >= s.tEnd - 0.15) c.tdAt = c.t;   // a good kick: right as it clears the bar
       if (td && c.tdAt == null && c.phase === 'live' && ((h && h.id === td.ids[0] && (way > 0 ? h.x > 100 : h.x < 0)) || c.t >= s.tEnd)) c.tdAt = c.t + (c.t >= s.tEnd ? 0 : 0.5);
       if (c.tdAt != null && !c.tdReal && c.t >= c.tdAt) c.tdReal = now;
-      drawSmooth(ctx, live0.current, cam, looks, c.phase === 'replay' ? c.rt : c.t, c.phase === 'replay' ? sh.replay.who : null);
+      drawSmooth(ctx, live0.current, cam, looks, c.phase === 'replay' ? c.rt : c.t, c.phase === 'replay' ? sh.replay.who : null, around.current.side);
     },
   }), [looks]);
   const faces = key.faces(beat, play?.before.clock ?? 0, S?.T0 ?? 0), introNow = introCountdown(intros, i, clock.current, S, teams, done);
@@ -171,7 +169,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
   return (
     <div className={`pg-wrap${full ? ' pg-full' : ''}`}>
       <div className="pg" data-kind={play?.kind}>
-        <GameField team={teams.home} live={live} crowd={kits?.fans || 'normal'} />
+        <GameField team={teams.home} away={teams.away} live={live} crowd={kits?.fans || 'normal'} look={scene.look} house={scene.house} />
         {beat.phase === 'replay' && <div className={`pg-replay net-${bc.net.key}`}><b>REPLAY</b></div>}
         {sting > 0 && <NetStinger key={sting} net={bc.net} onDone={() => setSting(0)} />}
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}

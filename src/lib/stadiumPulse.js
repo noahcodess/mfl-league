@@ -16,7 +16,7 @@ const hash = (a, b) => { let x = (a * 374761393 + b * 668265263) >>> 0; x = ((x 
 // The crowd's energy before the moment counts, 0-1. Mostly how many people are actually in the seats (a sold-out 89,000
 // is a different animal from 37,000 in a 57,000 house), then how hard those fans back the team, then the occasion.
 // crowd: { fill, capacity, fan, rivalry, color } from data/gameCrowd.
-export const crowdPeople = (c) => (c?.fill ?? 0.7) * (c?.capacity || 60000);
+export const crowdPeople = (c) => (c?.fill ?? 0.7) * (c?.capacity || 60000) * (1 - Math.max(0, (c?.visitors ?? 0.06) - 0.1) * 0.9);   // seats full of visiting fans don't make noise for you (a normal handful changes nothing)
 export function crowdEnergy(c) {
   if (!c) return 0;
   const k = clamp((crowdPeople(c) - 28000) / 67000, 0, 1), fan = clamp((c.fan ?? 50) / 100, 0, 1), fill = clamp(c.fill ?? 0.7, 0, 1);

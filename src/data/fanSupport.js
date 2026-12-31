@@ -44,7 +44,7 @@ export function fanAt(ctx, teamId, beforeWeek = null) {
   const { now, played } = seasonSoFar(teamId, games, beforeWeek, rows.find((r) => r.season === season));
   const ten = data.tenures.find((t) => t.team_id === teamId);
   const newCoach = ten?.human && ten.season === season ? { human: true, games: played.filter((g) => g.week >= (ten.week || 0)).length } : null;
-  return { ...fanSupport({ history, now, stars: team.overall?.stars, titles: teamTitles(bowls, teamId).length, newCoach }), record: `${now.w}-${now.l}`, newCoach: !!newCoach };
+  return { ...fanSupport({ history, now, stars: team.overall?.stars, titles: teamTitles(bowls, teamId).length, newCoach }), record: `${now.w}-${now.l}`, streak: now.streak, newCoach: !!newCoach };
 }
 
 export function useFanSupport() {

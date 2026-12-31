@@ -10,7 +10,7 @@ export function useGameKits(home, away, game) {
   if (!hj?.length || !aj?.length) return null;
   const q = import.meta.env.DEV ? window.location.search : '', devWo = (home?.id === 'snm' && /[?&]demowo/.test(q)) || new RegExp(`[?&]demoalt=${home?.id}\\b`).test(q) ? 3 : null;   // dev only: a home team in its 3rd jersey (?demowo, ?demoalt=crf)
   const kits = gameUniforms(hj, aj, devWo || (game ? picks.get(game.id) : null));
-  return { ...kits, fans: kits.special && fansDressed(game.id) ? kits.home.colors.jersey : null };
+  return { ...kits, fans: kits.special && (devWo || fansDressed(game.id)) ? kits.home.colors.jersey : null };
 }
 
 // A team's three headliners for graphics: its QB, its best playmaker and its best defender.

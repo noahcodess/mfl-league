@@ -51,9 +51,10 @@ export const leagueRules = (S) => [
   { icon: '🏟️', title: 'Attendance', rules: [
     'Fan support decides most of it. The worst teams still fill about 20% of the stadium.',
     'Big occasions bring more people: at least about 47% for a rivalry, 58% for a special event, 85% for the playoffs and 88% for prime time. The Craft Bowl always sells out.',
-    'A good team coming to town brings a few more people in.',
+    'A good team coming to town, a win streak and a big game late in the season each bring a few more people in.',
+    'Visiting fans buy what the home fans don\'t. Most games they\'re 5 to 15% of the crowd. The worse the home team\'s fan support, the more of them there are: up to 40%, and 45% at the very most when the place is half empty.',
     'A game that reaches 95% full is a sellout.',
-    'A fuller, louder stadium makes it harder on the visiting team (see Home Field and the Crowd).',
+    'A fuller, louder stadium makes it harder on the visiting team (see Home Field and the Crowd). Seats full of visiting fans don\'t help the home team.',
   ] },
   { icon: '📺', title: 'TV and Prime Time', rules: [
     'Four games a week are in prime time: Thursday, Saturday, Sunday and Monday night. The rest are day games.',

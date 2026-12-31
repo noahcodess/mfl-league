@@ -33,7 +33,7 @@ function Clip({ teams, play, lineups, onEnd }) {
       if (!looks) return; a.t = Math.min(a.len, a.t + a.dt); a.cur = seek(a.cur, a.t); drawSmooth(ctx, a.cur, cam, looks, a.t);
     },
   }), [looks]);
-  return <div ref={box} className={`hf-reel${dark || !looks ? ' dark' : ''}`}><GameField team={teams.home} look={kits?.special?.look || NONE} live={live} /></div>;
+  return <div ref={box} className={`hf-reel${dark || !looks ? ' dark' : ''}`}><GameField team={teams.home} away={teams.away} look={kits?.special?.look || NONE} live={live} /></div>;
 }
 
 export default function HomeFilm() {
@@ -48,5 +48,5 @@ export default function HomeFilm() {
     const stop = whenQuiet(() => import('../data/homePlays.json').then((m) => { if (on) { saved.current = m.default; next(); } }).catch(() => {}));   // after the page itself is up. No film: the hero stands on its own
     return () => { on = false; stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="hf" aria-hidden="true">{show && <Clip key={show.n} teams={show.teams} lineups={show.lineups} play={show.play} onEnd={next} />}</div>;
+  return <div className="hm-film" aria-hidden="true">{show && <Clip key={show.n} teams={show.teams} lineups={show.lineups} play={show.play} onEnd={next} />}</div>;
 }

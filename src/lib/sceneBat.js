@@ -25,6 +25,6 @@ const bounce = (s, vx, vh) => { s.loose(vx, (s.rand() - 0.5) * 3.4, vh, 0.58); s
 // The smack: a little burst right where the hand met the ball. v: the drawing helpers (sceneBall).
 export function drawPop(ctx, S, v) {
   const p = S.pop, u = p ? (S.t - p.t) / 0.24 : 1; if (u >= 1 || u < 0) return;
-  const cx = v.sx(p.x), cy = v.sy(p.y) - p.h * v.yd * v.px, r = (4 + 11 * u) * v.sp, q = Math.max(1, Math.round((2.4 - 1.6 * u) * v.sp)); ctx.fillStyle = '#fff8e6';
+  const cx = v.sx(p.x, p.y), cy = v.sy(p.y) - p.h * v.yd * v.px, r = (4 + 11 * u) * v.sp, q = Math.max(1, Math.round((2.4 - 1.6 * u) * v.sp)); ctx.fillStyle = '#fff8e6';
   for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + 0.2, l = k % 2 ? 0.7 : 1; ctx.fillRect(Math.round(cx + Math.cos(a) * r * l - q / 2), Math.round(cy + Math.sin(a) * r * l - q / 2), q, q); }
 }

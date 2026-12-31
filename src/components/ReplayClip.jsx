@@ -2,13 +2,14 @@
 // when something happens), then it holds a beat and runs again. clip: from clipFor. team: the home team (whose field it is). looks: the sprites.
 import React, { useMemo, useRef } from 'react';
 import GameField from './GameField.jsx';
+import { useStadiums } from '../data/stadiums.js';
 import { seek } from '../lib/sceneBuild.js';
 import { drawSmooth } from '../lib/sceneSmooth.js';
 import { rateAt } from '../lib/replayPlan.js';
 import { camTarget } from '../lib/broadcastCam.js';
 
 export default function ReplayClip({ clip, team, looks }) {
-  const st = useRef(null); st.current ||= { rt: clip.rp.from, last: 0, cur: seek(clip.S, clip.rp.from), hold: 0, cut: true };
+  const look = useStadiums()[team.id], st = useRef(null); st.current ||= { rt: clip.rp.from, last: 0, cur: seek(clip.S, clip.rp.from), hold: 0, cut: true };
   const live = useMemo(() => ({
     target() { const c = st.current, cut = c.cut; c.cut = false; return { ...camTarget(clip.S, c.cur, { phase: 'replay', t: c.rt, replay: clip.rp }), cut }; },
     draw(ctx, cam) {
@@ -19,5 +20,5 @@ export default function ReplayClip({ clip, team, looks }) {
       drawSmooth(ctx, c.cur, cam, looks, c.rt, clip.rp.who);
     },
   }), [clip, looks]);
-  return <div className="rclip"><GameField team={team} live={live} /><b className="rclip-tag">REPLAY</b></div>;
+  return <div className="rclip"><GameField team={team} look={look} live={live} /><b className="rclip-tag">REPLAY</b></div>;
 }

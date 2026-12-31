@@ -66,7 +66,7 @@ const cache = new Map();
 function remember(key, make) { let c = cache.get(key); if (!c) { if (cache.size > 1500) cache.clear(); c = make(); cache.set(key, c); } return c; }
 
 // The front view with the arms at these angles. The arms get their own dark edge where they cross in front of the shirt.
-function frontFrame(look, arms) {
+export function frontFrame(look, arms) {   // look.frontArt: somebody else's art in the same shape (a coach: coachFigure)
   const art = (look.frontArt ||= refFront(look)), cw = 48, ch = 64, S = sheet(cw, ch, 8, ch - 3 - 55), ARM = 2;
   for (const p of [art.ll, art.rl, art.body]) stamp(S, p, 0, p.pivot, 1);
   const arm = (U, F, s, e, sg) => { const au = rad(s * sg), el = add(U.pivot, rot(sub(U.end, U.pivot), au)); stamp(S, U, au, U.pivot, ARM); stamp(S, F, rad((s + e) * sg), el, ARM); };

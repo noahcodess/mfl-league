@@ -1,6 +1,6 @@
 // The goal posts. The whole post is painted on the field, and on kicks each upright is drawn again over anything that's passing on
 // its far side, so a good kick goes in front of the far upright and behind the near one, right between them.
-import { FX0, FX1, MID_Y, YD } from './fieldLayout.js';
+import { FX0, FX1, YD, FIELD } from './fieldLayout.js';
 
 const POST = '#f2d23c', INKC = '#2a2410', LEAN = 0.34, BAR = 30, UP = 70;   // BAR, UP: the crossbar's height and how far the uprights go above it
 export const HALF_WIDE = 37;                                                 // middle of the post to an upright, in world pixels
@@ -19,13 +19,14 @@ function upright(r, a, out) {
 
 // Standing up off the field the classic 2D way: height goes up the screen and leans back away from the field a little, so you see
 // the padded base, the gooseneck, the crossbar across the back of the end zone and both uprights, with their shadow on the grass.
-export function paintGoalPost(r, side) {
-  const out = side < 0 ? -1 : 1, x = postX(side), Y = MID_Y, { line, beam } = painter(r), dark = 'rgba(0,0,0,0.22)', bar = [x + out * BAR * LEAN, Y - BAR];
+// L: which picture of the field it's on (fieldLayout).
+export function paintGoalPost(r, side, L = FIELD) {
+  const out = side < 0 ? -1 : 1, x = postX(side), Y = L.mid, wide = HALF_WIDE * L.q, { line, beam } = painter(r), dark = 'rgba(0,0,0,0.22)', bar = [x + out * BAR * LEAN, Y - BAR];
   line(x, Y, x + out * (BAR + UP) * 0.9, Y + 6, 3, dark);                        // shadows on the grass
-  line(x + out * BAR * 0.9, Y - HALF_WIDE + 6, x + out * BAR * 0.9, Y + HALF_WIDE + 6, 3, dark);
+  line(x + out * BAR * 0.9, Y - wide + 6, x + out * BAR * 0.9, Y + wide + 6, 3, dark);
   r(x - 4, Y - 4, 8, 8, '#2b2f36'); r(x - 3, Y - 3, 6, 6, '#3d434c');           // padded base
   beam([x + out * 4 * LEAN, Y - 4], bar, 5, '#d8b62c');                  // the gooseneck
-  const ends = [-HALF_WIDE, HALF_WIDE].map((dy) => [bar[0], bar[1] + dy]);
+  const ends = [-wide, wide].map((dy) => [bar[0], bar[1] + dy]);
   ends.forEach((a) => upright(r, a, out)); beam(ends[0], ends[1], 5, POST);
 }
 
@@ -38,11 +39,11 @@ function uprightArt(out) {
 }
 // Puts the uprights back on top on kicks. First both of them, once the net behind them is drawn (all: true); then, after the ball is
 // drawn, just the ones that are nearer to us than the ball.
-export function uprightsOver(ctx, S, cam, px, all) {
+export function uprightsOver(ctx, S, v, all) {
   if (S.tKick == null || (!all && (S.t < S.tKick || S.ball.holder))) return;
-  const out = S.dir > 0 ? 1 : -1, bx = postX(out) + out * BAR * LEAN, img = uprightArt(out), cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const out = S.dir > 0 ? 1 : -1, bx = postX(out) + out * BAR * LEAN, img = uprightArt(out), { px } = v;
   for (const dy of [-HALF_WIDE, HALF_WIDE]) {
     if (!all && S.ball.y * YD > dy) continue;
-    ctx.drawImage(img, Math.round((bx - (out > 0 ? 8 : 36) - cam.x) * px + cw / 2), Math.round((MID_Y - BAR + dy - 80 - cam.y) * px + ch / 2), Math.round(img.width * px), Math.round(img.height * px));
+    ctx.drawImage(img, Math.round(v.x(bx, dy / YD) - (out > 0 ? 8 : 36) * px), Math.round(v.sy(dy / YD) - (BAR + 80) * px), Math.round(img.width * px), Math.round(img.height * px));
   }
 }

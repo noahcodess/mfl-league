@@ -9,6 +9,8 @@ import CoachScheme from './CoachScheme.jsx';
 import CoachImpact from './CoachImpact.jsx';
 import CoachBrain from './CoachBrain.jsx';
 import CoachCareer from './CoachCareer.jsx';
+import CoachKeyPlays from './CoachKeyPlays.jsx';
+import { useSession } from '../data/session.js';
 import StarRating from './StarRating.jsx';
 import { coachStars } from '../data/coaches.js';
 import { useCoachMarket } from '../data/coachMarket.js';
@@ -18,6 +20,7 @@ import { archetype } from '../lib/botBrain.js';
 import { schemeName, OFFENSES, DEFENSES } from '../lib/schemes.js';
 
 export default function CoachModal({ coach, team, role = 'Head coach', mine, start, extra, onClose, onSaved }) {
+  const viewer = useSession()?.profile, boss = viewer?.role === 'commissioner' || !!viewer?.site_owner;
   const [preview, setPreview] = useState(null), human = useCoachedTeams().includes(team?.id) && role === 'Head coach', person = human || String(coach.coach_id).startsWith('p-');
   const pot = useCoachMarket(team?.id)?.pots?.[coach.coach_id], rec = useTrophyCase()?.coaches?.find((c) => c.coach === coach.name), s = coach.scheme || {}, head = team && role === 'Head coach', arch = coach.arch || coach.brain?.archetype;
   const facts = [
@@ -44,6 +47,7 @@ export default function CoachModal({ coach, team, role = 'Head coach', mine, sta
         { key: 'coaching', label: 'Coaching', render: () => <CoachImpact ratings={coach.ratings} assistant={head ? coach.assistant : null} /> },
         ...(head ? [{ key: 'office', label: 'Front office', render: () => <CoachBrain teamId={team.id} /> }, { key: 'scheme', label: 'Scheme', render: () => <CoachScheme coach={coach} team={team} mine={mine} onSaved={onSaved} /> }] : []),
         { key: 'career', label: 'Career', render: () => <CoachCareer name={coach.name} stints={coach.stints} /> },
+        ...(boss && person && role === 'Head coach' ? [{ key: 'keyplays', label: 'Key plays', render: () => <CoachKeyPlays coachId={coach.coach_id} /> }] : []),
         ...(mine ? [{ key: 'outfit', label: 'Outfit', render: () => <CoachOutfit coach={coach} team={team} onPreview={setPreview} onSaved={onSaved} /> }] : []),
       ]} />
     </Modal>

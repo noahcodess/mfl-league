@@ -3,6 +3,7 @@
 // rule changes, change it here too. Sections: { icon, title, rules: [text] }.
 import { COACHING_RULES } from './rulesCoaching.js';
 import { RUNNING_RULES } from './rulesRunning.js';
+import { KEY_PLAY_RULES } from './rulesKeyPlays.js';
 import { PLAY_CLOCK } from './simClock.js';
 
 // A rule the commissioner can turn up, down or off (leagueRules): what to say when it's off, or not on normal.
@@ -123,19 +124,7 @@ export const gameRules = (S) => [
     'If the team going second takes the lead with a touchdown, the game ends right there with no try.',
     'If the defense scores on the first possession, the game is over.',
   ] },
-  { icon: '🔑', title: 'Key Plays', rules: [
-    'On a key play, the coach of the team with the ball calls the play himself. The bot calls everything else. Defense never gets key plays.',
-    'They come on the snaps with the most riding on them: how much the chance to win changes if it works or doesn\'t. That\'s most real 4th down choices, the 3rd downs that matter, a lot of a close 4th quarter, and most of overtime. Never in garbage time or in the no-huddle.',
-    'The options are listed best first, the way his own staff sees it.',
-    'Only player coaches get them, and only if the coach was on the MFL site during the game or the 10 minutes before it. The commissioner can switch them on or off for a team.',
-    'A key play can\'t be skipped. The game waits until the coach makes his call or the play clock runs out, and what he picks decides everything after it.',
-    `The coach gets 10 options and the whole play clock (${PLAY_CLOCK} seconds). There are always at least 2 runs and 2 passes.`,
-    'Call it before the play clock hits 0 and the ball is always snapped in time, no matter how late the call is. With about 10 seconds left it\'s a normal play. With less, the offense hurries out of the huddle, and with a second or two it goes straight to the line.',
-    'To make that work, the play clock can slow down after a late call, but never below half speed. A called key play can never be flagged for delay of game.',
-    'If the play clock hits 0 with no call, it\'s a delay of game: 5 yards, and the bot calls the next play. Miss two in a row and the bot takes over until the coach turns key plays back on.',
-    'Punts are an option on 4th down only. A field goal is an option from 69 yards or closer, on 4th down or the last seconds of a half.',
-    'A coach can turn key plays off for the whole game with the checkbox in his coaching room (not while one is waiting on him), or let the bot call just one.',
-  ] },
+  KEY_PLAY_RULES,
   { icon: '🏃', title: 'How a Play Is Decided', rules: [
     'Nothing is scripted. All 20 players play the snap out with their own ratings, and whatever happens on the field is the result. Watching and Quick Sim use the same engine.',
     'Every point of Speed is worth more the higher it goes: 8 to 9 is a step you notice, and a 10 has another gear.',

@@ -10,13 +10,13 @@ import { refLook } from './refSprite.js';
 // [code, yards behind (-) or past (+) the line, lateral yards, cap]: the referee wears the white cap.
 // Everyone stays on the field: the wing officials work right along the sideline, never out among the benches and the crowd.
 const CREW = [['R', -12, 4, 'white'], ['U', -7, -3, 'black'], ['DJ', 0, -25.4, 'black'], ['LJ', 0, 25.4, 'black'], ['SJ', 17, -24.2, 'black'], ['FJ', 19, 24.2, 'black'], ['BJ', 24, 2, 'black']];
-const EDGE = 25.6;
+const EDGE = 25.6, inX = (x) => clamp(x, -12, 112);   // near the goal line the deep officials wait on the end line, not in the stands
 const ev = (play, type) => (play.events || []).filter((e) => e.type === type);
 
 // Sets up the crew and the flag for this scene (call after the play is built). seed: the game's, so they look the same all game.
 export function addRefs(S, seed = 1) {
   const d = S.dir || 1;
-  S.refs = CREW.map(([code, along, lat, cap], k) => ({ code, cap, look: refLook(code, cap, seed), x: S.los + d * along, y: lat, x0: S.los + d * along, y0: lat, face: along > 0 ? -d : d, vx: 0, gait: k % 3, run: 0, sig: null, sigAt: 0, sp: 0 }));
+  S.refs = CREW.map(([code, along, lat, cap], k) => ({ code, cap, look: refLook(code, cap, seed), x: inX(S.los + d * along), y: lat, x0: inX(S.los + d * along), y0: lat, face: along > 0 ? -d : d, vx: 0, gait: k % 3, run: 0, sig: null, sigAt: 0, sp: 0 }));
   S.tick = stepRefs;
   const f = ev(S.play, 'flag')[0];
   if (f) {   // when the flag comes out: before the snap at the snap, holding mid-play, interference as the ball arrives
@@ -61,7 +61,7 @@ function stepRefs(S, dt) {
     if (S.party) { const { plane, dir: q } = S.party; speed = 4; if (r.code === 'R' || r.code === 'U') { tx = plane - q * (r.code === 'R' ? 7 : 5); ty = r.code === 'R' ? 6 : -6; } else if (r.code === 'DJ' || r.code === 'LJ') tx = plane; else { tx = r.x; ty = r.y; } }   // a touchdown: they stay clear of the celebration
     const busy = r.sig && r.sig !== 'flagArm' && t - r.sigAt < 2.4;
     if (r.sig === 'throw') speed *= 0.25; else if (busy) speed = 0.2;              // he pulls up to make the call
-    const ox = r.x, oy = r.y; stepTo(r, tx, clamp(ty, -EDGE, EDGE), speed, dt); r.y = clamp(r.y, -EDGE, EDGE);
+    const ox = r.x, oy = r.y; stepTo(r, r.post ? tx : inX(tx), clamp(ty, -EDGE, EDGE), speed, dt); r.y = clamp(r.y, -EDGE, EDGE);
     r.vx = (r.x - ox) / dt; r.sp = Math.hypot(r.x - ox, r.y - oy) / dt; r.run += r.sp * dt;   // r.run: distance covered (drives the leg cycle)
     const toBall = Math.sign(b.x - r.x) || r.face;
     if (['BJ', 'FJ', 'SJ', 'R', 'U'].includes(r.code) && Math.abs(r.vx) > 0.4 && Math.sign(r.vx) !== toBall && r.sp < 6.5) { r.back = true; r.face = toBall; }   // backing up, eyes on the ball

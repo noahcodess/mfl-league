@@ -2,7 +2,7 @@
 // breaks the huddle and rises the rest of the way on its own, fully up a half second to a second before the kick. The ball
 // flies into it, the mesh bulges, and a while after the play it lowers back down. It isn't shown on purpose: the camera
 // only sees it if it happens to be looking. Drawn with lines (net, poles) in the same scale as the players.
-import { FX0, FX1, MID_Y } from './fieldLayout.js';
+import { FX0, FX1, YD } from './fieldLayout.js';
 import { INK } from './uniformDraw.js';
 
 const LEAN = 0.34, POLE_DY = 54, POLE_H = 106, NET_LOW = 34, NET_HIGH = 98, HALF = 0.5;
@@ -22,11 +22,11 @@ function upness(n, t) {
   return 1 - ease((t - n.tDown) / 2);
 }
 
-// Draws it (call before the players, it's behind them). cam: the camera; px: screen pixels per world pixel; sp: per sprite pixel.
-export function drawNet(ctx, S, cam, px, sp) {
+// Draws it (call before the players, it's behind them). v: the view (gameView).
+export function drawNet(ctx, S, v) {
   const n = S.net; if (!n) return;
-  const t = S.t, k = upness(n, t), out = n.side, gx = (out > 0 ? FX1 - 2 : FX0 - 1) + out * 12, cw = ctx.canvas.width, ch = ctx.canvas.height;
-  const P = (dy, h) => [((gx + out * h * LEAN) - cam.x) * px + cw / 2, ((MID_Y + dy - h) - cam.y) * px + ch / 2];   // a point dy across and h up
+  const t = S.t, k = upness(n, t), out = n.side, gx = (out > 0 ? FX1 - 2 : FX0 - 1) + out * 12, { px } = v;
+  const P = (dy, h) => [v.x(gx + out * h * LEAN, dy / YD), v.sy(dy / YD) - h * px];   // a point dy across and h up
   const line = (a, b, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, w * px); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
   const top = NET_LOW + (NET_HIGH - NET_LOW) * k, bulge = n.hit != null && t > n.hit ? Math.max(0, 1 - (t - n.hit) / 0.8) * Math.sin((t - n.hit) * 14) * 5 : 0;
   ctx.save();

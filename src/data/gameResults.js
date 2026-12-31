@@ -11,6 +11,7 @@ import { packGame, unpackGame } from '../lib/filmPack.js';
 import { leagueSetting } from './teams.js';
 import { recordInjuries } from './injuries.js';
 import { withSnaps } from '../lib/gameSnaps.js';
+import { gradeKeyPlays } from '../lib/keyPlayGrade.js';
 
 const clean = (msg = '') => (msg.includes('not allowed') ? 'Only the commissioner can do this.' : msg.replace(/^.*?ERROR:\s*/, ''));
 async function rpc(fn, args) {
@@ -54,6 +55,7 @@ export async function finalizeGame(gameId, result, lineups, kick, method) {
   const stats = Object.entries(withSnaps(result.players, lineups, result.teams)).filter(([id]) => teams[id]).map(([id, s]) => ({ player_id: id, team_id: teams[id], stats: s }));
   const out = await rpc('game_finalize', { p_game: Number(gameId), p_home: result.score.home, p_away: result.score.away, p_ot: result.overtimes || 0,
     p_seed: Number(kick.seed), p_receiver: kick.receiving, p_method: method, p_teams: result.teams, p_scoring: result.scoring.map((x) => ({ ...x, text: result.plays[x.n - 1]?.text })), p_stats: stats });
+  const graded = out?.already ? [] : gradeKeyPlays(result); if (graded.length) await rpc('key_plays_save', { p_game: Number(gameId), p_rows: graded }).catch(() => null);   // how the coaches' own calls worked out
   if (!out?.already) await recordInjuries(gameId, result.injuries).catch(() => null);   // who got hurt, and for how long
   if (!out?.already) await catchUpToGame(gameId).catch(() => null);   // a game from a later week moves the league there (bots move each week)
   gamesChanged();

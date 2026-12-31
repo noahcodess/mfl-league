@@ -12,7 +12,7 @@ import { boothAir, RELAY } from '../data/boothRelay.js';
 // stat card he put up, and whether he's holding the snap (the play clock). It also writes his tips, from finished plays only (boothTips). It runs on a
 // timer browsers don't slow down, so covering this window up never cuts the booth off.
 // game, i: the game and the play on screen. read(): a snapshot of the broadcast right now. act: { setPaused, setSpeed,
-// go(play), jumpTo(kind), onInput(input), sound(on), keyRefresh() }. people: id -> player. sideOf: id -> side. facts: { teams, lineups, season } for the tips.
+// go(play), jumpTo(kind), onInput(input), sound(on), angle('wide' or 'field'), zoom(1 in, -1 out), keyRefresh() }. people: id -> player. sideOf: id -> side. facts: { teams, lineups, season } for the tips.
 export default function useBoothRemote({ gameId, game, i, read, act, people, sideOf, facts }) {
   const [denied, setDenied] = useState(() => new Set()), [manual, setManual] = useState(null), [hold, setHold] = useState(false);
   const sender = useRef(null), live = useRef({}), tip = useRef(null); live.current = { read, act, game, i, people, sideOf, facts, denied, manual, hold };
@@ -35,7 +35,7 @@ export default function useBoothRemote({ gameId, game, i, read, act, people, sid
         if (p) setManual({ id: p.id, side: L.sideOf[p.id], kind: cardKindFor(p.pos, s), lines: cardLines(cardKindFor(p.pos, s), s), until: Date.now() + (m.secs || 7) * 1000 });
       } else if (m.cmd === 'clearCard') setManual(null);
       else if (m.cmd === 'timeout') a.onInput?.(m.input);
-      else if (m.cmd === 'sound') a.sound?.(!!m.v);
+      else if (m.cmd === 'sound') a.sound?.(!!m.v); else if (m.cmd === 'angle') a.angle?.(m.v); else if (m.cmd === 'zoom') a.zoom?.(m.v);
       else if (m.cmd === 'tip') { tip.current = tip.current && { ...tip.current, cur: null }; think(); }   // he wants another one
       else if (m.cmd === 'keyRefresh') a.keyRefresh?.();
     };

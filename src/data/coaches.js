@@ -34,7 +34,7 @@ export function useCoaches(version = 0) {
   useEffect(() => { const again = () => setN((v) => v + 1); window.addEventListener('mfl-coaches-changed', again); return () => window.removeEventListener('mfl-coaches-changed', again); }, []);
   useEffect(() => {
     let live = true;
-    if (DEMO) { setMap(Object.fromEntries(['snm', 'crf', 'lsc', 'dst', 'ocn', 'ntw'].map((t) => [t, DEMO_COACH(t)]))); return undefined; }
+    if (DEMO) { setMap(Object.fromEntries(['snm', 'crf', 'lsc', 'dst', 'ocn', 'ntw', 'wsl'].map((t) => [t, DEMO_COACH(t)]))); return undefined; }
     Promise.all([db.from('coaches').select('*'), db.from('coach_assistants').select('*')]).then(([{ data }, { data: help }]) => {
       const by = Object.fromEntries((help || []).map((a) => [a.team_id, a])); if (live) setMap(Object.fromEntries((data || []).map((c) => [c.team_id, { ...c, assistant: by[c.team_id] || null }])));
     });
@@ -45,7 +45,7 @@ export function useCoaches(version = 0) {
 
 // Every team's coach name, as teamId -> name (for Coach of the Year).
 export async function coachNames() {
-  if (DEMO) return Object.fromEntries(['snm', 'crf', 'lsc', 'dst', 'ocn', 'ntw'].map((t) => [t, DEMO_COACH(t).name]));
+  if (DEMO) return Object.fromEntries(['snm', 'crf', 'lsc', 'dst', 'ocn', 'ntw', 'wsl'].map((t) => [t, DEMO_COACH(t).name]));
   const { data } = await db.from('coaches').select('team_id, name');
   return Object.fromEntries((data || []).map((c) => [c.team_id, c.name]));
 }

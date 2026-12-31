@@ -54,7 +54,8 @@ export async function seasonInputs(season) {
     t.helped = total ? mine.filter(([pid]) => came[id]?.has(pid)).reduce((n, [pid]) => n + worth(pid), 0) / total : 0;
   }
   const since = games.map((g) => g.created_at).sort()[0]?.slice(0, 10) || new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-  const [{ data: act }, { data: fair }] = await Promise.all([db.rpc('coach_activity_summary', { p_since: since }), db.rpc('coach_trade_fairness', { p_season: season })]);
+  const [{ data: act }, { data: fair }, { data: marks }] = await Promise.all([db.rpc('coach_activity_summary', { p_since: since }), db.rpc('coach_trade_fairness', { p_season: season }), db.rpc('key_play_marks', { p_season: season })]);
+  Object.entries(marks || {}).forEach(([id, m]) => { if (teams[id]) teams[id].keys = Number(m); });   // how his own key play calls worked out, 0 to 1
   Object.entries(fair || {}).forEach(([id, f]) => { if (teams[id]) teams[id].trades = f; });   // { trades, ratio (got / gave, 1 = even), lost }
   (act || []).forEach((a) => { if (teams[a.team_id]) teams[a.team_id].activity = { days: a.days, minutes: a.minutes }; });
   const seasonDays = Math.min(150, Math.max(1, Math.round((Date.now() - new Date(since).getTime()) / 864e5)));
