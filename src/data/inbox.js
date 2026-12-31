@@ -1,41 +1,38 @@
-// The inbox: trade offers, trade block alerts, league-wide news and commissioner notices. Checks for new mail every 30 seconds.
-import { useEffect, useState, useCallback } from 'react';
+// The inbox. One shared copy for the bell and the page, checked every 30 seconds. A message is new until you open it or mark everything read. The broken-record spam from before the redo is left out.
+import { useEffect, useState } from 'react';
 import { db } from './supabase.js';
 import { DEMO } from './demo.js';
+import { demoMail } from './inboxDemo.js';
 
-const demoMail = () => [
-  { id: 3, kind: 'trade_offer', title: 'Trade offer from the Crimson Forest Dragons', body: 'They send: QB ... They want: WR ...', createdAt: new Date().toISOString() },
-  { id: 2, kind: 'trade_block', title: 'On the block: DE Trevor Callahan (3.5★)', body: 'The Snowy Mountain Creepers are listening to offers.', createdAt: new Date().toISOString() },
-  { id: 1, kind: 'trade_done', title: 'Trade: DST ⇄ WRF', body: 'Two-player swap.', createdAt: new Date(Date.now() - 86400e3).toISOString() },
-];
+let box = { mail: null, lastRead: 0, opened: new Set() }, who = null, timer = null;
+const subs = new Set(), tell = () => subs.forEach((f) => f((n) => n + 1));
+const toMail = (m) => ({ id: m.id, kind: m.kind, title: m.title, body: m.body || '', data: m.data || {}, from: m.data?.from || 'league', toCommish: m.to_commish, toAll: m.to_all, at: m.created_at });
 
-// Returns { mail (newest first), unread, markAllRead }.
+async function load() {
+  const user = who; if (!user) return;
+  if (DEMO) { if (!box.mail) { box = { ...box, mail: demoMail(), lastRead: 5 }; tell(); } return; }
+  const [mail, read, opened] = await Promise.all([
+    db.from('inbox').select('*').or('kind.neq.record,data->>from.not.is.null').order('created_at', { ascending: false }).order('id', { ascending: false }).limit(100),
+    db.from('inbox_reads').select('last_read_id').eq('user_id', user).maybeSingle(),
+    db.from('inbox_opened').select('mail_id').eq('user_id', user).order('mail_id', { ascending: false }).limit(300),
+  ]);
+  if (user !== who || mail.error) return;
+  box = { mail: mail.data.map(toMail), lastRead: Math.max(box.lastRead, read.data?.last_read_id || 0), opened: new Set([...box.opened, ...(opened.data || []).map((x) => x.mail_id)]) }; tell();
+}
+export const refreshInbox = () => load().catch(() => null);
+export const isNew = (m) => m.id > box.lastRead && !box.opened.has(m.id);
+
+export function openMail(m) { if (!isNew(m)) return; box.opened.add(m.id); tell(); if (!DEMO) db.rpc('inbox_open', { p_id: m.id }).then(() => null, () => null); }
+export function readAll() { const top = Math.max(0, ...(box.mail || []).map((m) => m.id)); if (!top) return; box = { ...box, lastRead: Math.max(top, box.lastRead) }; tell(); if (!DEMO) db.rpc('inbox_mark_read', { p_last: top }).then(() => null, () => null); }
+
+// { mail (newest first, null while it loads), unread }.
 export function useInbox(userId) {
-  const [state, setState] = useState({ mail: [], lastRead: 0 });
+  const [, bump] = useState(0);
   useEffect(() => {
     if (!userId) return undefined;
-    if (DEMO) { setState({ mail: demoMail(), lastRead: 1 }); return undefined; }
-    let live = true;
-    const load = async () => {
-      const [{ data: mail }, { data: read }] = await Promise.all([
-        db.from('inbox').select('*').order('id', { ascending: false }).limit(80),
-        db.from('inbox_reads').select('last_read_id').eq('user_id', userId).maybeSingle(),
-      ]);
-      if (live) setState({ mail: (mail || []).map((m) => ({ id: m.id, kind: m.kind, title: m.title, body: m.body, data: m.data, toCommish: m.to_commish, createdAt: m.created_at })), lastRead: read?.last_read_id || 0 });
-    };
-    load();
-    const t = setInterval(load, 30000);
-    return () => { live = false; clearInterval(t); };
+    if (who !== userId) { who = userId; box = { mail: null, lastRead: 0, opened: new Set() }; }
+    subs.add(bump); refreshInbox(); if (!timer) timer = setInterval(() => { if (!document.hidden) refreshInbox(); }, 30000);
+    return () => { subs.delete(bump); if (!subs.size) { clearInterval(timer); timer = null; } };
   }, [userId]);
-  const markAllRead = useCallback(async () => {
-    const top = state.mail[0]?.id || 0;
-    setState((s) => ({ ...s, lastRead: top }));
-    if (!DEMO && top) await db.rpc('inbox_mark_read', { p_last: top });
-  }, [state.mail]);
-  return { mail: state.mail, lastRead: state.lastRead, unread: state.mail.filter((m) => m.id > state.lastRead).length, markAllRead };
+  return { mail: userId ? box.mail : null, unread: userId ? (box.mail || []).filter(isNew).length : 0 };
 }
-
-export const MAIL_ICON = { trade_offer: '🔁', trade_declined: '✋', trade_vetoed: '⛔', trade_done: '🤝', trade_block: '📣', trade_window: '🚦',
-  coach_edit: '🧢', number_request: '🔢', number_approved: '✅', number_denied: '✋',
-  jersey_request: '👕', jersey_approved: '✅', jersey_denied: '✋', drip_request: '🧤', drip_approved: '✅', drip_denied: '✋', trade_request: '📣', morale: '🚪',
-  endzone_request: '🏁', endzone_approved: '✅', endzone_denied: '✋', record: '🏅' };

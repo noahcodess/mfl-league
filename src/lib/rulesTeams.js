@@ -16,7 +16,7 @@ export const teamRules = (S) => [
   { icon: '💰', title: 'Salary Cap and Contracts', rules: [
     `The salary cap is ${$(S('cap_limit', 4000000))} a season. It counts every active contract plus deals waiting for the commissioner.`,
     'Contracts are 1 to 3 years.',
-    'The minimum salary is $10K a year. A contract can\'t total more than $1M.',
+    'The minimum salary is $10K a year. The most anybody can be paid is $1M a year.',
     `A contract can't run past the max age (${S('max_age', 27)}): a 26-year-old can sign for 2 years at most, a 27-year-old for 1.`,
     'Coaches don\'t promise a starting job. The best players start, and what counts in talks is how much a player really played last season.',
     'Better players, younger players with high potential, and some positions cost more. Kickers cost the least.',
@@ -73,6 +73,7 @@ export const teamRules = (S) => [
     `Pick clock: ${mins(S('draft_pick_seconds_top5', 240))} for the top 5 picks, ${mins(S('draft_pick_seconds_r1', 180))} for the rest of round 1, ${mins(S('draft_pick_seconds', 120))} in round 2 and ${mins(S('draft_pick_seconds_r3', 90))} in round 3. If a coach runs out of time, the commissioner picks for him or lets auto pick take the best player on his watch list.`,
     'The show speeds up as it goes: round 1 picks walk the stage and hold up their jersey, the first 6 picks of round 2 walk out quickly, and everybody after that is shown on the big screen. The next clock starts when the show is done.',
     'Draft picks can be traded until they are used or on the clock.',
+    'A pick shows its real number as soon as it\'s decided. Teams that miss the playoffs find out after Week 12, and playoff teams find out after the Craft Bowl.',
     'Every pick gets a grade from A+ to F. It looks at who else was still on the board, what the team needed, whether the team is winning now or rebuilding, and how much room he has to grow.',
   ] },
   { icon: '🔭', title: 'Scouting', rules: [

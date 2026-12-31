@@ -1,9 +1,10 @@
-/* Trades and the inbox: the trade builder, trade cards, trade block, untouchables, the header bell and the inbox list. */
+/* Trades: the trade builder, trade cards, trade block, untouchables, the trade wire. */
 .tasset { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; margin: 3px 0; text-align: left; font: inherit; font-family: var(--label);
   color: var(--text); background: var(--panel2); border: 2px solid #000; border-left: 3px solid var(--line); }
 .tasset.click { cursor: pointer; } .tasset.click:hover { border-left-color: var(--gold); background: #ffffff0d; }
 .tasset.on { border-left-color: var(--good); background: #35d07f14; } .tasset.locked { opacity: .5; cursor: not-allowed; }
 .tasset-pos { min-width: 34px; font-weight: 800; color: var(--gold); font-size: 12px; }
+.tasset-no { display: grid; min-width: 40px; color: #fff; font: 800 21px/1 var(--label); text-align: center; font-variant-numeric: tabular-nums; } .tasset-no small { margin-bottom: 3px; color: var(--soft, var(--dim)); font: 600 12px/1 var(--label); }
 .tasset-name { flex: 1; font-weight: 600; } .tasset-pay { color: var(--dim); font-size: 12px; min-width: 48px; text-align: right; }
 .tcols { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; margin-top: 10px; }
 .tswap { align-self: center; font-size: 28px; color: var(--gold); animation: float 2.4s ease-in-out infinite; }
@@ -32,10 +33,6 @@
 
 .my-marks h3 { margin-top: 14px; } .my-marks h3:first-child { margin-top: 0; }
 
-.mail { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.mail li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; background: var(--panel2); border: 2px solid #000; border-left: 4px solid var(--line); }
-.mail li.new { border-left-color: var(--gold); background: #ffd23f0d; }
-.mail-icon { font-size: 22px; } .mail-body { flex: 1; } .mail-body p { margin: 4px 0; color: var(--text); }
 @media (max-width: 800px) { .tcols { grid-template-columns: 1fr; } .tswap { transform: rotate(90deg); justify-self: center; } .tcard-sides { grid-template-columns: 1fr; } }
 /* Trade look: portraits, logos, a banner with both teams, empty slots */
 .tasset .headshot { image-rendering: pixelated; border: 2px solid #000; background: #0005; flex: none; }

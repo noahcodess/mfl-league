@@ -4,12 +4,11 @@ import UndoStep from './UndoStep.jsx';
 import Ask from './Ask.jsx';
 import StepLock from './StepLock.jsx';
 import { advanceWeek, advancePlayoffs, savedWeek } from '../data/weeks.js';
-import { currentPhase, currentSeason, currentWeek, getTeams } from '../data/teams.js';
+import { currentPhase, currentSeason, currentWeek } from '../data/teams.js';
 import { useSeasonGames } from '../data/games.js';
 import { simGameNow } from '../data/gameResults.js';
 import { weekNow, useLiveSeason } from '../data/liveSeason.js';
-import { records } from '../lib/seasonStats.js';
-import { playoffSeeds } from '../lib/playoffSeeds.js';
+import { seedField, usePlayoffField } from '../data/playoffField.js';
 import { roundOfWeek } from '../lib/playoffRounds.js';
 import { inSandbox } from '../data/sandbox.js';
 import { useCeremony } from '../data/ceremony.js';
@@ -27,6 +26,7 @@ export default function WeekMove({ canControl, reload }) {
   const [error, setError] = useState(''), [simming, setSimming] = useState(null), [mustLock, setMustLock] = useState(false);
   const games = useSeasonGames(currentSeason()), inSeason = currentPhase() === 'regular_season', wk = weekNow(games), cer = useCeremony(currentSeason());
   const season = useLiveSeason(), cw = currentWeek(), round = inSeason ? roundOfWeek(cw) : null, nextRound = inSeason ? roundOfWeek(cw + 1) : null;
+  usePlayoffField(season?.weeks, canControl && !!games?.length && !games.some((g) => g.kind === 'regular' && g.status !== 'final'));
   const inPlayoffs = !!round || (inSeason && cw === 13);
   const left = inPlayoffs ? (games || []).filter((g) => round && g.kind === round.kind && g.status !== 'final')   // this round's unplayed games
     : (games || []).filter((g) => g.kind === 'regular' && g.week <= wk && g.status !== 'final');   // this week's unplayed games
@@ -45,7 +45,7 @@ export default function WeekMove({ canControl, reload }) {
       try { await simGameNow(g.id, g.home, g.away, 'auto', g); } catch (e) { setSimming(null); throw new Error(`Couldn't sim game ${n + 1}: ${e.message}`); }
     }
     setSimming(null);
-    const seeds = cw === 13 ? Object.fromEntries(Object.entries(playoffSeeds(getTeams(), records(season.weeks))).map(([c, l]) => [c, l.map((x) => x.id)])) : null;
+    const seeds = cw === 13 ? seedField(season.weeks) : null;
     const out = await advancePlayoffs(seeds);
     setResult({ playoffs: true, ...out }); await reload?.();
   };

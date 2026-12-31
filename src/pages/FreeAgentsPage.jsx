@@ -21,7 +21,7 @@ import { money } from '../lib/format.js';
 const SPOTS = [...OFFENSE_SLOTS, ...DEFENSE_SLOTS, ['K', 1]];
 const holes = (teamId) => { const mine = getPlayers(teamId); return new Set(SPOTS.map(([p]) => p).filter((pos) => mine.filter((p) => p.position === pos).length < SPOTS.filter(([p]) => p === pos).length)); };
 
-// Every unsigned player (a fresh random order each visit, so the order never hints at who's good; tap a column to sort it). While free agency
+// Every unsigned player (highest rated first, equal ones in a fresh random order each visit so it never hints at who's secretly good; tap a column to sort it). While free agency
 // is on this is the bidding room: the rounds, the coach's own bids and where they stand, then the market with what each player wants from
 // this team and who's after him. Potential is never a column: a coach only knows it for the few players he scouted.
 export default function FreeAgentsPage({ viewer }) {

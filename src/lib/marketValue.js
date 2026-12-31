@@ -10,7 +10,7 @@ const AGE = { 21: 0.9, 22: 0.9, 26: 0.95, 27: 0.85 };
 let heat = {};   // this year's prices by position (the server works them out when re-signing opens)
 export const setMarketHeat = (map) => { heat = map || {}; };
 export const MIN_SALARY = 10000;
-export const MAX_CONTRACT_TOTAL = 1000000;
+export const MAX_SALARY = 1000000;
 
 const round5k = (n) => Math.max(MIN_SALARY, Math.round(n / 5000) * 5000);
 
@@ -30,7 +30,7 @@ export function askingPrice(p, potential, traits) {
   const t = traits || traitsFor(p);
   const growth = potential != null && p.age != null && p.age <= 24 ? 1 + 0.15 * Math.max(0, potential - p.stars) : 1;
   const mood = { angry: 1.12, unhappy: 1.08, happy: 0.95, excited: 0.92 }[p.mood] ?? 1;
-  return Math.min(MAX_CONTRACT_TOTAL, round5k(value * growth * t.greed * mood));
+  return Math.min(MAX_SALARY, round5k(value * growth * t.greed * mood));
 }
 
 // Longest deal he can sign (seasons through the max age) and how many years he'd like.

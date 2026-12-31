@@ -1,25 +1,9 @@
-/* A player's History tab (PastTeams): a timeline read bottom to top. Each team: its logo over a big bold "SEASON 7–8" in
-   the team's color, a few short lines beside it; small steps for the draft and college at the bottom. */
-.ph-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.ph-stint { display: grid; }
-.ph-card { display: grid; grid-template-columns: minmax(170px, 46%) 1fr; align-items: center; gap: 14px; padding: 10px 14px; border: 2px solid #000; border-radius: 14px;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--team) 34%, #120c09), #140e0b 70%); box-shadow: var(--shadow); }
-.ph-stint.now .ph-card { outline: 2px solid var(--gold); outline-offset: 2px; }
-.ph-art { position: relative; display: grid; place-items: center; min-height: 84px; overflow: hidden; container-type: inline-size; }
-.ph-big { font: 900 15cqw/1 'MFL Icons', 'Russo One', 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
-  color: color-mix(in srgb, var(--team) 62%, #fff 38%); opacity: .62; -webkit-text-stroke: 1px #0009; }
-.ph-art .logo, .ph-art .badge { position: absolute; filter: drop-shadow(0 4px 0 #000a) drop-shadow(0 0 14px #000c); }
-.logo-xl { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
-.badge-xl { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; font: 800 18px var(--label); border: 2px solid #000; }
-.ph-info { display: grid; gap: 3px; min-width: 0; }
-.ph-info b { font: 800 17px 'MFL Icons', 'Barlow Condensed', var(--label); letter-spacing: .02em; }
-.ph-info .career-tag { justify-self: start; }
-.ph-info small { color: var(--dim); font-size: 12.5px; }
-.ph-link { justify-self: center; position: relative; padding: 14px 0 8px; font: 700 12px var(--label); color: var(--dim); letter-spacing: .04em; }
-.ph-link::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--line); z-index: -1; }
-.ph-stint + .ph-stint, .ph-stint + .ph-old, .ph-old + .ph-old, .ph-stint + .ph-step, .ph-old + .ph-step, .ph-step + .ph-step { margin-top: 12px; }
-.ph-step, .ph-old { justify-self: center; padding: 7px 14px; border: 2px solid #000; border-radius: 999px; background: #1b1310; font: 600 13px var(--label); color: var(--text); }
-.ph-old { color: var(--dim); font-size: 12px; }
-.ph-college { background: #12202a; }
-.ph-free { margin-bottom: 12px; padding: 8px 12px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; font: 700 14px var(--label); color: var(--dim); }
-@media (max-width: 560px) { .ph-card { grid-template-columns: 1fr; } }
+/* A player's History tab (PlayerHistory): one joined column read bottom to top. A tile per team in its color with its logo, and quiet tiles for college, the draft and retirement. */
+.phis { display: grid; gap: 4px; margin: 0; padding: 4px; border-radius: 20px; background: #000; list-style: none; }
+.phis > li { --team: #4a4039; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 16px; padding: 18px 20px; border-radius: 4px; background: linear-gradient(100deg, color-mix(in srgb, var(--team) 58%, #14100d), #1d1713 68%); } .phis > li:first-child { border-top-left-radius: 16px; border-top-right-radius: 16px; } .phis > li:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+.phis > .phis-college, .phis > .phis-draft, .phis > .phis-end, .phis > .phis-free { background: #1d1713; }
+.phis-art { display: grid; place-items: center; align-self: start; width: 74px; height: 64px; font-size: 36px; line-height: 1; } .phis-art .logo-lg, .phis-art .badge-lg { width: 68px; height: 64px; object-fit: contain; }
+.phis > li > div { align-self: center; min-width: 0; } .phis header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; } .phis header b { color: #fff; font: 800 18px/1.25 var(--label); } .phis header small { color: #e2d7cc; font: 600 14px/1.35 var(--label); }
+.phis ul { margin: 10px 0 0; padding: 0; list-style: none; } .phis ul li { display: flex; gap: 10px; padding: 5px 0; } .phis ul i { flex: none; width: 26px; color: #cfc2b6; font: 700 13px/1.5 var(--label); font-style: normal; } .phis ul span { min-width: 0; }
+.phis ul b { color: #d9cec4; font: 500 15px/1.35 var(--label); } .phis ul .big b { color: #fff; font-weight: 700; } .phis ul small { display: block; margin-top: 1px; color: #cabdb1; font: 500 13.5px/1.35 var(--label); overflow-wrap: anywhere; }
+@media (max-width: 560px) { .phis > li { grid-template-columns: 50px minmax(0, 1fr); gap: 12px; padding: 15px 14px; } .phis-art { width: 50px; height: 46px; font-size: 28px; } .phis-art .logo-lg, .phis-art .badge-lg { width: 48px; height: 46px; } }

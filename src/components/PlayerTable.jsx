@@ -5,8 +5,8 @@ import { heightLabel } from '../lib/format.js';
 
 // A compact, sortable list of players (draft board, free agents): one clean row each instead of big cards.
 // sub(p) gives the small line under the name; tags(p) gives badges on the right; potentials shows POT when known.
-// Starting order: ranks (id -> number, the draft board) if given; shuffle starts in a new random order each visit (free
-// agents, so the order never hints at who's good); otherwise best rating first. extra: more columns [{ key, label, sort, cell, cls }]. size: height and weight. jersey: the team he's drawn in, or jersey(p). Tap a column to sort by it, and again to go back.
+// Starting order: ranks (id -> number, the draft board) if given; otherwise best rating first. shuffle (free agents): players with the same
+// rating are mixed up each visit, so the order never hints at who's secretly good. extra: more columns [{ key, label, sort, cell, cls }]. size: height and weight. jersey: the team he's drawn in, or jersey(p). Tap a column to sort by it, and again to go back.
 const SORTS = {
   stars: (a, b) => b.stars - a.stars || a.age - b.age,
   age: (a, b) => a.age - b.age || b.stars - a.stars,
@@ -27,7 +27,7 @@ export default function PlayerTable({ players, jersey, onOpen, sub, tags, potent
   }, [salt]);
   const seesPot = potentials && players.some((p) => potentials[p.id] != null);
   const bySort = sort === 'pot' ? (a, b) => (potentials[b.id] ?? 0) - (potentials[a.id] ?? 0) || b.stars - a.stars
-    : sort === 'start' ? (ranks ? (a, b) => (ranks[a.id] ?? 999) - (ranks[b.id] ?? 999) : shuffle ? mix : SORTS.stars) : SORTS[sort] || extra.find((x) => x.key === sort).sort;
+    : sort === 'start' ? (ranks ? (a, b) => (ranks[a.id] ?? 999) - (ranks[b.id] ?? 999) : shuffle ? (a, b) => b.stars - a.stars || mix(a, b) : SORTS.stars) : SORTS[sort] || extra.find((x) => x.key === sort).sort;
   const rows = [...players].sort(bySort);
   const th = (key, label, cls = '') => <th className={`${cls}${sort === key ? ' sorted' : ''}`} aria-sort={sort === key ? 'descending' : undefined}><button type="button" onClick={() => setSort(sort === key ? 'start' : key)}>{label}</button></th>;
   return (

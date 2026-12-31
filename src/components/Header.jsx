@@ -5,6 +5,7 @@ import { links } from '../lib/router.js';
 import { currentSeason, phaseName, getTeam } from '../data/teams.js';
 import { leagueLogo } from '../data/logos.js';
 import { signOut } from '../data/session.js';
+import InboxBell from './InboxBell.jsx';
 import { useInbox } from '../data/inbox.js';
 import { useOnAir } from '../data/onAir.js';
 
@@ -22,7 +23,7 @@ export default function Header({ page, session, ready, live }) {
       ))}</nav>
       <div className="hd-right">
         <span className="hd-when" title={live ? 'Live league data' : 'The league couldn\'t be reached, so this is a saved copy'}><b>Season {currentSeason()}</b><small>{phaseName()}{!live && <i>, saved copy</i>}</small></span>
-        {p && <a className={`hd-bell${page === 'inbox' ? ' on' : ''}`} href={links.inbox} title="Inbox" aria-label={unread ? `Inbox, ${unread} new` : 'Inbox'}>🔔{unread > 0 && <em>{unread > 9 ? '9+' : unread}</em>}</a>}
+        {p && <InboxBell unread={unread} on={page === 'inbox'} />}
         {session.status === 'in' ? (
           <span className="hd-me" title={p?.site_owner ? (session.unlocked ? 'You have the commissioner\'s powers while TEST mode is on' : 'Site owner') : undefined}>{team && <img src={team.logo} alt="" />}<b>{session.profile?.username}</b><button type="button" onClick={signOut}>Log out</button></span>
         ) : <a className="hd-login" href={links.login}>Log in</a>}

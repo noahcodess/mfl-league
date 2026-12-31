@@ -7,7 +7,7 @@ import MoodTag from './MoodTag.jsx';
 import ContractTab from './ContractTab.jsx';
 import PlayerSkills from './PlayerSkills.jsx';
 import Tabs from './Tabs.jsx';
-import PastTeams from './PastTeams.jsx';
+import PlayerHistory from './PlayerHistory.jsx';
 import TradeActions from './TradeActions.jsx';
 import PlayerFlags from './PlayerFlags.jsx';
 import PlayerStats from './PlayerStats.jsx';
@@ -56,7 +56,7 @@ export default function PlayerModal({ player, team, canSeePotential, potential, 
           { key: 'skills', label: 'Skills', render: () => <PlayerSkills player={player} potential={canSeePotential ? potential : null} /> },
           ...(player.teamId ? [{ key: 'stats', label: 'Stats', render: () => <PlayerStats player={player} /> }, ...(drip ? [{ key: 'drip', label: 'Drip', render: () => <DripTab player={player} /> }] : [])] : []),
           ...(gone ? [] : [{ key: 'contract', label: player.teamId ? 'Contract & mood' : 'Contract', render: () => <ContractTab player={player} potential={canSeePotential ? potential : null} insider={canSeePotential} traits={traits} /> }]),
-          { key: 'past', label: 'History', render: () => <PastTeams player={player} /> },
+          { key: 'past', label: 'History', render: () => <PlayerHistory player={player} /> },
         ]} />
     </Modal>
   );

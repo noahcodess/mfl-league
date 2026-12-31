@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Modal from './Modal.jsx';
 import SignHead from './SignHead.jsx';
 import OfferForm, { snapMoney } from './OfferForm.jsx';
@@ -7,7 +7,7 @@ import PlayerSkills from './PlayerSkills.jsx';
 import ScoutButton from './ScoutButton.jsx';
 import WatchButton from './WatchButton.jsx';
 import Tabs from './Tabs.jsx';
-import PastTeams from './PastTeams.jsx';
+import PlayerHistory from './PlayerHistory.jsx';
 import SignReasons from './SignReasons.jsx';
 import { TeamMeter, OfferMeter } from './SignMeters.jsx';
 import { getFaQuote, getFaBoard, makeFaOffer, withdrawFaOffer, faOpen, faRound, faRounds } from '../data/freeAgency.js';
@@ -23,8 +23,7 @@ export const FA_JERSEY = { color: '#3a3f47', accent: '#9aa4b2' };
 export default function FaOfferModal({ player, myTeam, canOffer, potential, scouts, scouted, waits, onClose, onChanged }) {
   const [quote, setQuote] = useState(null), [years, setYears] = useState(1), [perYear, setPerYear] = useState(50000);
   const [board, setBoard] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [up, setUp] = useState([]);   // up: teams that raised after the last bid
-  const late = useRef(false); late.current = !!quote?.late;
-  const look = () => { getFaBoard(player.id).then(setBoard).catch(() => setBoard((b) => b || [])); if (late.current) getFaQuote(player.id).then(setQuote).catch(() => {}); };
+  const look = () => { getFaBoard(player.id).then(setBoard).catch(() => setBoard((b) => b || [])); getFaQuote(player.id).then((q) => setQuote((was) => ({ ...q, mine: q.mine || was?.mine }))).catch(() => {}); };   // other teams move the price
   useEffect(() => {
     getFaQuote(player.id).then((q) => {
       setQuote(q); setYears(q.mine?.years ?? q.years); setPerYear(q.mine?.per_year ?? snapMoney(Math.max(q.lead?.[q.years - 1] || 0, q.need?.[q.years - 1] ?? q.ask)));
@@ -52,7 +51,7 @@ export default function FaOfferModal({ player, myTeam, canOffer, potential, scou
       {error && <p className="sn-note bad">{error}</p>}
       {names.length > 0 && <p className="sn-note up">The {names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]} raised.</p>}
       {ready && (
-        <OfferForm quote={{ ...quote, ask: need ?? quote.ask }} years={years} setYears={setYears} perYear={perYear} setPerYear={setPerYear} canSend={!busy && !same && !cant} busy={busy}
+        <OfferForm quote={{ ...quote, ask: need ?? quote.ask }} beat={ahead ? null : quote.beat?.[years - 1]} years={years} setYears={setYears} perYear={perYear} setPerYear={setPerYear} canSend={!busy && !same && !cant} busy={busy}
           onSend={() => act(() => makeFaOffer(player.id, years, perYear), { years, per_year: perYear })} sendLabel={same ? 'Bid is in' : sent ? (less ? 'Change bid' : 'Raise bid') : 'Place bid'}>
           {need != null && <OfferMeter label="Interest in your bid" perYear={perYear} ask={need} />}
         </OfferForm>
@@ -68,7 +67,7 @@ export default function FaOfferModal({ player, myTeam, canOffer, potential, scou
       <Tabs look="line" tabs={[
         { key: 'offer', label: 'Bid', render: offer },
         { key: 'player', label: 'Skills', render: () => <>{myTeam?.id && <WatchButton player={player} myTeamId={myTeam.id} />}{scouts && <ScoutButton player={player} left={scouts.fa} scouted={scouted} known={potential != null} onScouted={() => onChanged?.()} />}<PlayerSkills player={player} potential={potential} /></> },
-        { key: 'past', label: 'Past teams', render: () => <PastTeams player={player} /> },
+        { key: 'past', label: 'History', render: () => <PlayerHistory player={player} /> },
       ]} />
     </Modal>
   );

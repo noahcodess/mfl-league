@@ -49,6 +49,7 @@ import './styles/twoMinute.css';
 import './styles/lineupShowcase.css';
 import './styles/awards.css';
 import './styles/ceremony.css';
+import './styles/inbox.css';
 import './styles/awardShow.css';
 import './styles/conference.css';
 import './styles/finalReport.css';
