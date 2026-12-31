@@ -36,7 +36,7 @@ export function placeNames(ctx, tags, dt, W, H) {
       for (const [when, share] of [['r', 0.6], ['soon', 0.4]]) {
         const A = letters(ws, g[when], size, s), mid = middle(A); n += share * 1.3 * onBody(A, g[when]);
         for (const o of others) {
-          n += share * o.want * (1.3 * onRing(A, o[when], size * 0.4) + 0.7 * onBody(A, o[when]));
+          n += share * o.want * (1.3 * onRing(A, o[when], size * 0.4) + (o === tags[0] ? 2.4 : 0.8) * onBody(A, o[when]));
           if (o.goal != null && set.includes(o)) { const B = letters(o.ws, o[when], o.size, o.goal), m = middle(B); n += share * o.want * (4 * touch(A, B, size * 0.95) + 0.45 * Math.max(0, 1 - Math.hypot(m[0] - mid[0], m[1] - mid[1]) / (g.r.rx * 4))); }
         }
         if (A.some(([x, y]) => x < 6 || x > W - 6 || y > H - 6)) n += share * 1.5;
@@ -50,7 +50,8 @@ export function placeNames(ctx, tags, dt, W, H) {
     else { const want = Math.max(-TURN, Math.min(TURN, (best - g.s) * 3)); g.v += Math.max(-PUSH * dt, Math.min(PUSH * dt, want - g.v)); g.s = Math.max(-LIMIT, Math.min(LIMIT, g.s + g.v * dt)); }
     g.at = letters(ws, g.r, size, g.s);
     const shown = set.filter((o) => o.show), clash = Math.max(0, ...shown.map((o) => touch(g.at, o.at, size * 0.85))), close = shown.filter((o) => Math.hypot(o.r.cx - g.r.cx, o.r.cy - g.r.cy) < g.r.rx * AREA).length;
-    g.show = close < MANY && clash <= (g.show ? 0.12 : 0); g.seen = Math.max(0, Math.min(1, (g.seen || 0) + (g.show ? 4 : -10) * dt)); set.push(g);
+    const over = i ? onBody(g.at, tags[0].r) : 0;   // never across the man with the ball
+    g.show = close < MANY && clash <= (g.show ? 0.12 : 0) && over <= (g.show ? 0.35 : 0.12); g.seen = Math.max(0, Math.min(1, (g.seen || 0) + (g.show ? 4 : -10) * dt)); set.push(g);
   });
 }
 
