@@ -9,10 +9,13 @@ import { advanceOffseason } from '../data/leagueEngine.js';
 import { previewStep } from '../lib/stepPreview.js';
 import { useDraftLive } from '../data/draftRoom.js';
 import DraftStep from './DraftStep.jsx';
+import StepLock from './StepLock.jsx';
+import { useNextStep } from '../data/nextStep.js';
+import { links } from '../lib/router.js';
 import { faRound, faRounds } from '../data/freeAgency.js';
 
 // Commissioner's Desk → Overview, in the offseason: the one button that moves the league to its next step (with what it will do), and Undo. Free agency adds its
-// rounds and the draft first.
+// rounds and the draft first. The button stays locked until what this step needs is done (StepLock), and Birthday & Farewell only starts from its own ceremony on the Live tab.
 export default function OffseasonMove({ canControl, reload }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,10 +27,12 @@ export default function OffseasonMove({ canControl, reload }) {
   const [name, help] = hist ? HISTORY_STEP : OFFSEASON_STEPS[step] || [];
   const preview = hist ? { text: `Running it starts Season ${currentSeason() + 1}: Birthday & Farewell is next.`, list: [] } : previewStep(step);
 
+  const block = useNextStep(currentSeason(), `${step}|${version}|${draft?.status}|${faRound()}`), stuck = !canControl || busy || block === undefined || !!block;
+
   const go = async () => {
     setBusy(true);
     try {
-      const r = await advanceOffseason();
+      const r = await advanceOffseason(step);
       setNote({ ok: true, text: `${r.step} done (${r.affected} affected).` });
       await reload();
     } catch (e) {
@@ -38,7 +43,7 @@ export default function OffseasonMove({ canControl, reload }) {
   };
 
   const refresh = async () => { setVersion((v) => v + 1); await reload(); };
-  const label = !fa ? (hist ? 'Start the next season' : pre ? 'Start the season' : `Run ${name}`) : !picks ? 'Go to the preseason' : draft?.status ? 'Finish the draft now' : 'Skip the live draft';
+  const label = !fa ? (hist ? 'Start the next season' : pre ? 'Start the season' : `Run ${name}`) : 'Go to the preseason';
 
   return (
     <>
@@ -54,12 +59,14 @@ export default function OffseasonMove({ canControl, reload }) {
         </div>
         <div className="ofc-acts">
           {!hist && canControl && <UndoStep canControl={canControl} at={step} onDone={refresh} />}
-          <button type="button" className={fa && picks ? 'ofc-btn' : 'ofc-main'} disabled={!canControl || busy} onClick={() => setConfirm(true)}>{label}</button>
+          {step === 0 ? <a className="ofc-main" href={links.live}>Go to the ceremony</a>
+            : <button type="button" className="ofc-main" disabled={stuck} onClick={() => setConfirm(true)}>{label}</button>}
         </div>
       </div>
+      {block && !['rounds', 'draft'].includes(block.key) && <StepLock block={block} main={block.key !== 'deals'} />}
       {confirm && (
-        <Ask title={`${label}?`} yes={label} busyText="Moving the league..." busy={busy} onYes={go} onClose={() => setConfirm(false)}>
-          <p>{(fa && picks ? 'Every pick that\'s left is made for the teams right away. ' : '') + preview.text}</p>
+        <Ask title={`${label}?`} tone="go" yes={label} busyText="Moving the league..." busy={busy} onYes={go} onClose={() => setConfirm(false)}>
+          <p>{preview.text}</p>
           <p>{inSandbox() ? 'You\'re in TEST mode, so it all goes back when you leave.' : 'This is the real league, and every coach sees it right away. You can undo it after.'}</p>
         </Ask>
       )}

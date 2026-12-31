@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import ConfirmButton from './ConfirmButton.jsx';
+import { fillScreen, leaveScreen } from './useFullScreen.js';
 import { advanceOffseason } from '../data/leagueEngine.js';
 import { setScheduleItem, toInput, whenText } from '../data/schedule.js';
 import { OPENS_EARLY } from '../data/farewellCeremony.js';
 import { currentSeason } from '../data/teams.js';
 import { DEMO } from '../data/demo.js';
 
-const fill = () => document.documentElement.requestFullscreen?.()?.catch(() => {});   // the click that opens the show also goes full screen, where Start is waiting
-export const playShow = () => { if (!document.fullscreenElement) fill(); window.dispatchEvent(new Event('mfl-bday-replay')); };   // BirthdayShowGate opens the show
+export const playShow = () => { fillScreen(); window.dispatchEvent(new Event('mfl-bday-replay')); };   // the click that opens the show also goes full screen. BirthdayShowGate opens it, with Start waiting
 
 // The commissioner's side of the ceremony: set (or change) its time, then a Start button that unlocks 5 minutes before it. With
 // no time set he can still run it. Starting turns everyone a year older and opens the show. ran: that part is done, the show isn't.
 export default function BirthdayStart({ at, left, ran, reload }) {
   const [edit, setEdit] = useState(false), [value, setValue] = useState(at ? toInput(at) : ''), locked = at && !ran && left > OPENS_EARLY, picked = value && !Number.isNaN(Date.parse(value));
   const run = async () => {
-    fill();   // has to happen right on the click
-    try { if (!DEMO) { await advanceOffseason(); await reload?.(); } } catch (e) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); throw e; }
+    fillScreen();   // has to happen right on the click
+    try { if (!DEMO) { await advanceOffseason(0); await reload?.(); } } catch (e) { leaveScreen(); throw e; }
     playShow();
   };
   const start = (label, className) => (

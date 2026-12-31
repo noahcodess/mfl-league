@@ -59,7 +59,8 @@ export const leagueRules = (S) => [
     'He can change the league rules on his Desk, like the salary cap, the trade deadline or how long quarters are. A change is the same for all 16 teams, and the numbers in this Rulebook change with it.',
     'A game keeps the rules it kicked off with, even if one changes while it\'s on.',
     `He can't change how a game turns out. Results are final, and all he can do during one is call a timeout or make a key play for a team.`,
-    'He can take back the league\'s last offseason step if something went wrong.',
     S('sandbox', false) === true || S('sandbox', 'false') === 'true' ? 'TEST mode is on right now. When it ends, the league goes back to how it was before.' : 'TEST mode lets him try things out. The site turns green, and when it ends the league goes back to how it was before.',
+    'He can\'t move the league forward while a game is being played.',
+    'He can take back the last offseason step if something went wrong, until the first real game of the season kicks off. He can\'t go back to an older season.',
   ] },
 ];

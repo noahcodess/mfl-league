@@ -18,7 +18,7 @@ function tallGrid() {
   return g;
 }
 
-function drawShirt(g, L) {
+export function drawShirt(g, L) {
   const c = L.shirtColor, hi = shade(c, 1.25), sh = shade(c, 0.72), skin = L.skin;
   const short = L.shirt === 'tee' || L.shirt === 'polo';
   for (let y = 23; y <= 40; y++) {
@@ -53,7 +53,7 @@ function drawShirt(g, L) {
   }
 }
 
-function drawPants(g, L) {
+export function drawPants(g, L) {
   const c = L.pantsColor, sh = shade(c, 0.72), hi = shade(c, 1.2), skin = L.skin;
   const dressy = L.pants === 'slacks' || L.shirt === 'suit';
   g.row(41, 8, 23, L.pants === 'sweats' ? sh : dressy ? '#1b1b1f' : '#6b4a2a'); // waistband or belt
@@ -73,7 +73,7 @@ function drawPants(g, L) {
   g.row(55, 8, 15, shade(shoe, 0.7)); g.row(55, 16, 23, shade(shoe, 0.7)); g.row(53, 11, 12, trim); g.row(53, 19, 20, trim);
 }
 
-function drawGlasses(g, L) {
+export function drawGlasses(g, L) {
   if (!L.glasses || L.glasses === 'none') return;
   const frame = '#101010';
   [[10, 14], [17, 21]].forEach(([a, b]) => {

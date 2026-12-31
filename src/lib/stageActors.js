@@ -1,65 +1,68 @@
-// The award show's nominees on stage, in world units at half size (the stage art is twice their resolution): players
-// are their Drip-tab sprites in their team's home uniform, coaches their coach art. They walk on carrying a little
-// trophy and stand on their marks; after the reveal the winner steps to the front and keeps lifting his trophy overhead,
-// and the other two walk off into the wings. Name plates are drawn after the lighting, at screen resolution.
-import { sprite } from './fieldSprite.js';
-import { lookOf } from './gameLooks.js';
-import { CYCLE } from './fieldPoses.js';
+// The award show's nominees on stage, in world units at half size (the stage art is twice their resolution): players in a suit and their team's color as the tie, coaches in
+// their own clothes (formalSprite). They walk on from the wings in step, each carrying a little trophy, and turn to face the room on their marks. After the reveal the winner walks to
+// the front and lifts his trophy over his head, and the other two walk off. Name plates are drawn after the lighting, at screen resolution.
+import { formal, dress, FW, FH, OX, OY } from './formalSprite.js';
+import { FRAMES, STRIDE, WALK_CUP, frontHands } from './formalPose.js';
 import { drawCup } from './stageProps.js';
 import { MARKS } from './stageArt.js';
 
-const FOOT = 124, ease = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+const FOOT = 124, PACE = 17, SETTLE = 0.5, LEFT = 74, RIGHT = 246, TOGETHER = 5.9;   // how fast they walk, how long to get going (or stop), the two wings, and when all three are on their marks
+const ease = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 
-// entry: { id, name, team, pos }. player: the real player (or null). kit: home uniform colors. coachImg: an Image (coaches).
-export function makeNominee(entry, { player, kit, design, coachImg, team }) {
-  const p = player || { id: entry.id, nationality: 'USA' };
-  const look = coachImg ? null : lookOf(p, { id: `show|${team?.id}`, colors: kit, design });
-  return { entry, look, coachImg, color: team?.color || '#c79a3a', teamName: team?.name || '' };
+// entry: { id, name, team, pos }. player: the real player (or null). coach: a coach's look (coachLooks), only for Coach of the Year.
+export function makeNominee(entry, { player, coach, team }) {
+  return { entry, who: dress(player || { id: entry.id, nationality: 'USA' }, team, coach), color: team?.color || '#c79a3a', teamName: team?.name || '' };
 }
 
-// Where nominee i is at time t. kind: enter | stand | reveal. win: the winner's index. hit: when the winner is revealed.
+const walkTime = (d) => d / PACE + SETTLE;
+// A walk of `d` units, u seconds in: how far he's gone, and which drawing. He gets going, holds one pace, and stops with his feet together.
+function stroll(d, u) {
+  const T = walkTime(d), k = Math.min(T, Math.max(0, u)), gone = k < SETTLE ? (PACE * k * k) / (2 * SETTLE) : k > T - SETTLE ? d - (PACE * (T - k) ** 2) / (2 * SETTLE) : PACE * (k - SETTLE / 2);
+  const steps = Math.max(1, Math.round((2 * d) / STRIDE)) / 2;   // whole steps, so he starts and ends standing
+  return { gone, walking: u > 0 && u < T, frame: Math.floor((((gone / d) * steps + 0.3) % 1) * FRAMES) };
+}
+
+const FRONT_AT = 0.5, NEAR = 5;   // the winner hears his name, then goes. NEAR: how far he comes toward us
+// The winner, u seconds after the reveal.
+export function winnerAt(mark, u) {
+  const d = Math.abs(160 - mark), T = d ? walkTime(d) : 1.5, v = u - FRONT_AT, k = ease(v / T);
+  if (!d) return { x: 160, y: FOOT + NEAR * k, walking: v > 0 && v < T, step: v > 0 && v < T ? [1, 0, 2, 0][Math.floor(v * 4.6) % 4] : 0, lift: v - T - 0.15 };
+  const s = stroll(d, v), way = Math.sign(160 - mark); return { x: mark + way * s.gone, y: FOOT + NEAR * k, walking: s.walking, face: way, frame: s.frame, lift: v - T - 0.15 };
+}
+
+// Where nominee i is at time t. kind: enter | stand | reveal. win: the winner's index. hit: when the winner is revealed. side: which hand the trophy is in (the one toward where he was going).
 function placeOf(i, t, kind, win, hit) {
-  const mark = MARKS[i];
+  const mark = MARKS[i], side = i === 2 ? -1 : 1, still = { x: mark, y: FOOT, a: 1, side, t };
   if (kind === 'enter') {
-    const start = 0.4 + i * 0.5, from = i === 2 ? 296 : 24 - (i === 1 ? 14 : 0), dur = Math.abs(mark - from) / 34, k = ease((t - start) / dur);
-    return { x: from + (mark - from) * k, y: FOOT, walking: k > 0 && k < 1, face: from < mark ? 1 : -1, a: t < start ? 0 : Math.min(1, (t - start) * 3), t };
+    const from = i === 2 ? RIGHT : LEFT, d = Math.abs(mark - from), u = t - (TOGETHER - walkTime(d)), s = stroll(d, u);
+    return { ...still, x: from + side * s.gone, walking: s.walking || u <= 0, face: side, frame: s.frame, a: u <= 0 ? 0 : Math.min(1, s.gone / 7) };
   }
-  if (kind !== 'reveal' || win == null || t < hit) return { x: mark, y: FOOT, a: 1, t };
-  const u = t - hit;
-  if (i === win) {
-    const k = ease(u / 0.9);
-    return { x: mark + (160 - mark) * k, y: FOOT + 5 * k, walking: k > 0 && k < 1 && mark !== 160, face: mark < 160 ? 1 : -1, lift: u > 1 ? u - 1 : -1, a: 1, t };
-  }
-  const side = mark < 160 || (mark === 160 && MARKS[win] > 160) ? -1 : 1, start = 0.6 + (i === 1 ? 0.35 : 0);
-  const x = mark + side * Math.max(0, u - start) * 32, gone = side < 0 ? (x - 70) / 18 : (250 - x) / 18;
-  return { x, y: FOOT, walking: u > start, face: side, a: Math.max(0, Math.min(1, gone)), t };
+  if (kind !== 'reveal' || win == null || t < hit) return still;
+  const u = t - hit; if (i === win) return { ...still, ...winnerAt(mark, u) };
+  const way = mark < 160 || (mark === 160 && MARKS[win] > 160) ? -1 : 1, v = u - 1.1, s = stroll(140, v), x = mark + way * s.gone;
+  return { ...still, x, walking: v > 0, face: way, frame: s.frame, turn: v, a: Math.max(0, Math.min(1, (way < 0 ? x - 70 : 250 - x) / 18)) };
 }
 
-function drawOne(ctx, n, at) {
+// The trophy going up: 0 at his side, 1 over his head. Up it goes, he holds it there a good while, brings it partway down, and does it again.
+function raised(lift) { if (!(lift > 0)) return 0; const p = lift % 4.4, low = lift < 4.4 ? 0 : 0.6; return p < 0.75 ? low + (1 - low) * ease(p / 0.75) : p < 3.5 ? 1 : 1 - 0.4 * ease((p - 3.5) / 0.9); }
+
+function drawOne(ctx, n, at, i) {
   if (at.a <= 0) return;
   ctx.save(); ctx.globalAlpha = at.a;
-  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(at.x, at.y + 0.3, 5, 1.1, 0, 0, Math.PI * 2); ctx.fill();   // shadow
-  const lifting = at.lift >= 0, ph = lifting ? (at.lift % 1.8) / 1.8 : 0, up = lifting ? ease(Math.min(1, Math.sin(ph * Math.PI) * 1.35)) : 0;   // up, a held beat, down
-  let hx = at.x + 3.5, hy = at.y - 12;
-  if (n.coachImg) {
-    const img = n.coachImg, bob = at.walking ? Math.abs(Math.sin(at.t * 9)) * 0.6 : 0;
-    if (img.complete && img.width) ctx.drawImage(img, at.x - img.width / 4, at.y - img.height / 2 - bob, img.width / 2, img.height / 2);
-    if (at.walking) hx = at.x + 3 * (at.face || 1);
-  } else {
-    const pose = lifting && up > 0.55 ? 'cheer' : at.walking ? 'run' : 'stand';
-    const c = sprite(n.look, pose, at.walking ? Math.floor(at.t * 22) % CYCLE : 0, at.face || 1), k = c.res / 2;
-    ctx.drawImage(c, at.x - c.footX * k, at.y - c.footY * k, c.width * k, c.height * k);
-    if (at.walking) { hx = at.x + 3 * (at.face || 1); hy = at.y - 13; }
-  }
-  if (lifting) { hx = at.x + (1 - up) * 3.5; hy = at.y - 12 - up * 17; }   // the trophy goes up overhead and back, again and again
-  drawCup(ctx, hx, hy, lifting ? 0.55 : 0.4);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(at.x, at.y + 0.2, 6, 1.2, 0, 0, Math.PI * 2); ctx.fill();   // shadow
+  const sideways = at.walking && at.face, up = Math.round(raised(at.lift) * 12) / 12, way = sideways ? at.face : at.side, blink = (at.t * 1.03 + i * 1.7) % 3.9 < 0.13;
+  const cv = formal(n.who, sideways ? { pose: 'side', frame: at.frame, blink } : { pose: 'front', up, step: at.step || 0, blink });
+  ctx.save(); ctx.translate(at.x, at.y); ctx.scale(way, 1); ctx.drawImage(cv, -(OX + 16) / 2, -(OY + 55) / 2, FW / 2, FH / 2); ctx.restore();
+  const spot = ([x, y], w) => [at.x + (w * (x - 15.5)) / 2, at.y + (y - 54) / 2], [hx, hy] = spot(sideways ? WALK_CUP : frontHands(up).cup, way);
+  let x = hx, y = hy; if (sideways && at.turn < 0.3 && at.face !== at.side) { const [ox, oy] = spot(frontHands(0).cup, at.side), k = ease(at.turn / 0.3); x = ox + (hx - ox) * k; y = oy + (hy - oy) * k; }   // turning to go: it swaps hands
+  drawCup(ctx, x, y + 0.5 - (up === 1 ? Math.abs(Math.sin(at.t * 3.4)) * 0.7 : 0), 0.4 + 0.2 * up);
   ctx.restore();
 }
 
 // nominees: from makeNominee. Returns where each one is (for the name plates).
 export function drawNominees(ctx, nominees, t, kind, win, hit = 0) {
   const places = nominees.map((n, i) => placeOf(i, t, kind, win, hit));
-  places.map((at, i) => [at, i]).sort((a, b) => a[0].y - b[0].y).forEach(([at, i]) => drawOne(ctx, nominees[i], at));
+  places.map((at, i) => [at, i]).sort((a, b) => a[0].y - b[0].y).forEach(([at, i]) => drawOne(ctx, nominees[i], at, i));
   return places;
 }
 
@@ -71,9 +74,7 @@ export function drawPlates(ctx, nominees, places, xf, alpha = 1, logos = {}, onl
     const at = places[i]; if (!at || at.a <= 0.05 || at.walking || alpha <= 0 || (only != null && i !== only)) return;
     const w = 22.5 * s, h = 6.4 * s, img = only != null ? logos[n.entry.team] : null, x = X(at.x) - w / 2 + (img ? 2 * s : 0), y = Y(at.y + 2.5);   // the logo rides on a lone winner's plate
     ctx.save(); ctx.globalAlpha = Math.min(at.a, alpha);
-    ctx.fillStyle = 'rgba(10,6,14,0.85)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 1.4 * s); ctx.fill();
-    ctx.fillStyle = n.color; ctx.fillRect(x, y, 0.9 * s, h);
-    ctx.strokeStyle = 'rgba(240,204,112,0.5)'; ctx.lineWidth = Math.max(1, 0.25 * s); ctx.stroke();
+    ctx.fillStyle = 'rgba(14,10,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 1.9 * s); ctx.fill();
     if (img?.complete && img.width) {   // the team logo badge on the plate's left end
       const ls = 7.6 * s, lx = x - ls * 0.62, ly = y + h / 2 - ls / 2;
       ctx.fillStyle = 'rgba(10,6,14,0.9)'; ctx.beginPath(); ctx.arc(lx + ls / 2, ly + ls / 2, ls * 0.56, 0, Math.PI * 2); ctx.fill();

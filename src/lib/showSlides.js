@@ -27,9 +27,9 @@ export function showSlides(order, winners) {
     const lead = n === 0 ? 'FIRST UP' : n === order.length - 1 ? 'AND FINALLY' : 'NEXT';
     const base = { key, game, onStage, win, winner: list[0], title: AWARD_NAME[key], lines: LINES[key] };
     out.push({ ...base, kind: 'intro', len: 3.6, keys: [[0, CAMS.screen], [1.6, CAMS.screen]], screen: 'intro', lead });
-    out.push({ ...base, kind: 'finalists', len: game ? 4.6 : 6.4, keys: [[0, CAMS.screen], [1.4, CAMS.screen], [3.2, game ? CAMS.games : CAMS.stage]], screen: 'finalists' });
+    out.push({ ...base, kind: 'finalists', len: game ? 4.6 : 6.8, keys: [[0, CAMS.screen], [1.4, CAMS.screen], [3.2, game ? CAMS.games : CAMS.stage]], screen: 'finalists' });
     const hit = HIT + Math.random() * 3;   // the spotlights hunt for a random 0-3 seconds longer each award: suspense
-    out.push({ ...base, kind: 'reveal', hit, len: 9 + hit - HIT, keys: game ? [[0, CAMS.games], [hit, CAMS.screen], [hit + 1.6, CAMS.games]] : [[0, CAMS.stage], [hit, CAMS.push], [hit + 1.4, CAMS.out]], screen: 'reveal', clap: 1 });
+    out.push({ ...base, kind: 'reveal', hit, len: (game ? 9 : 9.6) + hit - HIT, keys: game ? [[0, CAMS.games], [hit, CAMS.screen], [hit + 1.6, CAMS.games]] : [[0, CAMS.stage], [hit, CAMS.push], [hit + 1.4, CAMS.out]], screen: 'reveal', clap: 1 });
   });
   out.push({ kind: 'finale', len: 7.5, keys: [[0, CAMS.out], [3, CAMS.house]], screen: 'winners', clap: 1 });
   out.push({ kind: 'close', len: 4.5, keys: [[0, CAMS.house], [3.6, CAMS.live]], screen: 'after' });

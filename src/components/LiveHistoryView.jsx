@@ -1,13 +1,14 @@
 import React, { useMemo } from 'react';
 import TeamBadge from './TeamBadge.jsx';
 import { useTrophyCase } from '../data/trophyCase.js';
+import { trophyImg } from '../data/craftBowls.js';
 import { useHistory } from '../data/history.js';
 import { getTeam, currentSeason } from '../data/teams.js';
 import { seasonTiles } from '../lib/seasonTiles.js';
 import { links } from '../lib/router.js';
 
 // Live during History updates (the offseason's first step, right after the Craft Bowl). The same for everyone: the season's
-// champion (its logo bouncing, confetti falling in the tile), then 3 to 10 tiles of what the season left behind (the
+// champion (its logo and the Craft Bowl trophy bouncing, confetti falling in the tile), then 3 to 10 tiles of what the season left behind (the
 // Commissioner's Cup, conference champions, records broken, the best offense and defense), and a way into League History.
 const COLORS = ['#ffd23f', '#ff5d5d', '#5dd0ff', '#8dff7a', '#ffffff', '#ff9a3d'];
 
@@ -30,7 +31,7 @@ export default function LiveHistoryView() {
       <section className="lh-champ" style={{ '--team': champ?.color || '#ffd23f' }}>
         <Confetti />
         <small>Season {s.season} champion</small>
-        {champ && <div className="lh-logo"><TeamBadge team={champ} size="lg" /></div>}
+        {champ && <div className="lh-logo"><TeamBadge team={champ} size="lg" /><img className="lh-cup" src={trophyImg()} alt="Craft Bowl trophy" /></div>}
         <h2>{champ?.name || s.champion}</h2>
         {ru && <p>Won the Craft Bowl {s.score} over {ru.name}</p>}
       </section>

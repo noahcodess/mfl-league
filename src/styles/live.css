@@ -1,14 +1,7 @@
-/* Live tab: the banner + countdown, free agency rounds (Birthday & Farewell has its own files),
+/* Live tab: free agency rounds (Birthday & Farewell has its own files),
    and the quiet stages. Also the pulsing Live dot in the nav. */
 .live-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); margin-right: 6px; box-shadow: 0 0 0 0 #ff4d4d99; animation: live-ping 1.6s infinite; vertical-align: middle; }
 @keyframes live-ping { 0% { box-shadow: 0 0 0 0 #ff4d4d99; } 70% { box-shadow: 0 0 0 8px #ff4d4d00; } 100% { box-shadow: 0 0 0 0 #ff4d4d00; } }
-
-.live-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding: 18px 20px;
-  background: linear-gradient(120deg, var(--panel) 0%, var(--panel2) 100%); border: 3px solid #000; border-left: 6px solid var(--gold); animation: tab-in .35s ease-out both; }
-.live-head small { display: block; color: var(--dim); font-family: var(--label); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 700; }
-.live-head h1 { margin: 4px 0 0; } .live-title small { display: inline; }
-.live-clock { text-align: right; } .live-clock b { display: block; font-size: 30px; font-family: var(--label); color: var(--gold); font-variant-numeric: tabular-nums; }
-.live-season { border-left-color: var(--bad); }
 
 /* Quiet stages */
 .live-simple { display: grid; gap: 8px; justify-items: start; } .live-simple p { margin: 0; }
@@ -22,7 +15,8 @@
 .lh-champ small { position: relative; display: block; font: 700 13px var(--label); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
 .lh-champ h2 { position: relative; margin: 8px 0 4px; font-size: 30px; color: #fff; text-shadow: 0 3px 0 #000; }
 .lh-champ p { position: relative; margin: 0; color: var(--dim); }
-.lh-logo { position: relative; display: block; width: fit-content; margin: 12px auto 0; animation: lh-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 0 18px #ffd23f88); }
+.lh-logo { position: relative; display: flex; align-items: center; gap: 18px; width: fit-content; margin: 12px auto 0; animation: lh-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 0 18px #ffd23f88); }
+.lh-cup { height: 112px; image-rendering: pixelated; }
 .lh-logo .logo-lg, .lh-logo .badge-lg { width: 120px; height: 120px; }
 @keyframes lh-bob { 0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); } 50% { transform: translateY(-10px) rotate(3deg) scale(1.06); } }
 .lh-confetti { position: absolute; inset: 0; pointer-events: none; }

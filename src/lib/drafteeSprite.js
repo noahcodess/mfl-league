@@ -25,7 +25,8 @@ function arm(g, side, pose, lift, C) {   // side: 0 = our left, 1 = our right
   g.row(end + 1, x, x + 3, SHIRT); g.rect(x, end + 2, 4, 3, C.skin); g.set(side ? x : x + 3, end + 4, null);
 }
 
-function body(g, pose, step, C) {
+// pose 'bare': no arms (formalSprite draws its own).
+export function suitBody(g, pose, step, C) {
   const up = pose === 'walk' ? [[3, 0], [0, 0], [0, 3], [0, 0]][step] : [0, 0];
   [[9, up[0]], [17, up[1]]].forEach(([x, u], i) => {   // trousers and shoes: the lifted foot comes up shorter
     for (let y = 40; y <= 52 - u; y++) { g.row(y, x, x + 5, C.pants); g.set(x, y, shade(C.pants, 1.18)); g.set(x + 5, y, shade(C.pants, 0.7)); }
@@ -39,6 +40,7 @@ function body(g, pose, step, C) {
   if (C.open) { g.row(24, 14, 17, C.skin); g.row(25, 15, 16, C.skin); [[13, 23], [13, 24], [14, 25], [15, 26], [16, 26], [17, 25], [18, 24], [18, 23]].forEach(([x, y], i) => g.set(x, y, i % 2 ? '#7f8897' : '#b9c1cd')); }   // no tie: open collar, silver chain
   else { g.row(24, 15, 16, C.tie); for (let y = 25; y <= 34; y++) { g.set(15, y, C.tie); g.set(16, y, shade(C.tie, 0.8)); } }
   for (let y = 35; y <= 41; y++) g.set(16, y, C.lo); g.set(15, 37, '#d8c9a0'); g.row(29, 19, 21, SHIRT);   // buttons, pocket square
+  if (pose === 'bare') return;
   const sw = pose === 'walk' ? [[0, 3], [1, 1], [3, 0], [1, 1]][step] : [0, 0];
   arm(g, 0, pose, sw[0], C); arm(g, 1, pose, sw[1], C);
 }
@@ -61,6 +63,8 @@ function jersey(g, C, number) {   // held up by the shoulders in front of him
 // The same body on a skinny man: two columns out of each side of his chest, arms closer in.
 function slim(g) { for (let y = 24; y < DH; y++) { const r = g.px.slice(y * DW, (y + 1) * DW); [7, 9].forEach(() => { r.splice(9, 1); r.unshift(null); r.splice(22, 1); r.push(null); }); for (let x = 0; x < DW; x++) g.px[y * DW + x] = r[x]; } }
 
+export function closeEyes(g, L) { for (const x of L.eyeShape === 'close' ? [12, 17] : [11, 18]) { g.row(13, x, x + 2, shade(L.skin, 0.82)); if (L.eyeShape === 'wide') g.row(14, x, x + 2, L.skin); } }
+
 const cache = new Map();
 // pose: stand | walk | cap | hold. o: { step, cap (wearing it), number, dark (a shadow in the tunnel), blink, host (the commissioner: skinny, no tie) }
 export function draftee(player, team, pose = 'stand', o = {}) {
@@ -68,7 +72,7 @@ export function draftee(player, team, pose = 'stand', o = {}) {
   const L = { ...looksFor(player), eyeBlack: false, headband: false, chain: false }, head = HEADS[L.head] || HEADS.oval, suit = o.host ? '#20242e' : suitColor(player.id), g = grid(), out = grid(), tc = team?.color || '#5b6478', ta = team?.accent || '#ffffff';
   const brim = Math.abs(brightness(tc) - brightness(ta)) > 0.25 ? ta : brightness(tc) > 0.5 ? '#16181d' : '#f1f3f5';
   const C = { suit, hi: shade(suit, 1.18), lo: shade(suit, 0.68), pants: shade(suit, 0.88), skin: L.skin, tie: tieColor(team || {}), cap: tc, brim, open: o.host };
-  body(g, pose, o.step || 0, C); if (o.host) slim(g); drawFace(g, L, head); if (o.blink) for (const x of L.eyeShape === 'close' ? [12, 17] : [11, 18]) { g.row(13, x, x + 2, shade(L.skin, 0.82)); if (L.eyeShape === 'wide') g.row(14, x, x + 2, L.skin); } drawMouthAndBeard(g, L, head); drawHair(g, L, head);
+  suitBody(g, pose, o.step || 0, C); if (o.host) slim(g); drawFace(g, L, head); if (o.blink) closeEyes(g, L); drawMouthAndBeard(g, L, head); drawHair(g, L, head);
   if (o.cap) cap(g, C); if (pose === 'cap') arm(g, 1, pose, 0, C); if (pose === 'hold') jersey(g, C, o.number);
   for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) if (!g.get(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => x + a >= 0 && x + a < DW && g.get(x + a, y + b))) out.set(x, y, INK);
   g.px.forEach((c, i) => { if (c) out.px[i] = c; });

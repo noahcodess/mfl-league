@@ -1,5 +1,5 @@
-// The commissioner's award show: it opens on the stage and pulls back into the auditorium, then asks for full screen and
-// holds on the title. The list of awards, then each award (MVP last): its title card, the finalists walking
+// The commissioner's award show: it opens on the stage and pulls back into the auditorium and holds on the title. The Start button goes full screen (ShowStart); here
+// it's one button in the bar, and nothing ever waits on it. The list of awards, then each award (MVP last): its title card, the finalists walking
 // on, and the reveal with the drum roll. The winners card, then the room fades back to the stage. Next / Back at the
 // bottom right or the arrow keys; Next waits for each animation. The slides are fixed when the show opens (so nothing
 // restarts) and the camera always carries on from where it is. Reaching the winners card finishes the show. It always
@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import useShowCast from './useShowCast.js';
+import useFullScreen from './useFullScreen.js';
 import { showSlides, listNames, SHORT, DRUM_AT, HIT } from '../lib/showSlides.js';
 import { drawShowFrame } from '../lib/showFrame.js';
 import { buildStill } from '../lib/stageView.js';
@@ -17,7 +18,6 @@ import { createCrowdAudio } from '../lib/crowdAudio.js';
 import { createShowAudio } from '../lib/showAudio.js';
 
 const DW = 1600, DH = 900;
-const bypass = () => import.meta.env.DEV && /devshow/.test(window.location.search);   // dev: screenshots without full screen
 
 export default function AwardShow({ season, state, onFinish, onExit }) {
   const [show] = useState(() => {   // fixed for the whole show: re-reading the ceremony never rebuilds (or restarts) a slide
@@ -26,8 +26,8 @@ export default function AwardShow({ season, state, onFinish, onExit }) {
   });
   const { slides } = show, cast = useShowCast(slides), plan = useCraftBowlPlan(season), theme = showTheme(plan);
   const first = Number(new URLSearchParams(window.location.search).get('devslide')) || 0;   // always from the top: no spoilers
-  const [idx, setIdx] = useState(Math.min(first, slides.length - 1)), [done, setDone] = useState(false), [full, setFull] = useState(!!document.fullscreenElement || bypass());
-  const [sound, setSound] = useState(true), root = useRef(null), cv = useRef(null), audio = useRef(null), sfx = useRef(null), finished = useRef(!!state?.finished);
+  const [idx, setIdx] = useState(Math.min(first, slides.length - 1)), [done, setDone] = useState(false), [tip, setTip] = useState(false), [full, goFull, leaveFull] = useFullScreen();
+  const [sound, setSound] = useState(true), cv = useRef(null), audio = useRef(null), sfx = useRef(null), finished = useRef(!!state?.finished);
   const live = useRef({ idx, t0: performance.now(), start: null, cam: null, opened: performance.now(), leave: {} });   // what the drawing loop reads (set right away, no waiting on React)
   live.current.cast = cast; live.current.info = { ...show.info, theme };
   const sl = slides[idx];
@@ -77,35 +77,27 @@ export default function AwardShow({ season, state, onFinish, onExit }) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });
-  useEffect(() => {
-    const on = () => setFull(!!document.fullscreenElement || bypass());
-    document.addEventListener('fullscreenchange', on);
-    return () => document.removeEventListener('fullscreenchange', on);
-  }, []);
-  const goFull = () => root.current?.requestFullscreen?.().catch(() => {});
-  function exit() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); onExit(); }
-  const gate = !full && (idx > 0 || done);   // the opening plays first, then it asks for full screen
+  const wide = async () => { if (full) return leaveFull(); if (!(await goFull())) { setTip(true); setTimeout(() => setTip(false), 5000); } };   // nothing ever waits on full screen
+  function exit() { leaveFull(); onExit(); }
 
   return createPortal(
-    <div className="show" ref={root}>
+    <div className="show">
       <canvas ref={cv} width={DW} height={DH} className="show-canvas" />
       {!cast.ready && <div className="show-loading">Setting the stage...</div>}
-      <div className="show-ctrl">
-        <button className="show-btn" onClick={() => setSound(!sound)} title="Sound">{sound ? '🔊' : '🔇'}</button>
-        <span className="show-count">{idx + 1} / {slides.length}</span>
-        <button className="show-btn" disabled={idx === 0} onClick={back}>◀ Back</button>
-        <button className={`show-btn next${done ? ' ready' : ''}`} disabled={!done} onClick={next}>
-          <i key={idx} style={{ animationDuration: `${sl.len}s` }} />{idx >= slides.length - 1 ? 'Close the show' : 'Next'} ▶
-        </button>
-      </div>
-      <button className="show-x" onClick={exit} title="Leave the show (you can resume it)">✕</button>
-      {gate && (
-        <div className="show-gate">
-          <b>The MFL Award Ceremony runs full screen</b>
-          <span>Share this screen in the Discord call, then go full screen.</span>
-          <button className="btn" onClick={goFull}>⛶ Go full screen</button>
-          <button className="btn ghost" onClick={exit}>Leave the show</button>
+      <div className="show-ctrl top">
+        <div className="show-bar">
+          <button onClick={() => setSound(!sound)} aria-label={sound ? 'Sound off' : 'Sound on'} title={sound ? 'Sound off' : 'Sound on'}>{sound ? '🔊' : '🔇'}</button>
+          <button onClick={wide} title={full ? 'Leave full screen' : 'Go full screen'}>⛶{!full && <span>Full screen</span>}</button>
+          <button onClick={exit} title="You can resume it from the Live tab">Leave</button>
         </div>
-      )}
+        {tip && <p className="show-tip">Your browser blocked full screen. Press F11 instead.</p>}
+      </div>
+      <div className="show-ctrl">
+        <div className="show-bar">
+          <span className="show-count">{idx + 1} of {slides.length}</span>
+          <button disabled={idx === 0} onClick={back}>Back</button>
+          <button className={`next${done ? ' ready' : ''}`} disabled={!done} onClick={next}><i key={idx} style={{ animationDuration: `${sl.len}s` }} />{idx >= slides.length - 1 ? 'Close the show' : 'Next'}</button>
+        </div>
+      </div>
     </div>, document.body);
 }

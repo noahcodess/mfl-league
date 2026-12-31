@@ -19,11 +19,9 @@ function logo(ctx, img, cx, cy, size, alpha = 1) {
   if (!img?.complete || !img.width || alpha <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false; ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size); ctx.restore();
 }
-function card(ctx, x, y, w, h, th, alpha) {   // a glassy row card with a theme-colored edge
-  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = 'rgba(0,0,0,0.38)';
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, 1.5); ctx.fill();
-  ctx.strokeStyle = `rgba(${th.rgb},0.7)`; ctx.lineWidth = 0.35; ctx.stroke();
-  ctx.fillStyle = th.primary; ctx.fillRect(x, y + 1, 0.7, h - 2); ctx.restore();
+function card(ctx, x, y, w, h, th, alpha) {   // a solid rounded row, a touch of the theme's color in it
+  ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.roundRect(x, y, w, h, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fill(); ctx.fillStyle = `rgba(${th.rgb},0.13)`; ctx.fill(); ctx.restore();
 }
 
 function base(ctx, t, th) {   // the screen: Craft Bowl gradient, a slow light sweep, sparkles

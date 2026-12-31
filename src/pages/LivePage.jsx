@@ -38,7 +38,7 @@ export default function LivePage({ viewer, canControl, reload }) {
   const bday = stage === 'birthday_soon' || stage === 'birthday', own = bday || stage === 'resign' || stage === 'camp', peek = canControl && stage !== 'season' && stage !== 'history' && <div className="ls-preview-bar"><button className="btn small" onClick={() => setPreview(true)}>📺 Preview the season view</button></div>;
   return (
     <div className="live">
-      {stage !== 'season' && !own && stage !== 'fa' && <LiveHeader stage={stage} />}   {/* in the season, LiveSeason's week card is the header; Birthday & Farewell, re-signing and free agency have their own */}
+      {stage === 'history' && <LiveHeader stage="history" sub={`Season ${currentSeason()} is over`} />}   {/* every other moment has its own heading */}
       {!own && stage !== 'fa' && peek}
       {stage === 'history' && <LiveHistoryView />}
       {bday && <><BirthdayView done={stage === 'birthday'} canControl={canControl} reload={reload} />{peek}</>}

@@ -3,8 +3,9 @@ import { db } from './supabase.js';
 
 const friendly = (msg = '') => (msg.includes('not allowed') ? 'Only the commissioner can do this.' : msg.includes('nothing to undo') ? 'Nothing to undo.' : msg || 'Could not reach the league server.');
 
-export async function advanceOffseason() {
-  const { data, error } = await db.rpc('advance_offseason');
+// from: the step the screen was showing, so a second click or a second window can't move the league twice.
+export async function advanceOffseason(from) {
+  const { data, error } = await db.rpc('advance_offseason', { p_from: from });
   if (error) throw new Error(friendly(error.message));
   return data;
 }

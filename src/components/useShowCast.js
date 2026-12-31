@@ -1,16 +1,13 @@
-// The award show's cast, built from its slides: each award's three nominees as stage sprites (players in their team's
-// home uniform, coaches in their coach art), every team logo the graphics need, and each Game of the Year finalist's two
-// teams. ready: false until the uniforms are loaded.
+// The award show's cast, built from its slides: each award's three nominees as stage sprites (players in a
+// suit, coaches in their own clothes), every team logo the graphics need, and each Game of the Year finalist's two
+// teams. ready: false until everybody is dressed.
 import { useEffect, useState } from 'react';
 import { db } from '../data/supabase.js';
 import { DEMO } from '../data/demo.js';
 import { getAllPlayers } from '../data/players.js';
 import { getTeam } from '../data/teams.js';
-import { homeKit } from '../data/jerseys.js';
-import { helmetDesign } from '../data/drip.js';
 import { useCoaches } from '../data/coaches.js';
 import { coachLooks } from '../lib/coachLooks.js';
-import { coachUrl } from '../lib/coachDraw.js';
 import { makeNominee } from '../lib/stageActors.js';
 
 const image = (src) => { const i = new Image(); i.src = src; return i; };
@@ -21,15 +18,12 @@ export default function useShowCast(slides) {
     if (!slides.length || !coaches) return undefined;
     let live = true;
     (async () => {
-      const players = Object.fromEntries(getAllPlayers().map((p) => [p.id, p])), nominees = {}, teamIds = new Set(), kits = {};
+      const players = Object.fromEntries(getAllPlayers().map((p) => [p.id, p])), nominees = {}, teamIds = new Set();
       const people = slides.filter((s) => s.kind === 'finalists' && !s.game);
-      people.forEach((s) => s.onStage.forEach((e) => e.team && teamIds.add(e.team)));
-      await Promise.all([...teamIds].map(async (id) => { const t = getTeam(id); if (t) kits[id] = await homeKit(t).catch(() => null); }));
       people.forEach((s) => {
         nominees[s.key] = s.onStage.map((e) => {
-          const team = getTeam(e.team), coach = s.key === 'coy' ? coaches[e.team] : null;
-          return makeNominee(e, { player: players[e.id], kit: kits[e.team] || { helmet: '#888', jersey: team?.color || '#555', numbers: '#fff', pants: '#ddd', socks: '#555', mask: '#222', stripe: '#fff', trim: '#fff' },
-            design: helmetDesign(team), team, coachImg: coach || s.key === 'coy' ? image(coachUrl(coachLooks(coach || { team_id: e.team }, team))) : null });
+          const team = getTeam(e.team);
+          return makeNominee(e, { player: players[e.id], team, coach: s.key === 'coy' ? coachLooks(coaches[e.team] || { team_id: e.team }, team) : null });
         });
       });
       const gameIds = slides.filter((s) => s.kind === 'finalists' && s.game).flatMap((s) => s.onStage.map((e) => Number(e.id))).filter(Boolean), games = {};

@@ -5,6 +5,7 @@ import Ask from './Ask.jsx';
 import { AWARDS } from '../lib/awardRank.js';
 import { lockFinalists, setShowDate, showStep } from '../data/ceremony.js';
 import { inSandbox } from '../data/sandbox.js';
+import { links } from '../lib/router.js';
 
 const local = (iso) => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 
@@ -24,11 +25,11 @@ export default function CeremonyDesk({ season, state, lists, canControl, due, re
         <span className="dim">{state.show_at ? 'The Live tab counts down to it.' : 'No date yet: the Live tab says "date coming soon".'}</span>
       </div>
       {state.locked
-        ? <p className="aw-cer-ok">✅ Finalists confirmed and showing on the Live tab. {state.started ? (state.finished ? 'The show is over.' : 'The show is on now.') : 'You can still change the order of each award\'s 3 (#1 wins) until the show starts.'}</p>
+        ? <p className="aw-cer-ok">✅ Finalists confirmed and showing on the Live tab. {state.started ? (state.finished ? 'The show is over, so the playoffs can start.' : 'The show is on now.') : 'You can still change the order of each award\'s 3 (#1 wins) until the show starts, and the playoffs wait for the show.'} {!state.finished && <a href={links.live}>Go to the show</a>}</p>
         : <>
-            <p className="aw-cer-warn">{due ? 'Week 12 is done. Confirm the finalists before going to the next week.' : 'After Week 12, confirm the finalists here. The league can\'t go past Week 12 until you do.'}</p>
+            <p className="aw-cer-warn">{due ? 'Week 12 is done. Confirm the finalists before going to the next week.' : '🔒 Opens when every Week 12 game is over, so the finalists come from the whole season. The league can\'t go past Week 12 until you confirm them.'}</p>
             <div className="aw-cer-row">
-              <button className="btn" disabled={!canControl || busy || short.length > 0} onClick={() => setStep(1)}>Confirm the finalists</button>
+              <button className="btn" disabled={!canControl || busy || !due || short.length > 0} onClick={() => setStep(1)}>Confirm the finalists</button>
               {short.length > 0 && <span className="dim">Needs 3 finalists: {short.map((a) => a.name).join(', ')}</span>}
               {empty.length > 0 && <span className="aw-cer-warn">⚠️ No finalists: {noOne}. Nobody will win {empty.length === 1 ? 'it' : 'them'} this season.</span>}
             </div>

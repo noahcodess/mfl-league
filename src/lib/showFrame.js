@@ -3,7 +3,7 @@
 // finalists, locking onto the winner), the big screen, the nominees, the clapping house, confetti, and the fade back
 // to the plain stage at the end.
 import { renderStage, easeIO } from './stageView.js';
-import { drawNominees, drawPlates, drawBadges } from './stageActors.js';
+import { drawNominees, drawPlates, drawBadges, winnerAt } from './stageActors.js';
 import { drawConfetti } from './showConfetti.js';
 import { camAt, HIT, DRUM_AT, CAMS } from './showSlides.js';
 import { MARKS } from './stageArt.js';
@@ -19,8 +19,8 @@ function lightFor(sl, t, winX) {
     const dim = t < H ? 0.85 * ease(t / DRUM_AT) : 0.85 - 0.6 * ease((t - H - 0.4) / 1.6);
     if (sl.game) return { level: 1, lamps: 0.4, dark: 0.5, dim, beams: 0.6 };
     const hunt = 160 + Math.sin((t - DRUM_AT) * 4.2) * 30 * (1 - ease((t - H + 0.6) / 0.6));   // the spotlights hunt, then land
-    const walk = winX + (160 - winX) * ease((t - H) / 0.9);   // he steps to the front after the reveal
-    const x = t < H - 0.6 ? hunt : hunt + (walk - hunt) * ease((t - H + 0.6) / 0.6), y = 124 + 5 * ease((t - H) / 0.9);
+    const him = winnerAt(winX, t - H), walk = him.x;   // it follows him to the front
+    const x = t < H - 0.6 ? hunt : hunt + (walk - hunt) * ease((t - H + 0.6) / 0.6), y = him.y;
     return { level: 1, lamps: 0.4, dark: 0.5, dim, focus: { x, y, k: ease((t - DRUM_AT) / 0.8) } };
   }
   return { level: 1, lamps: 0.7, dark: 0.5, beams: sl.kind === 'finalists' ? 0.7 : 0.45 };
