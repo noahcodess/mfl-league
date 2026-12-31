@@ -22,6 +22,7 @@ function fanPose(f, m, t) {
 function closeUp(f, act, d, t) {
   const q = ((t + f.ph * 300) % 360) / 360, hop = Math.round(Math.max(0, Math.sin(q * Math.PI * 2)) * (6 - d * 3));
   if (act === 'reach') return [wave(t, f, 130) % 3 ? P.up : P.wide, 3 + Math.round((1 - d) * 4)];
+  if (act === 'grab' && d < 0.17) return [P.up, 4 + hop];   // the one who's got it
   if (act === 'grab') return [wave(t, f, 120) % 4 === 0 ? P.fist : wave(t, f, 120) % 2 ? P.up : P.waveA, 3 + hop];
   if (f.away) return [wave(t, f, 170) % 2 ? P.up : P.clapA, 2 + (hop >> 1)]; const s = f.ph * 9 % 1; return [s < 0.45 ? P.yell : s < 0.75 ? (wave(t, f, 210) % 2 ? P.fist : P.yell) : wave(t, f, 260) % 2 ? P.wide : P.head, 2 + (wave(t, f, 190) % 2)];
 }

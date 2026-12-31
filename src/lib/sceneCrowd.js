@@ -30,14 +30,15 @@ export function crowdTD(S, c, h) {
     join(5, [by(1.6, -1.7), by(1.5, 1.8), by(2.9, 0.2), by(2.8, -3), by(2.7, 3.1)], ['hype', 'fists', 'clap', 'hype', 'pointUp'], 0.1); S.partyEnd = S.t + 10; return;
   }
   if (name === 'chuck') {
-    const spot = at(clamp((c.x - plane) * dir + 2, 5, 7), clamp(c.y * 0.8, -11, 11)), target = end ? { x: at(WALL.end + 4.4, 0)[0], y: spot[1] * 0.9, h: 1.6 } : { x: spot[0] + (S.rand() - 0.5) * 5, y: WALL[z], h: side < 0 ? 5.4 : -2.2 }; look(spot[0], spot[1], 0.06);
+    const spot = at(clamp((c.x - plane) * dir + 2, 5, 7), clamp(c.y * 0.8, -11, 11)), target = end ? { x: at(WALL.end + 4.4, 0)[0], y: spot[1] * 0.9, h: 1.6 } : { x: spot[0] + (S.rand() - 0.5) * 5, y: WALL[z], h: side < 0 ? 4 : -2.2 }; look(spot[0], spot[1], 0.06);
     const crowd = { x: target.x, lat: target.y, up: end ? 0 : target.h - (side < 0 ? 1.4 : 0.6), r: 5.4 }, line = [[-3.4, -2.6], [-3.1, 2.7], [-5.6, -0.6], [-5.8, -3.6], [-5.7, 2.9]].map(([dx, dy]) => [spot[0] + dir * dx, clamp(spot[1] + dy, -22, 22)]);
     c.brain = easeTo(spot[0], spot[1], c.max, (a, s) => {
       act(s, a, 'chuck', end ? dir : target.x >= a.x ? 1 : -1);
       s.when(s.t + 0.52, (q) => {
         const air = 1.35 + S.rand() * 0.2; q.throwBall(target.x, target.y, target.h, air, 4.2, (w) => { const b = w.ball; b.flight = null; b.caught = { x: target.x, y: target.y, h: target.h, t: w.t }; loud(w, { ...crowd, act: 'grab' }, 3.4); w.roar = w.t; w.when(w.t + 0.45, (e) => { e.hit = { t: e.t, amp: 2 }; }); }, { wobble: true });
-        q.when(q.t + 0.35, () => { S.party.track = null; }); q.when(q.t + 0.35, () => look(target.x - (end ? dir * 2 : 0), end ? target.y : target.y - side * 2, 0.05)); q.when(q.t + air - 0.42, (w) => loud(w, { ...crowd, act: 'reach' }));   // everybody around there goes up for it
-        q.when(q.t + air + 1.25, () => look(spot[0] - dir * 2.4, spot[1], 0.036));   // and back over to the guys
+        q.when(q.t + 0.35, () => { S.party.track = null; }); q.when(q.t + 0.35, () => { S.party.z = 2.2; look(target.x - (end ? dir * 1 : 0), end ? target.y : side < 0 ? target.y - 4.5 : target.y + 1.5, 0.05); });   // in on the seats it's coming down in
+        q.when(q.t + air - 0.42, (w) => loud(w, { ...crowd, act: 'reach' }));   // everybody around there goes up for it
+        q.when(q.t + air + 1.25, () => { S.party.z = 1.25; look(spot[0] - dir * 2.4, spot[1], 0.036); });   // and back over to the guys
         S.partyEnd = q.t + air + 4.6;
       });
     });
