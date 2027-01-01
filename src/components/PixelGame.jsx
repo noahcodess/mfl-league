@@ -175,7 +175,7 @@ export default function PixelGame({ game, teams, lineups, onClose, onDone, onPla
         {beat.phase === 'call' && callOf && beat.hold > CALL_PANEL && <RefCall key={`rc${i}`} call={callOf} />}
         {rep && beat.phase === 'live' && bt >= REPORT_IN && <InjuryReport key={`ir${i}`} x={rep} n={i + 1} player={playerOf(rep.id)} sub={playerOf(rep.sub)} team={teams[rep.side]} bug={bc.bug} week={match?.week ?? null} out={bt > te + (pace?.dead ?? 1) - 0.5} />}
         {beat.phase === 'cut' && <CutShow kind={ck} hold={beat.hold} teams={teams} play={play} bc={bc} v={pz?.v ?? 90} crowd={sound} kits={kits} />}
-        {key.on && !beat.post && <KeyPlayTag key={`kp${key.info.n}`} info={key.info} team={teams[key.info.side]} />}
+        {key.on && !beat.post && <KeyPlayTag key={`kp${key.info.id}`} info={key.info} team={teams[key.info.side]} />}
         {ix && pre && bt >= INTRO_AT && bt < INTRO_AT + INTRO_LEN && <LineupShowcase x={ix} team={teams[ix.side]} slides={introSlides(lineupsAt(lineups, game.injuries, play.n)[ix.side], ix.unit)} playerOf={playerOf} t={bt - INTRO_AT} />}
         <BroadcastSlot pre={ix ? null : gpre} pace={pace} bt={bt} live={pre} play={play} teams={teams} bug={bc.bug} playerOf={playerOf} n={i} />
         <StorySide x={story?.plan[i]?.side} pace={pace} bt={bt} live={pre && !brk?.live} bc={bc} teams={teams} playerOf={playerOf} people={story?.people} n={i} />

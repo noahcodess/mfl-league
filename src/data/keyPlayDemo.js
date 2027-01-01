@@ -13,7 +13,7 @@ export async function demoRpc(fn, a) {
     return { pick: k && k.n === a.p_n ? k.pick : null, teams: Object.fromEntries(Object.keys(s.seen).map((id) => { const t = row(id), seen = s.seen[id]; return [id, { human: true, seen: new Date(seen).toISOString(), ...t, ask: t.switch === 'on' || (t.switch === 'auto' && !t.off && t.misses < 2 && seen >= s.since - 600000) }]; })) };
   }
   if (fn === 'key_play_open') s.key = { n: a.p_n, team: a.p_team, moment: a.p_moment, options: a.p_options, ends: now() + a.p_seconds * 1000, pick: null };
-  if (fn === 'key_play_close') delete s.key;
+  if (fn === 'key_play_close') { if (k && !k.pick && k.moment.defense && k.ends <= now() + 1000) row(k.team).misses += 1; delete s.key; }
   if (fn === 'key_play_switch') Object.assign(row(a.p_team), { switch: a.p_mode, misses: 0 });
   if (fn === 'my_key_play') {
     s.seen[me()] = now(); save(); const t = row(me()); if (!(s.beat > now() - 45000)) return { live: false };

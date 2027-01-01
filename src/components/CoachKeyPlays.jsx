@@ -5,7 +5,7 @@ import { getTeam } from '../data/teams.js';
 import { useKeyPlayLog } from '../data/keyPlayLog.js';
 import { downLine } from '../lib/keyPlays.js';
 
-const pct = (x) => (x?.n ? `${Math.round((x.ok / x.n) * 100)}%` : '-'), KIND = [['run', 'Runs'], ['pass', 'Passes'], ['kick', 'Kicks']], time = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const pct = (x) => (x?.n ? `${Math.round((x.ok / x.n) * 100)}%` : '-'), KIND = [['run', 'Runs'], ['pass', 'Passes'], ['kick', 'Kicks'], ['def', 'Defense']], time = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default function CoachKeyPlays({ coachId }) {
   const v = useKeyPlayLog(coachId); if (!v) return <Loading />;

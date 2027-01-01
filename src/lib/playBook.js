@@ -9,8 +9,8 @@ const OL = [[38, 42], [44, 42], [50, 42], [56, 42], [62, 42]];
 const DEPTH = { quick: { WR1: 5, WR2: 4, TE: 4, RB: 1 }, short: { WR1: 8, WR2: 7, TE: 6, RB: 2 }, medium: { WR1: 15, WR2: 12, TE: 9, RB: 3 }, deep: { WR1: 30, WR2: 26, TE: 15, RB: 3 } };
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 // Yards on the field to spots on the card: the line is drawn a bit wider than life, deep routes are squeezed to fit.
-const X = (lat) => cl(50 + Math.sign(lat) * (Math.abs(lat) <= 6.2 ? Math.abs(lat) * 2.9 : 18 + (Math.abs(lat) - 6.2) * 2.75), 4, 96);
-const Y = (al) => (al < 0 ? cl(40 - al * 2.5, 40, 60) : cl(40 - (al <= 10 ? al * 1.7 : 17 + (al - 10) * 0.85), 5, 40));
+export const X = (lat) => cl(50 + Math.sign(lat) * (Math.abs(lat) <= 6.2 ? Math.abs(lat) * 2.9 : 18 + (Math.abs(lat) - 6.2) * 2.75), 4, 96);
+export const Y = (al) => (al < 0 ? cl(40 - al * 2.5, 40, 60) : cl(40 - (al <= 10 ? al * 1.7 : 17 + (al - 10) * 0.85), 5, 40));
 const block = (p, dx = 0) => ({ pts: [p, [p[0] + dx, p[1] - 3]], kind: 'block' });
 
 function kick(key) {

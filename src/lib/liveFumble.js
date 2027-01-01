@@ -17,13 +17,13 @@ const holds = (w, c) => 1 - (w.r(c, 'carrying', 62) - 60) / 80, power = (w, d) =
 // Did this tackle knock it out? how: the kind of tackle (liveTackle). men: how many are on him.
 export function jarred(w, d, c, how, men, sack) {
   if (w.fum || w.dir < 0) return false;
-  const base = sack ? 0.074 : how === 'hit' ? 0.05 * (0.55 + power(w, d)) : men > 2 ? 0.014 : 0.0054 * (1 + (w.r(d, 'hit_power', 55) - 60) / 70);
-  return w.R.chance(careful(w, c) * clamp(base * holds(w, c) * (sack ? 1 : w.reach ? 1.6 : w.stretch ? 1.9 : 1), 0.001, 0.12));
+  const base = sack ? 0.15 : how === 'hit' ? 0.106 * (0.55 + power(w, d)) : men > 2 ? 0.03 : 0.0122 * (1 + (w.r(d, 'hit_power', 55) - 60) / 70);
+  return w.R.chance(careful(w, c) * clamp(base * holds(w, c) * (sack ? 1 : w.reach ? 1.6 : w.stretch ? 1.9 : 1), 0.002, 0.24));
 }
 // The punch: he goes for the ball instead of the man. It hardly ever works, and going for it on his own usually means he missed the tackle.
 export function punches(w, d, c, helped) {
   if (w.fum || w.dir < 0 || w.phase !== 'run' || w.kick || !w.R.chance(helped ? 0.085 : 0.034)) return null;
-  const good = w.R.chance(clamp(0.115 * (0.6 + 0.8 * power(w, d)) * holds(w, c) * careful(w, c), 0.012, 0.24)); w.act('punch', { id: c.id, d: d.id, good }); return good ? 'out' : 'missed';
+  const good = w.R.chance(clamp(0.225 * (0.6 + 0.8 * power(w, d)) * holds(w, c) * careful(w, c), 0.02, 0.4)); w.act('punch', { id: c.id, d: d.id, good }); return good ? 'out' : 'missed';
 }
 
 // The ball is out. how: 'hit' | 'punch' | 'pile' | 'strip'.

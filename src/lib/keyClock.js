@@ -5,6 +5,7 @@ import { PLAY_CLOCK } from './simClock.js';
 export const DEAD = 3;      // seconds for the key to fly in before the play clock starts
 export const GRACE = 1.5;   // the server takes a call this long after the coach's own clock hits 0, so one he made in time always counts
 export const QUICK_T0 = 4.2, HELD_AT = 0.45, CUT = 1.4;   // a hurried huddle (seconds to the snap), where the huddle is held, and how long a cut to the line takes
+export const DEF_SECS = 25, DEF_UP = DEAD + DEF_SECS + GRACE + 0.4;   // a defensive key play: his own 25 seconds, with the play clock stopped
 const SLOW = 3, END = GRACE + 0.4;   // the last 3 seconds stretch a little, so a call still on its way beats the 0
 
 // Seconds on the clock while he picks, t seconds in (a fraction, 0 when time is really up).

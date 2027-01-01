@@ -12,7 +12,7 @@ export default function KeyPlayPanel({ st = {}, gameId, last, coach, team, onTes
       <div className="crk-main">
         <h2>Key plays</h2>
         <p className="crk-now">{mine ? 'Off for this game' : paused ? 'The bot is calling them' : 'Waiting for one'}</p>
-        <p className="crk-sub">{paused && !mine ? 'You missed two in a row. Uncheck the box to take over again.' : call ? <>Last call: {call.name}</> : off ? 'The bot calls every play.' : 'You get the whole play clock to pick.'}</p>
+        <p className="crk-sub">{paused && !mine ? 'You missed two in a row. Uncheck the box to take over again.' : call ? <>Last call: {call.name}</> : off ? 'The bot calls every play.' : 'You get the whole play clock on offense, and 25 seconds on defense.'}</p>
         <CheckLine checked={off} disabled={st.up || !st.setOff} onChange={(on) => st.setOff(on, gameId)}>No key plays this game</CheckLine>
         {onTest && <button type="button" className="mt-link" onClick={onTest}>Practice one</button>}
       </div>

@@ -1,9 +1,10 @@
-// Key plays (offense only): which moments go to the coach, and the 10 plays he picks from. Kicks go on top when they're legal, then plays
+// Key plays for the offense: the 10 plays a coach picks from (keyWhen decides when he's asked, keyPlaysDefense has the defense's). Kicks go on top when they're legal, then plays
 // from the real playbook, the most sensible for the moment first (always at least 2 runs and 2 passes, even on 4th & 40).
 import { RUNS } from './playbookRuns.js';
 import { PASSES } from './playbookPasses.js';
 import { playByKey } from './simPlaybook.js';
 import { rng } from './sceneCore.js';
+import { defOptionOf } from './keyPlaysDefense.js';
 
 export const KEY_PLAY_SLOTS = 10, MAX_KICK = 69;   // the longest field goal anyone gets to try
 export const kickDistance = (ballOn) => 100 - ballOn + 17;   // from the spot of the hold (7 back), plus the 10-yard end zone
@@ -13,18 +14,6 @@ const lastSecs = (m) => m.quarter === 2 || m.quarter === 4;
 export function momentOf(play) {
   const b = play.before, opp = play.off === 'home' ? 'away' : 'home';
   return { down: b.down, togo: b.toGo, ballOn: b.ballOn, quarter: b.quarter, secs: Math.round(b.clock ?? 0), lead: b.score[play.off] - b.score[opp], to: b.to?.[play.off], advice: play.advice || null };   // to: his timeouts left. advice: what his staff would do
-}
-
-// Does this snap go to the coach? The engine measures what's riding on every snap (stakes, keyMoment): how much his chance to win
-// swings if it works or doesn't. The bigger it is the surer he gets asked, so it's the snaps that decide games: every real 4th down
-// choice, the 3rd downs that matter, most of a close finish and overtime. Never a no-huddle snap (there's no time to ask), an
-// obvious punt, or garbage time.
-export function isCoachMoment(play) {
-  if (!play || play.rush || (!['run', 'pass', 'sack', 'punt', 'fg', 'penalty'].includes(play.kind) && !play.scramble)) return false;   // kickoffs, tries, kneels and spikes aren't his to call
-  const m = momentOf(play), big = play.stakes || 0, luck = (((play.n * 7919 + m.quarter * 104729) >>> 0) % 100) / 100;   // the same play always gets the same answer
-  if (m.quarter >= 5) return m.down >= 3 || luck < 0.8;
-  if (m.down === 4) return big >= 0.03;
-  return big >= (m.down === 3 ? 0.048 : 0.07) * (0.8 + 0.5 * luck);
 }
 
 // How much sense each play makes right now. need: the yards he has to have.
@@ -92,11 +81,13 @@ export function keyPlayKeys(m) {
   return m.advice === 'go' ? [...plays, ...out] : [...out.sort((a, b) => (b === m.advice) - (a === m.advice)), ...plays];   // best first
 }
 
+export const isKickKey = (key) => !!SPECIAL[key];   // a kick, a knee or a spike: nothing for a defense to call
 const SPECIAL = { fg: ['Field Goal', 'Kick'], punt: ['Punt', 'Kick'], kneel: ['Take a Knee', 'Clock'], spike: ['Spike It', 'Clock'] };
 const SPECIAL_TAG = { fg: 'Three points', punt: 'Flip the field', kneel: 'Run out the clock', spike: 'Stop the clock' };
 const beats = (md) => [['beatsMan', 'man'], ['beatsZone', 'zone'], ['beatsBlitz', 'the blitz']].filter(([k]) => (md[k] || 0) >= 0.2).sort((a, b) => md[b[0]] - md[a[0]])[0]?.[1];
 // One option as the coach sees it: { key, name, form, group (Run | Pass | Kick | Clock), tag, note }.
 export function optionOf(key, m) {
+  if (key.startsWith('def:')) return defOptionOf(key);
   if (SPECIAL[key]) return { key, name: key === 'fg' ? `${kickDistance(m.ballOn)}-yard Field Goal` : SPECIAL[key][0], group: SPECIAL[key][1], tag: SPECIAL_TAG[key], note: key === 'fg' && kickDistance(m.ballOn) > 58 ? 'Long shot' : null };
   const p = playByKey(key); if (!p) return null;
   const md = p.mods || {}, name = p.concept || p.name, formation = p.concept ? p.name.replace(p.concept, '').trim() : 'Under center';
@@ -117,7 +108,7 @@ export const TEST_MOMENTS = [
 const ORD = ['1st', '2nd', '3rd', '4th'];
 export const downLine = (m) => `${ORD[m.down - 1]} & ${100 - m.ballOn <= m.togo ? 'Goal' : m.togo}`;
 export function momentText(m) {
-  const spot = m.ballOn === 50 ? '50' : m.ballOn < 50 ? `Own ${m.ballOn}` : `Opp ${100 - m.ballOn}`, q = m.quarter >= 5 ? `OT${m.quarter > 5 ? m.quarter - 4 : ''}` : `${ORD[m.quarter - 1]} ${Math.floor(m.secs / 60)}:${String(m.secs % 60).padStart(2, '0')}`;
+  const mine = m.defense ? 100 - m.ballOn : m.ballOn, spot = mine === 50 ? '50' : mine < 50 ? `Own ${mine}` : `Opp ${100 - mine}`, q = m.quarter >= 5 ? `OT${m.quarter > 5 ? m.quarter - 4 : ''}` : `${ORD[m.quarter - 1]} ${Math.floor(m.secs / 60)}:${String(m.secs % 60).padStart(2, '0')}`;
   return `${downLine(m)} · ${spot} · ${q}`;
 }
 export const leadText = (m) => (m.lead > 0 ? `Up ${m.lead}` : m.lead < 0 ? `Down ${-m.lead}` : 'Tied') + (m.to != null && m.quarter < 5 ? ` · ${m.to} timeout${m.to === 1 ? '' : 's'}` : '');

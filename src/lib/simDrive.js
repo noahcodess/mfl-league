@@ -10,6 +10,7 @@ import { onsideKick } from './simOnside.js';
 import { offenseCall } from './simCalls.js';
 import { goForTwo, wantOnside } from './scoreCalls.js';
 import { defenseCall } from './defenseBrain.js';
+import { defCallByKey } from './keyPlaysDefense.js';
 import { remember, pickPlay, callByKey } from './simPlaybook.js';
 import { scout } from './coachPlan.js';
 import { preSnapFlag, postPlayFlag, delayOfGame } from './simFlags.js';
@@ -80,7 +81,7 @@ export function scrimmage(G) {
   const big = keyMoment(G); play.keyPlay = big.key; play.stakes = Math.round(big.stakes * 1000) / 1000; if (big.advice) play.advice = big.advice;   // how much rides on it, and what his staff would do
   // on a key play the coach's own call runs (a live input, simInputs); otherwise the AI coach calls it. The defense sees the formation first
   const mine = G.opts.inputs?.findLast((x) => (x.kind === 'call' || x.kind === 'delay') && x.n === play.n && x.side === o), called = mine?.play && callByKey(G, mine.play);
-  const call = called || offenseCall(G), def = defenseCall(G, call); if (called) play.coachCall = true;
+  const call = called || offenseCall(G), bot = defenseCall(G, call), dc = ['run', 'pass'].includes(call.type) && defCallByKey(G.opts.inputs?.findLast((x) => x.kind === 'def' && x.n === play.n && x.side === d)?.play), def = dc ? { ...bot, ...dc } : bot; if (called) play.coachCall = true; if (dc) play.defCoachCall = true;
   const pul = G.pul = pulseNow(G, call);   // how loud the house is for this snap (Stadium Pulse): the crowd sees the punt team coming on
   if (mine?.kind === 'delay') play.coachDelay = true;   // the play clock ran out on the coach's key play: 5 yards, and the bot calls the next snap
   const pre = play.coachDelay ? delayOfGame(G, play, false) : preSnapFlag(G, play, !!mine?.play);
