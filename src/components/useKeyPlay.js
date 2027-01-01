@@ -15,20 +15,20 @@ const secs = (t0) => (performance.now() - t0) / 1000, OPEN = new Set(['open', 'w
 // the snap. Nobody can skip one: lock is true from the moment it's on screen until the calls are in, and stop(from, to) says how far a skip may really go.
 // Returns { on, hold, lock, stop, snapIn, faces(beat), info, who, refresh, held }.
 export default function useKeyPlay({ gameId, game, i, ready, teams, onInput, T0, onQuick }) {
-  const [kp, setKp] = useState(null), [who, setWho] = useState(null), seen = useRef(new Set()), seenD = useRef(new Set()), live = useRef({});
+  const [kp, setKp] = useState(null), [who, setWho] = useState(null), seen = useRef(new Set()), seenD = useRef(new Set()), onD = useRef(false), live = useRef({});
   const play = game.plays[i], inputs = game.inputs || [], cur = kp?.i === i ? kp : null, front = useRef(i); front.current = Math.max(front.current, i);   // front: the furthest play shown. What's already been seen never changes
   const called = (n, kinds) => inputs.some((x) => kinds.includes(x.kind) && x.n === n), asks = (side) => !!who?.[teams[side].id]?.ask;
   const dueO = (n) => {   // does play n go to the offense's coach, and hasn't yet?
     const p = game.plays[n]; if (!p || n < front.current || seen.current.has(p.n) || (gameId && !who) || called(p.n, ['call', 'delay'])) return false;   // the last one: a resumed game, he already called it
     return asks(p.off) && isCoachMoment(p) && !game.plays[n - 1]?.coachDelay;
   };
-  const dueD = (n) => {   // and to the defense's? Only when the offense is really running a play
-    const p = game.plays[n]; if (!p || n < front.current || seenD.current.has(p.n) || (gameId && !who) || called(p.n, ['def', 'delay']) || !p.def) return false;
+  const dueD = (n) => {   // and to the defense's? (onD: the database knows about them.) Only when the offense is really running a play
+    const p = game.plays[n]; if (!onD.current || !p || n < front.current || seenD.current.has(p.n) || (gameId && !who) || called(p.n, ['def', 'delay']) || !p.def) return false;
     return ['run', 'pass'].includes(p.call?.type) && asks(p.def) && isDefenseMoment(p);
   };
   const due = (n) => dueO(n) || dueD(n), lock = OPEN.has(cur?.status) || due(i);   // going: he called it, and it's being saved. next: on to the defense, or to the snap
   live.current = { onInput, cur, lock, due, i, T0 };
-  const refresh = () => (gameId ? keyPlayState(gameId).then((d) => setWho(d.teams)).catch(() => null) : null);
+  const refresh = () => (gameId ? keyPlayState(gameId).then((d) => { onD.current = !!d.defense; setWho(d.teams); }).catch(() => null) : null);
   useEffect(() => { if (!gameId) return undefined; refresh(); const t = setInterval(refresh, 8000); return () => clearInterval(t); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
   const edit = (k, fn) => setKp((x) => (x?.id === k.id ? { ...x, ...fn(x) } : x));
 
@@ -60,7 +60,7 @@ export default function useKeyPlay({ gameId, game, i, ready, teams, onInput, T0,
   useEffect(() => {   // does this snap go to a coach?
     if (!ready || !play || (gameId && !who) || cur) return;
     if (dueO(i)) {
-      seen.current.add(play.n); const defNext = asks(play.def) && play.before.down < 4 && isDefenseMoment(play), m = momentOf(play), options = keyPlayKeys(m);
+      seen.current.add(play.n); const defNext = onD.current && asks(play.def) && play.before.down < 4 && isDefenseMoment(play), m = momentOf(play), options = keyPlayKeys(m);
       const moment = defNext && !options.some(isKickKey) ? { ...m, defNext: true } : m, k = { id: `${play.n}o`, n: play.n, i, side: play.off, team: teams[play.off].id, moment, options, status: 'wait', at: performance.now() };   // defNext: for sure, whatever he picks
       setKp(k); keyPlayOpen(gameId, k, DEAD + PLAY_CLOCK + GRACE).then(() => { k.at = performance.now(); edit(k, (x) => (x.status === 'wait' ? { at: k.at } : {})); }).catch(() => settle(k, null, 'bot')); return;
     }

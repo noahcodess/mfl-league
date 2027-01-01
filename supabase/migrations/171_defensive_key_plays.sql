@@ -27,3 +27,13 @@ begin
 end $f$;
 
 alter table public.key_play_log drop constraint key_play_log_pkey, add primary key (game_id, n, team_id);
+
+-- The broadcast's check-in says defensive key plays are ready, so the site only hands them out once all of this is in.
+do $do$
+declare d text := pg_get_functiondef('public.key_play_state(bigint, int)'::regprocedure); was text := 'return jsonb_build_object(
+    ''pick'',';
+begin
+  if (length(d) - length(replace(d, was, ''))) / length(was) <> 1 then raise exception '171: key_play_state changed, look at it first'; end if;
+  execute replace(d, was, 'return jsonb_build_object(''defense'', true,
+    ''pick'',');
+end $do$;

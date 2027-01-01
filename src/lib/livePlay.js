@@ -3,7 +3,7 @@
 // disagree. Hands back the world with its result (w.out) and its film (play.film).
 import { World, steer } from './liveWorld.js';
 import { lineUp } from './fieldSpots.js';
-import { setRush, setRunBlocks, downfield } from './liveTrench.js';
+import { setRush, setRunBlocks, downfield, bestHole } from './liveTrench.js';
 import { setRoutes } from './liveRoutes.js';
 import { setCover, presses } from './liveCover.js';
 import { setQb } from './liveQb.js';
@@ -15,6 +15,7 @@ import { take, pursue } from './liveCarry.js';
 import { contact } from './liveTackle.js';
 import { scramble, fumbleFilm } from './liveFumble.js';
 import { val, clamp } from './simCore.js';
+import { snapDelay } from './liveSnap.js';
 
 const MAX = 16;   // seconds: a safety net, never a real play
 function build(G, play, call, def, under) {
@@ -42,7 +43,8 @@ export function livePass(G, play, call, def) {
   const { R } = G, md = call.mods || {}, w = build(G, play, call, def, false); w.passing = true;
   const blitz = ['LB1', 'LB2', 'SS', 'CB2'].some((k) => w.jobs[k].rush), wanted = (call.read || []).slice(0, 2).includes('RB') || call.screen;
   w.rbBlocks = !!md.maxProtect || (!wanted && (blitz ? R.chance(0.85) : call.pa ? R.chance(0.5) : R.chance(0.16)));
-  setRoutes(w); setRush(w); setCover(w, w.press); setQb(w); setBackfield(w);
+  setRoutes(w); setRush(w); setCover(w, w.press); setQb(w); setBackfield(w); const late = snapDelay(w), q = w.O.QB, drop = q.brain;
+  if (late) { q.first += late; q.brain = (b) => { if (w.t < late) steer(b, b.x0 - 0.4, b.y0 + 0.5, 0.25, true); else { q.brain = drop; drop(b, w); } }; }   // he has to go get it first
   return go(w);
 }
 
@@ -62,18 +64,18 @@ export function liveRun(G, play, call, def, { who = 'RB', side = 1, sneak = fals
     };
   }
   O.TE.brain = (b) => downfieldEarly(w, b, D.LB2.y0 * side > -1 ? D.LB2 : D.LB1); for (const [r, cb] of [['WR1', 'CB1'], ['WR2', 'CB2']]) if (O[r] !== c) O[r].brain = (b) => downfieldEarly(w, b, D[cb]);
-  handoff(w, c, qb, { sneak, outside, side, hole, wide: who.startsWith('WR') });
+  handoff(w, c, qb, { sneak, outside, side, hole, wide: who.startsWith('WR'), late: sneak ? 0 : snapDelay(w) });
   return go(w);
 }
 const downfieldEarly = (w, b, d) => { if (w.carrier) downfield(w, b, d); else steer(b, d.x - 0.8, d.y, 0.85); };
 
-function handoff(w, c, qb, { sneak, outside, side, hole, wide }) {
-  const deep = c.x0 < -5.4, mesh = c === qb ? 0.35 : wide ? 0.5 : deep ? 0.72 : 0.55, my = side * (outside ? 1.5 : 0.7), mx = deep ? -4.3 : -4.1; let done = false;
+function handoff(w, c, qb, { sneak, outside, side, hole, wide, late }) {
+  const deep = c.x0 < -5.4, mesh = late + (c === qb ? 0.35 : wide ? 0.5 : deep ? 0.72 : 0.55), my = side * (outside ? 1.5 : 0.7), mx = deep ? -4.3 : -4.1; let done = false;
   if (wide) { c.x = c.x0 = -3.4; c.y = c.y0 = -side * 4.6; c.vy = side * c.top * 0.7; w.act('motion', { id: c.id }); }   // already at full speed in motion
   if (c !== qb) { c.brain = (b) => steer(b, wide ? -3.6 : mx + 0.6, wide ? side * 3 : my, wide ? 1 : 0.88); qb.brain = (b) => steer(b, -4.2, my * 0.35, 0.55, true); } else qb.brain = (b) => { if (sneak) { b.doing = 'drive'; steer(b, 3, side * 0.4, 0.75); } else steer(b, b.x0 - 0.4, side * 0.5, 0.5); };
   w.after = () => {
     if (done || w.t < mesh) return; done = true;
     if (c !== qb) { w.act('handoff', { id: c.id, qb: qb.id }); qb.brain = (b) => steer(b, b.x - 1, -side * 5, 0.5); } else if (!sneak) { w.O.RB.brain = (b) => steer(b, 2, -side * 4, 0.8); w.act('fake', { id: w.O.RB.id }); }
-    c.patient = !sneak && !outside; w.take(c, sneak ? [0.8, side * 0.4] : [0.4, hole]);
+    c.patient = !sneak && !outside; w.take(c, sneak ? [0.8, side * 0.4] : [0.4, outside ? hole : bestHole(w, c, hole)]);
   };
 }

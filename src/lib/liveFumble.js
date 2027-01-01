@@ -12,7 +12,7 @@ const FALL = 13, side = (w, b) => (b.off ? w.play.off : w.play.def);   // how fa
 // After a fumble everybody wraps two hands around it: that team is about half as likely to put it on the ground again for each one it's had today, and for the next few plays nobody on
 // either side is loose with it.
 export function careful(w, c) { const f = w.G.loose; return f ? 0.5 ** (f[side(w, c)] || 0) * (w.play.n - f.n <= 6 ? 0.25 : 1) : 1; }
-const holds = (w, c) => 1 - (w.r(c, 'carrying', 62) - 60) / 80, power = (w, d) => skill(w.r(d, 'hit_power', 55), 42, 92);
+const holds = (w, c) => 1 - (w.r(c, 'carrying', 65) - 65) / 50, power = (w, d) => skill(w.r(d, 'hit_power', 55), 42, 92);
 
 // Did this tackle knock it out? how: the kind of tackle (liveTackle). men: how many are on him.
 export function jarred(w, d, c, how, men, sack) {

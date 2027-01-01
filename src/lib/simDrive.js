@@ -107,6 +107,7 @@ export function scrimmage(G) {
     if (s.down > 4) { give(G, d, 100 - s.ballOn); ended = 'downs'; moving = false; }
   } else {
     res = call.type === 'run' ? runPlay(G, play, call.sub, call, def) : passPlay(G, play, call.sub, def, call);
+    if (play.events.some((e) => e.type === 'snap' && e.bad)) play.text = `Bad snap. ${play.text}`;
     scout(G, o, call, def, res, play); remember(G, o, call, play, res);
     secs = res.time; play.result.gain = res.gain; play.result.oob = !!res.oob; if (res.incomplete) play.result.incomplete = true; if (res.forced) play.result.forced = true;
     const fum = res.fumble; if (fum) { play.text += ` ${fumbleText(fum)}`; if (!fum.lost) { res.gain = Math.round(fum.at); res.td = false; res.oob = fum.oob; play.result.gain = res.gain; play.result.oob = !!fum.oob; play.headline = 'FUMBLE'; } }   // his team got it back: the ball is wherever that was

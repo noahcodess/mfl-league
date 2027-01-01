@@ -2,27 +2,31 @@
 // pressure comes from who's across from who. On runs the line drives its men off the ball or gets beaten, and the holes are
 // wherever that leaves them. Also blocks downfield: a lineman on a linebacker, a receiver on his corner.
 import { addEvent } from './simReport.js';
-import { clamp, mix, top } from './simCore.js';
-import { DT, steer, gap } from './liveWorld.js';
+import { clamp, mix, top, val } from './simCore.js';
+import { DT, steer, gap, skill } from './liveWorld.js';
 
 const PAIRS = [['OT1', 'DE1'], ['OG1', 'DT1'], ['C', 'DL'], ['OG2', 'DT2'], ['OT2', 'DE2']];
 const PROTECT = { pass_block: 0.45, footwork: 0.2, anchor: 0.2, strength: 0.15 }, DRIVE = { run_block: 0.5, strength: 0.25, footwork: 0.15, agility: 0.1 };
-const STOP = { run_stop: 0.4, block_shed: 0.3, strength: 0.3 }, SHED = { block_shed: 0.5, tackling: 0.3, play_rec: 0.2 };
-const MOVES = [['speed_rush', 'speed rush'], ['power_moves', 'bull rush'], ['finesse_moves', 'swim move']];
+const STOP = { run_stop: 0.45, block_shed: 0.25, strength: 0.3 }, SHED = { block_shed: 0.5, tackling: 0.3, play_rec: 0.2 };
+// Every pass rush move, and what the blocker stops it with: speed around the edge is a test of his feet, power of his anchor, and a swim move of his hands.
+const MOVES = [['speed_rush', 'speed rush', { footwork: 0.6, pass_block: 0.4 }], ['power_moves', 'bull rush', { anchor: 0.65, strength: 0.35 }], ['finesse_moves', 'swim move', { pass_block: 0.55, footwork: 0.45 }], ['blitzing', 'speed rush', { footwork: 0.5, pass_block: 0.5 }]];
 export const rushMove = (p) => [...MOVES].sort((a, b) => (p.r[b[0]] ?? 0) - (p.r[a[0]] ?? 0))[0][1];
-const rushSkill = (G, p) => top(G, p, ['speed_rush', 'power_moves', 'finesse_moves', 'blitzing'], 45) * 0.45 + avgMove(G, p) * 0.25 + mix(G, p, { block_shed: 0.15, strength: 0.15 }, 50);
-
-const avgMove = (G, p) => { const k = ['speed_rush', 'power_moves', 'finesse_moves', 'blitzing'].filter((x) => p.r[x] != null); return k.length ? mix(G, p, Object.fromEntries(k.map((x) => [x, 1 / k.length]))) : 50; };   // more than one good move is harder to block
+// The move he goes with on this snap: mostly his best one, but he looks for the one this blocker handles worst. Returns { name, edge }.
+function pickMove(w, d, o) {
+  const { G } = w, base = mix(G, d.p, { block_shed: 0.5, strength: 0.5 }, 50) * 0.3, hold = mix(G, o.p, PROTECT) * 0.55; let best = null;
+  for (const [k, name, stop] of MOVES) { if (d.p.r[k] == null) continue; const mine = val(G, d.p, k), his = mix(G, o.p, stop, 45), go = mine - his * 0.6 + w.R.gauss(0, 7); if (!best || go > best.go) best = { name, go, edge: mine * 0.7 + base - hold - his * 0.45 }; }
+  return best || { name: 'speed rush', edge: 50 * 0.7 + base - hold - 27 };
+}
 
 // ---- pass protection ----
 // The rusher wins in the end. What the ratings decide is when: about three and a half seconds against an equal, seven or so when a star has
 // somebody two stars worse. The quarterback only has as long as the first man to lose, so a clean pocket takes the whole line.
-const BEAT = 0.25;
+const BEAT = 0.25, RUSH = 0;   // RUSH: keeps the whole league's pass rush where it was
 export function setRush(w) {
   const { G, R, O, D, jobs, def, call } = w, duels = [], md = call.mods || {}, free = [];
   w.duels = duels;
   const pair = (o, d, extra = 0) => {
-    const edge = rushSkill(G, d.p) - mix(G, o.p, PROTECT) + (o.key === 'RB' ? 4 : 0), move = rushMove(d.p), bull = move === 'bull rush';
+    const how = pickMove(w, d, o), edge = how.edge + RUSH + (o.key === 'RB' ? 4 : 0), move = how.name, bull = move === 'bull rush';
     const x = { o, d, move, won: 0, on: false, beat: false, side: Math.abs(d.y - o.y) > 0.5 ? Math.sign(d.y - o.y) : Math.sign(d.y) || (R.chance(0.5) ? 1 : -1),
       rate: BEAT * Math.exp(edge / 27 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
     duels.push(x); return x;
@@ -31,10 +35,12 @@ export function setRush(w) {
   const extra = ['LB1', 'LB2', 'SS', 'CB2'].filter((k) => jobs[k].rush).map((k) => D[k]);
   for (const b of extra) {
     const helper = free.shift() || (w.rbBlocks ? O.RB : null);   // a lineman with nobody to block, or the back, picks up the blitz
-    if (helper) pair(helper, b, helper.key === 'RB' ? -0.12 : 0); else { b.free = true; b.brain = (a) => chaseQb(w, a); }
+    const sees = helper && helper.key !== 'RB' ? w.r(helper, 'awareness', 60) - 70 : 0, lost = helper && helper.key !== 'RB' && R.chance(clamp(0.13 - sees / 170, 0.02, 0.34)); if (lost) free.push(helper);   // Awareness: a lineman who doesn't see the blitz coming lets him run right by
+    if (helper && !lost) pair(helper, b, helper.key === 'RB' ? -0.12 : sees / 140); else { b.free = true; b.brain = (a) => chaseQb(w, a); }
   }
-  free.forEach((o) => { const d = duels.reduce((m, x) => (!m || Math.abs(x.o.y - o.y) < Math.abs(m.o.y - o.y) ? x : m), null); if (d) { d.rate *= 0.62; d.push *= 0.6; } o.brain = () => { o.doing = 'anchor'; steer(o, d.d.x - 0.9, (d.d.y + o.y0) / 2, 0.6, true); }; });   // a double team
+  free.forEach((o) => { const d = duels.reduce((m, x) => (!m || Math.abs(x.o.y - o.y) < Math.abs(m.o.y - o.y) ? x : m), null); if (d) { const beats = (w.r(d.d, 'double_team', 60) - 68) / 100; d.rate *= clamp(0.62 + beats * 0.9, 0.38, 0.98); d.push *= clamp(0.6 + beats, 0.35, 1); } o.brain = () => { o.doing = 'anchor'; steer(o, d.d.x - 0.9, (d.d.y + o.y0) / 2, 0.6, true); }; });   // a double team: Beats Double Teams is how much it slows him down
   if (w.rbBlocks && !duels.some((x) => x.o === O.RB)) O.RB.brain = () => { O.RB.doing = 'anchor'; const t = nearestFree(w); if (t) steer(O.RB, (t.x + w.O.QB.x) / 2, (t.y + w.O.QB.y) / 2, 0.8, true); else steer(O.RB, w.O.QB.x + 1.9, w.O.QB.y + (O.RB.side || 1) * 1.5, 0.5, true); };
+  const te = O.TE, chip = Math.abs(te.y0) < 7.5 && duels.find((x) => /^DE/.test(x.d.key) && Math.sign(x.d.y0) === Math.sign(te.y0)); if (chip) chip.won = -clamp(0.06 + (w.r(te, 'pass_block', 50) - 52) / 110, 0, 0.42);   // the tight end gets a shoulder on the end before he goes out
   duels.forEach((x) => { x.o.brain = () => {}; x.d.brain = () => duel(w, x); });
 }
 const nearestFree = (w) => w.dee.filter((d) => d.free && d.down <= w.t).sort((a, b) => gap(a, w.O.QB) - gap(b, w.O.QB))[0];
@@ -86,9 +92,12 @@ export function setRunBlocks(w, hole, lean) {
   PAIRS.forEach(([ok, dk]) => {
     const o = O[ok], d = D[dk], edge = mix(G, o.p, DRIVE) - mix(G, d.p, STOP), side = Math.sign(hole - d.y) || 1, near = Math.abs(d.y - hole);
     const x = { o, d, on: false, side, push: clamp(0.44 + edge / 11 + lean + R.gauss(0, 1.7), -3.6, 3.8), hold: 0.9 * Math.exp(edge / 32 + R.gauss(0, 0.5)) + 0.55 + near * 0.05, wob: R.r() * 6, t0: 0, lost: false, reach: false };
+    x.hold *= Math.exp(-(w.r(d, 'block_shed', 58) - 70) / 75); x.reads = 0.6 + 0.75 * skill(w.r(d, 'run_stop', 58), 46, 88);   // Block Shedding: how soon he's off the block. Run Stopping: how fast he slides with the runner when he cuts
     if (x.push < 0) x.hold = Math.max(0.3, x.hold * Math.exp(x.push * 0.55));   // beaten off the ball: his man is through him in a hurry
     w.duels.push(x); o.brain = () => runDuel(w, x); d.brain = () => { if (x.lost || !x.on) chase(w, d, x); };
   });
+  // inside, the center or a guard with nobody on his nose leans on the man closest to the hole: a double team, unless that man eats them up
+  const in3 = w.duels.filter((x) => /^D[TL]/.test(x.d.key)).sort((a, b) => Math.abs(a.d.y - hole) - Math.abs(b.d.y - hole))[0]; if (in3 && R.chance(0.5)) in3.push += clamp(0.15 - (w.r(in3.d, 'double_team', 58) - 68) / 24, -1, 1.5);
   w.hole = hole;
 }
 function chase(w, d, x) {
@@ -100,7 +109,7 @@ function runDuel(w, x) {
   if (!x.on) { if (!x.fired) { x.fired = true; w.pose(o, 'fireout', 0.34); } o.doing = 'drive'; steer(o, d.x - 0.7, d.y + (x.side * 0.3), 0.75); if (gap(o, d) < 1.2) { x.on = true; x.t0 = w.t; o.tie = d.tie = x; } return; }
   const el = w.t - x.t0, near = Math.hypot(c.x - d.x, c.y - d.y), fade = Math.exp(-el * 0.75);
   // he's driven off the ball (or holds his ground), and slides toward the runner as well as he can
-  const slide = clamp(c.y - d.y, -1, 1) * clamp(0.95 - x.push * 0.28, 0.1, 1.5), vx = x.push * fade * (el < 0.12 ? 0.4 : 1);
+  const slide = clamp(c.y - d.y, -1, 1) * clamp(0.95 - x.push * 0.28, 0.1, 1.5) * x.reads, vx = x.push * fade * (el < 0.12 ? 0.4 : 1);
   d.vx = vx; d.vy = slide * 0.9 + Math.sin(w.t * 4 + x.wob) * 0.12;
   const tx = d.x - 0.92, ty = d.y + x.side * 0.42 * (x.push > 0 ? 1 : -0.6); drive2(o, tx, ty, 5);
   o.doing = x.push > 0.7 ? 'drive' : x.push > -0.4 ? 'seal' : 'driven'; d.doing = x.push > 0.7 ? 'driven' : el > x.hold - 0.35 ? 'swim' : 'block';
@@ -109,6 +118,12 @@ function runDuel(w, x) {
     x.lost = true; o.tie = d.tie = null; d.stun = w.t + 0.12; o.stun = w.t + 0.35;
     if (x.push > 2.3 && w.R.chance(0.5)) { w.fall(d, 1.5, { back: true }); if (w.R.chance(0.6)) w.fall(o, 0.9, { flat: true }); addEvent(w.play, 'block', w.t, { off: o.id, def: d.id, win: 'off', move: 'pancake', margin: Math.round(x.push * 5) }); }
   }
+}
+// Which crease is really there. Good Vision sees his line winning somewhere else than where the play was drawn up and goes there; poor Vision runs into the back of his own guard.
+export function bestHole(w, c, hole) {
+  if (!w.R.chance(0.08 + 0.8 * skill(w.r(c, 'vision', 50), 50, 86))) return hole;
+  const room = (y) => w.duels.reduce((s, x) => s + clamp(1.9 - Math.abs(x.d.y - y), 0, 1.9) * (x.lost ? -3 : clamp(x.push, -2.5, 2.5) - 0.6), 0) - w.dee.reduce((s, d) => s + (!d.tie && d.x < 6 && Math.abs(d.y - y) < 1.5 ? 1.4 : 0), 0);
+  let best = hole, bs = room(hole) + 0.5; for (const o of [-3.4, -2.2, -1.1, 1.1, 2.2, 3.4]) { const y = hole + o, s = room(y) - Math.abs(o) * 0.22; if (s > bs) { bs = s; best = y; } } return best;
 }
 // Done with his man: a lineman works up to the next defender who can get to the ball.
 function climb(w, o) { downfield(w, o); }
@@ -125,7 +140,7 @@ export function downfield(w, o, first = null) {
   const t = Math.min(0.7, gap(o, best) / o.top), bx = best.x + best.vx * t, by = best.y + best.vy * t, m = Math.hypot(c.x - bx, c.y - by) || 1;
   steer(o, bx + ((c.x - bx) / m) * 0.8, by + ((c.y - by) / m) * 0.8, 0.95);
   if (gap(o, best) < 1.15 && best.noBlock <= w.t) {
-    const sk = top(w.G, o.p, ['run_block', 'strength', 'catch_traffic', 'tackling'], 45) * 0.8 + 12 - mix(w.G, best.p, best.key.startsWith('D') ? STOP : SHED, 50);
+    const sk = (o.p.r.run_block != null ? w.r(o, 'run_block') * 0.7 + w.r(o, 'strength') * 0.3 + 1.5 : top(w.G, o.p, ['strength', 'catch_traffic', 'tackling'], 45)) * 0.8 + 12 + (o.p.r.awareness != null ? (w.r(o, 'awareness') - 69) * 0.22 : 0) - mix(w.G, best.p, best.key.startsWith('D') ? STOP : SHED, 50);
     if (w.R.chance(clamp(0.55 + sk / 60 + (w.hold - 1) * 0.12, 0.2, 0.92))) { o.hitch = { d: best, until: w.t + clamp(0.75 * w.hold * Math.exp(sk / 30 + w.R.gauss(0, w.luck)), 0.3, 1.9 * w.hold), push: clamp(sk / 30, -0.4, 1.4) }; o.tie = best.tie = o.hitch; }
     else { best.noBlock = w.t + 0.8; o.rest = w.t + 0.6; w.pose(o, 'reach', 0.3); }   // he slips it
   }

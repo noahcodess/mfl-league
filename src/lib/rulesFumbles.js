@@ -1,6 +1,7 @@
 // The Rulebook's fumble rules: how the ball comes out, what happens while it's loose, and where it's spotted. From liveFumble and liveTackle. One section: { icon, title, rules: [text] }.
 export const FUMBLE_RULES = { icon: '💥', title: 'Fumbles', rules: [
   'The ball can come out four ways: a big hit jars it loose, a defender punches it out, somebody rips it free in a pile, or the quarterback gets stripped on a sack.',
+  'An average player fumbles on about 2 or 3 out of every 100 times he has the ball. Good hands on the ball cut that down, and a bad matchup pushes it up. Sacks are the riskiest, at about 1 in 9.',
   'It comes down to Carrying against Hit Power. The harder the hit, the farther the ball flies.',
   'A punch-out is a gamble. Most punches don\'t work, and a defender who swings at the ball by himself usually misses the tackle. It\'s safer when a teammate already has the runner wrapped up.',
   'A loose ball is live. It\'s not round, so every bounce goes its own way, and whoever gets there first has it.',

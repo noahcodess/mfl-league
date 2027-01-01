@@ -16,6 +16,7 @@ export function setRoutes(w) {
     const pts = routeFor(call.concept, k, r.y0, d, w.play.n + k.length).map(([x, y]) => [Math.min(x, room - 0.8), y]), n = pts.length, last = pts[n - 1], prev = pts[n - 2] || [r.x0, r.y0];
     const m = Math.hypot(last[0] - prev[0], last[1] - prev[1]) || 1, u = [(last[0] - prev[0]) / m, (last[1] - prev[1]) / m];
     r.route = { pts, i: 0, u, sharp: skill(w.r(r, 'route_running', 55), 50, 86), done: false, ripe: false, settle: u[0] < 0.35 && last[0] - r.x0 < 19 && Math.abs(last[1] - prev[1]) < 4.2, late: k === 'RB' ? 0.25 : k === 'TE' ? 0.05 : 0, depth: d };
+    if (r.p.r.release != null) r.tau *= 1.13 - 0.22 * skill(w.r(r, 'release'), 50, 86);   // Release: how clean he gets off the line, pressed or not
     r.hist = []; r.brain = runRoute; w.runners.push(r);
   }
 }

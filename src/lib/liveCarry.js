@@ -11,6 +11,7 @@ import { downfield } from './liveTrench.js';
 export function take(w, c, aim = null) {
   w.phase = 'run'; w.carrier = c; w.give(c); c.brain = runner; c.aim = aim; c.lane = null; c.next = 0; c.from = c.x; c.gone0 = w.t; c.start = [c.x, c.y]; c.dist = 0;
   c.see = (1 - skill(w.r(c, 'vision', w.r(c, 'run_after_catch', 58)), 48, 88)) * 4.2 + 0.2; c.sharp = w.R.chance(0.25 + 0.75 * skill(w.r(c, 'vision', 58), 48, 85)); c.feel = skill(w.r(c, 'vision', w.r(c, 'run_after_catch', 58)), 42, 84); w.edge = c.off && w.G.s && w.dir > 0 ? edgeSense(w.G) : null;
+  if (w.caught === c && c.p.r.run_after_catch != null) { const f = skill(w.r(c, 'run_after_catch'), 50, 92); c.turn *= 0.78 + 0.5 * f; c.brake *= 0.85 + 0.35 * f; c.tau *= 1.12 - 0.26 * f; c.cut = Math.min(1, c.cut * 0.6 + f * 0.55); }   // Run After Catch: how sharp he cuts and how fast he gets going once he has it
   const turned = w.dir < 0;
   if (w.running && !turned) return;   // a handoff: the blocks are already on and every defender is already reading it
   for (const x of w.duels || []) if (x.on && !x.beat && !turned) x.until = w.t + 0.2 + w.R.r() * 0.6;   // the men still locked up come off it a beat later (liveTrench)

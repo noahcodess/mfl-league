@@ -45,7 +45,7 @@ export default function KeyPlayOverlay({ moment, keys, team, ends, quick = false
             <ClockRing play left={left} full={full} size={92} />
           </header>
           {err && <p className="kp-err">{err}</p>}
-          <div className="kp-options">
+          <div className={`kp-options${moment.defense ? ' def' : ''}`}>
             {options.map((p) => (
               <button key={p.key} type="button" className="kp-play" disabled={busy} onClick={() => pick(p)}>
                 <PlayArt play={p} color={team.color} />

@@ -45,7 +45,7 @@ export function passPlay(G, play, sub, def, call) {
 
 function sacked(G, play, w, qb) {
   const d = (w.tackler || w.out.by || w.pressed), loss = Math.max(1, -Math.round(w.spot)); if (!w.pressed && d) { w.pressed = d; pressure(w, play); }
-  addEvent(play, 'pressure', w.t, { by: d?.id, kind: 'sack', move: d ? rushMove(d.p) : 'speed rush' }); stat(play, qb, 'sk'); stat(play, qb, 'skyds', loss);
+  addEvent(play, 'pressure', w.t, { by: d?.id, kind: 'sack', move: d ? w.duels?.find((x) => x.d === d)?.move || rushMove(d.p) : 'speed rush' }); stat(play, qb, 'sk'); stat(play, qb, 'skyds', loss);
   if (d) { stat(play, d.p, 'sacks'); stat(play, d.p, 'tkl'); const o = blockerOf(w, d); if (o) stat(play, o.p, 'sa'); }
   play.kind = 'sack'; play.headline = 'SACK'; play.text = `${qb.last} is SACKED${d ? ` by ${d.p.last}` : ''} for a loss of ${loss}.`;
   return { gain: -loss, time: w.t + 1.5, fumble: w.fum || null };

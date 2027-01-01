@@ -24,7 +24,7 @@ export const gameRules = (S) => [
     'Two-point try: 2 points, one play from the 3-yard line.',
     'Field goal: 3 points.',
     'Safety: 2 points for the defense, and the team that gave it up free kicks from its own 20.',
-    'Touchdown celebrations are just for show: 10 solo and 4 with teammates (chest bump, bowling, row the boat, team photo), and a game rarely shows the same one twice. A home player might leap into the stands or throw the ball to the fans, and a visitor might let the crowd hear about it.',
+    'Touchdown celebrations are just for show: 10 solo and 4 with teammates (chest bump, bowling, row the boat, team photo), and a game rarely shows the same one twice. A home player might do the Lambeau leap, up onto the wall with the fans, and a visitor might let the crowd hear about it.',
     'A team that\'s way behind celebrates less: hardly ever when it\'s down 35 or more. A comeback brings it back.',
     'The defense has its own after a sack, a stop or a pass broken up: strapping up and a high five, no fly zone, and a selfie with the quarterback, to name a few.',
     'After a first down, players usually make a quick signal (a point, a high five, two taps on the helmet). Bigger moments get bigger ones, and a first down that wins the game can get a touchdown celebration. Unhappy players never celebrate a first down. Sacks, takeaways, big stops and big kicks have their own.',
