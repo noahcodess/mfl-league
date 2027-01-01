@@ -144,7 +144,6 @@ export class Scene {
       if (u >= 1) { b.flight = null; b.spin = false; b.last = f; f.land?.(this); }
     } else if (b.holder) { b.x = b.holder.x; b.y = b.holder.y; b.h = b.holder.down ? 0.25 : 0.62; }
     if (this.tick) this.tick(this, dt);   // the officials (sceneRefs)
-    if (b.caught) { b.x = b.caught.x; b.y = b.caught.y; b.h = b.caught.h + 0.3 * Math.abs(Math.sin((this.t - b.caught.t) * 8)); }   // a fan has it
     else if (b.track) follow(b, this.t);   // a fumble: it bounces the way it really did (sceneFumble)
     else if (b.loose && !b.flight && !b.holder) { // bounces, then rolls to a stop
       const L = b.loose; L.vh -= 26 * dt; b.x += L.vx * dt; b.y += L.vy * dt; b.h += L.vh * dt;
@@ -158,7 +157,7 @@ export class Scene {
     const b = this.ball; b.holder = null; b.loose = null; b.spin = true; b.wobble = !!opts.wobble; b.twist = opts.twist || 0; b.kick = !!opts.kick;
     b.flight = { x0: b.x, y0: b.y, h0: b.h, x1, y1, h1, t0: this.t, t1: this.t + dur, apex, land, to: opts.to || null };   // to: whose hands it ends up in
   }
-  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.track = null; b.caught = null; b.spin = false; b.wobble = false; b.twist = 0; }
+  give(a) { const b = this.ball; b.holder = a; b.flight = null; b.loose = null; b.track = null; b.spin = false; b.wobble = false; b.twist = 0; }
   // Nobody touched it: a pass keeps going the way it was flying, hits the grass past him and skips away.
   flyOn() { const f = this.ball.flight || this.ball.last; if (!f) return; const d = Math.max(0.2, f.t1 - f.t0); this.loose(((f.x1 - f.x0) / d) * 0.8, ((f.y1 - f.y0) / d) * 0.8, (f.h1 - f.h0 - 4 * f.apex) / d, 0.4); Object.assign(this.ball.loose, { pass: true, clean: true }); }
   loose(vx, vy, vh, k = 0.45) { const b = this.ball; b.holder = null; b.flight = null; b.spin = false; b.twist = 0; b.loose = { vx, vy, vh, k }; }   // k: how lively it bounces

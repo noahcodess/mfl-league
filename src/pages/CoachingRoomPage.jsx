@@ -44,7 +44,7 @@ export default function CoachingRoomPage({ id, teamId, canControl, keyState }) {
         <div className="cr-teams"><TeamBadge team={away} size="lg" /><span>at</span><TeamBadge team={home} size="lg" /></div>
         {startsAt ? <>
           <p className="cr-count">{until(opensAt - now)}</p>
-          <p>Opens 5 minutes before kickoff, {new Date(startsAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })} on {bc.title}</p>
+          <p>Opens 5 minutes before kickoff, {new Date(startsAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</p>
         </> : <p>No kickoff time yet. The room opens 5 minutes before the game.</p>}
       </section>
     );

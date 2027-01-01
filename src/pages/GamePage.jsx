@@ -20,7 +20,6 @@ import { broadcastFor } from '../data/broadcast.js';
 import { records, recordText } from '../lib/seasonStats.js';
 import { links } from '../lib/router.js';
 import { brightness } from '../lib/pixels.js';
-import { ConfMatch } from '../components/ConfLogo.jsx';
 import { gameWhen } from '../lib/playoffRounds.js';
 import { useCraftBowlPlan, logoSrc } from '../data/craftBowlPlans.js';
 import { broadcastTeams } from '../data/broadcastTeams.js';
@@ -70,7 +69,7 @@ export default function GamePage({ id, canControl, teamId }) {
         <div className="gp-match">{team(away, 'away')}
           <div className="gp-mid">{final ? <b className="gp-final">{finalText(st?.quarter)}</b> : paused ? <b className="gp-paused">Paused<small>{quarterText(st.quarter)}{st.quarter >= 5 ? '' : `, ${clockText(st.clock_left ?? 0)} left`}</small></b> : <KickoffClock startsAt={game.startsAt} status={st?.status} />}</div>
           {team(home, 'home')}</div>
-        <p className="gp-where"><span>🏟️ {stadiums[host.id]?.name || host.name}</span><span>{gameWhen(game)}</span><span>{bc.title}</span><ConfMatch home={home} away={away} />{isRivalry(game, rivals) && <span className="rival-badge">⚔️ Rivalry</span>}</p>
+        <p className="gp-where"><span>🏟️ {stadiums[host.id]?.name || host.name}</span><span>{gameWhen(game)}</span>{isRivalry(game, rivals) && <span className="rival-badge">⚔️ Rivalry</span>}</p>
         <div className="gp-actions">
           {canControl && paused && <button className="btn gp-start ready" onClick={() => gate.run(resume)}>▶ Resume</button>}
           {canControl && !final && !paused && <StartGameButton startsAt={game.startsAt} now={now} onStart={start} gate={gate.run} game={{ away, home }} />}

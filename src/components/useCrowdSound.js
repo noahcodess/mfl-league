@@ -49,7 +49,6 @@ export default function useCrowdSound(crowd, seed, read) {
     else if (!(bb && live && t < S.T0 + 1)) e.stopSong(wo && live ? 1.1 : 0.15);
     if (deaf) once('bbRoar', () => e.pop('eruption', 1));
     if (cut === 'tmw' && inCut && c.hold > 0.15) once('tmw', () => e.pop('whTimeout', 0.9));   // the official's whistle for the two-minute warning
-    if (st.scene?.roar && live) once('fanCatch', () => e.pop('eruption', 0.45));   // a fan caught the ball he threw up there: just a little louder
     if (st.tout) once('tout', () => e.pop('whTimeout', 0.9));   // a timeout
     const beds = deaf ? [0, 0.75 * sz, sz, 0.95 * sz] : bedLevels({ play, t, T0: S.T0, tEnd: S.tEnd, e: e0, tdAt: c.tdAt, wo: { song: woSong && hasWo, roar: roar || (woSong && !hasWo) } });
     e.setBeds(beds, wo && live ? 1.25 : deaf ? 0.9 : 0.4);   // the whiteout crossfade comes up as slowly as the track goes; the Bloodbath roar swells in

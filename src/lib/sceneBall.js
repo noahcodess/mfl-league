@@ -26,7 +26,7 @@ const along = (f, u) => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, f.h
 
 // S: the live scene. v: { sx, sy (yards -> screen), px (world -> screen), sp (sprite pixel on screen), yd (pixels per yard) }.
 export function drawBall(ctx, S, v) {
-  const b = S.ball, t = S.t, long = b.flight && !b.kick && b.flight.t1 - b.flight.t0 > 1.2, size = v.sp * (b.caught ? 1.45 : S.tCross && t > S.tKick ? 1.3 : long ? 0.95 + Math.min(0.4, b.h * 0.08) : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts; a deep ball grows a little as it climbs toward the camera
+  const b = S.ball, t = S.t, long = b.flight && !b.kick && b.flight.t1 - b.flight.t0 > 1.2, size = v.sp * (S.tCross && t > S.tKick ? 1.3 : long ? 0.95 + Math.min(0.4, b.h * 0.08) : 0.95);   // a placekick is drawn a touch bigger, so you can follow it to the posts; a deep ball grows a little as it climbs toward the camera
   const put = (img, cx, cy, flat = 1) => ctx.drawImage(img, Math.round(cx - 7.5 * size), Math.round(cy - 7.5 * size * flat), Math.round(15 * size), Math.max(1, Math.round(15 * size * flat)));   // flat: how much of it he sees as it turns over
   if (b.holder) {   // a player with the ball has it drawn right into his arms (fieldRig); this is for the moments he's showing it off or an official has it
     const a = b.holder; if (!a.handAt || a.ballIn) return; const face = a.vis?.face || a.face, [hx, hy] = handsOf(a);

@@ -15,7 +15,6 @@ import { drawFlag, drawFlagShadow } from './flagDraw.js';
 import { flagAt } from './sceneRefs.js';
 import { drawNet } from './kickNet.js';
 import { uprightsOver, standing } from './goalPost.js';
-import { hugs } from './sceneCrowd.js';
 import { backToFront, armsAround } from './sceneLayers.js';
 
 
@@ -50,7 +49,6 @@ export function drawScene(ctx, S, cam, looks, side = null) {
     const [X, Y, q] = place(img, a, up, over);
     a.handAt = [X + img.hand[0] * q, Y + img.hand[1] * q];   // where his hands are on screen, so a carried (or caught) ball sits in them
     a.hand2At = [X + img.hand2[0] * q, Y + img.hand2[1] * q];
-    if (a.hugged) hugs((x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(sx(a.x, a.y) + x * sp), Math.round(sy(a.y) - hopAt(a, t) * YD * px + y * sp), Math.round(w * sp), Math.round(h * sp)); }, t, 1);
     if (flip) [a.handAt, a.hand2At] = [a.hand2At, a.handAt];   // a mirrored pose: the ball stays in the same hand
     if (holder === a) { ballDone = true; if (!a.ballIn) { ctx.imageSmoothingEnabled = false; drawBall(ctx, S, v); } }
     for (const d of armsAround(S, a)) { const L = d.drawn; if (L && !L.act && looks[d.id]) place(sprite(looks[d.id], L.pose, L.frame, L.face, L.from, { arm: true }), d, L.lift || 0, L.x || 0); }   // the arm he has around him

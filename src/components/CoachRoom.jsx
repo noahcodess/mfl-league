@@ -15,7 +15,7 @@ export default function CoachRoom({ bc, game, home, away, me, coach, st, rec, on
   return (
     <div className="mt coach-room" style={{ '--tc': mine.color, '--ta': mine.accent }}>
       <CoachBoard bc={bc} home={home} away={away} st={st} rec={rec} />
-      <p className="cr-line"><b>Join the Discord call to watch.</b> Week {game.week}, {game.time} on {bc.title}</p>
+      <p className="cr-line"><b>Join the Discord call to watch.</b> Week {game.week}, {game.time}</p>
       <div className="cr-grid">
         <KeyPlayPanel st={keyState} gameId={game.id} last={last} coach={coach} team={mine} onTest={canTest ? test : null} />
         <ClockTimeout st={st} side={side} onTimeout={onTimeout} />
