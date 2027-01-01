@@ -13,7 +13,7 @@ export function setCover(w, press = {}) {
   const feel = (md.sep || 0) + (zone ? md.beatsZone || 0 : (md.rub || 0) + (md.beatsMan || 0)) + (def.blitz ? (md.beatsBlitz || 0) * 0.6 : 0);
   for (const [k, d] of Object.entries(D)) {
     const j = jobs[k]; if (!j || j.rush) continue;
-    const rec = w.r(d, 'play_rec', 55), bite = call.pa ? Math.max(0, 0.95 - rec / 130 + R.gauss(0, 0.12)) * (w.r(O.QB, 'play_action', 55) / 68) + (md.pa || 0) * 0.3 : 0;
+    const rec = w.r(d, 'play_rec', 55), bite = call.pa ? Math.max(0, 0.95 - rec / 130 + R.gauss(0, 0.12)) * (w.r(O.QB, 'play_action', 55) / 69) ** 2.4 + (md.pa || 0) * 0.3 : 0;
     d.job = j; d.bite = /^LB|^SS/.test(k) ? bite : bite * 0.25;
     const eye = w.r(d, 'zone_cover', 50) * 0.5 + rec * 0.5; d.read = clamp(0.28 - (eye - 50) / 120, 0.13, 0.45);   // how fast he reacts to a throw
     if (j.man) {

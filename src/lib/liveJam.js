@@ -8,7 +8,7 @@ import { DT, steer, gap } from './liveWorld.js';
 const lb = (b) => b.p.weight || 200, LINE = 1.9;   // yards past the ball where "at the line" ends
 export function jam(w, r, c) {
   const strong = (top(w.G, r.p, ['strength', 'catch_traffic'], 52) - top(w.G, c.p, ['strength', 'tackling'], 52)) * 0.12 + (lb(r) - lb(c)) * 0.13, edge = w.r(r, 'release', 55) * 0.65 + w.r(r, 'agility', 60) * 0.35 - w.r(c, 'press', 55) + strong + w.R.gauss(0, 10);
-  r.jam = { by: c, on: false, won: 0, rate: 2.5 * Math.exp(edge / 30), push: clamp(0.25 + strong / 9 + w.R.gauss(0, 0.25), -0.6, 1.5), wob: w.R.r() * 6, t0: 0 };
+  r.jam = { by: c, on: false, won: 0, rate: 2.5 * Math.exp(edge / 22), push: clamp(0.25 + strong / 9 + w.R.gauss(0, 0.25), -0.6, 1.5), wob: w.R.r() * 6, t0: 0 };
 }
 
 // The receiver's side of it, every step. True while he's still being held up.

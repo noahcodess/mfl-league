@@ -21,14 +21,15 @@ function pickMove(w, d, o) {
 // ---- pass protection ----
 // The rusher wins in the end. What the ratings decide is when: about three and a half seconds against an equal, seven or so when a star has
 // somebody two stars worse. The quarterback only has as long as the first man to lose, so a clean pocket takes the whole line.
+// jump: a crisp snap gets the whole line out of their stance a beat sooner (Snapping). Awareness: he knows what's coming, above all when they blitz or fake one.
 const BEAT = 0.25, RUSH = 0;   // RUSH: keeps the whole league's pass rush where it was
 export function setRush(w) {
-  const { G, R, O, D, jobs, def, call } = w, duels = [], md = call.mods || {}, free = [];
+  const { G, R, O, D, jobs, def, call } = w, tricky = def.blitz || def.coverage === 'Sim Pressure', jump = (w.r(O.C, 'snapping', 60) - 68) / 190, duels = [], md = call.mods || {}, free = [];
   w.duels = duels;
   const pair = (o, d, extra = 0) => {
     const how = pickMove(w, d, o), edge = how.edge + RUSH + (o.key === 'RB' ? 4 : 0), move = how.name, bull = move === 'bull rush';
     const x = { o, d, move, won: 0, on: false, beat: false, side: Math.abs(d.y - o.y) > 0.5 ? Math.sign(d.y - o.y) : Math.sign(d.y) || (R.chance(0.5) ? 1 : -1),
-      rate: BEAT * Math.exp(edge / 27 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
+      rate: BEAT * Math.exp(edge / 27 + R.gauss(0, 0.3)) * (1 + (def.rush || 0) * 0.35) * Math.exp(-(md.protect || 0) * 0.4 - extra - jump - (o.p.r.awareness != null ? (w.r(o, 'awareness') - 70) / (tricky ? 42 : 130) : 0)), push: clamp(0.5 + (mix(G, d.p, { power_moves: 0.5, strength: 0.5 }, 55) - mix(G, o.p, { anchor: 0.6, strength: 0.4 })) / 40 + (bull ? 0.3 : 0), 0.15, 1.5), wob: R.r() * 6 };
     duels.push(x); return x;
   };
   PAIRS.forEach(([ok, dk]) => { if (jobs[dk].rush) pair(O[ok], D[dk]); else free.push(O[ok]); });
@@ -91,7 +92,7 @@ export function setRunBlocks(w, hole, lean) {
   const { G, R, O, D } = w; w.duels = [];
   PAIRS.forEach(([ok, dk]) => {
     const o = O[ok], d = D[dk], edge = mix(G, o.p, DRIVE) - mix(G, d.p, STOP), side = Math.sign(hole - d.y) || 1, near = Math.abs(d.y - hole);
-    const x = { o, d, on: false, side, push: clamp(0.44 + edge / 11 + lean + R.gauss(0, 1.7), -3.6, 3.8), hold: 0.9 * Math.exp(edge / 32 + R.gauss(0, 0.5)) + 0.55 + near * 0.05, wob: R.r() * 6, t0: 0, lost: false, reach: false };
+    const x = { o, d, on: false, side, push: clamp(0.44 + edge / 11 + (w.r(O.C, 'snapping', 60) - 68) / 75 + lean + R.gauss(0, 1.7), -3.6, 3.8), hold: 0.9 * Math.exp(edge / 32 + R.gauss(0, 0.5)) + 0.55 + near * 0.05, wob: R.r() * 6, t0: 0, lost: false, reach: false };
     x.hold *= Math.exp(-(w.r(d, 'block_shed', 58) - 70) / 75); x.reads = 0.6 + 0.75 * skill(w.r(d, 'run_stop', 58), 46, 88);   // Block Shedding: how soon he's off the block. Run Stopping: how fast he slides with the runner when he cuts
     if (x.push < 0) x.hold = Math.max(0.3, x.hold * Math.exp(x.push * 0.55));   // beaten off the ball: his man is through him in a hurry
     w.duels.push(x); o.brain = () => runDuel(w, x); d.brain = () => { if (x.lost || !x.on) chase(w, d, x); };

@@ -6,9 +6,9 @@
 const WEIGH = {
   QB: { short_acc: 5, deep_acc: 3, vision: 4, throw_pressure: 2, throw_power: 1.5, throw_on_run: 1, break_sack: 1, speed: 0.7, play_action: 0.6, toughness: 0.2 },
   RB: { vision: 3, elusiveness: 3, speed: 2.5, break_tackle: 2.5, acceleration: 2, carrying: 1, catching: 1, route_running: 0.7, pass_block: 0.7, toughness: 0.3 },
-  WR: { route_running: 3.5, speed: 3, catching: 3, release: 1.7, catch_traffic: 1.5, run_after_catch: 1.3, agility: 1, jumping: 0.8, spectacular_catch: 0.8, toughness: 0.2 },
+  WR: { route_running: 3.5, speed: 3, catching: 3, release: 1.7, catch_traffic: 1.5, run_after_catch: 1.6, agility: 1, jumping: 1, spectacular_catch: 0.8, toughness: 0.2 },
   TE: { catching: 2.5, route_running: 2.2, run_block: 2.2, catch_traffic: 1.5, speed: 1.4, pass_block: 1.2, run_after_catch: 1, strength: 1, release: 0.8, toughness: 0.2 },
-  OL: { pass_block: 4, run_block: 3.5, strength: 2, anchor: 2, footwork: 1.5, awareness: 1, agility: 1, snapping: 0.4, discipline: 0.7, speed: 0.2, toughness: 0.2 },
+  OL: { pass_block: 4, run_block: 3.5, strength: 2, anchor: 2, footwork: 1.5, awareness: 1.4, agility: 1, snapping: 0.9, discipline: 0.7, speed: 0.2, toughness: 0.2 },
   DE: { speed_rush: 3, power_moves: 2.5, finesse_moves: 2, block_shed: 2.2, run_stop: 2, strength: 1.5, speed: 1.2, tackling: 1.3, pursuit: 1, toughness: 0.2 },
   DT: { power_moves: 2.7, block_shed: 2.6, run_stop: 2.6, strength: 2.2, finesse_moves: 1.6, double_team: 1.5, tackling: 1.3, pursuit: 0.8, speed: 0.6, toughness: 0.2 },
   LB: { tackling: 3, play_rec: 2.5, pursuit: 2.2, block_shed: 1.8, zone_cover: 1.8, speed: 1.7, man_cover: 1.3, blitzing: 1, hit_power: 0.8, toughness: 0.2 },
