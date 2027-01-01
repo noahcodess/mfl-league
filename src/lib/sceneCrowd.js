@@ -14,7 +14,7 @@ const loud = (s, spot, amp) => { s.fanSpot = { ...spot, at: s.t }; if (amp) s.hi
 // h: { act, easeTo, mates (soonest first), plane, dir, name }.
 export function crowdTD(S, c, h) {
   const { act, easeTo, mates, plane, dir, name } = h, away = CROWD_AWAY.includes(name), z = S.forceZone || zone(c, plane, dir), end = z === 'end', side = z === 'far' ? -1 : 1, sgn = c.y > -7 ? 1 : -1;
-  const at = (deep, y) => [plane + dir * deep, y], spotY = end ? sgn * clamp(Math.abs(c.y), sgn > 0 ? 7 : 12.5, 16) : WALL[z], spotX = clamp((c.x - plane) * dir, 2.6, 7.6);
+  const at = (deep, y) => [plane + dir * deep, y], spotY = end ? sgn * clamp(Math.abs(c.y), sgn > 0 ? 7 : 15, 18) : WALL[z], spotX = clamp((c.x - plane) * dir, 2.6, 7.6);
   const foot = end ? at(WALL.end - 1.5, spotY) : at(spotX, WALL[z] - side * 1.5), wall = end ? at(WALL.end + 0.55, spotY) : at(spotX, WALL[z] + (side < 0 ? -0.5 : 1.55)), fans = end ? { x: at(WALL.end + 3.2, 0)[0], lat: spotY, r: 4.6 } : { x: wall[0], lat: WALL[z], up: side < 0 ? 2.4 : -2, r: 4.8 };
   c.free = true; S.party.track = c; const look = (x, y, k) => { Object.assign(S.party, { x, y, k }); }, face = end ? dir : wall[0] >= c.x ? 1 : -1;
   const join = (n, spots, moves, late = 0) => mates.slice(0, n).forEach((a, i) => { S.when(S.t + 0.15 + (i % 3) * 0.14 + late, () => { if (a.down || a.hurt) return; a.pose = null; a.blockedUntil = 0; a.free = true; a.oobOK = true; a.brain = easeTo(spots[i][0], spots[i][1], a.max * 0.92, (me, s) => act(s, me, typeof moves === 'function' ? moves(i) : moves[i % moves.length], dir)); }); });
@@ -41,8 +41,8 @@ export function crowdTD(S, c, h) {
   });
   const n = crew ? 4 : 0, order = ['hearYou', 'shush', 'thumbsDown', 'hearYou', 'jawWave']; S.partyEnd = S.t + 10;
   mates.slice(0, n).forEach((a, i) => S.when(S.t + 0.5 + i * 0.22, () => {   // the guys come strutting down behind him, each doing his own thing, and pull up one after another
-    if (a.down || a.hurt) return; a.pose = null; a.blockedUntil = 0; a.free = true; const off = (i % 2) * 1.3, sx = stand[0] + (end ? -dir * off : 0) - go[0] * 1.8, sy = stand[1] - (end ? 0 : side * off) - go[1] * 1.8;
-    a.brain = easeTo(sx, sy, a.max * 0.95, (me, s) => { act(s, me, i % 2 ? 'jawWave' : 'jawPoint', 1); const far = 7.6 - i * 2.9; let k = 0; me.brain = (q, dt, w) => { if (k >= far) return; k += dt * 3; q.x = sx + go[0] * k; q.y = sy + go[1] * k; if (k >= far) { act(w, q, order[(i + S.play.n) % order.length], 1); w.when(w.t + 1.5, (z) => q.cel && act(z, q, order[(i + S.play.n + 2) % order.length], 1)); } }; });
+    if (a.down || a.hurt) return; a.pose = null; a.blockedUntil = 0; a.free = true; const off = (i % 2) * 1.3, lane = 3.2 - i * 3.1, sx = stand[0] + (end ? -dir * off : 0) + go[0] * lane, sy = stand[1] - (end ? 0 : side * off) + go[1] * lane;   // each has his own stretch of wall, so nobody's on top of anybody
+    a.brain = easeTo(sx, sy, a.max * 0.95, (me, s) => { act(s, me, i % 2 ? 'jawWave' : 'jawPoint', 1); const far = 3.2; let k = 0; me.brain = (q, dt, w) => { if (k >= far) return; k += dt * 3; q.x = sx + go[0] * k; q.y = sy + go[1] * k; if (k >= far) { act(w, q, order[(i + S.play.n) % order.length], 1); w.when(w.t + 1.5, (z) => q.cel && act(z, q, order[(i + S.play.n + 2) % order.length], 1)); } }; });
   }));
   mates.slice(n, n + 3).forEach((a, i) => S.when(S.t + 0.3 + i * 0.2, () => { if (!a.down) { a.pose = null; a.brain = easeTo(stand[0] - dir * (6 + i), clamp(stand[1] + (i - 1) * 3, -22, 22), a.max * 0.6, (me, s) => act(s, me, ['clap', 'fists', 'hype'][i], dir)); } }));
 }

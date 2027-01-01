@@ -144,7 +144,7 @@ export const gameRules = (S) => [
     'Pass rushers win in the end. What the ratings decide is how long it takes: about three and a half seconds against an equal blocker, and around seven only when a star lineman has somebody two stars worse.',
     'The quarterback only has as long as the first blocker to lose, so with a decent line he gets about 3 to 4 seconds before he\'s sacked.',
     'He feels the pocket closing, and a smarter one feels it sooner. He gets the ball out faster, rolls out to throw on the run, or takes off if he sees a lane.',
-    'Up front, the pass rusher\'s moves go against the blocker\'s Pass Block, Footwork, Anchor and Strength. On runs it\'s Run Block against Run Stopping and Block Shedding.',
+    'Every pass rusher picks a move each snap: a speed rush tests the blocker\'s Footwork, a bull rush his Anchor and Strength, and a swim move his Pass Block. Awareness helps him on a blitz. On runs it\'s Run Block against Run Stopping and Block Shedding.',
     'Tackling and the angle decide whether a tackler brings a runner down.',
     'A big man up front who isn\'t getting home gets his hands up when the ball comes out. About 2 of every 100 passes get batted at the line. Height, jumping and a low throw decide it. Some go straight into the ground, some pop up in the air, and whoever gets under one of those can pick it off.',
     'Plays always run at real speed. How close the game is only changes the time between plays. Only a replay is ever slowed down.',

@@ -35,6 +35,7 @@ export function setRush(w) {
   PAIRS.forEach(([ok, dk]) => { if (jobs[dk].rush) pair(O[ok], D[dk]); else free.push(O[ok]); });
   const extra = ['LB1', 'LB2', 'SS', 'CB2'].filter((k) => jobs[k].rush).map((k) => D[k]);
   for (const b of extra) {
+    b.vx = -3.6 * skill(w.r(b, 'blitzing', 50), 48, 88);   // Blitzing: he times the snap and he's already moving
     const helper = free.shift() || (w.rbBlocks ? O.RB : null);   // a lineman with nobody to block, or the back, picks up the blitz
     const sees = helper && helper.key !== 'RB' ? w.r(helper, 'awareness', 60) - 70 : 0, lost = helper && helper.key !== 'RB' && R.chance(clamp(0.13 - sees / 170, 0.02, 0.34)); if (lost) free.push(helper);   // Awareness: a lineman who doesn't see the blitz coming lets him run right by
     if (helper && !lost) pair(helper, b, helper.key === 'RB' ? -0.12 : sees / 140); else { b.free = true; b.brain = (a) => chaseQb(w, a); }
@@ -42,6 +43,7 @@ export function setRush(w) {
   free.forEach((o) => { const d = duels.reduce((m, x) => (!m || Math.abs(x.o.y - o.y) < Math.abs(m.o.y - o.y) ? x : m), null); if (d) { const beats = (w.r(d.d, 'double_team', 60) - 68) / 100; d.rate *= clamp(0.62 + beats * 0.9, 0.38, 0.98); d.push *= clamp(0.6 + beats, 0.35, 1); } o.brain = () => { o.doing = 'anchor'; steer(o, d.d.x - 0.9, (d.d.y + o.y0) / 2, 0.6, true); }; });   // a double team: Beats Double Teams is how much it slows him down
   if (w.rbBlocks && !duels.some((x) => x.o === O.RB)) O.RB.brain = () => { O.RB.doing = 'anchor'; const t = nearestFree(w); if (t) steer(O.RB, (t.x + w.O.QB.x) / 2, (t.y + w.O.QB.y) / 2, 0.8, true); else steer(O.RB, w.O.QB.x + 1.9, w.O.QB.y + (O.RB.side || 1) * 1.5, 0.5, true); };
   const te = O.TE, chip = Math.abs(te.y0) < 7.5 && duels.find((x) => /^DE/.test(x.d.key) && Math.sign(x.d.y0) === Math.sign(te.y0)); if (chip) chip.won = -clamp(0.06 + (w.r(te, 'pass_block', 50) - 52) / 110, 0, 0.42);   // the tight end gets a shoulder on the end before he goes out
+  if (call.pa) { const sold = clamp((w.r(O.QB, 'play_action', 55) - 58) / 65, 0, 0.5); for (const x of duels) x.won -= sold; }   // a good fake has the rush playing the run for a beat
   duels.forEach((x) => { x.o.brain = () => {}; x.d.brain = () => duel(w, x); });
 }
 const nearestFree = (w) => w.dee.filter((d) => d.free && d.down <= w.t).sort((a, b) => gap(a, w.O.QB) - gap(b, w.O.QB))[0];
